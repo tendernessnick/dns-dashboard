@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-生成看板（组装器）：看板骨架.html + 布局.csv + 模块/*.json + 渲染器/*.js + _style.css + _workspace.css
+生成看板（组装器）：看板骨架.html + 布局.csv + 模块/*.json + 渲染器/*.js + 各层CSS（含v30主题与组件）
     → 页面.json登记的各部门HTML（页面壳，不含数据）
 
 v13 模块化改造（2026-10-29），取代 v12 的「看板模板.html + 字符串补丁」机制：
@@ -34,7 +34,8 @@ CSS = os.path.join(BASE, '_style.css')
 # ============ 读入 ============
 skeleton = open(SKEL, encoding='utf-8').read()
 css = '\n'.join(open(os.path.join(BASE, name), encoding='utf-8').read()
-                for name in ('_style.css', '_workspace.css', '_pagination.css', '_navigation.css', '_market.css'))
+                for name in ('_style.css', '_workspace.css', '_pagination.css', '_navigation.css', '_market.css',
+                             '_editorial.css', '_components.css'))
 MEDIA_OMISSIONS = []
 media_root = os.path.join(BASE, '媒体')
 if os.path.isdir(media_root):
@@ -727,7 +728,7 @@ def build_page(page):
                      + atattr(cid) + '" data-focus-pid="' + pid + '"><span class="focus-category">'
                      + escape(category) + '</span><h2>' + escape(title) + '</h2><div class="focus-content"></div>'
                      + '<p class="focus-note">' + escape(note) + '</p>' + action + '</' + tag + '>')
-    featured = '<section class="focus-section" aria-label="本页精选"><div class="focus-heading"><h2>先看这几项</h2><span>精选现有资料，点击查看完整内容</span></div><div class="focus-grid">' + ''.join(focus) + '</div></section>'
+    featured = '<section class="focus-section" aria-label="本页精选"><div class="focus-heading"><h2><span class="section-kicker" aria-hidden="true">THE BRIEF</span>研究速览</h2><span>从这几项开始，查看数据与原文 <span aria-hidden="true">↙</span></span></div><div class="focus-grid">' + ''.join(focus) + '</div></section>'
     replacements = {
         '<!--__PAGE_TABS__-->': tabs,
         '<!--__SECTION_NAV__-->': nav,
@@ -735,6 +736,7 @@ def build_page(page):
         '<!--__PAGE_SUBTITLE__-->': escape(page['副标题']),
         '<!--__PAGE_EYEBROW__-->': escape(page['眉标']),
         '<!--__PAGE_TAG__-->': escape(page['定位']),
+        '<!--__PAGE_SCOPE__-->': str(active_count) + ' 个已建模块 · ' + str(planned_count) + ' 个规划预留',
         '<!--__PAGE_DESCRIPTION__-->': escape(page['说明']),
         '<!--__PAGE_METRICS__-->': metrics,
         '<!--__FEATURED__-->': featured,

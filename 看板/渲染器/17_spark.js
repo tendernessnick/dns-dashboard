@@ -7,7 +7,7 @@
 (function(){
   var W=200,H=36,P=3;   // viewBox常量（绘制与命中换算共用）
   function sparkColor(el,vals){
-    var cs=getComputedStyle(root),base=(cs.getPropertyValue('--brand')||'#235BCC').trim();
+    var cs=getComputedStyle(root),base=(cs.getPropertyValue('--chart-neutral')||cs.getPropertyValue('--brand')||'#456C68').trim();
     if(!canCompare(el)||vals[vals.length-1]===vals[0])return base;
     return (cs.getPropertyValue(vals[vals.length-1]>=vals[0]?'--up':'--down')||
       (vals[vals.length-1]>=vals[0]?'#B42318':'#0E7A54')).trim();

@@ -1,0 +1,237 @@
+/* v30 · Research desk / component finish
+ * 审美库来源：diagram-design（纸面、墨色、#bf4520、细描边、4/6/8px圆角）；
+ * rauno-craft（按钮按下状态）；悬停300ms、按下150ms，全站统一缓动曲线。原生实现，无新增网络依赖。
+ * 仅更新视觉；分页槽位、数据、窗口、涨跌与来源语义沿用原有契约。
+ */
+#dns-dash {
+  --component-paper: #f5f5f5;
+  --component-ink: #2d3142;
+  --component-muted: #4f5d75;
+  --component-soft: #5a6580;
+  --component-accent: #bf4520;
+  --component-rule: rgba(45,49,66,.12);
+  --component-ease: var(--ease-out-strong,cubic-bezier(.22,1,.36,1));
+  --chart-neutral: #456c68;
+}
+
+/* 测量界面：轻刻度、清晰末值、和正文分开的数字声部。 */
+#dns-dash .chart text { fill: var(--component-muted); font-variant-numeric: tabular-nums; }
+#dns-dash .chart .grid { stroke: #ececec; stroke-width: 1; }
+#dns-dash .chart .baseline { stroke: #c5c9c7; stroke-dasharray: 3 5; }
+#dns-dash .chart .baselabel { fill: var(--component-soft); }
+#dns-dash .chart .line-a { stroke-width: 2; }
+#dns-dash .chart .guide { stroke: #9ca9a5; stroke-dasharray: 3 4; }
+#dns-dash .chart .chiptext { font-family: var(--fnnum); font-weight: 600; }
+#dns-dash .chart .plot-meta,
+#dns-dash .chart .plot-unit,
+#dns-dash .chart .plot-date { font-size: 12px; }
+#dns-dash .chart .nodata { background: #f7f7f5; border-color: #d8dbd6; color: var(--component-muted); border-radius: 8px; }
+#dns-dash .ctool { padding: 12px 15px; background: #fff; color: var(--component-ink); border: 1px solid #d6d9d4; border-radius: 8px; box-shadow: 0 8px 28px rgba(45,49,66,.12); }
+#dns-dash .ctool b,
+#dns-dash .ct-value { color: var(--component-ink); font-family: var(--fnnum); font-size: 17px; letter-spacing: -.02em; }
+#dns-dash .ct-date { color: var(--component-muted); font-family: var(--fnnum); font-size: 12px; }
+#dns-dash .ct-unit { color: var(--component-muted); }
+#dns-dash .share-track { background: #eeefec; border-radius: 4px; }
+#dns-dash .share-fill { border-radius: 4px; }
+
+/* 已接入是背景状态；受限/规划仍明确保留文字和边框，不借颜色伪造状态。 */
+#dns-dash .chip,
+#dns-dash .pchip { border-radius: 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+#dns-dash .chip.c-ok,
+#dns-dash .pchip.c-ok { color: #3d665a; background: #f0f5f0; border: 1px solid #d7e4da; }
+#dns-dash .chip.c-ok .cdot { background: #4f7f69; border-radius: 50%; }
+#dns-dash .chip.c-warn,
+#dns-dash .pchip.c-warn { color: #895b29; background: #fcf5e9; border-color: #eadcc4; }
+#dns-dash .chip.c-warn .cdot { background: #a37b46; border-radius: 50%; }
+#dns-dash .c-planned,
+#dns-dash .c-static { color: var(--component-muted); background: #efefeb; border-color: #d9dbd4; }
+#dns-dash .rlbadge { font-size: 12px; letter-spacing: .02em; border-radius: 4px; }
+#dns-dash .rlbadge.a { background: #f2f5f1; border-color: #dce5db; color: #476957; }
+#dns-dash .rlbadge.b { background: #fbf6ed; border-color: #eadfc9; color: #8a6234; }
+#dns-dash .rlbadge.c { background: #fcf0ed; border-color: #e8d2cc; color: #9c4739; }
+#dns-dash .kbflag,
+#dns-dash .warn-tag { border-radius: 4px; font-size: 12px; }
+#dns-dash .dpill { border-radius: 4px; }
+#dns-dash .src-ref { background: #f3f3ef; border-color: #e1e2da; color: var(--component-muted); border-radius: 4px; }
+#dns-dash .src-link { color: var(--component-muted); }
+#dns-dash .src-name:hover,
+#dns-dash .src-link:hover,
+#dns-dash .src-ref:hover { color: var(--component-accent); }
+
+/* 次级动作：一致的轮廓、清楚的悬停和按下反馈。 */
+#dns-dash .btn-ext,
+#dns-dash .chips a { border-color: #d8dbd4; background: #f8f8f4; color: var(--component-ink); border-radius: 6px; transition: background 300ms var(--component-ease), border-color 300ms var(--component-ease), transform 300ms var(--component-ease); }
+#dns-dash .btn-ext:hover,
+#dns-dash .chips a:hover { background: #f1f1ea; border-color: #b9beb3; color: var(--component-ink); }
+#dns-dash .btn-ext:active,
+#dns-dash .chips a:active { transform: translateY(1px); transition-duration: 150ms; }
+#dns-dash .detail-open { color: var(--component-muted); transition: color 300ms var(--component-ease); }
+#dns-dash .detail-open:hover { color: var(--component-accent); text-decoration: none; }
+#dns-dash .detail-open>span { transition: transform 300ms var(--component-ease); }
+#dns-dash .detail-open:hover>span { transform: translate(2px,-2px); }
+#dns-dash .btn-ext:focus-visible,
+#dns-dash .chips a:focus-visible,
+#dns-dash .detail-open:focus-visible { outline: 2px solid var(--component-accent); outline-offset: 4px; }
+
+/* 分页位置和高度保留；圆钮改为精密方钮，禁用态保持占位。 */
+#dns-dash .content-pager .pager-arrow { border-radius: 8px; border-color: #d8dcd4; color: var(--component-ink); background: #fff; box-shadow: 0 1px 2px rgba(45,49,66,.035); transition: background 300ms var(--component-ease), border-color 300ms var(--component-ease), color 300ms var(--component-ease), transform 300ms var(--component-ease); }
+#dns-dash .content-pager .pager-arrow svg { width: 19px; height: 19px; stroke-width: 1.6; }
+#dns-dash .content-pager .pager-arrow:hover:not(:disabled) { background: #2d3142; border-color: #2d3142; color: #fff; }
+#dns-dash .content-pager .pager-arrow:active:not(:disabled) { transform: scale(.94); transition-duration: 150ms; }
+#dns-dash .content-pager .pager-arrow:disabled { background: #f5f5f1; border-color: #e8e9e1; color: #b7bcb0; box-shadow: none; }
+#dns-dash .content-pager .pager-arrow:focus-visible { outline: 2px solid var(--component-accent); outline-offset: 4px; }
+#dns-dash .pager-status { color: var(--component-muted); font-size: 12px; font-family: var(--fnnum); letter-spacing: .01em; }
+
+/* 资讯阅读：日期在上、标题在中、出处在下；只调整纸色与边框。 */
+#dns-dash .feed.pager-items .fi { background: #f8f8f4; border-color: #e4e5dc; border-radius: 8px; color: var(--component-ink); transition: background 300ms var(--component-ease), border-color 300ms var(--component-ease); }
+#dns-dash .feed.pager-items a.fi:hover { background: #fff; border-color: #b6c1b4; color: var(--component-ink); }
+#dns-dash .feed.pager-items .story-link .story-title { color: var(--component-ink); font-weight: 600; }
+#dns-dash .feed.pager-items .story-link .story-meta,
+#dns-dash .feed.pager-items .story-link .story-summary,
+#dns-dash .calendar-news-feed.pager-items .story-body .story-source { color: var(--component-muted); }
+#dns-dash .feed.pager-items .story-meta .dchip,
+#dns-dash .calendar-news-feed.pager-items .fi>.dchip { color: var(--component-soft); background: #eeefe9; border-radius: 4px; }
+#dns-dash .story-open { color: var(--component-muted); }
+#dns-dash a.fi:hover .story-open { color: var(--component-accent); }
+#dns-dash .calendar-news-title { color: var(--component-ink); }
+#dns-dash .calendar-news-status { color: var(--component-muted); }
+#dns-dash .feed-empty,
+#dns-dash .top-empty,
+#dns-dash .content-pager .pager-items>.pager-empty-state { color: var(--component-muted); background: #f5f5f1; border-color: #d9ddd2!important; border-radius: 8px; }
+
+/* 渠道榜单：名次比品牌标签醒目，价格保持独立数字声部。 */
+#dns-dash .feed .fi .rk { background: #eeefea; color: var(--component-muted); border-radius: 6px; }
+#dns-dash .feed .fi .rk.r1 { background: #f8ece6; color: var(--component-accent); }
+#dns-dash .feed .fi .rk.r2,
+#dns-dash .feed .fi .rk.r3 { background: #eeefea; color: var(--component-muted); }
+#dns-dash .feed .fi .lthumb { background: #fff; border-color: #e6e6de; border-radius: 6px; }
+#dns-dash .feed .fi .ptag { background: #fff; border-color: #dcdfd6; color: var(--component-ink); border-radius: 4px; }
+#dns-dash .feed .fi .ankertag { background: #3b665d; color: #fff; font-size: 12px; font-weight: 500; }
+#dns-dash .top-product-title { color: var(--component-ink); }
+#dns-dash .top-product-meta { color: var(--component-muted); }
+
+/* 图文内容不加装饰蒙版：保留完整图片和原文点击面积。 */
+#dns-dash .revcards.pager-items .revcard,
+#dns-dash [data-review="41"].pager-items .revcard,
+#dns-dash [data-review="42"].pager-items .revcard { background: #f8f8f4; border-color: #e1e4d9; border-radius: 8px; box-shadow: none; transition: border-color 300ms var(--component-ease), background 300ms var(--component-ease); }
+#dns-dash .revcards.pager-items a.revcard:hover { background: #fff; border-color: #b2c1b2; box-shadow: none; }
+#dns-dash .revcards.pager-items .rthumb,
+#dns-dash [data-review="41"].pager-items .rthumb,
+#dns-dash [data-review="42"].pager-items .rthumb { background: #f0f1eb; border-radius: 6px; }
+#dns-dash .revcards.pager-items .rname { color: var(--component-ink); }
+#dns-dash .revcards.pager-items .rdesc,
+#dns-dash .revcards.pager-items .rdate { color: var(--component-muted); }
+#dns-dash .rchip,
+#dns-dash .rchip.hot { color: #4d655b; background: #e9efe7; border-radius: 4px; font-size: 12px; font-weight: 500; }
+#dns-dash .rtag { color: var(--component-muted); background: #eeefe9; border-color: #e0e3d9; font-size: 12px; border-radius: 4px; }
+#dns-dash .review-open { color: var(--component-muted); }
+#dns-dash .revcard:hover .review-open { color: var(--component-accent); }
+
+/* 规划和待接数是清晰的纸面草图，避免与已接入模块争夺注意。 */
+#dns-dash .planned-card { border: 1px dashed #c7cdbf; background: #f4f5ee; box-shadow: none; }
+#dns-dash .planned-card:hover { border-color: #a9b29d; box-shadow: none; }
+#dns-dash .planned-card .card-top .t { color: #52604f; }
+#dns-dash .plan-purpose { color: #5b6858; }
+#dns-dash .plan-fields>span { background: #e9ede3; color: #596a52; border-radius: 4px; }
+#dns-dash .plan-number { color: var(--component-muted); }
+#dns-dash .market-tabs { padding: 5px; gap: 5px; border-color: #dedfd5; background: #f0f1e9; border-radius: 8px; }
+#dns-dash .mtab { min-height: 44px; color: var(--component-muted); border-radius: 6px; transition: background 300ms var(--component-ease), border-color 300ms var(--component-ease), color 300ms var(--component-ease); }
+#dns-dash .mtab.on { background: #fff; color: var(--component-ink); border-color: #d8dccf; box-shadow: 0 1px 3px rgba(45,49,66,.05); }
+#dns-dash .mtab:hover { color: var(--component-ink); background: rgba(255,255,255,.65); }
+#dns-dash .mtab small { color: var(--component-muted); }
+#dns-dash .mtab:focus-visible { outline: 2px solid var(--component-accent); outline-offset: 3px; }
+#dns-dash .mdot { background: #b8c0b2; }
+#dns-dash .mtab.has-data .mdot { background: #4b7f69; }
+#dns-dash .mk-col { border-color: #e0e3d8; background: #f8f8f3; border-radius: 8px; }
+/* 放大字号或长数字使auto余量耗尽时，仍保留曲线与结构指标的最小分隔。 */
+#dns-dash .market-page .chart { margin-bottom: 12px; }
+#dns-dash .mk-name { color: var(--component-ink); }
+#dns-dash .mk-site,
+#dns-dash .mk-k,
+#dns-dash .mk-delta,
+#dns-dash .mk-period { color: var(--component-muted); }
+#dns-dash .mk-stats { border-color: #e0e3d8; }
+#dns-dash .mk-stat { border-color: #e3e5dc; }
+#dns-dash .mk-col.is-empty .mk-empty { color: var(--component-muted); background: #f2f3ec; border-color: #d5dbcc; border-radius: 6px; }
+
+/* 详情抽屉：印刷式页头、白色阅读区、轻量表格。 */
+#dns-dash .detail-dialog { color: var(--component-ink); border-left-color: #d4d8ce; background: #fff; box-shadow: -16px 0 64px rgba(28,32,40,.16); }
+#dns-dash .detail-dialog::backdrop { background: rgba(30,34,39,.36); backdrop-filter: blur(3px); }
+#dns-dash .detail-header { background: #f5f5ef; border-bottom-color: #d8dccf; padding-top: 28px; padding-bottom: 24px; }
+#dns-dash #detailTitle { font-size: 25px; line-height: 1.45; font-weight: 600; color: var(--component-ink); letter-spacing: -.02em; }
+#dns-dash .detail-close,
+#dns-dash .detail-close-bottom { border-color: #d3d8cc; border-radius: 6px; color: var(--component-ink); background: #fff; transition: background 300ms var(--component-ease), border-color 300ms var(--component-ease), color 300ms var(--component-ease); }
+#dns-dash .detail-close:hover,
+#dns-dash .detail-close-bottom:hover { background: #2d3142; border-color: #2d3142; color: #fff; }
+#dns-dash .detail-section-title { color: var(--component-ink); padding-bottom: 10px; border-bottom: 1px solid #e4e6de; font-size: 17px; }
+#dns-dash .detail-note,
+#dns-dash .detail-meta,
+#dns-dash .detail-facts { color: var(--component-muted); }
+#dns-dash .detail-chart-select { color: var(--component-ink); border-color: #d5dacf; background: #fafaf6; border-radius: 6px; }
+#dns-dash .detail-table-wrap { border-color: #dfe2d7; border-radius: 6px; }
+#dns-dash .detail-table th { background: #f2f3ec; color: var(--component-muted); }
+#dns-dash .detail-table th,
+#dns-dash .detail-table td { border-color: #e7e9e1; font-variant-numeric: tabular-nums; }
+#dns-dash .detail-table tbody tr:nth-child(even) { background: #fafaf6; }
+#dns-dash .detail-table tbody tr:hover { background: #f2f4ec; }
+#dns-dash .detail-load-more { border-color: #d5dacf; border-radius: 6px; color: var(--component-ink); transition: background 300ms var(--component-ease); }
+#dns-dash .detail-load-more:hover { background: #f0f2e9; }
+#dns-dash .detail-image { background: #f6f6f0; border-radius: 8px; }
+#dns-dash .detail-review-item,
+#dns-dash .detail-top-item,
+#dns-dash .detail-news-item,
+#dns-dash .detail-source-item { border-color: #e3e6db; }
+#dns-dash .detail-technical summary { color: #465e51; }
+#dns-dash .detail-chip { border-radius: 4px; background: #edf1e7; color: #4d6554; }
+#dns-dash .detail-source-link { color: var(--component-accent); text-decoration: underline; text-decoration-color: #d9b5a7; text-underline-offset: 4px; }
+#dns-dash .detail-footer { background: #f8f8f3; border-color: #dfe2d7; }
+#dns-dash .detail-close:focus-visible,
+#dns-dash .detail-close-bottom:focus-visible,
+#dns-dash .detail-load-more:focus-visible,
+#dns-dash .detail-chart-select:focus-visible { outline: 2px solid var(--component-accent); outline-offset: 3px; }
+
+/* 溯源区：让审阅表格具有明确的列头、悬停行和链接反馈。 */
+#dns-dash .prov-toggle { background: #fff; border-color: #d8dccf; border-radius: 8px; color: var(--component-ink); }
+#dns-dash .prov-toggle:hover { background: #f7f8f1; }
+#dns-dash .prov-toggle .sum { color: var(--component-muted); }
+#dns-dash .prov-body { background: #fff; border-color: #d8dccf; border-radius: 0 0 8px 8px; }
+#dns-dash .prov-note { color: var(--component-muted); }
+#dns-dash .prov-tools { background: #f4f5ee; border-color: #e2e5d9; border-radius: 6px; }
+#dns-dash .prov-tools input,
+#dns-dash .prov-tools select { min-height: 44px; height: auto; padding-top: 9px; padding-bottom: 9px; border-color: #d5dacf; border-radius: 6px; font-size: 13px; color: var(--component-ink); background: #fff; }
+#dns-dash .prov-tools input:focus,
+#dns-dash .prov-tools select:focus { border-color: #bf4520; outline: 2px solid rgba(191,69,32,.15); outline-offset: 1px; }
+#dns-dash .ptable th { background: #f0f2e8; color: var(--component-muted); font-size: 12px; letter-spacing: .025em; }
+#dns-dash .ptable td { border-color: #e7e9df; color: var(--component-ink); }
+#dns-dash .ptable tbody tr:nth-child(even) { background: #fafbf6; }
+#dns-dash .ptable tbody tr:hover { background: #f1f4e9; }
+#dns-dash .ptable .pnum,
+#dns-dash .ptable .pfresh { color: var(--component-muted); }
+#dns-dash .ptable .ptitle { color: var(--component-ink); }
+#dns-dash .ptable .ptitle:hover,
+#dns-dash .ptable td a { color: var(--component-accent); }
+#dns-dash .ptable .ovd,
+#dns-dash .ptable .vrf { font-size: 12px; font-weight: 500; border-radius: 4px; }
+#dns-dash .prov-tip { background: #fff; border: 1px solid #d4d9cc; color: var(--component-muted); border-radius: 8px; box-shadow: 0 8px 32px rgba(45,49,66,.13); }
+#dns-dash .prov-tip .pt-t { color: var(--component-ink); border-color: #e3e6dc; }
+#dns-dash .prov-tip .pt-k { color: var(--component-muted); }
+#dns-dash .prov-tip .pt-v a { color: var(--component-accent); }
+
+@media(max-width:768px) {
+  #dns-dash .detail-header { padding: 20px 18px; }
+  #dns-dash #detailTitle { font-size: 21px; }
+  #dns-dash .prov-tools input,
+  #dns-dash .prov-tools select { font-size: 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #dns-dash .content-pager .pager-arrow,
+  #dns-dash .detail-open>span,
+  #dns-dash .btn-ext,
+  #dns-dash .chips a { transition: none; transform: none; }
+}
+@media print {
+  #dns-dash .detail-dialog { box-shadow: none; }
+  #dns-dash .content-pager .pager-arrow { display: none!important; }
+  #dns-dash .feed.pager-items .fi,
+  #dns-dash .revcards.pager-items .revcard { background: #fff; box-shadow: none; }
+}

@@ -1,11 +1,12 @@
 // 15_chart.js —— 分析终端折线图：轻网格、实际日期、静态末值与分层查值。
 // 取数/窗口/纵轴范围与原版一致；红绿只表达可比较序列的区间涨跌。
-// 累计/预测等data-change=none序列使用品牌蓝，不显示前值差。
+// 累计/预测等data-change=none序列使用中性墨绿，不显示前值差。
+// v30 调色：品牌焦橙留给控件；diagram-design 的语义色角色映射为 --chart-neutral。
 var charts=[],v8seq=0;
 function v8cols(){var cs=getComputedStyle(root);
   return{up:(cs.getPropertyValue('--up')||'#B42318').trim()||'#B42318',
          down:(cs.getPropertyValue('--down')||'#0E7A54').trim()||'#0E7A54',
-         base:(cs.getPropertyValue('--brand')||'#235BCC').trim()||'#235BCC',
+         base:(cs.getPropertyValue('--chart-neutral')||cs.getPropertyValue('--brand')||'#456C68').trim()||'#456C68',
          grid:(cs.getPropertyValue('--n100')||'#E6ECF4').trim()||'#E6ECF4',
          muted:(cs.getPropertyValue('--n500')||'#65758B').trim()||'#65758B'}}
 function drawChart(el,redraw,seriesOverride){
