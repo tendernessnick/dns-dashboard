@@ -1552,9 +1552,8 @@ body{background:#f5f5f5}
 #dns-dash .mast{background:#fff;border-bottom:1px solid var(--rule)}
 #dns-dash .mast-in{max-width:1840px;padding:17px 36px;min-height:84px;gap:24px}
 #dns-dash .m-brand{gap:12px}
-#dns-dash .mark{width:44px;height:44px;border:0;border-radius:8px;background:var(--accent);color:#fff;letter-spacing:.16em;box-shadow:inset 0 1px 1px rgba(255,255,255,.15)}
-#dns-dash .mark svg{width:18px;height:18px}
-#dns-dash .mark>span{font:600 10px/13px var(--fnnum)}
+#dns-dash .mark{width:126px;height:40px;border:0;border-radius:0;background:transparent;letter-spacing:0;box-shadow:none;flex-direction:row}
+#dns-dash .brand-logo{display:block;width:126px;height:auto;max-width:100%;object-fit:contain}
 #dns-dash .brand-title{font:600 15px/24px var(--fn);color:var(--ink);letter-spacing:.015em}
 #dns-dash .brand-caption{font-size:12px;line-height:19px;letter-spacing:.09em;color:var(--soft)}
 #dns-dash .department-label{color:var(--soft);font-size:12px}
@@ -1763,9 +1762,8 @@ body{background:#f5f5f5}
 @media(max-width:768px){
  #dns-dash .mast-in{padding:12px 18px;gap:10px;flex-wrap:wrap;min-height:0}
  #dns-dash .m-brand{gap:9px}
- #dns-dash .mark{width:34px;height:34px;border-radius:6px}
- #dns-dash .mark svg{width:14px;height:14px}
- #dns-dash .mark>span{font-size:8px;line-height:10px}
+ #dns-dash .mark{width:112px;height:35px;border-radius:0}
+ #dns-dash .brand-logo{width:112px;height:auto}
  #dns-dash .brand-title{font-size:14px;line-height:21px}
  #dns-dash .brand-caption{font-size:12px;line-height:18px;letter-spacing:.03em}
  #dns-dash .m-right{width:100%;flex:1 1 100%}
@@ -2103,8 +2101,8 @@ body{background:#f5f5f5}
 <a class="skip-link" href="#workspaceOverview">跳到本页内容</a>
 <div class="rule3" aria-hidden="true"></div>
 <header class="mast"><div class="mast-in">
-  <div class="m-brand"><span class="mark" aria-label="DNS 深圳和宏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="currentColor"/><path d="M14 14h7v7h-7z" fill="currentColor" opacity=".35"/></svg><span>DNS</span></span>
-    <div><div class="brand-title">DNS · 深圳和宏</div><div class="brand-caption">市场与竞对情报</div></div>
+  <div class="m-brand"><span class="mark"><img class="brand-logo" src="data:image/png;base64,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" width="126" height="35" alt="DNS 深圳和宏"></span>
+    <div><div class="brand-title">深圳和宏</div><div class="brand-caption">市场与竞对情报</div></div>
   </div>
   <div class="m-right">
     <div class="header-department-switch"><span class="department-label">部门视角</span><div class="department-links" role="group" aria-label="选择部门看板"><a class="department-link" data-dashboard-page="strategy" href="index.html">战略主看板</a><a class="department-link on" data-dashboard-page="marketing" href="marketing.html" aria-current="page">市场部看板</a><a class="department-link" data-dashboard-page="design" href="design.html">设计部看板</a><a class="department-link" data-dashboard-page="product" href="product.html">产品部看板</a><a class="department-link" data-dashboard-page="hr" href="hr.html">人力部看板</a></div></div>

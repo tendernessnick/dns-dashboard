@@ -14,6 +14,7 @@ v14 视觉迭代（2026-10-29）：样式切至 _style_v8.css；行内卡输出�
   docs/看板模块化/00_模块化设计与规范.md §8。
 用法：python 生成看板.py
 """
+import base64
 import csv
 import glob
 import json
@@ -33,6 +34,9 @@ CSS = os.path.join(BASE, '_style.css')
 
 # ============ 读入 ============
 skeleton = open(SKEL, encoding='utf-8').read()
+# 公司提供的原始透明PNG随页面内嵌，普通版和离线版均不额外请求品牌资源。
+with open(os.path.join(BASE, '品牌', 'dns-logo.png'), 'rb') as logo_file:
+    BRAND_LOGO = 'data:image/png;base64,' + base64.b64encode(logo_file.read()).decode('ascii')
 css = '\n'.join(open(os.path.join(BASE, name), encoding='utf-8').read()
                 for name in ('_style.css', '_workspace.css', '_pagination.css', '_navigation.css', '_market.css',
                              '_editorial.css', '_components.css'))
@@ -730,6 +734,7 @@ def build_page(page):
                      + '<p class="focus-note">' + escape(note) + '</p>' + action + '</' + tag + '>')
     featured = '<section class="focus-section" aria-label="本页精选"><div class="focus-heading"><h2><span class="section-kicker" aria-hidden="true">THE BRIEF</span>研究速览</h2><span>从这几项开始，查看数据与原文 <span aria-hidden="true">↙</span></span></div><div class="focus-grid">' + ''.join(focus) + '</div></section>'
     replacements = {
+        '<!--__BRAND_LOGO__-->': BRAND_LOGO,
         '<!--__PAGE_TABS__-->': tabs,
         '<!--__SECTION_NAV__-->': nav,
         '<!--__PAGE_TITLE__-->': escape(page['标题']),
