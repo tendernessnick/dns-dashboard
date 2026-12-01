@@ -12,9 +12,12 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
+
+import _compat  # noqa: F401  Python 3.9/3.10 无 TestCase.enterContext，补齐后再跑
 
 
 SOURCE = pathlib.Path(__file__).resolve().parents[1] / '看板' / '打包单文件.py'
@@ -132,13 +135,15 @@ class PackagingTests(unittest.TestCase):
         with mock.patch.object(pack, '_load_page_registry', return_value=('strategy', PAGES)) as load:
             report = pack.build_bundle(base=self.base)
         self.assertEqual(report['部门数'], len(PAGES))
-        load.assert_called_once_with(self.base)
+        load.assert_called_once_with(self.base.resolve())   # build_bundle先resolve（macOS上/var→/private/var）
 
     def test_offline_browser_switch_refresh_history_and_anchors(self):
         node = shutil.which('node')
         module = os.environ.get('DNS_PLAYWRIGHT_MODULE') or str(
             pathlib.Path.home() / '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
-        chrome = os.environ.get('DNS_CHROME_EXECUTABLE') or 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+        chrome = os.environ.get('DNS_CHROME_EXECUTABLE') or (
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' if sys.platform == 'darwin'
+            else 'C:/Program Files/Google/Chrome/Application/chrome.exe')
         if not node or not pathlib.Path(module).exists() or not pathlib.Path(chrome).is_file():
             self.skipTest('本地Node/Playwright/Chrome不可用')
         self.build()

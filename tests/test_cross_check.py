@@ -15,6 +15,8 @@ import types
 import unittest
 from unittest import mock
 
+import _compat  # noqa: F401  Python 3.9/3.10 无 TestCase.enterContext，补齐后再跑
+
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / '看板数据固化' / '采集脚本' / 'cross_check.py'
 SPEC = importlib.util.spec_from_file_location('cross_check_under_test', SCRIPT)
