@@ -106,8 +106,7 @@ def from_ledger_at(pid_num, date):
 def from_fred_at(series_id, date, back_days=6):
     """返回(值, 实际观测日, 来源)；含请求当日在内回看back_days个自然日。"""
     try:
-        sys.path.insert(0, HERE)
-        from _keys import FRED_API_KEY
+        FRED_API_KEY = common.get_secret('FRED_API_KEY', required=True)
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(f'_keys.FRED_API_KEY不可用: {e}')
     import datetime as _dt
@@ -275,18 +274,19 @@ def run_checks():
 
 
 def _save_state(patch):
-    """核验状态.json 读改写：run_checks 写 对照/汇总 段；存疑段由 run_all.write_state 维护。"""
+    """核验状态.json 读改写：run_checks 写 对照/对照汇总 段；存疑段由 run_all.write_state 维护。
+    v21清理：移除历史顶层遗留计数键（通过/偏差/取数失败/待对齐），杜绝与 对照汇总 相互矛盾。"""
     try:
         with open(STATE, encoding='utf-8') as f:
             st = json.load(f)
     except Exception:
         st = {}
     st.update(patch)
+    if '对照汇总' in st:
+        for legacy_key in ('通过', '偏差', '取数失败', '待对齐'):
+            st.pop(legacy_key, None)
     st['更新时间'] = common.TODAY + ' ' + time.strftime('%H:%M:%S')
-    tmp = STATE + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(st, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, STATE)
+    common.write_json_atomic(STATE, st, indent=1)
 
 
 # 兼容旧调用名

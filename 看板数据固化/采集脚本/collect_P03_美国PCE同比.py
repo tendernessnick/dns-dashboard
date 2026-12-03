@@ -26,16 +26,14 @@ API_URL = ('https://apps.bea.gov/api/data/?UserID={key}&method=GetData&DataSetNa
 def _fetch_api():
     """BEA官方API：T20804 Line1 PCE总指数(2017=100)月度水平 → 自算同比。
     返回{YYYYMM: 同比%}。注意：LineNumber参数API不生效，客户端过滤。"""
-    try:
-        from _keys import BEA_API_KEY
-    except ImportError:
-        raise RuntimeError('_keys.py不存在')
-    if not BEA_API_KEY:
-        raise RuntimeError('BEA_API_KEY未配置')
+    BEA_API_KEY = common.get_secret('BEA_API_KEY', required=True)
     y = int(common.TODAY[:4])
     years = ','.join(str(v) for v in (y - 2, y - 1, y))
-    d = json.loads(common.http_get(API_URL.format(key=BEA_API_KEY, years=years),
-                                   retries=2, timeout=40))
+    try:
+        d = json.loads(common.http_get(API_URL.format(key=BEA_API_KEY, years=years),
+                                       retries=2, timeout=40))
+    except Exception as e:
+        raise RuntimeError(str(e).replace(BEA_API_KEY, '[已隐藏]')) from None
     b = d.get('BEAAPI', {})
     if 'Error' in b:
         raise RuntimeError(f"BEA API错误: {str(b['Error'].get('APIErrorDescription'))[:60]}")

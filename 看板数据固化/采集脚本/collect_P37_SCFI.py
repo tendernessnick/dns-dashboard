@@ -23,6 +23,7 @@ def _nums_cells(fragment):
 def run():
     try:
         s = requests.Session()
+        s.trust_env = False
         s.headers.update({'User-Agent': common.UA, 'Referer': BASE + '/'})
         # 1) SCFI页：综合指数 上期/本期
         h1 = s.get(BASE + '/index/singleIndex?indexType=scfi', timeout=25)

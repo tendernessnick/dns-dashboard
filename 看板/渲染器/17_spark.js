@@ -1,16 +1,18 @@
-// 17_spark.js —— 渲染器：KPI卡迷你走势（v14新增）
-// 规则：.card.kpi 无 .chart、无多品类/多行清单、且 data-k 首个P号序列≥2点时，
-// 自动在 .foot 前注入 sparkline（趋势涨跌着色 + 淡面积 + 尾点），免卡配置
-// v19.1：悬停查值——导引线+悬浮点+.ctool数值提示（日期 · 值 单位 · 较前期变化），
-// 与15_chart同款交互；svg为preserveAspectRatio=none非等比拉伸，故导引/悬浮点用
-// 绝对定位div（像素空间）而非svg元素防变形；ResizeObserver重绘只重建图形，监听一次性绑定
+// 17_spark.js —— 渲染器：KPI卡迷你走势（v31 双皮肤适配 + 悬停查值）
+// 规则：.card.kpi 无 .chart、无多品类/多行清单、且 data-k 首个P号序列≥3点时自动注入。
 (function(){
-  var W=200,H=36,P=3;   // viewBox常量（绘制与命中换算共用）
-  function sparkColor(el,vals){
-    var cs=getComputedStyle(root),base=(cs.getPropertyValue('--chart-neutral')||cs.getPropertyValue('--brand')||'#456C68').trim();
-    if(!canCompare(el)||vals[vals.length-1]===vals[0])return base;
-    return (cs.getPropertyValue(vals[vals.length-1]>=vals[0]?'--up':'--down')||
-      (vals[vals.length-1]>=vals[0]?'#B42318':'#0E7A54')).trim();
+  var W=200,H=38,P=3;
+  function sparkMeta(el,vals){
+    var cs=getComputedStyle(root);
+    var dark=root.getAttribute('data-theme')==='dark';
+    var base=(cs.getPropertyValue('--chart-neutral')||'#27272A').trim();
+    var surf=(cs.getPropertyValue('--chart-surface')||(dark?'#131417':'#FFFFFF')).trim();
+    var c=base;
+    if(canCompare(el)&&vals[vals.length-1]!==vals[0]){
+      c=(cs.getPropertyValue(vals[vals.length-1]>=vals[0]?'--up':'--down')||
+        (vals[vals.length-1]>=vals[0]?'#C82829':'#0F7B58')).trim();
+    }
+    return {c:c,surface:surf,area:dark?'.16':'.09'};
   }
   root.querySelectorAll('.card.kpi').forEach(function(card){
     if(card.getAttribute('data-trend')==='none')return;
@@ -18,7 +20,7 @@
     if(card.querySelector('ul.multi,[data-multi],.sparkrow'))return;
     var dk=card.getAttribute('data-k');if(!dk)return;
     var pid='P'+dk.split(' ')[0];
-    var s=getSeries(pid);if(!s||s.rows.length<3)return;// 少于3点无趋势意义，不注入
+    var s=getSeries(pid);if(!s||s.rows.length<3)return;
     var row=document.createElement('div');row.className='sparkrow';
     row.innerHTML='<div class="spark" data-v8spark="'+pid+'"></div>';
     var foot=card.querySelector('.foot');
@@ -33,13 +35,12 @@
     var rg=(mx-mn)||Math.abs(mx)*0.02||1;
     function X(i){return P+i*(W-2*P)/(n-1)}
     function Y(v){return P+(1-(v-mn)/rg)*(H-2*P)}
-    var c=sparkColor(el,vals);
+    var m=sparkMeta(el,vals),c=m.c;
     var pts=vals.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ');
     el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-      +'<polygon fill="'+c+'" opacity=".055" points="'+P+','+(H-P)+' '+pts+' '+(W-P)+','+(H-P)+'"/>'
-      +'<polyline fill="none" stroke="'+c+'" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="'+pts+'"/>'
-      // 非等比SVG用补偿半径绘制末点，避免宽卡上的圆点被拉成椭圆。
-      +'<ellipse cx="'+X(n-1).toFixed(1)+'" cy="'+Y(vals[n-1]).toFixed(1)+'" rx="'+(2.4*W/(el.clientWidth||W)).toFixed(2)+'" ry="'+(2.4*H/(el.clientHeight||H)).toFixed(2)+'" fill="#FFF" stroke="'+c+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
+      +'<polygon fill="'+c+'" opacity="'+m.area+'" points="'+P+','+(H-P)+' '+pts+' '+(W-P)+','+(H-P)+'"/>'
+      +'<polyline fill="none" stroke="'+c+'" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="'+pts+'"/>'
+      +'<ellipse cx="'+X(n-1).toFixed(1)+'" cy="'+Y(vals[n-1]).toFixed(1)+'" rx="'+(2.6*W/(el.clientWidth||W)).toFixed(2)+'" ry="'+(2.6*H/(el.clientHeight||H)).toFixed(2)+'" fill="'+m.surface+'" stroke="'+c+'" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>'
       +'<div class="sguide"></div><div class="sdot"></div>';
     if(!el.querySelector('.ctool')){
       var tip=document.createElement('div');tip.className='ctool';el.appendChild(tip);
@@ -63,9 +64,9 @@
       if(!gl||!dt||!tip)return;
       if(v==null){hide();return}
       var lx=(P+i*(W-2*P)/(n-1))/W*r.width, ly=(P+(1-(v-mn)/rg)*(H-2*P))/H*r.height;
-      var c=sparkColor(el,vals);
+      var m=sparkMeta(el,vals);
       gl.style.left=lx+'px';gl.style.display='block';
-      dt.style.left=lx+'px';dt.style.top=ly+'px';dt.style.borderColor=c;dt.style.display='block';
+      dt.style.left=lx+'px';dt.style.top=ly+'px';dt.style.borderColor=m.c;dt.style.background=m.surface;dt.style.display='block';
       var b=BIND[pid]||[null,null],dec=(b[1]==null)?2:b[1],unit=b[0]||'';
       var dd='';if(i>0&&vals[i-1]!=null&&canCompare(el)){
         var d0=Math.round((v-vals[i-1])*Math.pow(10,dec))/Math.pow(10,dec);
@@ -85,7 +86,12 @@
     el.addEventListener('pointercancel',hide);
     el.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')hide()});
   });
-  // 几何重绘不含动画，减少动态效果设置下也必须响应尺寸变化。
+  root.addEventListener('dns:theme-change',function(){
+    root.querySelectorAll('[data-v8spark]').forEach(function(el){
+      var p=el.closest('[data-copanel]');
+      if(!p||!p.hidden)spark(el);
+    });
+  });
   if('ResizeObserver' in window){
     var ro=new ResizeObserver(function(es){es.forEach(function(e){if(e.target.classList.contains('spark'))spark(e.target)})});
     root.querySelectorAll('[data-v8spark]').forEach(function(el){ro.observe(el)});

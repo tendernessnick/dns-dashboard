@@ -646,7 +646,7 @@ def read_layout(page):
             raise ValueError(page['ID'] + '布局表头缺失')
         layout = list(reader)
     seen_cards, seen_sections = set(), set()
-    fixed_ids = {'dns-dash', 'appendix', 'dnav', 'provbtn', 'asof', 'toTop',
+    fixed_ids = {'dns-dash', 'appendix', 'dnav', 'provbtn', 'asof', 'toTop', 'themeToggle',
                  'workspaceOverview', 'moduleSearch', 'moduleSearchResults', 'clearModuleSearch',
                  'readingSize', 'moduleDetail', 'detailTitle',
                  'pfCat', 'pfStatus', 'pfQ', 'provRows', 'provToggle', 'provSum', 'pfCount'}

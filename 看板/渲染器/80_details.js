@@ -274,6 +274,7 @@
       if (trigger && !dialog.contains(trigger)) openDetails(trigger);
     });
     window.addEventListener('resize', function () { if (dialog.open) requestAnimationFrame(function () { drawJobs.forEach(function (draw) { draw(); }); }); });
+    host.addEventListener('dns:theme-change', function () { if (dialog.open) requestAnimationFrame(function () { drawJobs.forEach(function (draw) { draw(); }); }); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDetails, { once: true }); else initDetails();
 })();

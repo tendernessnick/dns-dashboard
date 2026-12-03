@@ -1,0 +1,15 @@
+# DNS 深圳和宏市场与竞对监测数据看板 — Python 运行依赖清单（推荐 Python 3.12+）
+# 说明：
+#   - 看板离线构建（生成数据.py / 生成看板.py / 打包单文件.py）必需：Pillow
+#   - 常规 HTTP 采集与双源校验必需：requests
+#   - 人工投递箱 Excel 入库（同业招聘 / Sorftime）必需：openpyxl
+#   - 年报 PDF 大客户集中度解析（P80 / P251-P254）必需：PyMuPDF
+#   - 国家统计局/部分宏观通道（P05 / P06）可选：akshare
+# 密钥优先读环境变量（FRED_API_KEY / BEA_API_KEY），本地开发可使用 看板数据固化/采集脚本/_keys.py 兜底。
+# 多环境机器可通过环境变量 DNS_PYTHON 或 `python run_pipeline.py --python <path>` 指定解释器。
+
+requests>=2.31.0
+Pillow>=10.0.0
+openpyxl>=3.1.0
+PyMuPDF>=1.24.0
+akshare>=1.14.0

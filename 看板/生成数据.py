@@ -344,17 +344,18 @@ for _r in REG_ROWS:                      # v18.9注册表化：榜单标签列�
 # ============ 图文数据（v18：P91评测；v18.2：P90拆解；v18.3：P93/P94众筹项目图文）→ REVIEWS ============
 # 数据契约：图文数据/<任务目录>/*/*/_meta.json（产品名/品类tag/发布日期/原文链接/chips/摘要/照片），
 # 本脚本只搬运（按发布日期取最近6篇，同日按排序值），照片压缩后base64内联保持离线可用。
-def _img_media(path, pid, width=240, quality=60, max_bytes=18000):
-    """照片文件 → 看板/媒体/<pid>/ 下压缩JPEG，返回相对路径（失败返回空串，卡面以占位块渲染）。
+def _img_media(path, pid, width=240, quality=60, max_bytes=18000, media_root=None):
+    """照片文件 → <media_root>/<pid>/ 下压缩JPEG，返回相对路径（失败返回空串，卡面以占位块渲染）。
     v18.9照片外置：data.js不再base64内联（照片曾占约47%体积且随图文增长无界）；
-    媒体目录由本脚本每次重建，打包单文件.py 发同事时把 媒体/ 引用内联回dataURI，离线能力不损失。
+    v21原子重建：先写临时暂存目录，确认全部构建与 data.js 序列化无误后再原子替换 看板/媒体/。
     超 max_bytes 逐级降质兜底。"""
     try:
         import io
         im = _Image.open(path).convert('RGB')
         if im.width > width:
             im = im.resize((width, round(im.height * width / im.width)), _Image.LANCZOS)
-        out_dir = os.path.join(BASE, '媒体', pid)
+        root_dir = media_root or os.path.join(BASE, '媒体')
+        out_dir = os.path.join(root_dir, pid)
         os.makedirs(out_dir, exist_ok=True)
         base = os.path.splitext(os.path.basename(path))[0]
         parent = os.path.basename(os.path.dirname(path))   # 文章/项目夹名——源图都叫照片1.jpg，不带夹名会互相覆盖
@@ -374,7 +375,7 @@ def _img_media(path, pid, width=240, quality=60, max_bytes=18000):
         return ''
 
 
-def _scan_reviews(rel, noimg='', pid=''):
+def _scan_reviews(rel, noimg='', pid='', media_root=None):
     """扫描 图文数据/<rel>/*/*/_meta.json → {'items':[最近6篇], 'updated':最大发布日期, 'noimg':占位标签} 或 None
     排序：发布日期 desc，同日按 排序值(如已筹金额) desc（文章无该字段视为0，不影响原序）
     照片经 _img_media 外置到 看板/媒体/<pid>/（v18.9）。"""
@@ -401,57 +402,101 @@ def _scan_reviews(rel, noimg='', pid=''):
                       'date': (_m.get('发布日期') or '')[5:10],
                       'chips': [str(c) for c in (_m.get('chips') or [])[:6]],
                       'desc': _m.get('摘要', ''), 'url': _m['原文链接'],
-                      'img': _img_media(_x['photos'][0], pid) if _x['photos'] else ''})
+                      'img': _img_media(_x['photos'][0], pid, media_root=media_root) if _x['photos'] else ''})
     return {'items': items, 'noimg': noimg,
             'updated': max(x['m'].get('发布日期') or '' for x in metas)}
 
 
 import shutil
+import tempfile
+
 MEDIA_ROOT = os.path.join(BASE, '媒体')
-shutil.rmtree(MEDIA_ROOT, ignore_errors=True)      # 每次重建（只保留当前引用的照片）
-os.makedirs(MEDIA_ROOT, exist_ok=True)
+MEDIA_STAGE = tempfile.mkdtemp(prefix='.媒体_stage_', dir=BASE)
 
-REVIEWS = {}
-for _r in REG_ROWS:                      # v18.9注册表化：图文目录/图文占位列驱动（原硬编码四元组退役）
-    _rel = (_r.get('图文目录') or '').strip()
-    if _rel:
-        _scan = _scan_reviews(_rel, (_r.get('图文占位') or '').strip(), _r['P号'])
-        if _scan:
-            REVIEWS[_r['P号']] = _scan
 
-# ============ 议息日历（v18.6 collect_P16产出）→ CAL（v18.9注册表化：日历键列驱动） ============
-CAL = {}
-for _r in REG_ROWS:
-    _cfile = (_r.get('日历键') or '').strip()
-    if not _cfile:
-        continue
-    _fp = os.path.join(FIX, '资讯数据', _cfile)
-    if not os.path.exists(_fp):
-        continue
+def _swap_media_atomic(stage_dir, target_dir):
+    """将构建完成的媒体暂存目录原子切换为目标目录，失败时自动恢复旧目录。"""
+    backup_dir = f'{target_dir}.__old_{os.getpid()}__'
+    if os.path.exists(backup_dir):
+        shutil.rmtree(backup_dir, ignore_errors=True)
+    moved_old = False
     try:
-        _c = json.load(open(_fp, encoding='utf-8'))
-        _v = _c.get(_r['P号'])
-        if isinstance(_v, dict) and _v.get('时间线'):
-            CAL[_r['P号']] = dict(_v)
-            CAL[_r['P号']]['相关新闻'] = [display_news_item(it) for it in _v.get('相关新闻') or []]
+        if os.path.exists(target_dir):
+            os.replace(target_dir, backup_dir)
+            moved_old = True
+        os.replace(stage_dir, target_dir)
     except Exception:
-        pass
+        if moved_old and not os.path.exists(target_dir) and os.path.exists(backup_dir):
+            try:
+                os.replace(backup_dir, target_dir)
+            except OSError:
+                pass
+        raise
+    else:
+        if moved_old:
+            shutil.rmtree(backup_dir, ignore_errors=True)
 
-# ============ 写 data.js ============
-def _js(obj):
-    return json.dumps(obj, ensure_ascii=False).replace('</', '<\\/')
+
+def _write_text_atomic(path, text):
+    tmp = f'{path}.{os.getpid()}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(text)
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
-js = ('// 由 生成数据.py 自动生成——勿手改；页面壳(index.html)通过 <script src="data.js"> 引用\n'
-      '// 元数据（单位/小数位/窗口/可靠度/口径）由 看板数据固化/词条注册表.csv 驱动\n'
-      'var ACCENT={m1:"#0065B0",m2:"#B45309",m3:"#0F766E",m4:"#6D28D9",m5:"#BE123C"};\n'
-      'const DDATA=' + _js(DDATA) + ';\n'
-      'DDATA._news=' + _js(NEWS) + ';\n'
-      'var TOPS=' + _js(TOPS) + ';\n'
-      'var REVIEWS=' + _js(REVIEWS) + ';\n'
-      'var CAL=' + _js(CAL) + ';\n')
-with open(OUT, 'w', encoding='utf-8') as f:
-    f.write(js)
+try:
+    REVIEWS = {}
+    for _r in REG_ROWS:                      # v18.9注册表化：图文目录/图文占位列驱动（原硬编码四元组退役）
+        _rel = (_r.get('图文目录') or '').strip()
+        if _rel:
+            _scan = _scan_reviews(_rel, (_r.get('图文占位') or '').strip(), _r['P号'], media_root=MEDIA_STAGE)
+            if _scan:
+                REVIEWS[_r['P号']] = _scan
+
+    # ============ 议息日历（v18.6 collect_P16产出）→ CAL（v18.9注册表化：日历键列驱动） ============
+    CAL = {}
+    for _r in REG_ROWS:
+        _cfile = (_r.get('日历键') or '').strip()
+        if not _cfile:
+            continue
+        _fp = os.path.join(FIX, '资讯数据', _cfile)
+        if not os.path.exists(_fp):
+            continue
+        try:
+            _c = json.load(open(_fp, encoding='utf-8'))
+            _v = _c.get(_r['P号'])
+            if isinstance(_v, dict) and _v.get('时间线'):
+                CAL[_r['P号']] = dict(_v)
+                CAL[_r['P号']]['相关新闻'] = [display_news_item(it) for it in _v.get('相关新闻') or []]
+        except Exception:
+            pass
+
+    # ============ 写 data.js（v21原子落盘 + 媒体目录原子切换） ============
+    def _js(obj):
+        return json.dumps(obj, ensure_ascii=False).replace('</', '<\\/')
+
+    js = ('// 由 生成数据.py 自动生成——勿手改；页面壳(index.html)通过 <script src="data.js"> 引用\n'
+          '// 元数据（单位/小数位/窗口/可靠度/口径）由 看板数据固化/词条注册表.csv 驱动\n'
+          'var ACCENT={m1:"#0065B0",m2:"#B45309",m3:"#0F766E",m4:"#6D28D9",m5:"#BE123C"};\n'
+          'const DDATA=' + _js(DDATA) + ';\n'
+          'DDATA._news=' + _js(NEWS) + ';\n'
+          'var TOPS=' + _js(TOPS) + ';\n'
+          'var REVIEWS=' + _js(REVIEWS) + ';\n'
+          'var CAL=' + _js(CAL) + ';\n')
+    _swap_media_atomic(MEDIA_STAGE, MEDIA_ROOT)
+    _write_text_atomic(OUT, js)
+except Exception:
+    if os.path.exists(MEDIA_STAGE):
+        shutil.rmtree(MEDIA_STAGE, ignore_errors=True)
+    raise
 
 _size = os.path.getsize(OUT)
 print('data.js 已生成:', _size // 1024, 'KB |',

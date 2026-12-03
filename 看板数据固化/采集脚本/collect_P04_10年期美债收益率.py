@@ -23,15 +23,13 @@ YEARS = 3  # 抓3个自然年，截取近2年
 def _fetch_fred_api(cut):
     """备用：FRED官方API DGS10（同口径10年期CMT，免费key见_keys.py）。返回[(date, value)]。"""
     import json as _json
-    try:
-        from _keys import FRED_API_KEY
-    except ImportError:
-        raise RuntimeError('_keys.py不存在')
-    if not FRED_API_KEY:
-        raise RuntimeError('FRED_API_KEY未配置')
+    FRED_API_KEY = common.get_secret('FRED_API_KEY', required=True)
     api = ('https://api.stlouisfed.org/fred/series/observations?series_id=DGS10'
            f'&api_key={FRED_API_KEY}&file_type=json&sort_order=desc&limit=730')
-    d = _json.loads(common.http_get(api, retries=1, timeout=30))
+    try:
+        d = _json.loads(common.http_get(api, retries=1, timeout=30))
+    except Exception as e:
+        raise RuntimeError(str(e).replace(FRED_API_KEY, '[已隐藏]')) from None
     obs = d.get('observations') or []
     if d.get('error_code') or not obs:
         raise RuntimeError(f'FRED API异常: {str(d.get("error_message"))[:80]}')

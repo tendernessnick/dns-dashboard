@@ -9,8 +9,10 @@
 - sina_hq / sina_kline: 新浪行情与期货日K
 约定：CSV第一列必须为"数据日期"，日期格式 YYYY-MM-DD；数值列存纯数字（不带千分位）。
 """
+import contextlib
 import csv
 import io
+import json
 import os
 import random
 import re
@@ -82,14 +84,102 @@ def http_post(url, data=None, referer=None, encoding=None, retries=2, timeout=(6
 
 
 def write_csv_atomic(csv_path, fieldnames, rows):
-    """CSV原子落盘（v18.7 P0止血）：先写同目录.tmp再os.replace——写入中途崩溃/断电
-    不会截断原文件（旧行为是直接open('w')全量重写，坏过半截风险）。调用方自行持锁。"""
-    tmp = csv_path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8-sig', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
-        w.writeheader()
-        w.writerows(rows)
-    os.replace(tmp, csv_path)
+    """CSV原子落盘（v18.7 P0止血，v21进程安全）：先写同目录唯一.tmp再os.replace——
+    写入中途崩溃/断电不会截断原文件，并发子进程也不互踩临时文件。调用方自行持锁。"""
+    tmp = f'{csv_path}.{os.getpid()}.{threading.get_ident()}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8-sig', newline='') as f:
+            w = csv.DictWriter(f, fieldnames=fieldnames)
+            w.writeheader()
+            w.writerows(rows)
+        os.replace(tmp, csv_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def write_json_atomic(json_path, obj, indent=1):
+    """JSON原子落盘（v21）：先完整序列化并写同目录唯一.tmp再os.replace，避免断电或并发截断。"""
+    parent = os.path.dirname(os.path.abspath(json_path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    payload = json.dumps(obj, ensure_ascii=False, indent=indent)
+    tmp = f'{json_path}.{os.getpid()}.{threading.get_ident()}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8') as f:
+            f.write(payload)
+        os.replace(tmp, json_path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def get_secret(name, default=None, required=False):
+    """统一读取API密钥（v21）：环境变量优先，本地 _keys.py 兜底，方便迁云/CI而不破坏本地用法。"""
+    env_val = (os.environ.get(name) or '').strip()
+    if env_val:
+        return env_val
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import _keys
+        val = getattr(_keys, name, None)
+        if isinstance(val, str):
+            val = val.strip()
+        if val:
+            return val
+    except Exception:  # noqa: BLE001
+        pass
+    if required:
+        raise RuntimeError(f'密钥 {name} 不可用（请设置环境变量 {name} 或在 _keys.py 中配置）')
+    return default
+
+
+@contextlib.contextmanager
+def _cross_process_lock(lock_path, timeout=5.0, stale_sec=60.0):
+    """轻量级跨进程文件互斥锁（O_CREAT|O_EXCL 原子抢锁），供并发子进程安全写日志。"""
+    deadline = time.monotonic() + timeout
+    fd = None
+    while True:
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode('ascii'))
+            os.close(fd)
+            fd = None
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock_path) > stale_sec:
+                    os.remove(lock_path)
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f'获取文件锁超时: {lock_path}')
+            time.sleep(0.05)
+        except OSError:
+            if fd is not None:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+            raise
+    try:
+        yield
+    finally:
+        try:
+            os.remove(lock_path)
+        except OSError:
+            pass
 
 
 # ---------------- 数值核验（v19）：合理区间(硬拒绝) + 突变检测(软存疑) ----------------
@@ -147,12 +237,12 @@ def _load_ranges():
     return _RANGE_CACHE
 
 
-def verify_row(csv_path, values, existing_rows, date_str, mutation=True):
+def verify_row(csv_path, values, existing_rows, date_str, mutation=True, today=None):
     """对一行待写数值做两级校验，返回[(level, msg)]，level ∈ REJECT/SUSPECT。
     [拒]全日期生效（越界抛错放弃写入）；[疑]仅近7日日期生效（历史行疑告警会在每日重跑中反复出现=噪音）。
-    突变检测（近7日日期才启用）：与本列按日期序近24点局部中位数比，双条件=相对偏离超阈值
-    （每日25%/每周50%/每月80%/每季120%/半年150%/每年200%，其余60%）且绝对偏离>近24点窗口跨度×10%
-    （防空比噪声）。历史点<5不启用。
+    突变检测（近7日日期才启用）：与本列早于date_str的全部历史按日期序取近24点局部中位数比，
+    双条件=相对偏离超阈值（每日25%/每周50%/每月80%/每季120%/半年150%/每年200%，其余60%）
+    且绝对偏离>近24点窗口跨度×10%（防空比噪声）。历史点<5不启用。
     mutation=False 用于横截面快照类CSV（联合主键，如Amazon榜单）——列构成逐日变化，
     突变无统计意义，只保留区间校验。"""
     pid = _pid_from_csv(csv_path)
@@ -161,7 +251,10 @@ def verify_row(csv_path, values, existing_rows, date_str, mutation=True):
         return []
     freq, segs = cache[pid]
     mut_lim = _MUT_BY_FREQ.get(freq, 0.6)
-    cutoff7 = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
+    ref_day = datetime.date.today() if today is None else (
+        datetime.date.fromisoformat(today) if isinstance(today, str) else today
+    )
+    cutoff7 = (ref_day - datetime.timedelta(days=7)).isoformat()
     recent = str(date_str) >= cutoff7   # [疑]与突变仅对近7日日期生效；[拒]全日期生效（历史行疑告警会在每日重跑中反复出现=噪音）
     out = []
     for col, raw in values.items():
@@ -188,15 +281,17 @@ def verify_row(csv_path, values, existing_rows, date_str, mutation=True):
             out.append(('REJECT', hit_rej))
         elif hit_sus:
             out.append(('SUSPECT', hit_sus))
-        if not mutation or col in MUT_SKIP_COLS or not existing_rows:
+        if not recent or not mutation or col in MUT_SKIP_COLS or not existing_rows:
             continue
-        # 突变检测（v19.2三修正）：①只对近7日日期生效（历史回填行不做——趋势序列必然"突变"）；
-        # ②基线=按日期序近24点局部中位数（全历史中位数对长期趋势是坏基线，如P12利率长期下行）；
+        # 突变检测（v19.2三修正 + v21修复）：
+        # ①只对近7日待写日期(recent)生效（历史回填行不做——趋势序列必然"突变"）；
+        # ②基线=早于date_str的全部既有历史按日期序取近24点局部中位数（修复此前误把cutoff7写进历史筛选
+        #   导致周/月/季/年序列历史点恒<5而静默失效的Bug）；
         # ③双条件：相对偏离>阈值 且 绝对偏离>近24点窗口跨度×10%（防空比噪声，如环比-0.4vs中位2.2=118%）
         pts = []
         for r in existing_rows:
             d = str(r.get('数据日期', ''))
-            if d and str(date_str) > d >= cutoff7:
+            if d and d < str(date_str):
                 try:
                     pts.append((d, float(str(r.get(col, '')).replace(',', '').strip())))
                 except (TypeError, ValueError):
@@ -416,10 +511,12 @@ def _ensure_log():
 
 def log_result(p_id, title, status, detail='', elapsed=None, backfill=None):
     """追加采集日志：状态 ∈ 成功/失败/跳过。日志文件被占用（如Excel打开）时跳过，不影响采集本身。
-    v12结构化列：run_id(批次自动带出)/耗时秒/回填策略 可选传入。"""
+    v12结构化列：run_id(批次自动带出)/耗时秒/回填策略 可选传入。
+    v21加固：增加跨进程文件互斥锁，支持 run_all 分域并发子进程安全同时写日志。"""
+    lock_fp = LOG_FILE + '.lock'
     try:
-        _ensure_log()   # v18.7：纳入try——日志被Excel占用时不再让PermissionError上抛把成功采集记成失败
-        with _lock:
+        with _lock, _cross_process_lock(lock_fp, timeout=5.0):
+            _ensure_log()   # v18.7：纳入try——日志被Excel占用时不再让PermissionError上抛把成功采集记成失败
             with open(LOG_FILE, 'a', encoding='utf-8-sig', newline='') as f:
                 w = csv.writer(f)
                 w.writerow([_RUN['run_id'],
@@ -427,8 +524,61 @@ def log_result(p_id, title, status, detail='', elapsed=None, backfill=None):
                             f'P{p_id}', title, status,
                             ('' if elapsed is None else round(elapsed, 1)),
                             backfill or '', str(detail)[:300]])
-    except PermissionError:
+    except (PermissionError, TimeoutError):
         print(f'[warn] 采集日志被占用，未记录：P{p_id} {title} {status} {str(detail)[:80]}')
+
+
+def rotate_logs(keep_days=60, min_rows=1000, today=None, log_file=None, archive_dir=None):
+    """采集日志按月归档轮转（v21）：当活跃日志超过 min_rows 行时，将早于 keep_days 天的
+    历史记录按采集月份分桶归档至 日志归档/采集日志_YYYY-MM.csv，活跃日志原子重写只留近窗。
+    返回 {'rotated': 归档行数, 'kept': 保留行数, 'archives': [归档文件名...]}。"""
+    fp = log_file or LOG_FILE
+    if not os.path.exists(fp):
+        return {'rotated': 0, 'kept': 0, 'archives': []}
+    ref = datetime.date.today() if today is None else (
+        datetime.date.fromisoformat(today) if isinstance(today, str) else today
+    )
+    cutoff = (ref - datetime.timedelta(days=keep_days)).isoformat()
+    arch_dir = archive_dir or os.path.join(os.path.dirname(fp), '日志归档')
+    lock_fp = fp + '.lock'
+    with _lock, _cross_process_lock(lock_fp, timeout=8.0):
+        with open(fp, encoding='utf-8-sig', newline='') as f:
+            reader = csv.DictReader(f)
+            cols = reader.fieldnames or _LOG_HEADER
+            rows = list(reader)
+        if len(rows) < min_rows:
+            return {'rotated': 0, 'kept': len(rows), 'archives': []}
+        keep, buckets = [], {}
+        for r in rows:
+            ts = (r.get('采集时间') or '').strip()
+            d = ts[:10]
+            if not re.match(r'^\d{4}-\d{2}-\d{2}$', d) or d >= cutoff:
+                keep.append(r)
+            else:
+                buckets.setdefault(d[:7], []).append(r)
+        if not buckets:
+            return {'rotated': 0, 'kept': len(rows), 'archives': []}
+        os.makedirs(arch_dir, exist_ok=True)
+        archives = []
+        for ym, brows in sorted(buckets.items()):
+            afp = os.path.join(arch_dir, f'采集日志_{ym}.csv')
+            existing = []
+            if os.path.exists(afp):
+                with open(afp, encoding='utf-8-sig', newline='') as f:
+                    existing = list(csv.DictReader(f))
+            seen = {(r.get('run_id', ''), r.get('采集时间', ''), r.get('P号', ''), r.get('详情', ''))
+                    for r in existing}
+            merged = list(existing)
+            for r in brows:
+                key = (r.get('run_id', ''), r.get('采集时间', ''), r.get('P号', ''), r.get('详情', ''))
+                if key not in seen:
+                    seen.add(key)
+                    merged.append(r)
+            merged.sort(key=lambda r: (r.get('采集时间', ''), r.get('P号', '')))
+            write_csv_atomic(afp, cols, merged)
+            archives.append(os.path.basename(afp))
+        write_csv_atomic(fp, cols, keep)
+        return {'rotated': len(rows) - len(keep), 'kept': len(keep), 'archives': archives}
 
 
 # ---------------- 生意社（HW_CHECK两步法） ----------------
@@ -659,8 +809,22 @@ def collect_series(csv_path, *, primary='sina', kind='fx', sina_sym='', em_secid
     hq_idx = 1 if kind == 'fx' else 0
     try:
         if primary == 'sina':
-            kl = sina(sina_sym, y=1)
-            src = src_note_sina
+            try:
+                kl = sina(sina_sym, y=1)
+                if not kl:
+                    raise RuntimeError(f'新浪日K为空({sina_sym})')
+                src = src_note_sina
+            except Exception as sina_err:  # noqa: BLE001
+                if not em_secid:
+                    raise
+                time.sleep(2)
+                try:
+                    kl = em_kline(em_secid, lmt=120)
+                    if not kl:
+                        raise RuntimeError(f'东财日K为空({em_secid})')
+                    src = src_note_em
+                except Exception as em_err:  # noqa: BLE001
+                    raise RuntimeError(f'新浪({sina_err}) / 东财({em_err})') from None
         else:
             try:
                 snap = em_get(em_secid)
@@ -670,11 +834,20 @@ def collect_series(csv_path, *, primary='sina', kind='fx', sina_sym='', em_secid
             time.sleep(1)
             try:
                 kl = em_kline(em_secid, lmt=120)
+                if not kl:
+                    raise RuntimeError(f'东财日K为空({em_secid})')
                 src = src_note_em
-            except Exception:  # noqa: BLE001
+            except Exception as em_err:  # noqa: BLE001
+                if not sina_sym:
+                    raise
                 time.sleep(2)
-                kl = sina(sina_sym, y=1)
-                src = src_note_sina
+                try:
+                    kl = sina(sina_sym, y=1)
+                    if not kl:
+                        raise RuntimeError(f'新浪日K为空({sina_sym})')
+                    src = src_note_sina
+                except Exception as sina_err:  # noqa: BLE001
+                    raise RuntimeError(f'东财({em_err}) / 新浪({sina_err})') from None
     except Exception as e:  # noqa: BLE001
         return '失败', f'双通道均失败: {e}'
     if not kl:
@@ -683,8 +856,9 @@ def collect_series(csv_path, *, primary='sina', kind='fx', sina_sym='', em_secid
                                 source=src, note=note,
                                 fill_empty_only=fill_empty_only, rework_days=rework_days)
     last_d, last_v = kl[-1]
+    src_tag = src + ('·降级' if (primary == 'sina' and src == src_note_em) else '')
     parts = [f'新增{n_new}天' + (f'/勘误{n_rw}天' if fill_empty_only and n_rw else ''),
-             f'最新{last_d}={last_v}({src})']
+             f'最新{last_d}={last_v}({src_tag})']
     if primary == 'em':
         tag = f'回填{len(kl)}天' + ('' if src == src_note_em else '(新浪降级)')
         if snap is None:

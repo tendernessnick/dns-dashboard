@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
-"""P34 大宗商品-快充协议芯片(多SKU)：立创商城商品页JSON-LD解析 LDR6028/CH224K/IP2726/LDR6328 单价(元/颗)与库存。
-商品页ID经 Bing(site:item.szlcsc.com)/实测确认在售：LDR6028=3222591, CH224K=1060460, IP2726=3269586, LDR6328=3222592。
-so.szlcsc.com搜索接口有WAF(JS挑战)，故直接抓商品页。"""
+"""P34 大宗商品-快充协议芯片(多SKU)：立创商城商品页 JSON-LD / __NEXT_DATA__ 解析
+LDR6028/CH224K/IP2726/LDR6328 单价(元/颗)与库存。
+商品页ID经实测确认在售：LDR6028=3222591, CH224K=1060460, IP2726=3269586, LDR6328=3222592。
+v21加固：改用标准 JSON-LD 与 __NEXT_DATA__ 解析（辅以正则兜底），对瞬时200空壳响应礼貌重试1次
+并输出页面<title>/字节数便于定位；_migrate 改用原子落盘。"""
 import csv
+import json
 import os
 import re
 import sys
@@ -24,20 +27,80 @@ SKUS = [
     ('LDR6328元', 3222592, 'LDR6328'),
 ]
 COLUMNS = ['数据日期'] + [c for c, _, _ in SKUS] + ['单位', '数据来源', '备注']
-# v11迁移前的旧单SKU表头（v18.7补定义：此前_migrate引用未定义常量，迁移场景抛NameError致采集永远报失败）
 OLD_COLUMNS = ['数据日期', '单价(元)', '库存', '单位', '数据来源', '备注']
 
 
+def _parse_json_ld(html):
+    """从 <script type="application/ld+json"> 提取 Product.offers 价格与库存。"""
+    for raw in re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.S | re.I):
+        try:
+            obj = json.loads(raw.strip())
+        except Exception:  # noqa: BLE001
+            continue
+        nodes = obj.get('@graph', [obj]) if isinstance(obj, dict) else (obj if isinstance(obj, list) else [])
+        for node in nodes:
+            if not isinstance(node, dict) or node.get('@type') != 'Product':
+                continue
+            offers = node.get('offers')
+            if isinstance(offers, list) and offers:
+                offers = offers[0]
+            if not isinstance(offers, dict):
+                continue
+            price = offers.get('price')
+            inv = offers.get('inventoryLevel')
+            stock = inv.get('value') if isinstance(inv, dict) else inv
+            if price is not None:
+                return str(price), (str(stock) if stock is not None else None)
+    return None, None
+
+
+def _parse_next_data(html):
+    """备用通道：从 Next.js __NEXT_DATA__ 提取商品阶梯最低单价与库存。"""
+    m = re.search(r'<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', html, re.S | re.I)
+    if not m:
+        return None, None
+    try:
+        pp = json.loads(m.group(1)).get('props', {}).get('pageProps', {})
+    except Exception:  # noqa: BLE001
+        return None, None
+    price = stock = None
+    pinfo = pp.get('price') or pp.get('webData') or {}
+    if isinstance(pinfo, dict):
+        plist = pinfo.get('productPriceList') or pinfo.get('priceList') or []
+        if isinstance(plist, list) and plist:
+            first = plist[0]
+            if isinstance(first, dict):
+                price = first.get('productPrice') or first.get('price')
+        stock = pinfo.get('stockNumber') or pinfo.get('validStockNumber')
+    if price is None and isinstance(pp.get('webData'), dict):
+        wd = pp['webData']
+        price = wd.get('productPrice') or wd.get('price')
+        stock = stock if stock is not None else wd.get('stockNumber')
+    return (str(price) if price is not None else None), (str(stock) if stock is not None else None)
+
+
 def _parse(html):
+    price, stock = _parse_json_ld(html)
+    if price is not None:
+        return price, stock
+    price, stock = _parse_next_data(html)
+    if price is not None:
+        return price, stock
     m = re.search(r'"offers":\{"@type":"Offer","priceCurrency":"CNY","price":([\d.]+)'
                   r'.*?"inventoryLevel":\{"@type":"QuantitativeValue","value":(\d+)', html)
     if m:
         return m.group(1), m.group(2)
-    p = re.search(r'og:product:price" content="([\d.]+)"', html)
+    p = re.search(r'og:product:price"\s*content="([\d.]+)"', html)
     s = re.search(r'"stockNumber":(\d+)', html)
-    if p and s:
-        return p.group(1), s.group(1)
+    if p:
+        return p.group(1), (s.group(1) if s else None)
     return None, None
+
+
+def _page_hint(html):
+    mt = re.search(r'<title[^>]*>(.*?)</title>', html, re.S | re.I)
+    title = re.sub(r'\s+', ' ', mt.group(1)).strip()[:30] if mt else '无title'
+    return f'len={len(html)},title={title}'
 
 
 def _migrate():
@@ -49,7 +112,7 @@ def _migrate():
         if reader.fieldnames == COLUMNS:
             return
         if list(reader.fieldnames or []) != OLD_COLUMNS:
-            return  # 未知表头不擅动，交由save_row兜底
+            return
         rows = list(reader)
     out = []
     for r in rows:
@@ -58,11 +121,18 @@ def _migrate():
             note = (note + f'；库存{r["库存"]}').strip('；')
         out.append({'数据日期': r.get('数据日期', ''), 'LDR6028元': r.get('单价(元)', ''),
                     'CH224K元': '', 'IP2726元': '', 'LDR6328元': '',
-                    '数据来源': r.get('数据来源', ''), '备注': note})
-    with open(CSV_PATH, 'w', encoding='utf-8-sig', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=COLUMNS)
-        w.writeheader()
-        w.writerows(out)
+                    '单位': r.get('单位', ''), '数据来源': r.get('数据来源', ''), '备注': note})
+    common.write_csv_atomic(CSV_PATH, COLUMNS, out)
+
+
+def _fetch_sku_html(item_id, mpn):
+    url = f'https://item.szlcsc.com/{item_id}.html'
+    html = common.http_get(url, referer='https://www.szlcsc.com/')
+    if mpn.upper() not in html.upper():
+        # 瞬时200空壳页礼貌退避后重试1次（不做任何反爬绕过，仅应对偶发CDN/空页）
+        time.sleep(3)
+        html = common.http_get(url, referer='https://www.szlcsc.com/')
+    return html
 
 
 def run():
@@ -70,20 +140,23 @@ def run():
         _migrate()
         vals, stocks, misses = {}, [], []
         for col, item_id, mpn in SKUS:
-            html = common.http_get(f'https://item.szlcsc.com/{item_id}.html',
-                                   referer='https://www.szlcsc.com/')
-            if mpn not in html:
-                misses.append(f'{mpn}:页面无型号')
-                time.sleep(1)
+            html = _fetch_sku_html(item_id, mpn)
+            if mpn.upper() not in html.upper():
+                misses.append(f'{mpn}:页面无型号({_page_hint(html)})')
+                time.sleep(2)
                 continue
             price, stock = _parse(html)
-            if price and 0.01 <= float(price) <= 1000:
-                vals[col] = price
+            try:
+                pnum = float(price) if price is not None else -1
+            except ValueError:
+                pnum = -1
+            if 0.01 <= pnum <= 1000:
+                vals[col] = f'{pnum:g}'
             else:
                 misses.append(f'{mpn}:价格未解析或异常({price})')
             if stock is not None:
                 stocks.append(f'{mpn}库存{stock}')
-            time.sleep(1)
+            time.sleep(1.5)
         if not vals:
             return '失败', f'全部SKU解析失败: {misses}'
         parts = ['立创现货报价'] + stocks
@@ -100,4 +173,4 @@ def run():
 
 
 if __name__ == '__main__':
-    print(common.run_collector(globals()))   # v18.8：统一走包装器（计时/日志/超时兜底）
+    print(common.run_collector(globals()))

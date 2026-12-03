@@ -26,6 +26,7 @@ def run():
     try:
         import requests
         s = requests.Session()
+        s.trust_env = False
         s.headers.update(UA)
         r0 = s.get(ZGBS, timeout=30)  # 先取榜单页建立会话cookie
         if r0.status_code != 200:
