@@ -85,17 +85,23 @@
     if (rows.length >= 1) {
       var last = rows[rows.length - 1];
       var prev = rows.length >= 2 ? rows[rows.length - 2] : null;
-      var pct = (isComparable && prev && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
+      var noTrend = card && card.getAttribute('data-trend') === 'none';
+      var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : false;
+      var deltaHtml = '';
+      if (isComparable && !noTrend && prev) {
+        if (isPct) deltaHtml = S().formatDeltaPill(last[1] - prev[1], 2, ' pp');
+        else if (prev[1] !== 0) deltaHtml = S().pctPill((last[1] - prev[1]) / Math.abs(prev[1]) * 100, 2);
+      }
       var vals = rows.slice(-30).map(function (r) { return r[1]; });
-      var col = (isComparable && vals.length >= 2 && vals[vals.length - 1] !== vals[0])
-        ? (vals[vals.length - 1] >= vals[0] ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56'))
+      var col = (isComparable && !noTrend && vals.length >= 2)
+        ? S().trendColor(vals[vals.length - 1] - vals[0], dark, 4)
         : (dark ? '#CFD4DE' : '#232428');
       bodyHtml += '<div class="pal-kpi-row">'
         + '<div class="pal-kpi-val"><b>' + S().esc(S().fmtVal(pid, last[1])) + '</b><small>' + S().esc(S().unitOf(pid)) + '</small></div>'
-        + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+        + deltaHtml
         + '</div>'
         + '<div class="pal-date">最新观测：' + S().esc(last[0]) + ' · 累计 ' + rows.length + ' 个有效点</div>';
-      if (vals.length >= 2) {
+      if (vals.length >= 2 && !noTrend) {
         bodyHtml += '<div class="pal-spark-box">' + S().miniSparkSvg(vals, col, 320, 74) + '</div>';
       }
     } else if (item.cardKind === 'review' && typeof REVIEWS !== 'undefined' && REVIEWS[pid] && REVIEWS[pid].items && REVIEWS[pid].items.length) {

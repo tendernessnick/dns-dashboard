@@ -26,12 +26,18 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)  # 看板数据固化/
 sys.path.insert(0, HERE)
 
 import common
+PROJECT_ROOT = Path(BASE).parent.resolve()
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+import _pipeline_runtime as runtime
+SCRIPT_EVIDENCE = {}
 
 # 东财push2行情族（来源归一期P-C4）：单IP渐进式限流，组内采集器间保持≥8s间隔
 EM_HEAVY = {'22', '23', '27', '30', '31', '32', '39', '40', '52'}
@@ -39,7 +45,6 @@ EM_HEAVY = {'22', '23', '27', '30', '31', '32', '39', '40', '52'}
 # 每P号子进程超时秒数（v18.8；未列出的用默认）
 TIMEOUTS = {'93': 620, '95': 300, '69': 300, '4': 420}
 DEFAULT_TIMEOUT = 180
-LOCK_STALE_SEC = 7200   # 陈旧锁判定（上次异常退出残留）
 
 # 分域互斥桶冷却秒数（同桶同时最多运行1个子进程，结束后冷却对应秒数）
 BUCKET_COOLDOWN = {
@@ -319,32 +324,6 @@ def evaluate_due(pid_key, reg_row, prev_entry, today=None, mode='all', force=Fal
     return True, f'未识别频率({freq})默认运行'
 
 
-def _lock_acquire():
-    """跨进程单例锁：bat双开/手动与计划任务并跑时防CSV互踩（v18.8）。返回锁路径或None(退出)。"""
-    fp = os.path.join(HERE, '_run_all.lock')
-    if os.path.exists(fp):
-        try:
-            age = time.time() - os.path.getmtime(fp)
-            if age < LOCK_STALE_SEC:
-                old = ''
-                try:
-                    with open(fp, encoding='utf-8') as f:
-                        old = f.read().strip()
-                except OSError:
-                    pass
-                print(f'已有run_all在运行(pid={old or "?"}，{int(age)}s前启动)，本次退出防CSV互踩')
-                return None
-        except OSError:
-            pass
-        try:
-            os.remove(fp)   # 陈旧锁自动失效
-        except OSError:
-            pass
-    with open(fp, 'w', encoding='utf-8') as f:
-        f.write(str(os.getpid()))
-    return fp
-
-
 def _parse_child_output(out, returncode):
     """子进程stdout末行的 ('状态','详情') 元组解析；解析不出按退出码兜底。"""
     text = (out or '').strip()
@@ -368,28 +347,26 @@ def _run_one_subprocess(filename, pid_raw):
     pid_key = norm_pid_num(pid_raw)
     t0 = time.time()
     timeout = TIMEOUTS.get(pid_key, DEFAULT_TIMEOUT)
-    try:
-        proc = subprocess.Popen(
-            [sys.executable, '-X', 'utf8', os.path.join(HERE, filename)],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            cwd=HERE, text=True, encoding='utf-8', errors='replace',
-            env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
-        try:
-            out, _ = proc.communicate(timeout=timeout)
-            status, detail = _parse_child_output(out, proc.returncode)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            try:
-                out, _ = proc.communicate(timeout=10)
-            except Exception:  # noqa: BLE001
-                out = ''
-            status, detail = '失败', f'超时(>{timeout}s)已终止(子进程)'
-            common.log_result(pid_key, filename, status, detail,
-                              elapsed=round(time.time() - t0, 1), backfill='latest')
-    except Exception as e:  # noqa: BLE001
-        status, detail = '失败', f'调度异常: {e}'
-        common.log_result(pid_key, filename, status, detail,
-                          elapsed=round(time.time() - t0, 1), backfill='latest')
+    script = Path(HERE, filename).resolve()
+    evidence = {'script_path': str(script), 'script_sha256': runtime.sha256_file(script),
+                'executed_at': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat()}
+    with runtime.lease_context(PROJECT_ROOT, allow_join=True) as lease:
+        result = runtime.run_step(filename, [sys.executable, '-B', '-X', 'utf8', str(script)],
+                                  cwd=HERE, timeout=timeout, env=runtime.lease_environment(lease))
+    if result.get('timed_out') or result.get('error_code'):
+        status, detail = '失败', result.get('error_code') or 'collector_failed'
+        common.log_result(pid_key, filename, status, detail, elapsed=result['elapsed'], backfill='latest')
+    else:
+        status, detail = _parse_child_output('\n'.join(result.get('tail') or []), result['returncode'])
+    detail = runtime.redact(detail)
+    evidence.update(status=status, collect_status={'成功': 'success', '失败': 'failed', '静默': 'silent', '跳过': 'skipped'}.get(status, 'unknown'),
+                    detail=detail, timed_out=result.get('timed_out', False), children_stopped=result.get('children_stopped', False),
+                    error_code=result.get('error_code'))
+    if status == '成功':
+        evidence['collected_at'] = evidence['executed_at']
+    # Evidence belongs only to the collector's explicit dataset; group successes
+    # are never silently copied to P202/P203/... child datasets.
+    SCRIPT_EVIDENCE['P' + pid_key.upper()] = evidence
     return status, detail, round(time.time() - t0, 1)
 
 
@@ -535,8 +512,9 @@ def append_run_summary(payload, path=None):
         pass
 
 
-def main(argv=None):
+def _main(argv=None):
     opts = parse_args(argv)
+    SCRIPT_EVIDENCE.clear()
     files = sorted(f for f in os.listdir(HERE)
                    if f.startswith('collect_P') and f.endswith('.py'))
     if not files:
@@ -579,10 +557,6 @@ def main(argv=None):
             print(f'  [RUN ] P{pid_raw:<4} {f[:-3]:<30} buckets={list(buckets)} | {reason}')
         for pid, mod, _st, reason, _el in skipped_due:
             print(f'  [SKIP] {pid:<5} {mod:<30} | {reason}')
-        return 0
-
-    lock = _lock_acquire()
-    if lock is None:
         return 0
 
     wall_t0 = time.monotonic()
@@ -630,15 +604,22 @@ def main(argv=None):
     write_state(run_id, opts['only'], ok, skip, fail, results,
                 mode=opts['mode'], skipped_due=len(skipped_due), wall_sec=wall_sec)
     write_news_health(results)
+    if any(e.get('children_stopped') is False or e.get('error_code') not in
+           (None, 'process_exit_nonzero', 'step_timeout') for e in SCRIPT_EVIDENCE.values()):
+        print('[阻断] 采集进程监管或启动异常；未继续核验/发布')
+        return 2
 
+    cross_check_degraded = False
     if not opts['only'] and not opts['no_cross_check'] and opts['mode'] in ('all', 'due'):
         # v19：全量/到期批次尾部自动跑双源对照（12对，逐对阈值），结果入 核验状态.json（对照段）
         try:
             import cross_check
             vstatus, vdetail, _summary = cross_check.run_checks()
+            cross_check_degraded = vstatus != '成功'
             print(f'[核验对照] {vstatus}: {vdetail}')
         except Exception as e:  # noqa: BLE001
-            print(f'[核验对照] 失败(不影响采集结果): {e}')
+            cross_check_degraded = True
+            print(f'[核验对照] 降级: {runtime.redact(str(e))}')
 
     # 结构化运行遥测（run_summary.jsonl）+ 采集日志自动轮转检查
     slow_top5 = [[r[0], r[4]] for r in sorted(results, key=lambda x: -x[4])[:5]]
@@ -667,11 +648,7 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             print(f'[warn] 日志轮转跳过: {e}')
 
-    try:
-        os.remove(lock)
-    except OSError:
-        pass
-    return 0 if fail == 0 else 1
+    return 0 if fail == 0 and not cross_check_degraded else 1
 
 
 def write_state(run_id, only, ok, skip, fail, results, mode='all', skipped_due=0, wall_sec=None):
@@ -691,13 +668,18 @@ def write_state(run_id, only, ok, skip, fail, results, mode='all', skipped_due=0
     now_str = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     for pid, mod, status, detail, elapsed in results:
         st = streaks.get(pid, 0)
+        safe = runtime.redact(detail)
+        evidence = SCRIPT_EVIDENCE.get('P' + norm_pid_num(pid).upper(), {})
         entries[pid] = {
             '名称': mod,
             '状态': status,
             '耗时秒': elapsed,
             '连续失败': (st + 1) if status == '失败' else 0,
             '上次运行': now_str[:10],
-            '详情': detail[:120],
+            '详情': safe[:120],
+            '详情完整': safe,
+            '详情已截断': len(safe) > 120,
+            'execution_evidence': evidence,
         }
     scope = ('指定:' + ','.join(sorted(only))) if only else (
         '全量' if mode == 'all' else f'按模式:{mode}'
@@ -812,16 +794,16 @@ def write_news_health(results):
           flagged or '无')
 
 
-if __name__ == '__main__':
+def main(argv=None):
+    if parse_args(argv)['dry_run']:
+        return _main(argv)
     try:
-        raise SystemExit(main())
-    finally:
-        # v20资讯治理A2加固：异常路径也立即解锁（只清自己持有的锁，双开场景不误删他人锁）
-        _lk = os.path.join(HERE, '_run_all.lock')
-        if os.path.exists(_lk):
-            try:
-                with open(_lk, encoding='utf-8') as f:
-                    if f.read().strip() == str(os.getpid()):
-                        os.remove(_lk)
-            except OSError:
-                pass
+        with runtime.lease_context(PROJECT_ROOT, allow_join=True):
+            return _main(argv)
+    except runtime.PipelineBusy:
+        print('[未运行] pipeline_busy | exit_code=2')
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

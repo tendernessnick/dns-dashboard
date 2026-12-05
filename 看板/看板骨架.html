@@ -62,7 +62,7 @@
     <p class="prov-note">按词条追溯来源、统计口径与有效数据日期。点击词条回到对应卡片，点击来源链接查看原文；不同指标的观测期与更新频率可能不同。</p>
     <div class="prov-tools">
       <select id="pfCat" aria-label="筛选板块"><option value="">全部板块</option></select>
-      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option>成功</option><option>部分成功</option><option>静态维护</option></select>
+      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="__degraded__">仅看过期/降级项</option><option>成功</option><option>部分成功</option><option>静态维护</option></select>
       <input id="pfQ" aria-label="搜索数据来源" placeholder="搜索词条、来源或网址…">
       <span class="pcount" id="pfCount"></span>
     </div>
@@ -96,10 +96,11 @@ if(!root)throw new Error('dns-dash root missing');
 var PROV=/*__PROV__*/[];
 var PAGE_INFO=/*__PAGE_INFO__*/{};
 var STATMAP={'成功':['c-ok','已接入'],'部分成功':['c-warn','受限/接入中'],'失败':['c-warn','失败'],'静态维护':['c-static','静态维护']};
-// 状态点 → 文字chip
+// 状态点 → 文字chip（支持 50_governance.js 下发的 data-status-tone 降级态，不制造重复 chip）
 root.querySelectorAll('span.dot.g,span.dot.y').forEach(function(d){
   var label=d.getAttribute('data-status-label')||(d.classList.contains('g')?'已接入':'受限/接入中');
-  var c=document.createElement('span');c.className='chip '+(label==='静态维护'?'c-static':(d.classList.contains('g')?'c-ok':'c-warn'));
+  var tone=d.getAttribute('data-status-tone')||(label==='静态维护'?'c-static':(d.classList.contains('g')?'c-ok':'c-warn'));
+  var c=document.createElement('span');c.className='chip '+tone;
   if(d.title)c.title=d.title;
   var dot=document.createElement('span');dot.className='cdot';c.appendChild(dot);c.appendChild(document.createTextNode(label));
   d.replaceWith(c);
@@ -205,56 +206,70 @@ document.getElementById('provbtn').addEventListener('click',function(){
   var app=document.getElementById('appendix');
   app.setAttribute('data-open','true');renderProv();
 });
-// ===== 词条新鲜度：附录「最近数据」列（v17）——最近数据日期+逾期标注，阈值按注册表更新频率 =====
-var FRESH_MAX={'每日':4,'每周':10,'每月':40,'每季':110,'半年度':200,'每年':380};
-var FRESH_TODAY=(function(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)})();
-// 核验徽标（v19）：DDATA._verify 由 cross_check 对照（ok/warn）与采集侧区间/突变存疑（sus）驱动
+root.addEventListener('click',function(e){
+  var trigger=e.target&&e.target.closest?e.target.closest('[data-open-degraded]'):null;
+  if(!trigger)return;
+  var app=document.getElementById('appendix');
+  var selSt=document.getElementById('pfStatus'),selCat=document.getElementById('pfCat'),inpQ=document.getElementById('pfQ');
+  if(selCat)selCat.value='';
+  if(inpQ)inpQ.value='';
+  if(selSt)selSt.value='__degraded__';
+  if(app){app.setAttribute('data-open','true');renderProv();app.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+// ===== 词条新鲜度与核验状态（P0 统一契约：停用前端 FRESH_MAX 与浏览器 new Date()，直接消费 DDATA._freshness + _verify） =====
 function vrfHTML(pid){
   if(typeof DDATA==='undefined'||!DDATA._verify)return '';
   var v=DDATA._verify[pid];if(!v)return '';
   var cls=v.s==='ok'?'vrf ok':(v.s==='sus'?'vrf sus':'vrf warn');
   var txt=(v.s==='ok'?'✓':'⚠')+(v.t||(v.s==='sus'?'存疑':'对照异常'));
-  return ' <span class="'+cls+'" title="'+escH((v.x||'')+' · '+v.d)+'">'+txt+' '+escH(v.d)+'</span>';
+  return ' <span class="'+cls+'" title="'+esc((v.x||'')+' · '+v.d)+'">'+txt+' '+esc(v.d)+'</span>';
+}
+function isPidDegraded(pid){
+  var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+  if(info&&info.isDegraded)return true;
+  if(typeof DDATA!=='undefined'&&DDATA._verify&&DDATA._verify[pid]){
+    var vs=DDATA._verify[pid].s;
+    if(vs==='warn'||vs==='sus')return true;
+  }
+  return false;
 }
 function freshHTML(pid){
+  var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+  if(info){
+    if(info.kind==='static')return '<span class="static-review" title="'+esc(info.tooltip)+'">静态说明 · 待人工核查</span>';
+    var f=info.raw||{};
+    var baseDate=f.period_date||f.published_at||(f.collected_at?String(f.collected_at).slice(0,10):'')||'—';
+    var badge=info.appendixLabel?(' <span class="'+info.appendixCls+'">'+esc(info.appendixLabel)+'</span>'):'';
+    return '<span title="'+esc(info.tooltip)+'">'+esc(baseDate)+badge+'</span>'+vrfHTML(pid);
+  }
+  // 兼容无 _freshness 载荷（历史 data.js 或隔离测试样本）：仅呈现真实最新日期与 _verify，不再以浏览器时钟估算逾期
   var source=provById(pid);
   if(source&&source.status==='静态维护')return '<span class="static-review">静态说明 · 待人工核查</span>';
   if(typeof DDATA==='undefined')return '—';
   var d=DDATA[pid];
   if(!d||!d.rows||!d.rows.length){
-    // v18：无CSV的图文词条（P91）回退 REVIEWS 最近文章日期（updated=最大发布日期）
     if(typeof REVIEWS!=='undefined'&&REVIEWS[pid]&&REVIEWS[pid].items&&REVIEWS[pid].items.length&&REVIEWS[pid].updated){
-      var m=DDATA._meta?DDATA._meta[pid]:null;
-      var lim=m?FRESH_MAX[m.f]:null;
-      var dd=Math.floor((new Date(FRESH_TODAY)-new Date(REVIEWS[pid].updated))/864e5);
-      var out=(lim&&dd>lim)?(REVIEWS[pid].updated+' <span class="ovd">逾期'+dd+'天</span>'):REVIEWS[pid].updated;
-      return out+vrfHTML(pid);   // v20资讯治理：P90=图文+同业feed双内容，feed健康徽标随行
+      return esc(REVIEWS[pid].updated)+vrfHTML(pid);
     }
-    // v20资讯治理A3：feed型词条（资讯数据/*.json）回退 _feedfresh——最新条目日期+逾期+资讯健康徽标
     var ff=DDATA._feedfresh?DDATA._feedfresh[pid]:null;
     if(ff){
-      var out2=ff.u+(ff.o>0?(' <span class="ovd">逾期'+ff.o+'天</span>'):'');
+      var out2=esc(ff.u)+(ff.o>0?(' <span class="ovd">逾期'+ff.o+'天</span>'):'');
       return out2+vrfHTML(pid);
     }
     return '—'+vrfHTML(pid);
   }
-  // 与主数值使用同一列最后有效记录，避免“同比9月、附录10月空值行”错配。
   var valid=d.rows.filter(function(r){return r[1]!==null&&r[1]!==undefined});
   var last=valid.length?valid[valid.length-1][0]:null;
   if(!last)return '—'+vrfHTML(pid);
-  var dd=Math.floor((new Date(FRESH_TODAY)-new Date(last))/864e5);
-  var m=DDATA._meta?DDATA._meta[pid]:null;
-  var lim=m?FRESH_MAX[m.f]:null;
-  var out=last;
-  if(lim&&dd>lim)out+=' <span class="ovd">逾期'+dd+'天</span>';
-  return out+vrfHTML(pid);
+  return esc(last)+vrfHTML(pid);
 }
 // ===== 溯源索引表 =====
 function renderProv(){
   var cat=document.getElementById('pfCat').value,st=document.getElementById('pfStatus').value,q=document.getElementById('pfQ').value.trim().toLowerCase();
   var rows=PROV.filter(function(p){
     if(cat&&p.cat!==cat)return false;
-    if(st&&p.status!==st)return false;
+    if(st==='__degraded__'){if(!isPidDegraded('P'+p.id))return false;}
+    else if(st&&p.status!==st)return false;
     if(q&&(p.title+' '+p.source+' '+p.url).toLowerCase().indexOf(q)<0)return false;
     return true;
   });

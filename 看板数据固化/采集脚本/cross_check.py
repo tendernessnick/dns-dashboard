@@ -17,6 +17,8 @@ from decimal import Decimal
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import common
+from _data_contract import summarize_verification, verification_result, verification_status, BEIJING
+import datetime as _dt
 
 VERIFY_DIR = os.path.join(os.path.dirname(common.CSV_DIR), '验证')
 os.makedirs(VERIFY_DIR, exist_ok=True)
@@ -190,6 +192,7 @@ def _pair_p4():
 def run_checks():
     """执行全部对照：写对照CSV + 核验状态.json，返回(状态, 详情, summary)。"""
     date = common.TODAY
+    checked_at = _dt.datetime.now(BEIJING).isoformat()
     rows = []
     state_pairs = {}
     items = list(CHECKS) + [(pid, name, thr, _pair_p4, None) for pid, name, thr, _ in SPECIAL_CHECKS]
@@ -217,6 +220,13 @@ def run_checks():
                 vb, sb = fb()
             except Exception as e:  # noqa: BLE001
                 err.append(f'B源失败:{e}')
+        for label, value in (('A', va), ('B', vb)):
+            if value is not None and not math.isfinite(value):
+                err.append(label + '源非有限数值')
+                if label == 'A':
+                    va = None
+                else:
+                    vb = None
         passed = False
         diff = pct = bp = None
         if alignment_error or (is_p4 and not err and (not date_a or not date_b or date_a != date_b)):
@@ -248,16 +258,15 @@ def run_checks():
                             '时间': date, '数据日期A': date_a, '数据日期B': date_b,
                             '对照日期': date_a if passed or (date_a and date_a == date_b) else '',
                             '请求日期': requested_date, '容差单位': 'bp' if is_p4 else '%', '容差': thr}
+        state_pairs[pid].update(status=verification_result(state_pairs[pid]), checked_at=checked_at)
         if is_p4:
             state_pairs[pid].update({'偏差bp': bp, '阈值bp': thr})
         time.sleep(1)
 
     upsert_rows(rows)
-    ok = sum(1 for r in rows if r['结论'].startswith('一致'))
-    warn = sum(1 for r in rows if r['结论'].startswith('偏差'))
-    fail = sum(1 for r in rows if r['结论'].startswith('取数失败'))
-    pending = sum(1 for r in rows if r['结论'].startswith('待对齐'))
-    _save_state({'对照': state_pairs, '对照汇总': {'通过': ok, '偏差': warn, '取数失败': fail, '待对齐': pending}})
+    summary = summarize_verification(state_pairs)
+    ok, warn, fail, pending = (summary[k] for k in ('通过', '偏差', '取数失败', '待对齐'))
+    _save_state({'对照': state_pairs})
 
     print(f'交叉验证结果（{date}，逐对阈值）')
     print('-' * 100)
@@ -269,7 +278,7 @@ def run_checks():
     bad = [f'{r["指标"]}:{r["结论"]}' for r in rows if not r['结论'].startswith('一致')]
     print(f'汇总: {ok}/{len(rows)} 一致; 偏差{warn} 失败{fail} 待对齐{pending}; 状态→ 核验状态.json')
     detail = f'{ok}/{len(rows)}一致' + (f'; 异常: {bad}' if bad else '')
-    return ('成功' if not bad else '成功(存在偏差/失败/待对齐)'), detail, \
+    return ('成功' if not bad else 'degraded'), detail, \
         {'对照': state_pairs, '通过': ok, '偏差': warn, '取数失败': fail, '待对齐': pending}
 
 
@@ -282,10 +291,13 @@ def _save_state(patch):
     except Exception:
         st = {}
     st.update(patch)
+    st.setdefault('对照', {})
+    st['对照汇总'] = summarize_verification(st['对照'])
     if '对照汇总' in st:
         for legacy_key in ('通过', '偏差', '取数失败', '待对齐'):
             st.pop(legacy_key, None)
-    st['更新时间'] = common.TODAY + ' ' + time.strftime('%H:%M:%S')
+    # This is state file write time; only a real pair evaluation sets checked_at.
+    st['更新时间'] = _dt.datetime.now(BEIJING).isoformat()
     common.write_json_atomic(STATE, st, indent=1)
 
 

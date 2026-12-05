@@ -109,8 +109,8 @@ function drawChart(el,redraw,seriesOverride){
     var px=X(i),py=Y(s.rows[i][ci]);
     gl.setAttribute('x1',px);gl.setAttribute('x2',px);gl.style.display='block';
     hd.setAttribute('cx',px);hd.setAttribute('cy',py);hd.setAttribute('stroke',c);hd.style.display='block';
-    var dtxt='';if(i>0&&comparable){var dd=Math.round((s.rows[i][ci]-s.rows[i-1][ci])*Math.pow(10,dec()))/Math.pow(10,dec());
-      dtxt='<span class="d '+(dd>=0?'up':'down')+'">（较前期 '+(dd>=0?'+':'')+dd+'）</span>';}
+    var dtxt='';if(i>0&&comparable){var ds=deltaState(s.rows[i][ci]-s.rows[i-1][ci],dec());
+      if(ds)dtxt='<span class="d '+ds.dir+'">（较前期 '+(ds.dir==='flat'?'持平':ds.signedText)+'）</span>';}
     tip.innerHTML='<span class="ct-date" style="display:block">'+escH(s.rows[i][0])+'</span>'
       +'<span class="ct-value"><b>'+fmtN(s.rows[i][ci],dec())+'</b> <span class="ct-unit">'+escH(b[0]||'')+'</span></span>'
       +(dtxt?'<span style="display:block">'+dtxt+'</span>':'');

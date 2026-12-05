@@ -136,12 +136,22 @@ class CrossCheckLegacyCleanupTests(unittest.TestCase):
             '通过': 12, '偏差': 0, '取数失败': 0, '待对齐': 0,
             '存疑': {'P30': {'说明': '保留'}},
         }, ensure_ascii=False), encoding='utf-8')
+        # P0 契约夹具：11 条通过 + 1 条偏差的真实明细（原空明细+手写11/1汇总与新契约冲突）
+        pairs = {}
+        for i in range(1, 12):
+            pairs['P%d' % i] = {'词条': '夹具行情%d' % i, '结果': '通过', '时间': '2026-12-05'}
+        pairs['P40'] = {'词条': '铝期货主连', '结果': '偏差>1.5%', '时间': '2026-12-05'}
         with mock.patch.object(cc, 'STATE', str(state_fp)):
-            cc._save_state({'对照': {}, '对照汇总': {'通过': 11, '偏差': 1, '取数失败': 0, '待对齐': 0}})
+            cc._save_state({'对照': pairs})
         saved = json.loads(state_fp.read_text(encoding='utf-8'))
         for legacy in ('通过', '偏差', '取数失败', '待对齐'):
             self.assertNotIn(legacy, saved)
-        self.assertEqual(saved['对照汇总']['偏差'], 1)
+        # 汇总严格由明细派生：四项相加等于明细数
+        summary = saved['对照汇总']
+        self.assertEqual(summary, {'通过': 11, '偏差': 1, '取数失败': 0, '待对齐': 0})
+        self.assertEqual(sum(summary.values()), len(saved['对照']))
+        self.assertEqual(summary['偏差'], 1)
+        self.assertEqual(len(saved['对照']), 12)
         self.assertEqual(saved['存疑']['P30']['说明'], '保留')
 
 

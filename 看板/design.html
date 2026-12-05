@@ -5223,6 +5223,99 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
   #dns-dash .revcards.pager-items .revcard { background: #ffffff; box-shadow: none; }
 }
 
+/* ==================== P0 降级提示、中性 0 变动与对比锁定态（暖石/曜石双皮肤） ==================== */
+#dns-dash .dpill.flat,
+#dns-dash .chg.flat {
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+#dns-dash .ctool .d.flat { color: var(--ink-3); }
+#dns-dash .chip.c-err,
+#dns-dash .pchip.c-err {
+  color: #a31d24;
+  background: #f8ecec;
+  border: 1px solid #e6c2c4;
+}
+#dns-dash .chip.c-err .cdot { background: #a31d24; }
+#dns-dash[data-theme="dark"] .chip.c-err,
+#dns-dash[data-theme="dark"] .pchip.c-err {
+  color: #e8545c;
+  background: #2b181b;
+  border-color: #632a2f;
+}
+#dns-dash[data-theme="dark"] .chip.c-err .cdot { background: #e8545c; }
+#dns-dash .card[data-health="degraded"] { border-left: 2px solid var(--warn); }
+#dns-dash .card[data-health="degraded-err"] { border-left: 2px solid var(--accent); }
+#dns-dash .snapshot-degraded-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #edd3ab;
+  background: #fdf5e8;
+  color: #945610;
+  font: 500 12px/18px var(--fn);
+  box-shadow: none;
+}
+#dns-dash .snapshot-degraded-banner.is-err {
+  border-color: #e6c2c4;
+  background: #f8ecec;
+  color: #a31d24;
+}
+#dns-dash[data-theme="dark"] .snapshot-degraded-banner {
+  border-color: #584426;
+  background: #29231a;
+  color: #f0b55b;
+}
+#dns-dash[data-theme="dark"] .snapshot-degraded-banner.is-err {
+  border-color: #632a2f;
+  background: #2b181b;
+  color: #e8545c;
+}
+#dns-dash .degraded-banner-icon { flex: none; font-size: 13px; line-height: 1; }
+#dns-dash .degraded-banner-text { flex: 1 1 220px; min-width: 0; }
+#dns-dash .degraded-banner-btn {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/16px var(--fn);
+  cursor: pointer;
+}
+#dns-dash .degraded-banner-btn:hover { background: var(--bg-surface); }
+#dns-dash .ptable .ovd.ovd-err {
+  color: #a31d24;
+  background: #f8ecec;
+  border: 1px solid #e6c2c4;
+}
+#dns-dash[data-theme="dark"] .ptable .ovd.ovd-err {
+  color: #e8545c;
+  background: #2b181b;
+  border-color: #632a2f;
+}
+#dns-dash .ptable .ovd.ovd-muted {
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+#dns-dash .detail-degraded { color: var(--warn); font-weight: 500; }
+#dns-dash .cmp-mode-note {
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font: 500 12px/18px var(--fn);
+}
+#dns-dash .cmp-seg button:disabled { opacity: .45; cursor: not-allowed; }
+
 </style>
 <div id="dns-dash">
 <a class="skip-link" href="#workspaceOverview">跳到本页内容</a>
@@ -5319,7 +5412,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
     <p class="prov-note">按词条追溯来源、统计口径与有效数据日期。点击词条回到对应卡片，点击来源链接查看原文；不同指标的观测期与更新频率可能不同。</p>
     <div class="prov-tools">
       <select id="pfCat" aria-label="筛选板块"><option value="">全部板块</option></select>
-      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option>成功</option><option>部分成功</option><option>静态维护</option></select>
+      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="__degraded__">仅看过期/降级项</option><option>成功</option><option>部分成功</option><option>静态维护</option></select>
       <input id="pfQ" aria-label="搜索数据来源" placeholder="搜索词条、来源或网址…">
       <span class="pcount" id="pfCount"></span>
     </div>
@@ -5346,18 +5439,38 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
 <script>var MEDIA_OMISSIONS=["媒体/P90/Vidda C1 140W 20000mAh超级移动电源_照片1.jpg", "媒体/P90/传应新国标双面磁吸移动电源_照片1.jpg", "媒体/P90/倍思PicoGo Pro 100W随身充移动电源_照片1.jpg", "媒体/P90/喜美诺35W 2C1A主动安全防护插座_照片1.jpg", "媒体/P90/苹果新款70W USB-C氮化镓快充_照片1.jpg"];</script>
 <script src="data.js"></script>
 <script>
-// 00_core.js —— 核心层：根节点/数据契约/格式化/取数（渲染器的公共依赖）
+// 00_core.js —— 核心层：根节点/数据契约/格式化/取数/快照时钟与降级分类（渲染器的公共依赖）
 // 契约：ACCENT/DDATA 由 data.js 先行加载；本文件只定义变量与纯函数，无DOM副作用
+// P0：保留 DDATA._snapshot 与 DDATA._freshness 不删除，供治理/骨架/详情统一消费
 var root=document.getElementById('dns-dash');
 if(!root)throw new Error('root missing');
 var BIND=DDATA._bind||{};delete DDATA._bind;
 // 显示窗口：每词条默认截取最近N点（WIN），工具栏「周期」选择器可临时覆盖
 var WIN=DDATA._win||{};delete DDATA._win;
 var PSEL=null;
+// 资讯/公告feed：由 DDATA._news（data.js）渲染进 data-news 锚点
+var NEWS=DDATA._news||{};delete DDATA._news;
+// 数据治理元数据与 P0 统一快照/三时钟契约（严禁 delete _snapshot/_freshness）
+var META=DDATA._meta||{}, PEND=DDATA._pending||{}, ASOF=DDATA._asof||'';
+var SNAPSHOT=(DDATA._snapshot&&typeof DDATA._snapshot==='object')?DDATA._snapshot:null;
+var FRESHNESS=(DDATA._freshness&&typeof DDATA._freshness==='object')?DDATA._freshness:null;
+function parseIsoDate(value){
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||'').trim());
+  return m?(m[1]+'-'+m[2]+'-'+m[3]):'';
+}
+// P0：快照评估基准日（as_of → generated_at → data_as_of/ASOF → 兜底本机时钟）
+function getSnapshotDate(){
+  var ref=(SNAPSHOT&&(parseIsoDate(SNAPSHOT.as_of)||parseIsoDate(SNAPSHOT.generated_at)||parseIsoDate(SNAPSHOT.data_as_of)))||parseIsoDate(ASOF);
+  if(ref)return ref;
+  var t=new Date();
+  return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+}
 function wind(pid,rows){
   if(PSEL==='all')return rows;
   if(PSEL&&PSEL.months){
-    var t=new Date();t.setMonth(t.getMonth()-PSEL.months);
+    var ref=getSnapshotDate().split('-').map(Number);
+    var t=new Date(ref[0],ref[1]-1,ref[2]);
+    t.setMonth(t.getMonth()-PSEL.months);
     var cs=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-01';
     var f=rows.filter(function(r){return r[0]>=cs});
     if(f.length>=2)return f;
@@ -5365,19 +5478,102 @@ function wind(pid,rows){
   var n=WIN[pid];
   return (n&&rows.length>n)?rows.slice(-n):rows;
 }
-// 资讯/公告feed：由 DDATA._news（data.js）渲染进 data-news 锚点
-var NEWS=DDATA._news||{};delete DDATA._news;
-// 数据治理元数据（可靠度/口径/待补录/数据截至，来自词条注册表，保留供溯源脚本使用）
-var META=DDATA._meta||{}, PEND=DDATA._pending||{}, ASOF=DDATA._asof||'';
 function escH(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
   .replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-// 数值格式化
-function fmtN(v,d){d=(d===undefined)?(Math.abs(v)>=1000?0:2):d;
-  var s=Math.abs(v)>=1000?Math.round(v).toLocaleString('en-US'):v.toFixed(d);
-  return s;}
+// 数值格式化：显式传入小数位时（即便 |v|>=1000）也严格保留精度，避免如 P37 SCFI 被截断取整
+function fmtN(v,d){
+  if(typeof v!=='number'||!Number.isFinite(v))return '—';
+  var dec=(d===undefined||d===null)?(Math.abs(v)>=1000?0:2):Math.max(0,Math.min(6,Number(d)));
+  if(!Number.isFinite(dec))dec=Math.abs(v)>=1000?0:2;
+  return Math.abs(v)>=1000
+    ?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})
+    :v.toFixed(dec);
+}
 function fmtT(v){var a=Math.abs(v);if(a>=1000)return Math.round(v).toLocaleString('en-US');
   if(a>=100)return String(Math.round(v));if(a>=10)return String(Math.round(v*10)/10);
   return String(Math.round(v*100)/100)}
+// 三态变动辅助：四舍五入后为 0 时返回中性 flat，避免误标红涨
+function deltaState(diff,dec){
+  if(typeof diff!=='number'||!Number.isFinite(diff))return null;
+  var places=(dec===undefined||dec===null)?2:Math.max(0,Math.min(6,Number(dec)));
+  var factor=Math.pow(10,places);
+  var rounded=Math.round(diff*factor)/factor;
+  if(rounded===0)rounded=0;
+  var dir=rounded>0?'up':(rounded<0?'down':'flat');
+  return{
+    value:rounded,
+    dir:dir,
+    arrow:dir==='up'?'▲':(dir==='down'?'▼':'—'),
+    sign:dir==='up'?'+':(dir==='down'?'-':''),
+    absText:Math.abs(rounded).toFixed(places),
+    signedText:(dir==='up'?'+':(dir==='down'?'-':''))+Math.abs(rounded).toFixed(places)
+  };
+}
+// P0 统一新鲜度与降级态解释器（供 50_governance / 看板骨架 / 80_details 共享，无第二套阈值）
+var DEGRADED_REASON_TEXT={
+  collection_failed:'采集失败',
+  verification_deviation:'双源偏差',
+  verification_fetch_failed:'核验取数失败',
+  verification_pending_alignment:'核验待对齐',
+  verification_expired:'核验记录超7天过期',
+  data_stale:'数据超SLA',
+  collection_stale:'采集超SLA',
+  source_silent:'来源静默',
+  clock_unknown:'日期依据缺失',
+  collection_clock_unknown:'采集时间缺失',
+  no_payload:'暂无载荷'
+};
+function formatDegradedReasons(reasons){
+  if(!Array.isArray(reasons)||!reasons.length)return '';
+  return reasons.map(function(code){return DEGRADED_REASON_TEXT[code]||String(code)}).join('、');
+}
+function classifyFreshness(pid){
+  var map=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness)?DDATA._freshness:FRESHNESS;
+  var f=map&&map[pid];
+  if(!f||typeof f!=='object')return null;
+  var fs=f.freshness_status||'unknown';
+  var cs=f.collect_status||'unknown';
+  var vs=f.verification_status||'not_checked';
+  var ovd=(typeof f.overdue_days==='number'&&Number.isFinite(f.overdue_days)&&f.overdue_days>0)?Math.round(f.overdue_days):0;
+  var clocks=[
+    '所属期：'+(f.period_date||'—'),
+    '发布日：'+(f.published_at||'—'),
+    '采集日：'+(f.collected_at?String(f.collected_at).slice(0,16).replace('T',' '):'—')
+  ];
+  if(typeof f.sla_days==='number'&&Number.isFinite(f.sla_days))clocks.push('SLA：'+f.sla_days+'天');
+  var reasonText=formatDegradedReasons(f.degraded_reasons);
+  var retainedNote=f.retained_previous?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
+  var detail=[reasonText,retainedNote,clocks.join(' · ')].filter(Boolean).join('；');
+  if(fs==='static'){
+    return{level:'neutral',tone:'c-static',shortLabel:'静态维护',appendixLabel:'静态说明 · 待人工核查',appendixCls:'static-review',isDegraded:false,kind:'static',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:'静态维护 · '+clocks.join(' · '),raw:f};
+  }
+  if(fs==='exempt'){
+    return{level:'neutral',tone:null,shortLabel:'豁免',appendixLabel:'',appendixCls:'',isDegraded:false,kind:'exempt',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
+  }
+  if(fs==='pending'){
+    return{level:'neutral',tone:'c-static',shortLabel:'待更新',appendixLabel:'待接入',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'pending',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
+  }
+  if(cs==='failed'){
+    return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·采集异常',appendixLabel:'采集失败·保留旧值'+(ovd?'（超'+ovd+'天）':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'failed',clocksText:clocks.join(' · '),reasonText:reasonText||'采集失败',tooltip:'采集异常，保留上期旧值；'+detail,raw:f};
+  }
+  if(vs==='deviation'){
+    return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·双源偏差',appendixLabel:'双源偏差·保留旧值'+(ovd?'（超'+ovd+'天）':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',clocksText:clocks.join(' · '),reasonText:reasonText||'双源偏差',tooltip:'双源对照偏差，保留上期旧值；'+detail,raw:f};
+  }
+  if(vs==='fetch_failed'||vs==='pending_alignment'||vs==='expired'){
+    return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·核验异常',appendixLabel:(vs==='expired'?'核验过期':'核验异常')+(ovd?'·超'+ovd+'天':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',clocksText:clocks.join(' · '),reasonText:reasonText||'核验异常',tooltip:'核验未在有效期内通过，保留上期旧值；'+detail,raw:f};
+  }
+  if(fs==='stale'){
+    var lbl=ovd>0?('旧值·超期'+ovd+'天'):'旧值·已超期';
+    return{level:'warn',tone:'c-warn',shortLabel:lbl,appendixLabel:ovd>0?('逾期'+ovd+'天·旧值'):'已超期·旧值',appendixCls:'ovd',isDegraded:true,kind:'stale',clocksText:clocks.join(' · '),reasonText:reasonText||'数据超期',tooltip:'超过数据更新SLA，保留上期旧值；'+detail,raw:f};
+  }
+  if(fs==='source_silent'){
+    return{level:'warn',tone:'c-warn',shortLabel:'源静默',appendixLabel:'源静默',appendixCls:'ovd',isDegraded:true,kind:'silent',clocksText:clocks.join(' · '),reasonText:reasonText||'源静默',tooltip:'本轮未检测到新增条目；'+detail,raw:f};
+  }
+  if(fs==='unknown'){
+    return{level:'unknown',tone:'c-static',shortLabel:'状态待核',appendixLabel:'日期依据不足',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'unknown',clocksText:clocks.join(' · '),reasonText:reasonText||'时间依据不足',tooltip:'时间依据不足，暂不标绿；'+detail,raw:f};
+  }
+  return{level:'fresh',tone:'c-ok',shortLabel:'已接入',appendixLabel:'',appendixCls:'',isDegraded:false,kind:'fresh',clocksText:clocks.join(' · '),reasonText:'',tooltip:'数据新鲜 · '+clocks.join(' · '),raw:f};
+}
 function getSeries(pid,col){col=col||1;var d=DDATA[pid];if(!d||!d.rows||!d.rows.length)return null;
   var rows=d.rows.filter(function(r){return r[col]!==null&&r[col]!==undefined});
   rows=wind(pid,rows);
@@ -5848,8 +6044,8 @@ function drawChart(el,redraw,seriesOverride){
     var px=X(i),py=Y(s.rows[i][ci]);
     gl.setAttribute('x1',px);gl.setAttribute('x2',px);gl.style.display='block';
     hd.setAttribute('cx',px);hd.setAttribute('cy',py);hd.setAttribute('stroke',c);hd.style.display='block';
-    var dtxt='';if(i>0&&comparable){var dd=Math.round((s.rows[i][ci]-s.rows[i-1][ci])*Math.pow(10,dec()))/Math.pow(10,dec());
-      dtxt='<span class="d '+(dd>=0?'up':'down')+'">（较前期 '+(dd>=0?'+':'')+dd+'）</span>';}
+    var dtxt='';if(i>0&&comparable){var ds=deltaState(s.rows[i][ci]-s.rows[i-1][ci],dec());
+      if(ds)dtxt='<span class="d '+ds.dir+'">（较前期 '+(ds.dir==='flat'?'持平':ds.signedText)+'）</span>';}
     tip.innerHTML='<span class="ct-date" style="display:block">'+escH(s.rows[i][0])+'</span>'
       +'<span class="ct-value"><b>'+fmtN(s.rows[i][ci],dec())+'</b> <span class="ct-unit">'+escH(b[0]||'')+'</span></span>'
       +(dtxt?'<span style="display:block">'+dtxt+'</span>':'');
@@ -5936,8 +6132,8 @@ root.querySelectorAll('.chart').forEach(function(el){drawChart(el);charts.push(e
       dt.style.left=lx+'px';dt.style.top=ly+'px';dt.style.borderColor=m.c;dt.style.background=m.surface;dt.style.display='block';
       var b=BIND[pid]||[null,null],dec=(b[1]==null)?2:b[1],unit=b[0]||'';
       var dd='';if(i>0&&vals[i-1]!=null&&canCompare(el)){
-        var d0=Math.round((v-vals[i-1])*Math.pow(10,dec))/Math.pow(10,dec);
-        dd='<span class="d '+(d0>=0?'up':'down')+'">（较前期 '+(d0>=0?'+':'')+d0+'）</span>';}
+        var ds=deltaState(v-vals[i-1],dec);
+        if(ds)dd='<span class="d '+ds.dir+'">（较前期 '+(ds.dir==='flat'?'持平':ds.signedText)+'）</span>';}
       tip.innerHTML='<span class="ct-date" style="display:block">'+escH(s.rows[i][0])+'</span>'
         +'<span class="ct-value"><b>'+fmtN(v,dec)+'</b> <span class="ct-unit">'+escH(unit)+'</span></span>'
         +(dd?'<span style="display:block">'+dd+'</span>':'');
@@ -6076,10 +6272,12 @@ function applyBind(pid, el, valEl, subEl){
   }
   if(subEl&&s.rows.length>1&&canCompare(el)){
     var pv=s.rows[s.rows.length-2][1];
-    var d=Math.round((v-pv)*Math.pow(10,v8dec(b)))/Math.pow(10,v8dec(b));
-    var dir=d>=0?'up':'down',arw=d>=0?'▲':'▼';
-    var pill='<span class="dpill '+dir+'">'+arw+' '+(d>=0?'+':'')+Math.abs(d).toFixed(v8dec(b))+'</span>';
-    subEl.insertAdjacentHTML('afterbegin',pill+' ');
+    var ds=deltaState(v-pv,v8dec(b));
+    if(ds){
+      var txt=ds.dir==='flat'?('— '+ds.absText):(ds.arrow+' '+(ds.dir==='up'?'+':'')+ds.absText);
+      var pill='<span class="dpill '+ds.dir+'">'+txt+'</span>';
+      subEl.insertAdjacentHTML('afterbegin',pill+' ');
+    }
   }
 }
 root.querySelectorAll('[data-k]').forEach(function(el){
@@ -6093,14 +6291,16 @@ root.querySelectorAll('[data-k]').forEach(function(el){
       if(vEl)vEl.innerHTML='<span class="vnum">'+fmtN(s.rows[s.rows.length-1][1],b[1])+'</span>'+(b[0]?'<small>'+b[0]+'</small>':'');
       var sEl=el.querySelector('.s');
       if(sEl&&!sEl.textContent.includes('·'))sEl.textContent=s.rows[s.rows.length-1][0]+' · '+sEl.textContent;
-      /* v14：较前值chip */
+      /* v14/P0：较前值chip（0变动走中性flat，不误标红涨） */
       if(vEl&&s.rows.length>1&&canCompare(el)){
         var pv=s.rows[s.rows.length-2][1];
-        var dd=Math.round((s.rows[s.rows.length-1][1]-pv)*Math.pow(10,v8dec(b)))/Math.pow(10,v8dec(b));
-        var chg=document.createElement('span');
-        chg.className='chg '+(dd>=0?'up':'down');
-        chg.textContent=(dd>=0?'▲+':'▼')+Math.abs(dd).toFixed(v8dec(b));
-        vEl.appendChild(chg);
+        var ds2=deltaState(s.rows[s.rows.length-1][1]-pv,v8dec(b));
+        if(ds2){
+          var chg=document.createElement('span');
+          chg.className='chg '+ds2.dir;
+          chg.textContent=ds2.dir==='flat'?('— '+ds2.absText):((ds2.dir==='up'?'▲+':'▼')+ds2.absText);
+          vEl.appendChild(chg);
+        }
       }
     }
   }
@@ -6110,8 +6310,8 @@ root.querySelectorAll('[data-tk]').forEach(function(el){
   var b=BIND[pid]||[null,null];var v=s.rows[s.rows.length-1][1];
   var vEl=el.querySelector('.v');
   if(vEl){
-    if(b[0]==='%'){var sign=v>=0?'+':'';vEl.textContent=sign+fmtN(v,b[1])+'%';
-      vEl.style.color=v>=0?'var(--up)':'var(--down)';}
+    if(b[0]==='%'){var ds3=deltaState(v,b[1]);var sign=ds3&&ds3.dir==='up'?'+':'';vEl.textContent=sign+fmtN(v,b[1])+'%';
+      vEl.style.color=!ds3||ds3.dir==='flat'?'':(ds3.dir==='up'?'var(--up)':'var(--down)');}
     else vEl.innerHTML='<span class="vnum">'+fmtN(v,b[1])+'</span>'+(b[0]?'<small>'+b[0]+'</small>':'');
   }
 });
@@ -6174,14 +6374,70 @@ pbtns.forEach(function(b){
       if(!p||!p.hidden)drawChart(el);});
   });
 });
-// 50_governance.js —— 渲染器：数据治理标注（数据截至 / 可靠度角标 / 快报徽标 / 待补录）
-// 数据来源：词条注册表（META/PEND/ASOF 由 data.js 下发）
+// 50_governance.js —— 渲染器：数据治理标注（数据截至 / 可靠度角标 / 快报徽标 / 待补录 / P0 降级熄绿与页头提示）
+// 数据来源：词条注册表与 P0 统一契约（META / PEND / ASOF / DDATA._snapshot / DDATA._freshness）
 (function(){
-  if(ASOF){var el0=document.getElementById('asof');if(el0)el0.textContent=ASOF;}
+  var dataDate=(SNAPSHOT&&SNAPSHOT.data_as_of)||ASOF;
+  if(dataDate){
+    var el0=document.getElementById('asof');
+    if(el0){
+      el0.textContent=dataDate;
+      if(SNAPSHOT&&SNAPSHOT.as_of){
+        el0.title='数据最新观测日：'+dataDate+' · 状态评估日：'+SNAPSHOT.as_of+(SNAPSHOT.generated_at?' · 生成时间：'+String(SNAPSHOT.generated_at).slice(0,19).replace('T',' '):'');
+      }
+    }
+  }
+  var seenPagePids=Object.create(null);
+  var pageCounts={stale:0,failed:0,deviation:0,silent:0,total:0};
+  function countPagePid(pid){
+    if(!pid||seenPagePids[pid])return;
+    seenPagePids[pid]=true;
+    var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+    if(!info||!info.isDegraded)return;
+    pageCounts.total++;
+    if(info.raw.collect_status==='failed')pageCounts.failed++;
+    if(['deviation','fetch_failed','pending_alignment','expired'].indexOf(info.raw.verification_status)>=0)pageCounts.deviation++;
+    if(info.raw.freshness_status==='stale')pageCounts.stale++;
+    if(info.raw.freshness_status==='source_silent')pageCounts.silent++;
+  }
   root.querySelectorAll('.card[data-k]').forEach(function(el){
-    var pid='P'+el.getAttribute('data-k').split(' ')[0];
-    var meta=META[pid]; if(!meta)return;
-    var top=el.querySelector('.card-top'); if(!top)return;
+    var ids=el.getAttribute('data-k').split(/\s+/).filter(Boolean);
+    if(!ids.length)return;
+    var pid='P'+ids[0];
+    ids.forEach(function(id){countPagePid('P'+id)});
+    var top=el.querySelector('.card-top');
+    var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+    // P0：仅 freshness_status==='fresh' 且无采集失败/核验异常才保持绿点；其余异常熄灭绿点转警告/中性
+    if(info){
+      var dot=top?top.querySelector('span.dot.g,span.dot.y'):null;
+      if(info.level==='err'||info.level==='warn'){
+        el.setAttribute('data-health',info.level==='err'?'degraded-err':'degraded');
+        if(dot&&dot.classList.contains('g')){
+          dot.classList.remove('g');dot.classList.add('y');
+          dot.setAttribute('data-status-label',info.shortLabel);
+          dot.setAttribute('data-status-tone',info.tone);
+          dot.title=info.tooltip;
+        }
+      }else if(info.level==='unknown'){
+        el.setAttribute('data-health','unknown');
+        if(dot&&dot.classList.contains('g')){
+          dot.classList.remove('g');dot.classList.add('y');
+          dot.setAttribute('data-status-label',info.shortLabel);
+          dot.setAttribute('data-status-tone','c-static');
+          dot.title=info.tooltip;
+        }
+      }else if(info.kind==='pending'){
+        if(dot&&dot.classList.contains('g')){
+          dot.classList.remove('g');dot.classList.add('y');
+          dot.setAttribute('data-status-label',info.shortLabel);
+          dot.setAttribute('data-status-tone','c-static');
+          dot.title=info.tooltip;
+        }
+      }else if(info.level==='fresh'&&dot&&dot.classList.contains('g')&&info.tooltip){
+        dot.title=(dot.title?dot.title+' · ':'')+info.tooltip;
+      }
+    }
+    var meta=META[pid]; if(!meta||!top)return;
     var rl=meta.r||'';
     var b=document.createElement('span');
     b.className='rlbadge '+(rl==='A'?'a':rl==='C'?'c':'b');
@@ -6192,15 +6448,51 @@ pbtns.forEach(function(b){
       var w=document.createElement('span');w.className='warn-tag';
       w.textContent='缺'+PEND[pid]+'待考证';w.title='缺失季度待人工考证补录（见待补录清单）';
       top.appendChild(w);
-    }else{
-      var s=getSeries(pid,1);
-      if(s&&/快报|闪估|ECFIN/.test(s.src||'')){
-        var kb=document.createElement('span');kb.className='kbflag';kb.textContent='快报';
-        kb.title='当前为快报/闪估值，正式值发布后自动替换';
-        top.appendChild(kb);
-      }
+    }
+    var s=getSeries(pid,1);
+    if(s&&/快报|闪估|ECFIN/.test(s.src||'')){
+      var kb=document.createElement('span');kb.className='kbflag';kb.textContent='快报';
+      kb.title='当前为快报/闪估值，正式值发布后自动替换';
+      top.appendChild(kb);
     }
   });
+  // 横条项（.sc）与行情速记（.tk）子词条降级提示（不改变高度，悬停可见降级原因与三时钟）
+  root.querySelectorAll('.sc[data-k],.tk[data-tk]').forEach(function(item){
+    var raw=item.getAttribute('data-tk')||item.getAttribute('data-k')||'';
+    var m=/^P?(\d+)/i.exec(raw.trim());if(!m)return;
+    var pid='P'+Number(m[1]);
+    countPagePid(pid);
+    var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+    if(!info||!info.isDegraded)return;
+    item.setAttribute('data-health',info.level==='err'?'degraded-err':'degraded');
+    if(info.tooltip)item.title=(item.title?item.title+' · ':'')+info.shortLabel+'：'+info.tooltip;
+  });
+  // P0 页头轻量降级提示条（不修改 .workspace-metric 三格，仅在降级快照或本页存在降级项时展示）
+  var hero=document.getElementById('workspaceOverview');
+  var isDegradedSnap=!!(SNAPSHOT&&SNAPSHOT.gate_level==='degraded');
+  if(hero&&(pageCounts.total>0||isDegradedSnap)&&!hero.querySelector('.snapshot-degraded-banner')){
+    var parts=[];
+    if(pageCounts.failed)parts.push(pageCounts.failed+' 项采集异常');
+    if(pageCounts.deviation)parts.push(pageCounts.deviation+' 项核验偏差/过期');
+    if(pageCounts.stale)parts.push(pageCounts.stale+' 项超期');
+    if(pageCounts.silent)parts.push(pageCounts.silent+' 项源静默');
+    var summaryText=parts.length
+      ?('本页 '+pageCounts.total+' 项保留上期旧值（'+parts.join(' · ')+'）')
+      :('全库共 '+((SNAPSHOT&&SNAPSHOT.degraded_summary&&SNAPSHOT.degraded_summary.total_degraded_items)||0)+' 项处于降级/保留旧值状态');
+    var evalDay=(SNAPSHOT&&SNAPSHOT.as_of)||getSnapshotDate();
+    var banner=document.createElement('div');
+    banner.className='snapshot-degraded-banner'+(pageCounts.failed||pageCounts.deviation?' is-err':'');
+    banner.setAttribute('role','status');
+    var icon=document.createElement('span');icon.className='degraded-banner-icon';icon.setAttribute('aria-hidden','true');icon.textContent='⚠';
+    var copy=document.createElement('span');copy.className='degraded-banner-text';
+    copy.textContent='降级快照（评估日 '+evalDay+'）：'+summaryText;
+    var action=document.createElement('button');action.type='button';action.className='degraded-banner-btn';
+    action.setAttribute('data-open-degraded','1');action.textContent='查看异常明细 ↓';
+    banner.appendChild(icon);banner.appendChild(copy);banner.appendChild(action);
+    var cov=hero.querySelector('.coverage-summary');
+    if(cov&&cov.parentNode===hero)hero.insertBefore(banner,cov.nextSibling);
+    else hero.appendChild(banner);
+  }
 })();
 // 55_ring.js —— 渲染器：Qi2环形图（[data-ring]：col1=Qi2数 col2=全库总数 col3=Qi2.2(25W)数）
 // v32：双皮肤动态着色（主环 DNS 绯红，次环建筑冷石/炭灰），圆头精密仪表弧。
@@ -6437,25 +6729,59 @@ root.addEventListener('click',function(ev){
   function safeUrl(value){
     try{var u=new URL(value);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}
   }
-  var today=new Date(),cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
   function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  var upper=localISO(today),lower=localISO(cutoff);
-  function itemDate(it){
-    var date=String(it.iso||'').slice(0,10);
-    if(!date&&/^\d{2}-\d{2}$/.test(it.date||'')){
-      date=(today.getFullYear()-(it.date>upper.slice(5)?1:0))+'-'+it.date;
+  function isoDay(value){
+    var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||'').trim());
+    return m?(m[1]+'-'+m[2]+'-'+m[3]):'';
+  }
+  // P0：议息新闻 30 天窗口锚定快照基准日（as_of/generated_at/data_as_of/ASOF/抓取时间），杜绝离线单文件跨月失效
+  function resolveRefISO(d){
+    if(typeof DDATA!=='undefined'&&DDATA&&DDATA._snapshot){
+      var s=DDATA._snapshot;
+      var hit=isoDay(s.as_of)||isoDay(s.generated_at)||isoDay(s.data_as_of);
+      if(hit)return hit;
+    }
+    if(typeof ASOF==='string'){var a=isoDay(ASOF);if(a)return a;}
+    if(d&&d.资讯采集&&d.资讯采集.抓取时间){var c=isoDay(d.资讯采集.抓取时间);if(c)return c;}
+    return '';
+  }
+  function boundsOf(refISO){
+    var anchor=refISO;
+    if(!anchor){var now=new Date();anchor=localISO(now);}
+    var p=anchor.split('-').map(Number);
+    var end=new Date(p[0],p[1]-1,p[2]);
+    var start=new Date(p[0],p[1]-1,p[2]-30);
+    return {upper:localISO(end),lower:localISO(start),year:p[0],anchored:!!refISO};
+  }
+  function itemDate(it,win,allowUnanchored){
+    var rawIso=isoDay(it.iso||'');
+    var rawMd=/^(\d{2})-(\d{2})$/.test(String(it.date||'').trim())?String(it.date).trim():'';
+    if(!win.anchored&&allowUnanchored){
+      if(rawIso){
+        var p0=rawIso.split('-').map(Number),d0=new Date(p0[0],p0[1]-1,p0[2]);
+        return localISO(d0)===rawIso?rawIso:'';
+      }
+      if(rawMd){
+        var pm=rawMd.split('-').map(Number);
+        return (pm[0]>=1&&pm[0]<=12&&pm[1]>=1&&pm[1]<=31)?(win.year+'-'+rawMd):'';
+      }
+      return '';
+    }
+    var date=rawIso;
+    if(!date&&rawMd){
+      date=(win.year-(rawMd>win.upper.slice(5)?1:0))+'-'+rawMd;
     }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
     var parts=date.split('-').map(Number),parsed=new Date(parts[0],parts[1]-1,parts[2]);
-    return localISO(parsed)===date&&date>=lower&&date<=upper?date:'';
+    return localISO(parsed)===date&&date>=win.lower&&date<=win.upper?date:'';
   }
-  function fallbackNews(pid){
+  function fallbackNews(pid,win){
     var bank=pid==='P16'?/\b(?:fed|fomc|federal reserve)\b|美联储|联邦公开市场/i:/\b(?:ecb|european central bank)\b|欧洲央行/i;
     var policy=/\b(?:fomc|monetary policy|interest rates?|discount rate|rate (?:cut|hike|decision)s?)\b|货币政策|议息|利率|加息|降息|决议|纪要/i;
     var seen={},items=[];
     Object.keys(typeof NEWS==='undefined'?{}:NEWS).forEach(function(key){
       (NEWS[key]||[]).forEach(function(it){
-        var title=[it.title,it.title_zh].filter(Boolean).join(' '),url=safeUrl(it.url),date=itemDate(it);
+        var title=[it.title,it.title_zh].filter(Boolean).join(' '),url=safeUrl(it.url),date=itemDate(it,win,false);
         if(!bank.test(title)||!policy.test(title)||/non-monetary|in addition to decisions setting interest rates|非货币政策/i.test(title)||!url||seen[url]||!date)return;
         var path=new URL(url).pathname;if(!path.replace(/\//g,'')||/\/$/.test(path)||/\/(?:index|home)(?:\.[^/]+)?$/i.test(path))return;
         seen[url]=true;items.push(Object.assign({},it,{iso:date,url:url,source:it.source||new URL(url).hostname}));
@@ -6466,6 +6792,7 @@ root.addEventListener('click',function(ev){
   root.querySelectorAll('[data-cal]').forEach(function(el){
     var pid=el.getAttribute('data-cal');     // 完整P号，即CAL键
     var d=calendars[pid]||{};
+    var win=boundsOf(resolveRefISO(d));
     if(d.时间线&&d.时间线.length){
       el.innerHTML=d.时间线.map(function(it){
         var cls=it.下一个?' class="next"':'';
@@ -6477,8 +6804,8 @@ root.addEventListener('click',function(ev){
     if(desc&&d.说明)desc.textContent=d.说明;
     if(!card)return;
     card.classList.add('calendar-card');
-    var saved=(d.相关新闻||[]).filter(function(it){return it.title&&safeUrl(it.url)&&itemDate(it)});
-    var items=saved.length?saved:fallbackNews(pid),info=d.资讯采集||{};
+    var saved=(d.相关新闻||[]).filter(function(it){return it.title&&safeUrl(it.url)&&itemDate(it,win,true)});
+    var items=saved.length?saved:fallbackNews(pid,win),info=d.资讯采集||{};
     var section=card.querySelector('[data-calendar-news="'+pid+'"]');
     if(!section){
       section=document.createElement('section');section.className='calendar-news';section.setAttribute('data-calendar-news',pid);
@@ -7268,9 +7595,19 @@ root.addEventListener('click',function(ev){
       var group = section('口径与来源');
       pids.forEach(function (p) {
         var meta = state.meta[p] || {}, verify = (state.data._verify || {})[p];
+        var fresh = typeof classifyFreshness === 'function' ? classifyFreshness(p) : null;
         var source = state.prov.find(function (item) { return pid(item.id) === p; });
         var item = node('article', 'detail-source-item'); item.appendChild(node('h4', '', p + (source ? ' · ' + source.title : '')));
         paragraph(item, [meta.k, meta.f ? '更新频率：' + meta.f : '', meta.r ? '来源分级：' + meta.r : ''].filter(Boolean).join(' · '));
+        if (fresh) {
+          var statusSummary = [
+            '当前状态：' + fresh.shortLabel,
+            fresh.reasonText ? ('原因：' + fresh.reasonText) : '',
+            fresh.raw && fresh.raw.retained_previous ? '（保留上期旧值）' : ''
+          ].filter(Boolean).join(' · ');
+          paragraph(item, statusSummary, fresh.isDegraded ? 'detail-meta detail-degraded' : 'detail-meta');
+          paragraph(item, fresh.clocksText, 'detail-meta');
+        }
         if (verify) paragraph(item, [verify.t || (verify.s === 'sus' ? '存疑' : '核验记录'), verify.d, verify.x].filter(Boolean).join(' · '));
         if (source) {
           paragraph(item, [source.source, source.desc, source.status ? '登记状态：' + source.status : ''].filter(Boolean).join(' · '));
@@ -7397,6 +7734,30 @@ root.addEventListener('click',function(ev){
   function unitOf(pid) {
     var b = (typeof BIND !== 'undefined' && BIND[pid]) || ['', null];
     return b[0] || '';
+  }
+  // 判断序列是否为百分比/比率/利率类（不可再做相对百分比缩放或基期=100归一化）
+  function isPercentSeries(pid) {
+    var unit = unitOf(pid);
+    if (/%|百分点|bp|基点/i.test(unit)) return true;
+    var d = typeof DDATA !== 'undefined' ? DDATA[pid] : null;
+    var col0 = d && Array.isArray(d.cols) && d.cols.length ? String(d.cols[0] || '') : '';
+    if (/%$|同比|环比|占比|收益率|毛利率|增速$/i.test(col0)) return true;
+    return false;
+  }
+  function formatDeltaPill(v, dec, suffix) {
+    var suf = suffix == null ? '%' : suffix;
+    var ds = typeof deltaState === 'function' ? deltaState(v, dec == null ? 2 : dec) : null;
+    if (!ds) return '<span class="peer-na">—</span>';
+    if (ds.dir === 'flat') return '<span class="dpill flat">— ' + ds.absText + suf + '</span>';
+    return '<span class="dpill ' + ds.dir + '">' + ds.arrow + ' ' + (ds.dir === 'up' ? '+' : '') + ds.absText + suf + '</span>';
+  }
+  function pctPill(v, dec) {
+    return formatDeltaPill(v, dec == null ? 2 : dec, '%');
+  }
+  function trendColor(v, dark, dec) {
+    var ds = typeof deltaState === 'function' ? deltaState(v, dec == null ? 2 : dec) : null;
+    if (!ds || ds.dir === 'flat') return dark ? '#CFD4DE' : '#232428';
+    return ds.dir === 'up' ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
   }
   function provOf(pid) {
     var num = String(pid || '').replace(/^P/i, '');
@@ -7525,8 +7886,7 @@ root.addEventListener('click',function(ev){
 
     function fmtPct(v) {
       if (v == null || !Number.isFinite(v)) return '<span class="peer-na">—</span>';
-      var cls = v >= 0 ? 'up' : 'down';
-      return '<span class="dpill ' + cls + '">' + (v >= 0 ? '▲ +' : '▼ ') + v.toFixed(1) + '%</span>';
+      return pctPill(v, 1);
     }
 
     function paint() {
@@ -7555,7 +7915,8 @@ root.addEventListener('click',function(ev){
 
       var trs = sorted.map(function (p) {
         var barW = Math.max(4, Math.round((p.revVal / maxRev) * 100));
-        var lineColor = (p.revYoy != null && p.revYoy >= 0) ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
+        var lineColor = trendColor(p.revYoy, dark, 1);
+        var npDs = p.npYoy != null && typeof deltaState === 'function' ? deltaState(p.npYoy, 1) : null;
         return '<tr class="pm-row" data-pm-co="' + esc(p.name) + '" tabindex="0">'
           + '<td class="pm-co"><b>' + esc(p.name) + '</b><span class="pm-code">' + esc(p.code) + '</span>'
           + (p.revDate ? '<small class="pm-date">' + esc(p.revDate.slice(0, 7)) + '</small>' : '') + '</td>'
@@ -7563,7 +7924,7 @@ root.addEventListener('click',function(ev){
           + '<div class="pm-bar-track" aria-hidden="true"><span class="pm-bar-fill" style="width:' + barW + '%"></span></div></td>'
           + '<td>' + fmtPct(p.revYoy) + '</td>'
           + '<td class="pm-np"><b>' + (p.npVal == null ? '—' : p.npVal.toFixed(2)) + '</b>'
-          + (p.npYoy != null ? '<small class="' + (p.npYoy >= 0 ? 'up' : 'down') + '">' + (p.npYoy >= 0 ? '+' : '') + p.npYoy.toFixed(1) + '%</small>' : '') + '</td>'
+          + (npDs ? '<small class="' + npDs.dir + '">' + (npDs.dir === 'flat' ? '0.0%' : npDs.signedText + '%') + '</small>' : '') + '</td>'
           + '<td class="pm-num">' + (p.invTurn == null ? '—' : p.invTurn.toFixed(2)) + '</td>'
           + '<td class="pm-num">' + (p.arTurn == null ? '—' : p.arTurn.toFixed(2)) + '</td>'
           + (!compact
@@ -7626,8 +7987,9 @@ root.addEventListener('click',function(ev){
       var last = rows[rows.length - 1];
       var prev = rows.length >= 2 ? rows[rows.length - 2] : null;
       var pct = (prev && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
-      var favorable = pct == null ? null : (c.role === 'fx' ? pct > 0 : pct < 0);
-      var hint = pct == null ? '单点观测' : (Math.abs(pct) < 0.05 ? '基本持平' : (pct > 0 ? c.upHint : c.downHint));
+      var ds = pct != null && typeof deltaState === 'function' ? deltaState(pct, 2) : null;
+      var favorable = (!ds || ds.dir === 'flat') ? null : (c.role === 'fx' ? ds.dir === 'up' : ds.dir === 'down');
+      var hint = pct == null ? '单点观测' : ((!ds || ds.dir === 'flat' || Math.abs(pct) < 0.05) ? '基本持平' : (pct > 0 ? c.upHint : c.downHint));
       return {
         pid: c.pid, name: c.name, val: fmtVal(c.pid, last[1]), unit: unitOf(c.pid),
         date: last[0], pct: pct, favorable: favorable, hint: hint,
@@ -7640,22 +8002,21 @@ root.addEventListener('click',function(ev){
     var seen = Object.create(null);
     var list = [];
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
-      if (card.getAttribute('data-change') === 'none') return;
+      // P0：严格排除不可直接相减/无趋势/非时序卡，以及本身已是百分比/利率/增速的序列
+      if (card.getAttribute('data-change') === 'none' || card.getAttribute('data-trend') === 'none') return;
       var kind = card.getAttribute('data-card-kind') || '';
-      if (kind === 'list' || kind === 'review' || card.querySelector('[data-toplist]')) return;
+      if (kind === 'list' || kind === 'review' || kind === 'share' || kind === 'ring' || kind === 'market' || kind === 'multi' || kind === 'planned' || kind === 'cco' || card.querySelector('[data-toplist]')) return;
       var mid = card.getAttribute('data-mid');
       var titleNode = card.querySelector('.card-top .t');
       var title = titleNode ? titleNode.textContent.trim() : mid;
       var section = card.closest('.mod');
       var secName = section && section.querySelector('.sec-head h2') ? section.querySelector('.sec-head h2').textContent.trim() : '';
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
-      if (!pid || seen[pid]) return;
+      if (!pid || seen[pid] || isPercentSeries(pid)) return;
       var rows = validRows(pid, 1);
       if (rows.length < 3) return;
       var last = rows[rows.length - 1], prev = rows[rows.length - 2];
-      if (prev[1] === 0) return;
-      var unit = unitOf(pid);
-      if (!unit && Math.abs(prev[1]) <= 3 && Number.isInteger(prev[1])) return;
+      if (!Number.isFinite(prev[1]) || prev[1] === 0) return;
       var pct = (last[1] - prev[1]) / Math.abs(prev[1]) * 100;
       if (!Number.isFinite(pct)) return;
       seen[pid] = true;
@@ -7745,14 +8106,14 @@ root.addEventListener('click',function(ev){
         + '<button type="button" class="studio-pill-btn" data-open-compare-preset="cost">同屏叠加走势 ↗</button></div></div>'
         + '<div class="br-cost-grid">'
         + costItems.map(function (c) {
-            var lineCol = c.pct == null ? (dark ? '#CFD4DE' : '#232428') : (c.pct >= 0 ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56'));
+            var lineCol = trendColor(c.pct, dark, 2);
             var tone = c.favorable === true ? 'good' : (c.favorable === false ? 'pressure' : 'flat');
             return '<button type="button" class="br-cost-cell" data-br-detail-pid="' + esc(c.pid) + '">'
               + '<div class="br-cost-top"><span class="br-cost-name">' + esc(c.name) + '</span>'
               + '<span class="br-tone ' + tone + '">' + esc(c.hint) + '</span></div>'
               + '<div class="br-cost-val"><b>' + esc(c.val) + '</b><small>' + esc(c.unit) + '</small></div>'
               + '<div class="br-cost-mid">'
-              + (c.pct != null ? '<span class="dpill ' + (c.pct >= 0 ? 'up' : 'down') + '">' + (c.pct >= 0 ? '▲ +' : '▼ ') + c.pct.toFixed(2) + '%</span>' : '')
+              + (c.pct != null ? pctPill(c.pct, 2) : '')
               + '<span class="br-date">' + esc(c.date) + '</span></div>'
               + '<div class="br-cost-spark">' + miniSparkSvg(c.spark, lineCol, 140, 30) + '</div>'
               + '</button>';
@@ -7766,17 +8127,17 @@ root.addEventListener('click',function(ev){
     // 左侧：本期波动雷达
     html += '<div class="br-block br-movers">'
       + '<div class="br-block-head"><div><span class="br-kicker">TOP MOVERS</span><h3>本期波动最显著指标（前 6 项）</h3></div>'
-      + '<span class="br-hint">按相邻观测相对涨跌幅排序</span></div>';
+      + '<span class="br-hint">仅统计可比数值序列，排除累计/预测与百分比指标</span></div>';
     if (movers.length) {
       html += '<div class="br-mover-list">'
         + movers.map(function (m) {
-            var col = m.pct >= 0 ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
+            var col = trendColor(m.pct, dark, 2);
             return '<button type="button" class="br-mover-row" data-br-jump="' + esc(m.mid) + '">'
               + '<div class="br-mover-info"><span class="br-mover-sec">' + esc(m.secName || m.pid) + '</span>'
               + '<b>' + esc(m.title) + '</b><small>' + esc(m.date) + '</small></div>'
               + '<div class="br-mover-spark">' + miniSparkSvg(m.spark, col, 76, 24) + '</div>'
               + '<div class="br-mover-num"><b>' + esc(m.val) + ' <small>' + esc(m.unit) + '</small></b>'
-              + '<span class="dpill ' + (m.pct >= 0 ? 'up' : 'down') + '">' + (m.pct >= 0 ? '▲ +' : '▼ ') + m.pct.toFixed(2) + '%</span></div>'
+              + pctPill(m.pct, 2) + '</div>'
               + '</button>';
           }).join('')
         + '</div>';
@@ -7978,6 +8339,10 @@ root.addEventListener('click',function(ev){
     validRows: validRows,
     fmtVal: fmtVal,
     unitOf: unitOf,
+    isPercentSeries: isPercentSeries,
+    formatDeltaPill: formatDeltaPill,
+    pctPill: pctPill,
+    trendColor: trendColor,
     provOf: provOf,
     miniSparkSvg: miniSparkSvg,
     collectPeers: collectPeers,
@@ -8029,9 +8394,17 @@ root.addEventListener('click',function(ev){
   function buildCatalog() {
     if (typeof DDATA === 'undefined') return [];
     var byPid = Object.create(null);
-    // 先从页面真实卡片读取更直观的中文名（无 .card-top .t 的横条卡回退溯源词条全名）
+    var cardMeta = Object.create(null);
+    // 先从页面真实卡片读取更直观的中文名与口径标志（data-change/data-trend）
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
+      var noChange = card.getAttribute('data-change') === 'none';
+      var noTrend = card.getAttribute('data-trend') === 'none';
+      if (!cardMeta[pid]) cardMeta[pid] = { noChange: noChange, noTrend: noTrend };
+      else {
+        if (noChange) cardMeta[pid].noChange = true;
+        if (noTrend) cardMeta[pid].noTrend = true;
+      }
       if (byPid[pid]) return;
       var t = card.querySelector('.card-top .t');
       if (!t || !t.textContent.trim()) return;
@@ -8045,19 +8418,33 @@ root.addEventListener('click',function(ev){
       var rows = S().validRows(pid, 1);
       if (rows.length < 2) return;
       var prov = S().provOf(pid);
+      var meta = (typeof META !== 'undefined' && META[pid]) || {};
+      var cm = cardMeta[pid] || {};
       var title = byPid[pid] || (prov && prov.title) || pid;
+      var nonComparable = !!(cm.noChange || cm.noTrend || /预测|forecast|年初累计|累计营收|累计净利/i.test((meta.k || '') + ' ' + title));
+      var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : /%|百分点|bp|基点/i.test(S().unitOf(pid));
       items.push({
         pid: pid,
         title: title,
         unit: S().unitOf(pid),
         count: rows.length,
-        lastDate: rows[rows.length - 1][0]
+        lastDate: rows[rows.length - 1][0],
+        nonComparable: nonComparable,
+        noTrend: !!cm.noTrend,
+        isPct: isPct
       });
     });
     items.sort(function (a, b) {
       return Number(a.pid.slice(1)) - Number(b.pid.slice(1));
     });
     return items;
+  }
+
+  function itemOf(pid) {
+    for (var i = 0; i < catalog.length; i++) {
+      if (catalog[i].pid === pid) return catalog[i];
+    }
+    return { pid: pid, title: pid, unit: S().unitOf(pid), nonComparable: false, noTrend: false, isPct: S().isPercentSeries ? S().isPercentSeries(pid) : false };
   }
 
   function titleOf(pid) {
@@ -8225,9 +8612,13 @@ root.addEventListener('click',function(ev){
       var lx = X(lastP.t), ly = yFn(compareMode === 'indexed' ? lastP.idx : lastP.raw);
       svg += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.4" fill="' + surfCol + '" stroke="' + col + '" stroke-width="2"/>';
       if (!dualRaw) {
-        var endTxt = compareMode === 'indexed'
-          ? ((s.chgPct >= 0 ? '+' : '') + s.chgPct.toFixed(1) + '%')
-          : S().fmtVal(s.pid, lastP.raw);
+        var endTxt;
+        if (compareMode === 'indexed') {
+          var dsEnd = typeof deltaState === 'function' ? deltaState(s.chgPct, 1) : null;
+          endTxt = !dsEnd ? '—' : (dsEnd.dir === 'flat' ? '0.0%' : dsEnd.signedText + '%');
+        } else {
+          endTxt = S().fmtVal(s.pid, lastP.raw);
+        }
         endTags.push({ ly: ly, col: col, txt: endTxt });
       }
     });
@@ -8279,11 +8670,20 @@ root.addEventListener('click',function(ev){
       var rowsHtml = seriesList.map(function (s, idx) {
         var p = nearestPoint(s.pts, targetT);
         var col = cols[idx % cols.length];
-        var pctDiff = p.idx - 100;
+        var diffHtml = '';
+        if (!s.nonComparable) {
+          if (s.isPct) {
+            var dsPp = typeof deltaState === 'function' ? deltaState(p.raw - s.firstV, 2) : null;
+            if (dsPp) diffHtml = '<span class="cmp-tip-idx ' + dsPp.dir + '">' + (dsPp.dir === 'flat' ? '0.00 pp' : dsPp.signedText + ' pp') + '</span>';
+          } else {
+            var dsIdx = typeof deltaState === 'function' ? deltaState(p.idx - 100, 1) : null;
+            if (dsIdx) diffHtml = '<span class="cmp-tip-idx ' + dsIdx.dir + '">' + (dsIdx.dir === 'flat' ? '0.0%' : dsIdx.signedText + '%') + '</span>';
+          }
+        }
         return '<div class="cmp-tip-row"><i style="background:' + col + '"></i>'
           + '<span class="cmp-tip-name">' + S().esc(s.title) + '</span>'
           + '<span class="cmp-tip-val"><b>' + S().esc(S().fmtVal(s.pid, p.raw)) + '</b> ' + S().esc(s.unit) + '</span>'
-          + '<span class="cmp-tip-idx ' + (pctDiff >= 0 ? 'up' : 'down') + '">' + (pctDiff >= 0 ? '+' : '') + pctDiff.toFixed(1) + '%</span>'
+          + diffHtml
           + '<span class="cmp-tip-dt">' + S().esc(p.date) + '</span></div>';
       }).join('');
       tip.innerHTML = rowsHtml;
@@ -8305,25 +8705,34 @@ root.addEventListener('click',function(ev){
     }
     var cols = palette();
     var seriesList = selectedPids.map(function (pid) {
+      var info = itemOf(pid);
       var rawRows = filterByMonths(S().validRows(pid, 1), compareMonths);
       if (rawRows.length < 2) return null;
       var base = rawRows[0][1];
       var denom = Math.abs(base) > 1e-9 ? Math.abs(base) : 1;
       var pts = rawRows.map(function (r) {
         var v = r[1];
-        var idxVal = base !== 0 ? (100 + (v - base) / denom * 100) : 100;
+        var idxVal = (!info.nonComparable && !info.isPct && base !== 0) ? (100 + (v - base) / denom * 100) : 100;
         return { date: r[0], t: parseDateMs(r[0]), raw: v, idx: idxVal };
       });
       var vals = rawRows.map(function (r) { return r[1]; });
       var firstV = vals[0], lastV = vals[vals.length - 1];
-      var chgPct = base !== 0 ? ((lastV - firstV) / Math.abs(firstV) * 100) : 0;
+      var chgPct = (!info.nonComparable && !info.isPct && base !== 0) ? ((lastV - firstV) / Math.abs(firstV) * 100) : null;
+      var chgPp = (!info.nonComparable && info.isPct) ? (lastV - firstV) : null;
       return {
         pid: pid, title: titleOf(pid), unit: S().unitOf(pid), pts: pts,
         firstDate: rawRows[0][0], lastDate: rawRows[rawRows.length - 1][0],
         firstV: firstV, lastV: lastV, minV: Math.min.apply(null, vals), maxV: Math.max.apply(null, vals),
-        chgPct: chgPct, n: rawRows.length
+        chgPct: chgPct, chgPp: chgPp, n: rawRows.length,
+        nonComparable: info.nonComparable, isPct: info.isPct
       };
     }).filter(Boolean);
+
+    // P0：含年初累计/预测（data-change="none"）或百分比指标时，强制锁定原值刻度，禁用基期=100归一化
+    var hasNonComparable = seriesList.some(function (s) { return s.nonComparable; });
+    var hasPct = seriesList.some(function (s) { return s.isPct; });
+    var indexBlocked = hasNonComparable || hasPct;
+    if (indexBlocked && compareMode === 'indexed') compareMode = 'raw';
 
     var presetBtns = Object.keys(PRESETS).map(function (k) {
       var pr = PRESETS[k];
@@ -8332,28 +8741,52 @@ root.addEventListener('click',function(ev){
       return '<button type="button" class="studio-pill-btn" data-cmp-preset="' + k + '">' + S().esc(pr.label) + '</button>';
     }).join('');
 
-    var optionsHtml = '<option value="">+ 添加指标到画布…</option>' + catalog.map(function (c) {
+    var optionsHtml = '<option value="">+ 添加指标到画布…</option>' + catalog.filter(function (c) { return !c.noTrend; }).map(function (c) {
       var disabled = selectedPids.indexOf(c.pid) >= 0 ? ' disabled' : '';
-      return '<option value="' + S().esc(c.pid) + '"' + disabled + '>' + S().esc(c.pid + ' · ' + c.title + (c.unit ? '（' + c.unit + '）' : '')) + '</option>';
+      var tag = c.nonComparable ? ' · 原值' : (c.isPct ? ' · %' : '');
+      return '<option value="' + S().esc(c.pid) + '"' + disabled + '>' + S().esc(c.pid + ' · ' + c.title + (c.unit ? '（' + c.unit + '）' : '') + tag) + '</option>';
     }).join('');
 
     var legendHtml = seriesList.map(function (s, idx) {
       var col = cols[idx % cols.length];
+      var chgSpan = '';
+      if (!s.nonComparable) {
+        if (s.isPct && s.chgPp != null) {
+          var dsP = typeof deltaState === 'function' ? deltaState(s.chgPp, 2) : null;
+          if (dsP) chgSpan = '<span class="' + dsP.dir + '">' + (dsP.dir === 'flat' ? '0.00 pp' : dsP.signedText + ' pp') + '</span>';
+        } else if (s.chgPct != null) {
+          var dsC = typeof deltaState === 'function' ? deltaState(s.chgPct, 1) : null;
+          if (dsC) chgSpan = '<span class="' + dsC.dir + '">' + (dsC.dir === 'flat' ? '0.0%' : dsC.signedText + '%') + '</span>';
+        }
+      } else {
+        chgSpan = '<span class="flat">原值参考</span>';
+      }
       return '<span class="cmp-leg-chip"><i style="background:' + col + '"></i>'
         + '<b>' + S().esc(s.title) + '</b>'
-        + '<span class="' + (s.chgPct >= 0 ? 'up' : 'down') + '">' + (s.chgPct >= 0 ? '+' : '') + s.chgPct.toFixed(1) + '%</span>'
+        + chgSpan
         + '<button type="button" data-cmp-rm="' + S().esc(s.pid) + '" aria-label="移除">×</button></span>';
     }).join('');
 
     var tableRows = seriesList.map(function (s, idx) {
       var col = cols[idx % cols.length];
+      var changeCell = '<span class="peer-na">—</span>';
+      if (!s.nonComparable) {
+        if (s.isPct && s.chgPp != null) changeCell = S().formatDeltaPill(s.chgPp, 2, ' pp');
+        else if (s.chgPct != null) changeCell = S().pctPill(s.chgPct, 2);
+      }
       return '<tr><td><i class="cmp-dot" style="background:' + col + '"></i><b>' + S().esc(s.title) + '</b> <small>' + S().esc(s.pid) + '</small></td>'
         + '<td>' + S().esc(s.firstDate) + ' → ' + S().esc(s.lastDate) + '</td>'
         + '<td>' + S().esc(S().fmtVal(s.pid, s.firstV)) + '</td>'
         + '<td><b>' + S().esc(S().fmtVal(s.pid, s.lastV)) + '</b> <small>' + S().esc(s.unit) + '</small></td>'
-        + '<td><span class="dpill ' + (s.chgPct >= 0 ? 'up' : 'down') + '">' + (s.chgPct >= 0 ? '▲ +' : '▼ ') + s.chgPct.toFixed(2) + '%</span></td>'
+        + '<td>' + changeCell + '</td>'
         + '<td>' + S().esc(S().fmtVal(s.pid, s.minV)) + ' ~ ' + S().esc(S().fmtVal(s.pid, s.maxV)) + '</td></tr>';
     }).join('');
+
+    var modeNoteHtml = indexBlocked
+      ? '<p class="cmp-mode-note" role="status">当前所选包含'
+        + [hasNonComparable ? '年初累计/预测口径' : '', hasPct ? '百分比/利率口径' : ''].filter(Boolean).join('及')
+        + '，已自动锁定为原值刻度（禁用基期=100 归一化，避免累计归零或百分比二次缩放误导）。</p>'
+      : '';
 
     dialogEl.innerHTML =
       '<div class="studio-dlg-head">'
@@ -8365,7 +8798,8 @@ root.addEventListener('click',function(ev){
       + '<div class="cmp-right-ctrl">'
       + '<select class="cmp-select" aria-label="添加指标">' + optionsHtml + '</select>'
       + '<div class="cmp-seg" role="group" aria-label="坐标模式">'
-      + '<button type="button" class="' + (compareMode === 'indexed' ? 'on' : '') + '" data-cmp-mode="indexed">归一化 (100)</button>'
+      + '<button type="button" class="' + (compareMode === 'indexed' ? 'on' : '') + '" data-cmp-mode="indexed"'
+      + (indexBlocked ? ' disabled title="含年初累计/预测或百分比指标，不可按基期=100归一化"' : '') + '>归一化 (100)</button>'
       + '<button type="button" class="' + (compareMode === 'raw' ? 'on' : '') + '" data-cmp-mode="raw">' + (seriesList.length === 2 ? '双轴原值' : '原值刻度') + '</button>'
       + '</div>'
       + '<div class="cmp-seg" role="group" aria-label="时间周期">'
@@ -8373,6 +8807,7 @@ root.addEventListener('click',function(ev){
           return '<button type="button" class="' + (compareMonths === p[0] ? 'on' : '') + '" data-cmp-m="' + p[0] + '">' + p[1] + '</button>';
         }).join('')
       + '</div></div></div>'
+      + modeNoteHtml
       + '<div class="cmp-legend">' + legendHtml + '</div>'
       + '<div class="cmp-canvas"></div>'
       + '<div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>指标</th><th>观测窗口</th><th>期初值</th><th>期末值</th><th>区间变化</th><th>最低 ~ 最高</th></tr></thead><tbody>'
@@ -8404,7 +8839,11 @@ root.addEventListener('click',function(ev){
       });
     });
     dialogEl.querySelectorAll('[data-cmp-mode]').forEach(function (b) {
-      b.addEventListener('click', function () { compareMode = b.getAttribute('data-cmp-mode'); renderStudioBody(); });
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        compareMode = b.getAttribute('data-cmp-mode');
+        renderStudioBody();
+      });
     });
     dialogEl.querySelectorAll('[data-cmp-m]').forEach(function (b) {
       b.addEventListener('click', function () { compareMonths = Number(b.getAttribute('data-cmp-m')); renderStudioBody(); });
@@ -8430,10 +8869,12 @@ root.addEventListener('click',function(ev){
     dash.dataset.studioCompareReady = 'true';
     catalog = buildCatalog();
 
-    // 1. 给每张含有效时间序列的 KPI/图表卡片右上角注入轻克制的「+ 对比」按钮（排除榜单/外链资讯卡）
+    // 1. 给每张含有效时间序列的 KPI/图表卡片右上角注入轻克制的「+ 对比」按钮（排除榜单/外链资讯/无趋势预测卡）
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
       if (card.getAttribute('data-article-navigation') === 'external') return;
-      if (card.getAttribute('data-card-kind') === 'list' || card.querySelector('[data-toplist]')) return;
+      if (card.getAttribute('data-trend') === 'none') return;
+      var kind = card.getAttribute('data-card-kind') || '';
+      if (kind === 'list' || kind === 'share' || kind === 'ring' || kind === 'market' || card.querySelector('[data-toplist]')) return;
       var top = card.querySelector('.card-top');
       if (!top) return;
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
@@ -8567,17 +9008,23 @@ root.addEventListener('click',function(ev){
     if (rows.length >= 1) {
       var last = rows[rows.length - 1];
       var prev = rows.length >= 2 ? rows[rows.length - 2] : null;
-      var pct = (isComparable && prev && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
+      var noTrend = card && card.getAttribute('data-trend') === 'none';
+      var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : false;
+      var deltaHtml = '';
+      if (isComparable && !noTrend && prev) {
+        if (isPct) deltaHtml = S().formatDeltaPill(last[1] - prev[1], 2, ' pp');
+        else if (prev[1] !== 0) deltaHtml = S().pctPill((last[1] - prev[1]) / Math.abs(prev[1]) * 100, 2);
+      }
       var vals = rows.slice(-30).map(function (r) { return r[1]; });
-      var col = (isComparable && vals.length >= 2 && vals[vals.length - 1] !== vals[0])
-        ? (vals[vals.length - 1] >= vals[0] ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56'))
+      var col = (isComparable && !noTrend && vals.length >= 2)
+        ? S().trendColor(vals[vals.length - 1] - vals[0], dark, 4)
         : (dark ? '#CFD4DE' : '#232428');
       bodyHtml += '<div class="pal-kpi-row">'
         + '<div class="pal-kpi-val"><b>' + S().esc(S().fmtVal(pid, last[1])) + '</b><small>' + S().esc(S().unitOf(pid)) + '</small></div>'
-        + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+        + deltaHtml
         + '</div>'
         + '<div class="pal-date">最新观测：' + S().esc(last[0]) + ' · 累计 ' + rows.length + ' 个有效点</div>';
-      if (vals.length >= 2) {
+      if (vals.length >= 2 && !noTrend) {
         bodyHtml += '<div class="pal-spark-box">' + S().miniSparkSvg(vals, col, 320, 74) + '</div>';
       }
     } else if (item.cardKind === 'review' && typeof REVIEWS !== 'undefined' && REVIEWS[pid] && REVIEWS[pid].items && REVIEWS[pid].items.length) {
@@ -8802,29 +9249,28 @@ root.addEventListener('click',function(ev){
     dash.addEventListener('dns:pins-change', syncPinButtons);
   }
 
-  // ===== 2. Amazon 榜单价格带分布微条（静态注入在 .content-pager 上方，翻页零跳动） =====
+  // ===== 2. Amazon 榜单全样本价格带微条（P0：严格消费 TOPS[pid].sample_stats，缺失即跳过，严禁拿前5条重算） =====
   function injectToplistPriceRibbons() {
     if (typeof TOPS === 'undefined') return;
     dash.querySelectorAll('[data-toplist]').forEach(function (ul) {
       var pid = ul.getAttribute('data-toplist');
       var top = TOPS[pid];
-      var items = (top && Array.isArray(top.items)) ? top.items : [];
-      var prices = items.map(function (it) { return Number(it && it.price); })
-        .filter(function (v) { return Number.isFinite(v) && v > 0; })
-        .sort(function (a, b) { return a - b; });
-      if (prices.length < 2) return;
-      var minP = prices[0], maxP = prices[prices.length - 1];
-      var midP = prices[Math.floor(prices.length / 2)];
-      var ankerCount = items.filter(function (it) { return /anker/i.test(String(it && it.title || '')); }).length;
+      var stats = top && top.sample_stats;
+      if (!stats || typeof stats !== 'object') return;
+      var minP = stats.min_price, maxP = stats.max_price, midP = stats.median_price;
+      if (typeof minP !== 'number' || !Number.isFinite(minP) || typeof maxP !== 'number' || !Number.isFinite(maxP)) return;
+      var total = typeof stats.total === 'number' && Number.isFinite(stats.total) ? stats.total : null;
+      var ankerCount = typeof stats.anker_count === 'number' && Number.isFinite(stats.anker_count) ? stats.anker_count : null;
+      var cur = (!stats.currency || stats.currency === 'USD') ? '$' : (S().esc(stats.currency) + ' ');
       var card = ul.closest('.card');
       var pager = ul.closest('.content-pager');
       if (!card || !pager || card.querySelector('.price-band-ribbon')) return;
       var ribbon = document.createElement('div');
       ribbon.className = 'price-band-ribbon';
       ribbon.innerHTML =
-        '<span>样本价格带 <b>$' + minP.toFixed(2) + ' — $' + maxP.toFixed(2) + '</b></span>'
-        + '<span>中位价 <b>$' + midP.toFixed(2) + '</b></span>'
-        + (ankerCount ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + items.length + '</b> 席</span>' : '');
+        '<span>全样本价格带' + (total != null ? '（' + total + ' 条）' : '') + ' <b>' + cur + minP.toFixed(2) + ' — ' + cur + maxP.toFixed(2) + '</b></span>'
+        + (typeof midP === 'number' && Number.isFinite(midP) ? '<span>中位价 <b>' + cur + midP.toFixed(2) + '</b></span>' : '')
+        + (ankerCount != null && total != null ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + total + '</b> 席</span>' : '');
       pager.parentNode.insertBefore(ribbon, pager);
     });
   }
@@ -8954,7 +9400,7 @@ root.addEventListener('click',function(ev){
                 + '<span class="pr-kpi-lbl">' + S().esc(it.name || it.title) + '</span>'
                 + '<div class="pr-kpi-val"><b>' + S().esc(it.val) + '</b><small>' + S().esc(it.unit) + '</small></div>'
                 + '<div class="pr-kpi-foot">'
-                + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+                + (pct != null ? S().pctPill(pct, 2) : '')
                 + '<span>' + S().esc(it.hint || it.date) + '</span></div></div>';
             }).join('')
           + '</div>'
@@ -8974,7 +9420,7 @@ root.addEventListener('click',function(ev){
           var rows = peers.map(function (p) {
             return '<tr><td><b>' + S().esc(p.name) + '</b> <small>' + S().esc(p.code) + '</small></td>'
               + '<td><b>' + p.revVal.toFixed(2) + '</b> 亿</td>'
-              + '<td>' + (p.revYoy != null ? '<span class="dpill ' + (p.revYoy >= 0 ? 'up' : 'down') + '">' + (p.revYoy >= 0 ? '+' : '') + p.revYoy.toFixed(1) + '%</span>' : '—') + '</td>'
+              + '<td>' + (p.revYoy != null ? S().pctPill(p.revYoy, 1) : '—') + '</td>'
               + '<td><b>' + (p.npVal == null ? '—' : p.npVal.toFixed(2) + ' 亿') + '</b></td>'
               + '<td>' + (p.invTurn == null ? '—' : p.invTurn.toFixed(2)) + ' / ' + (p.arTurn == null ? '—' : p.arTurn.toFixed(2)) + '</td>'
               + '<td>' + S().esc(p.mixText) + (p.mixPct != null ? ' <b>' + p.mixPct.toFixed(1) + '%</b>' : '') + '</td></tr>';
@@ -9014,15 +9460,21 @@ root.addEventListener('click',function(ev){
         title: t.trim(),
         subtitle: prov ? ('数据来源：' + (prov.source || '—') + ' · 频率：' + (prov.freq || '—')) : '',
         render: function (stage) {
-          if (rows.length >= 2 && typeof drawChart === 'function') {
+          var noTrend = card.getAttribute('data-trend') === 'none';
+          if (rows.length >= 2 && !noTrend && typeof drawChart === 'function') {
             var last = rows[rows.length - 1];
             var prev = rows[rows.length - 2];
             var comparable = card.getAttribute('data-change') !== 'none';
-            var pct = (comparable && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
+            var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : false;
+            var deltaPill = '';
+            if (comparable) {
+              if (isPct) deltaPill = S().formatDeltaPill(last[1] - prev[1], 2, ' pp');
+              else if (prev[1] !== 0) deltaPill = S().pctPill((last[1] - prev[1]) / Math.abs(prev[1]) * 100, 2);
+            }
             stage.innerHTML =
               '<div class="pr-chart-hero">'
               + '<div class="pr-hero-val"><b>' + S().esc(S().fmtVal(pid, last[1])) + '</b><small>' + S().esc(S().unitOf(pid)) + '</small>'
-              + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+              + deltaPill
               + '</div><span class="pr-hero-dt">最新观测：' + S().esc(last[0]) + ' · 共 ' + rows.length + ' 期实测</span></div>'
               + '<div class="chart pr-big-chart" data-chart="' + S().esc(pid) + '"' + (comparable ? '' : ' data-change="none"') + '></div>';
             var ch = stage.querySelector('.pr-big-chart');
@@ -9121,13 +9573,14 @@ root.addEventListener('click',function(ev){
 // ===== 数据溯源系统（注册表驱动） =====
 var root=document.getElementById('dns-dash');
 if(!root)throw new Error('dns-dash root missing');
-var PROV=[{"id": 33, "cat": "大宗商品数据", "sub": "塑料", "title": "PA/PC工程塑料价格", "source": "生意社工程塑料频道", "url": "https://www.100ppi.com/chanye/gcsl.html", "desc": "PA6/PA66/PC等工程塑料基准价与市场价", "freq": "每周", "status": "成功", "sample": "10月23日生意社PC基准价14800.00元/吨、PA6基准价15000.00元/吨、PA66基准价19100.00元/吨；PC利华益维远市场价15200元/吨", "note": "工程塑料频道服务端渲染，HW_CHECK cookie绕过后HTML直接含PA6/PA66/PC/PET/POM基准价与市场价", "method": "curl-200+HW_CHECKcookie绕过"}, {"id": 41, "cat": "行业数据", "sub": "厂商动态", "title": "APPLE相关新闻", "source": "IT之家RSS（苹果生态关键词）", "url": "https://www.ithome.com/rss/", "desc": "Apple相关中文资讯，仅保留最近7天（Apple Newsroom无RSS）", "freq": "每日", "status": "成功", "sample": "最新新闻稿：'Formula 1 United States Grand Prix streams live on Apple TV this weekend'(2026-10-22)；Hot News源含'Apple Reports Second Quarter Results'财报稿", "note": "v8：改IT之家中文源+7天过滤", "method": "curl-200+官方RSS"}, {"id": 42, "cat": "行业数据", "sub": "厂商动态", "title": "手机厂家新品发布新闻", "source": "IT之家RSS（手机/快充关键词）", "url": "https://www.ithome.com/rss/", "desc": "手机厂家新品资讯，仅保留最近7天", "freq": "每日", "status": "成功", "sample": "《大哥大造型 ADHD ONE\"手机\"发布，只能接打电话》2026-10-22；《摩托罗拉首款宽屏折叠手机 Razr Flex 跑分曝光：高通第五代骁龙 8 芯片》2026-10-20；标签页SSR共解析出19条近期新闻（标题+日期）", "note": "v8：7天过滤", "method": "curl-200"}, {"id": 50, "cat": "行业数据", "sub": "展会日历", "title": "CES展会信息", "source": "CES官网（CTA主办）", "url": "https://www.ces.tech", "desc": "CES每年拉斯维加斯展期日期、展馆布局、参展商名录", "freq": "事件驱动", "status": "静态维护", "sample": "CES 2027：2027年1月6-9日，拉斯维加斯；页面显示'Registration for CES 2027 is now open'（报名已开放）", "note": "官网首页服务端渲染，含下届展期日期/地点/注册入口", "method": "curl-200+文本提取"}, {"id": 51, "cat": "行业数据", "sub": "展会日历", "title": "MWC展会信息", "source": "MWC Barcelona官网（GSMA主办）", "url": "https://www.mwcbarcelona.com", "desc": "MWC巴塞罗那展会日期、主题、参展与议程信息", "freq": "事件驱动", "status": "静态维护", "sample": "MWC27：2027年3月1-4日，巴塞罗那Fira Gran Via展馆，GSMA主办，预计超100,000名决策者参会", "note": "官网首页服务端渲染，含下届展会日期/地点/参会规模信息", "method": "curl-200+文本提取"}, {"id": 53, "cat": "行业数据", "sub": "展会日历", "title": "广交会信息", "source": "中国进出口商品交易会官网", "url": "https://www.cantonfair.org.cn", "desc": "广交会各届三期展期日期、展区设置、参展指引", "freq": "事件驱动", "status": "部分成功", "sample": "—", "note": "URL返回200且标题/meta正常，但首页为Vue SPA空壳（HTML仅2.5KB，无正文）；数据需浏览器JS渲染，程序化抓不到；公开接口/websiteapi/common/exhibitionInfo无鉴权调用返回500", "method": "curl-200(JS空壳)+API探测"}, {"id": 56, "cat": "行业数据", "sub": "结构渗透率", "title": "Qi2磁吸无线充（WPC认证产品库监测）", "source": "WPC认证产品库（jpsapi/ajax/products/qi）", "url": "https://jpsapi.wirelesspowerconsortium.com/ajax/products/qi", "desc": "Qi认证产品库全量记录（12,008条），按功率档MPP/Qi版本2.x筛出Qi2磁吸产品4,090条，含品牌/型号/功率/认证日期", "freq": "半年度", "status": "成功", "sample": "4,094 / 12,012条（34%）", "note": "GET接口一次取全量12,008条（人工页在wirelesspowerconsortium.com/products/），本地按功率档MPP*/Qi版本2.x筛Qi2；用户决定由Counterpoint付费渗透率报告改为此口径；v10环形图接线CSV自动更新", "method": "requests-JSON"}, {"id": 58, "cat": "行业数据", "sub": "上游价格", "title": "存储芯片价格（DRAM/NAND）", "source": "TrendForce现货价官方页（5品类）", "url": "https://www.trendforce.com/price/dram/dram_spot", "desc": "DRAM/NAND现货价与合约价（页面可切换NAND栏目）", "freq": "每周", "status": "成功", "sample": "2026-10-27：DDR4 8Gb $47.04 / DDR4 16Gb $82.62 / DDR5 16Gb $61.33 / NAND 256Gb $18.37 / 512Gb $18.59", "note": "v8：扩5品类分列（采集器已改5品类解析）；无RSS，页结构稳定可脚本化", "method": "curl-200+文本提取"}, {"id": 59, "cat": "产品品类", "sub": "充电器", "title": "充电头网早报", "source": "充电头网（curl_cffi过JS验证）·新闻分类页", "url": "https://www.chongdiantou.com/brand/1786585462612.html", "desc": "每日汇总全球充电行业资讯（新品、快充、芯片、无线充动态）", "freq": "每日", "status": "成功", "sample": "10月28日充电早报等3条（近7天）", "note": "v10：新增采集器接线，标题过滤\"早报\"", "method": "curl_cffi+HTML解析"}, {"id": 61, "cat": "产品品类", "sub": "充电器", "title": "苹果AVS相关新品/产品资讯", "source": "充电头网（curl_cffi过JS验证）·新闻页（AVS/苹果关键词）", "url": "https://www.chongdiantou.com/archives/1758248042216.html", "desc": "与苹果AVS（可调电压电源）协议相关的新品发布、产品资讯与拆解评测，充电头网AVS关键词监测", "freq": "每日", "status": "成功", "sample": "苹果首款折叠屏快充测试：15V AVS调压等3条", "note": "v10：新增采集器接线；AVS低频可能0条", "method": "curl_cffi+HTML解析"}, {"id": 76, "cat": "产品品类", "sub": "通用品类数据", "title": "差评关键词分析", "source": "Helium 10", "url": "https://kb.helium10.com/hc/en-us/articles/48006601967643-Review-Insights-Analyze-Customer-Feedback-with-Amazon-Data", "desc": "亚马逊商品评论聚合分析，提取差评关键词与反馈主题", "freq": "每月", "status": "部分成功", "sample": "KB文章可访问，正文：'Review Insights is a feature within the Helium 10 Chrome Extension that helps you understand what customers are saying about a product... Powered directly by Amazon's official Customer Feedback API'（更新于2026-04-03）", "note": "首次请求403，重试后200。注意：该URL为Helium 10帮助中心功能说明文档（可正常访问），非数据接口；实际差评关键词分析数据需注册Helium 10账号并使用Chrome Extension工具", "method": "curl-403→重试-200→提取KB文章正文"}, {"id": 77, "cat": "产品品类", "sub": "通用品类数据", "title": "评论增速监测", "source": "Keepa", "url": "https://keepa.com", "desc": "追踪亚马逊商品价格、销售排名与评论数历史走势", "freq": "每月", "status": "部分成功", "sample": "官网标题'Keepa - Amazon Price Tracker'可正常访问", "note": "keepa.com可访问（200），但主站为需登录的Web应用，商品价格/销售排名/评论数历史走势数据需注册账号（API另收费），程序化抓取无公开数据", "method": "curl-200→主站为登录制Web应用"}, {"id": 90, "cat": "竞对同业数据", "sub": "非上市公司", "title": "充电头网·拆解图文监测", "source": "充电头网·拆解栏目（curl_cffi脚本）", "url": "https://www.chongdiantou.com/archives/category/teardowns", "desc": "拆解报告图文（正文+关键照片），图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每日", "status": "成功", "sample": "航嘉S67 Mini 67W · 酷态科10号车载磁吸无线充 等6篇（首批回填）", "note": "2026-11-05升级：由同业新闻feed改为拆解图文卡；数据落 图文数据/充电头网拆解/，chips/摘要由21:15任务AI提炼", "method": "curl_cffi脚本"}, {"id": 91, "cat": "竞对同业数据", "sub": "非上市公司", "title": "我爱音频网·评测监测（耳机测评）", "source": "我爱音频网·耳机评测栏目（requests脚本，无反爬）", "url": "https://www.52audio.com/archives/category/reviews/earphone", "desc": "耳机评测全文与关键照片，图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每周", "status": "成功", "sample": "LINKLIKE C-Flow · CMF Clip Pro · Bose QCⅡ 等10篇（迁移5+脚本采5）", "note": "2026-11-05通道迁移：脚本为主（原图直链）、AutoGLM任务转为备用；数据落 图文数据/我爱音频网评测/", "method": "requests脚本"}, {"id": 93, "cat": "竞对同业数据", "sub": "非上市公司", "title": "Kickstarter众筹表现", "source": "Kickstarter discover JSON接口（curl_cffi）", "url": "https://www.kickstarter.com/discover/categories/technology", "desc": "Technology类目消费电子子类（Hardware/Gadgets/CE/Sound/Camera/Wearables）金额与支持人数", "freq": "每周", "status": "成功", "sample": "XGIMI AURA 3 · $22,035,192 · 22035%达成（消费电子子类10/12优先）", "note": "v9：拆独立卡；12项目快照+JSON注入；v18.3图文卡升级：项目照片+blurb+chips入板（图文数据/Kickstarter众筹/，CF盾间歇拦截已加多指纹轮换）；v18.3.1消费电子聚焦：CE子类白名单（Fabrication Tools等制造工具不入图文卡，泛科技仅CSV垫底标注）", "method": "API(curl_cffi)"}, {"id": 94, "cat": "竞对同业数据", "sub": "非上市公司", "title": "摩点众筹表现", "source": "摩点 realtime/get_simple_product JSONP", "url": "https://www.modian.com", "desc": "科技类目消费电子众筹项目金额、达成率与支持人数（全站3C关键词补充）", "freq": "每周", "status": "成功", "sample": "Daijimi猫咪远程互动小车 ¥1.6万 · 科技类目Top1（消费电子聚焦）", "note": "v9：拆独立卡；金额榜Top10+科技类保底；v18.3图文卡升级：logo2照片+chips入板（图文数据/摩点众筹/，快照日刷新语义）；v18.3.1消费电子聚焦：科技类目榜主池+纯软件剔除，全站榜仅3C关键词补充（桌游/游戏不入图文卡）", "method": "API(JSONP)"}];
+var PROV=[{"id": 33, "cat": "大宗商品数据", "sub": "塑料", "title": "PA/PC工程塑料价格", "source": "生意社工程塑料频道", "url": "https://www.100ppi.com/chanye/gcsl.html", "desc": "PA6/PA66/PC等工程塑料基准价与市场价", "freq": "每周", "status": "成功", "sample": "10月23日生意社PC基准价14800.00元/吨、PA6基准价15000.00元/吨、PA66基准价19100.00元/吨；PC利华益维远市场价15200元/吨", "note": "工程塑料频道服务端渲染，HW_CHECK cookie绕过后HTML直接含PA6/PA66/PC/PET/POM基准价与市场价", "method": "curl-200+HW_CHECKcookie绕过"}, {"id": 41, "cat": "行业数据", "sub": "厂商动态", "title": "APPLE相关新闻", "source": "IT之家RSS（苹果生态关键词）", "url": "https://www.ithome.com/rss/", "desc": "Apple相关中文资讯，仅保留最近7天（Apple Newsroom无RSS）", "freq": "每日", "status": "成功", "sample": "最新新闻稿：'Formula 1 United States Grand Prix streams live on Apple TV this weekend'(2026-10-22)；Hot News源含'Apple Reports Second Quarter Results'财报稿", "note": "v8：改IT之家中文源+7天过滤", "method": "curl-200+官方RSS"}, {"id": 42, "cat": "行业数据", "sub": "厂商动态", "title": "手机厂家新品发布新闻", "source": "IT之家RSS（手机/快充关键词）", "url": "https://www.ithome.com/rss/", "desc": "手机厂家新品资讯，仅保留最近7天", "freq": "每日", "status": "成功", "sample": "《大哥大造型 ADHD ONE\"手机\"发布，只能接打电话》2026-10-22；《摩托罗拉首款宽屏折叠手机 Razr Flex 跑分曝光：高通第五代骁龙 8 芯片》2026-10-20；标签页SSR共解析出19条近期新闻（标题+日期）", "note": "v8：7天过滤", "method": "curl-200"}, {"id": 50, "cat": "行业数据", "sub": "展会日历", "title": "CES展会信息", "source": "CES官网（CTA主办）", "url": "https://www.ces.tech", "desc": "CES每年拉斯维加斯展期日期、展馆布局、参展商名录", "freq": "事件驱动", "status": "静态维护", "sample": "CES 2027：2027年1月6-9日，拉斯维加斯；页面显示'Registration for CES 2027 is now open'（报名已开放）", "note": "官网首页服务端渲染，含下届展期日期/地点/注册入口", "method": "curl-200+文本提取"}, {"id": 51, "cat": "行业数据", "sub": "展会日历", "title": "MWC展会信息", "source": "MWC Barcelona官网（GSMA主办）", "url": "https://www.mwcbarcelona.com", "desc": "MWC巴塞罗那展会日期、主题、参展与议程信息", "freq": "事件驱动", "status": "静态维护", "sample": "MWC27：2027年3月1-4日，巴塞罗那Fira Gran Via展馆，GSMA主办，预计超100,000名决策者参会", "note": "官网首页服务端渲染，含下届展会日期/地点/参会规模信息", "method": "curl-200+文本提取"}, {"id": 53, "cat": "行业数据", "sub": "展会日历", "title": "广交会信息", "source": "中国进出口商品交易会官网", "url": "https://www.cantonfair.org.cn", "desc": "广交会各届三期展期日期、展区设置、参展指引", "freq": "事件驱动", "status": "部分成功", "sample": "—", "note": "URL返回200且标题/meta正常，但首页为Vue SPA空壳（HTML仅2.5KB，无正文）；数据需浏览器JS渲染，程序化抓不到；公开接口/websiteapi/common/exhibitionInfo无鉴权调用返回500", "method": "curl-200(JS空壳)+API探测"}, {"id": 56, "cat": "行业数据", "sub": "结构渗透率", "title": "Qi2磁吸无线充（WPC认证产品库监测）", "source": "WPC认证产品库（jpsapi/ajax/products/qi）", "url": "https://jpsapi.wirelesspowerconsortium.com/ajax/products/qi", "desc": "Qi认证产品库全量记录（12,008条），按功率档MPP/Qi版本2.x筛出Qi2磁吸产品4,090条，含品牌/型号/功率/认证日期", "freq": "半年度", "status": "成功", "sample": "4,094 / 12,012条（34%）", "note": "GET接口一次取全量12,008条（人工页在wirelesspowerconsortium.com/products/），本地按功率档MPP*/Qi版本2.x筛Qi2；用户决定由Counterpoint付费渗透率报告改为此口径；v10环形图接线CSV自动更新", "method": "requests-JSON"}, {"id": 58, "cat": "行业数据", "sub": "上游价格", "title": "存储芯片价格（DRAM/NAND）", "source": "TrendForce现货价官方页（5品类）", "url": "https://www.trendforce.com/price/dram/dram_spot", "desc": "DRAM/NAND现货价与合约价（页面可切换NAND栏目）", "freq": "每周", "status": "成功", "sample": "2026-10-27：DDR4 8Gb $47.04 / DDR4 16Gb $82.62 / DDR5 16Gb $61.33 / NAND 256Gb $18.37 / 512Gb $18.59", "note": "v8：扩5品类分列（采集器已改5品类解析）；无RSS，页结构稳定可脚本化", "method": "curl-200+文本提取"}, {"id": 59, "cat": "产品品类", "sub": "充电器", "title": "充电头网早报", "source": "充电头网（curl_cffi过JS验证）·新闻分类页", "url": "https://www.chongdiantou.com/brand/1786585462612.html", "desc": "每日汇总全球充电行业资讯（新品、快充、芯片、无线充动态）", "freq": "每日", "status": "成功", "sample": "10月28日充电早报等3条（近7天）", "note": "v10：新增采集器接线，标题过滤\"早报\"", "method": "curl_cffi+HTML解析"}, {"id": 61, "cat": "产品品类", "sub": "充电器", "title": "苹果AVS相关新品/产品资讯", "source": "充电头网（curl_cffi过JS验证）·新闻页（AVS/苹果关键词）", "url": "https://www.chongdiantou.com/archives/1758248042216.html", "desc": "与苹果AVS（可调电压电源）协议相关的新品发布、产品资讯与拆解评测，充电头网AVS关键词监测", "freq": "事件驱动", "status": "成功", "sample": "苹果首款折叠屏快充测试：15V AVS调压等3条", "note": "v10：新增采集器接线；AVS低频可能0条；P0口径校准：充电头网AVS/苹果关键词图文卡（70_review渲染，低频主题展示库存最近篇目，chips机械提取免AI）；原avs资讯.json feed退役停显；低频主题原文发布日；无图文则待数据，不回退退役feed", "method": "curl_cffi+HTML解析"}, {"id": 76, "cat": "产品品类", "sub": "通用品类数据", "title": "差评关键词分析", "source": "Helium 10", "url": "https://kb.helium10.com/hc/en-us/articles/48006601967643-Review-Insights-Analyze-Customer-Feedback-with-Amazon-Data", "desc": "亚马逊商品评论聚合分析，提取差评关键词与反馈主题", "freq": "每月", "status": "部分成功", "sample": "KB文章可访问，正文：'Review Insights is a feature within the Helium 10 Chrome Extension that helps you understand what customers are saying about a product... Powered directly by Amazon's official Customer Feedback API'（更新于2026-04-03）", "note": "首次请求403，重试后200。注意：该URL为Helium 10帮助中心功能说明文档（可正常访问），非数据接口；实际差评关键词分析数据需注册Helium 10账号并使用Chrome Extension工具", "method": "curl-403→重试-200→提取KB文章正文"}, {"id": 77, "cat": "产品品类", "sub": "通用品类数据", "title": "评论增速监测", "source": "Keepa", "url": "https://keepa.com", "desc": "追踪亚马逊商品价格、销售排名与评论数历史走势", "freq": "每月", "status": "部分成功", "sample": "官网标题'Keepa - Amazon Price Tracker'可正常访问", "note": "keepa.com可访问（200），但主站为需登录的Web应用，商品价格/销售排名/评论数历史走势数据需注册账号（API另收费），程序化抓取无公开数据", "method": "curl-200→主站为登录制Web应用"}, {"id": 90, "cat": "竞对同业数据", "sub": "非上市公司", "title": "充电头网·拆解图文监测", "source": "充电头网·拆解栏目（curl_cffi脚本）", "url": "https://www.chongdiantou.com/archives/category/teardowns", "desc": "拆解报告图文（正文+关键照片），图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每日", "status": "成功", "sample": "航嘉S67 Mini 67W · 酷态科10号车载磁吸无线充 等6篇（首批回填）", "note": "2026-11-05升级：由同业新闻feed改为拆解图文卡；数据落 图文数据/充电头网拆解/，chips/摘要由21:15任务AI提炼", "method": "curl_cffi脚本"}, {"id": 91, "cat": "竞对同业数据", "sub": "非上市公司", "title": "我爱音频网·评测监测（耳机测评）", "source": "我爱音频网·耳机评测栏目（requests脚本，无反爬）", "url": "https://www.52audio.com/archives/category/reviews/earphone", "desc": "耳机评测全文与关键照片，图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每周", "status": "成功", "sample": "LINKLIKE C-Flow · CMF Clip Pro · Bose QCⅡ 等10篇（迁移5+脚本采5）", "note": "2026-11-05通道迁移：脚本为主（原图直链）、AutoGLM任务转为备用；数据落 图文数据/我爱音频网评测/；P0口径校准：耳机评测图文（52audio耳机评测栏目）；评测原文发布日；主消费为图文目录", "method": "requests脚本"}, {"id": 93, "cat": "竞对同业数据", "sub": "非上市公司", "title": "Kickstarter众筹表现", "source": "Kickstarter discover JSON接口（curl_cffi）", "url": "https://www.kickstarter.com/discover/categories/technology", "desc": "Technology类目消费电子子类（Hardware/Gadgets/CE/Sound/Camera/Wearables）金额与支持人数", "freq": "每周", "status": "成功", "sample": "XGIMI AURA 3 · $22,035,192 · 22035%达成（消费电子子类10/12优先）", "note": "v9：拆独立卡；12项目快照+JSON注入；v18.3图文卡升级：项目照片+blurb+chips入板（图文数据/Kickstarter众筹/，CF盾间歇拦截已加多指纹轮换）；v18.3.1消费电子聚焦：CE子类白名单（Fabrication Tools等制造工具不入图文卡，泛科技仅CSV垫底标注）", "method": "API(curl_cffi)"}, {"id": 94, "cat": "竞对同业数据", "sub": "非上市公司", "title": "摩点众筹表现", "source": "摩点 realtime/get_simple_product JSONP", "url": "https://www.modian.com", "desc": "科技类目消费电子众筹项目金额、达成率与支持人数（全站3C关键词补充）", "freq": "每周", "status": "成功", "sample": "Daijimi猫咪远程互动小车 ¥1.6万 · 科技类目Top1（消费电子聚焦）", "note": "v9：拆独立卡；金额榜Top10+科技类保底；v18.3图文卡升级：logo2照片+chips入板（图文数据/摩点众筹/，快照日刷新语义）；v18.3.1消费电子聚焦：科技类目榜主池+纯软件剔除，全站榜仅3C关键词补充（桌游/游戏不入图文卡）", "method": "API(JSONP)"}];
 var PAGE_INFO={"id": "design", "label": "设计部看板", "file": "design.html", "moduleCount": 16, "sourceCount": 16, "plannedCount": 2, "activeModuleCount": 14};
 var STATMAP={'成功':['c-ok','已接入'],'部分成功':['c-warn','受限/接入中'],'失败':['c-warn','失败'],'静态维护':['c-static','静态维护']};
-// 状态点 → 文字chip
+// 状态点 → 文字chip（支持 50_governance.js 下发的 data-status-tone 降级态，不制造重复 chip）
 root.querySelectorAll('span.dot.g,span.dot.y').forEach(function(d){
   var label=d.getAttribute('data-status-label')||(d.classList.contains('g')?'已接入':'受限/接入中');
-  var c=document.createElement('span');c.className='chip '+(label==='静态维护'?'c-static':(d.classList.contains('g')?'c-ok':'c-warn'));
+  var tone=d.getAttribute('data-status-tone')||(label==='静态维护'?'c-static':(d.classList.contains('g')?'c-ok':'c-warn'));
+  var c=document.createElement('span');c.className='chip '+tone;
   if(d.title)c.title=d.title;
   var dot=document.createElement('span');dot.className='cdot';c.appendChild(dot);c.appendChild(document.createTextNode(label));
   d.replaceWith(c);
@@ -9233,56 +9686,70 @@ document.getElementById('provbtn').addEventListener('click',function(){
   var app=document.getElementById('appendix');
   app.setAttribute('data-open','true');renderProv();
 });
-// ===== 词条新鲜度：附录「最近数据」列（v17）——最近数据日期+逾期标注，阈值按注册表更新频率 =====
-var FRESH_MAX={'每日':4,'每周':10,'每月':40,'每季':110,'半年度':200,'每年':380};
-var FRESH_TODAY=(function(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)})();
-// 核验徽标（v19）：DDATA._verify 由 cross_check 对照（ok/warn）与采集侧区间/突变存疑（sus）驱动
+root.addEventListener('click',function(e){
+  var trigger=e.target&&e.target.closest?e.target.closest('[data-open-degraded]'):null;
+  if(!trigger)return;
+  var app=document.getElementById('appendix');
+  var selSt=document.getElementById('pfStatus'),selCat=document.getElementById('pfCat'),inpQ=document.getElementById('pfQ');
+  if(selCat)selCat.value='';
+  if(inpQ)inpQ.value='';
+  if(selSt)selSt.value='__degraded__';
+  if(app){app.setAttribute('data-open','true');renderProv();app.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+// ===== 词条新鲜度与核验状态（P0 统一契约：停用前端 FRESH_MAX 与浏览器 new Date()，直接消费 DDATA._freshness + _verify） =====
 function vrfHTML(pid){
   if(typeof DDATA==='undefined'||!DDATA._verify)return '';
   var v=DDATA._verify[pid];if(!v)return '';
   var cls=v.s==='ok'?'vrf ok':(v.s==='sus'?'vrf sus':'vrf warn');
   var txt=(v.s==='ok'?'✓':'⚠')+(v.t||(v.s==='sus'?'存疑':'对照异常'));
-  return ' <span class="'+cls+'" title="'+escH((v.x||'')+' · '+v.d)+'">'+txt+' '+escH(v.d)+'</span>';
+  return ' <span class="'+cls+'" title="'+esc((v.x||'')+' · '+v.d)+'">'+txt+' '+esc(v.d)+'</span>';
+}
+function isPidDegraded(pid){
+  var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+  if(info&&info.isDegraded)return true;
+  if(typeof DDATA!=='undefined'&&DDATA._verify&&DDATA._verify[pid]){
+    var vs=DDATA._verify[pid].s;
+    if(vs==='warn'||vs==='sus')return true;
+  }
+  return false;
 }
 function freshHTML(pid){
+  var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
+  if(info){
+    if(info.kind==='static')return '<span class="static-review" title="'+esc(info.tooltip)+'">静态说明 · 待人工核查</span>';
+    var f=info.raw||{};
+    var baseDate=f.period_date||f.published_at||(f.collected_at?String(f.collected_at).slice(0,10):'')||'—';
+    var badge=info.appendixLabel?(' <span class="'+info.appendixCls+'">'+esc(info.appendixLabel)+'</span>'):'';
+    return '<span title="'+esc(info.tooltip)+'">'+esc(baseDate)+badge+'</span>'+vrfHTML(pid);
+  }
+  // 兼容无 _freshness 载荷（历史 data.js 或隔离测试样本）：仅呈现真实最新日期与 _verify，不再以浏览器时钟估算逾期
   var source=provById(pid);
   if(source&&source.status==='静态维护')return '<span class="static-review">静态说明 · 待人工核查</span>';
   if(typeof DDATA==='undefined')return '—';
   var d=DDATA[pid];
   if(!d||!d.rows||!d.rows.length){
-    // v18：无CSV的图文词条（P91）回退 REVIEWS 最近文章日期（updated=最大发布日期）
     if(typeof REVIEWS!=='undefined'&&REVIEWS[pid]&&REVIEWS[pid].items&&REVIEWS[pid].items.length&&REVIEWS[pid].updated){
-      var m=DDATA._meta?DDATA._meta[pid]:null;
-      var lim=m?FRESH_MAX[m.f]:null;
-      var dd=Math.floor((new Date(FRESH_TODAY)-new Date(REVIEWS[pid].updated))/864e5);
-      var out=(lim&&dd>lim)?(REVIEWS[pid].updated+' <span class="ovd">逾期'+dd+'天</span>'):REVIEWS[pid].updated;
-      return out+vrfHTML(pid);   // v20资讯治理：P90=图文+同业feed双内容，feed健康徽标随行
+      return esc(REVIEWS[pid].updated)+vrfHTML(pid);
     }
-    // v20资讯治理A3：feed型词条（资讯数据/*.json）回退 _feedfresh——最新条目日期+逾期+资讯健康徽标
     var ff=DDATA._feedfresh?DDATA._feedfresh[pid]:null;
     if(ff){
-      var out2=ff.u+(ff.o>0?(' <span class="ovd">逾期'+ff.o+'天</span>'):'');
+      var out2=esc(ff.u)+(ff.o>0?(' <span class="ovd">逾期'+ff.o+'天</span>'):'');
       return out2+vrfHTML(pid);
     }
     return '—'+vrfHTML(pid);
   }
-  // 与主数值使用同一列最后有效记录，避免“同比9月、附录10月空值行”错配。
   var valid=d.rows.filter(function(r){return r[1]!==null&&r[1]!==undefined});
   var last=valid.length?valid[valid.length-1][0]:null;
   if(!last)return '—'+vrfHTML(pid);
-  var dd=Math.floor((new Date(FRESH_TODAY)-new Date(last))/864e5);
-  var m=DDATA._meta?DDATA._meta[pid]:null;
-  var lim=m?FRESH_MAX[m.f]:null;
-  var out=last;
-  if(lim&&dd>lim)out+=' <span class="ovd">逾期'+dd+'天</span>';
-  return out+vrfHTML(pid);
+  return esc(last)+vrfHTML(pid);
 }
 // ===== 溯源索引表 =====
 function renderProv(){
   var cat=document.getElementById('pfCat').value,st=document.getElementById('pfStatus').value,q=document.getElementById('pfQ').value.trim().toLowerCase();
   var rows=PROV.filter(function(p){
     if(cat&&p.cat!==cat)return false;
-    if(st&&p.status!==st)return false;
+    if(st==='__degraded__'){if(!isPidDegraded('P'+p.id))return false;}
+    else if(st&&p.status!==st)return false;
     if(q&&(p.title+' '+p.source+' '+p.url).toLowerCase().indexOf(q)<0)return false;
     return true;
   });

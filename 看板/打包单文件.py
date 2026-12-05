@@ -6,6 +6,7 @@
 用法：python 打包单文件.py
 """
 import base64
+import argparse
 import importlib.util
 import json
 import mimetypes
@@ -164,7 +165,24 @@ def _write_atomic(output, html):
             temp_path.unlink()
 
 
-def build_bundle(base=None, default_id=None, pages=None, output=None):
+def _build_stamp(build_context=None):
+    context = build_context if build_context is not None else os.environ.get('DNS_BUILD_CONTEXT')
+    if context is None:
+        return datetime.now().astimezone().strftime('%Y-%m-%d %H:%M')
+    if isinstance(context, (str, Path)):
+        text = str(context)
+        if not text.lstrip().startswith('{'):
+            text = Path(text).read_text(encoding='utf-8-sig')
+        context = json.loads(text)
+    if not isinstance(context, dict) or not isinstance(context.get('generated_at'), str):
+        raise ValueError('build_context缺少generated_at')
+    generated = datetime.fromisoformat(context['generated_at'].replace('Z', '+00:00'))
+    if generated.utcoffset() is None:
+        raise ValueError('generated_at必须带时区')
+    return generated.strftime('%Y-%m-%d %H:%M')
+
+
+def build_bundle(base=None, default_id=None, pages=None, output=None, build_context=None):
     """完整验证所有输入后才写分享版；显式pages参数用于临时目录测试。"""
     base = Path(base or BASE).resolve()
     if pages is None:
@@ -174,6 +192,7 @@ def build_bundle(base=None, default_id=None, pages=None, output=None):
     pages = list(pages)
     _validate_pages(default_id, pages)
     output = Path(output) if output is not None else base / OUTPUT_NAME
+    stamp = _build_stamp(build_context)
     cache, embedded = {}, []
     for page in pages:
         path = base / page['文件']
@@ -184,14 +203,23 @@ def build_bundle(base=None, default_id=None, pages=None, output=None):
         embedded.append({'id': page['ID'], 'name': page.get('名称') or page['ID'], 'html': _b64(html)})
     data = _safe_inline_script(_inline_media((base / 'data.js').read_text(encoding='utf-8'), base, cache))
     payload = {'default': default_id, 'pages': embedded, 'data': _b64(data)}
-    stamp = datetime.now().strftime('%Y-%m-%d %H:%M')
     html = _wrapper(payload, stamp)
     _write_atomic(output, html)
     return {'文件': str(output), '字节': output.stat().st_size,
             '部门数': len(embedded), '媒体数': len(cache), '打包时间': stamp}
 
 
-if __name__ == '__main__':
-    report = build_bundle()
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='打包完整部门离线版')
+    parser.add_argument('--base-dir', default=None)
+    parser.add_argument('--output', default=None)
+    parser.add_argument('--build-context', default=None)
+    args = parser.parse_args(argv)
+    report = build_bundle(base=args.base_dir, output=args.output, build_context=args.build_context)
     print('单文件版已生成:', Path(report['文件']).name, report['字节'] // 1024, 'KB',
           f'｜ 部门{report["部门数"]}个 ｜ 内联媒体{report["媒体数"]}张 ｜ 打包时间:', report['打包时间'])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

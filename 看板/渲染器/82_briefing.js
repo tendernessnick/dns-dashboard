@@ -40,6 +40,30 @@
     var b = (typeof BIND !== 'undefined' && BIND[pid]) || ['', null];
     return b[0] || '';
   }
+  // 判断序列是否为百分比/比率/利率类（不可再做相对百分比缩放或基期=100归一化）
+  function isPercentSeries(pid) {
+    var unit = unitOf(pid);
+    if (/%|百分点|bp|基点/i.test(unit)) return true;
+    var d = typeof DDATA !== 'undefined' ? DDATA[pid] : null;
+    var col0 = d && Array.isArray(d.cols) && d.cols.length ? String(d.cols[0] || '') : '';
+    if (/%$|同比|环比|占比|收益率|毛利率|增速$/i.test(col0)) return true;
+    return false;
+  }
+  function formatDeltaPill(v, dec, suffix) {
+    var suf = suffix == null ? '%' : suffix;
+    var ds = typeof deltaState === 'function' ? deltaState(v, dec == null ? 2 : dec) : null;
+    if (!ds) return '<span class="peer-na">—</span>';
+    if (ds.dir === 'flat') return '<span class="dpill flat">— ' + ds.absText + suf + '</span>';
+    return '<span class="dpill ' + ds.dir + '">' + ds.arrow + ' ' + (ds.dir === 'up' ? '+' : '') + ds.absText + suf + '</span>';
+  }
+  function pctPill(v, dec) {
+    return formatDeltaPill(v, dec == null ? 2 : dec, '%');
+  }
+  function trendColor(v, dark, dec) {
+    var ds = typeof deltaState === 'function' ? deltaState(v, dec == null ? 2 : dec) : null;
+    if (!ds || ds.dir === 'flat') return dark ? '#CFD4DE' : '#232428';
+    return ds.dir === 'up' ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
+  }
   function provOf(pid) {
     var num = String(pid || '').replace(/^P/i, '');
     if (typeof PROV === 'undefined' || !Array.isArray(PROV)) return null;
@@ -167,8 +191,7 @@
 
     function fmtPct(v) {
       if (v == null || !Number.isFinite(v)) return '<span class="peer-na">—</span>';
-      var cls = v >= 0 ? 'up' : 'down';
-      return '<span class="dpill ' + cls + '">' + (v >= 0 ? '▲ +' : '▼ ') + v.toFixed(1) + '%</span>';
+      return pctPill(v, 1);
     }
 
     function paint() {
@@ -197,7 +220,8 @@
 
       var trs = sorted.map(function (p) {
         var barW = Math.max(4, Math.round((p.revVal / maxRev) * 100));
-        var lineColor = (p.revYoy != null && p.revYoy >= 0) ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
+        var lineColor = trendColor(p.revYoy, dark, 1);
+        var npDs = p.npYoy != null && typeof deltaState === 'function' ? deltaState(p.npYoy, 1) : null;
         return '<tr class="pm-row" data-pm-co="' + esc(p.name) + '" tabindex="0">'
           + '<td class="pm-co"><b>' + esc(p.name) + '</b><span class="pm-code">' + esc(p.code) + '</span>'
           + (p.revDate ? '<small class="pm-date">' + esc(p.revDate.slice(0, 7)) + '</small>' : '') + '</td>'
@@ -205,7 +229,7 @@
           + '<div class="pm-bar-track" aria-hidden="true"><span class="pm-bar-fill" style="width:' + barW + '%"></span></div></td>'
           + '<td>' + fmtPct(p.revYoy) + '</td>'
           + '<td class="pm-np"><b>' + (p.npVal == null ? '—' : p.npVal.toFixed(2)) + '</b>'
-          + (p.npYoy != null ? '<small class="' + (p.npYoy >= 0 ? 'up' : 'down') + '">' + (p.npYoy >= 0 ? '+' : '') + p.npYoy.toFixed(1) + '%</small>' : '') + '</td>'
+          + (npDs ? '<small class="' + npDs.dir + '">' + (npDs.dir === 'flat' ? '0.0%' : npDs.signedText + '%') + '</small>' : '') + '</td>'
           + '<td class="pm-num">' + (p.invTurn == null ? '—' : p.invTurn.toFixed(2)) + '</td>'
           + '<td class="pm-num">' + (p.arTurn == null ? '—' : p.arTurn.toFixed(2)) + '</td>'
           + (!compact
@@ -268,8 +292,9 @@
       var last = rows[rows.length - 1];
       var prev = rows.length >= 2 ? rows[rows.length - 2] : null;
       var pct = (prev && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
-      var favorable = pct == null ? null : (c.role === 'fx' ? pct > 0 : pct < 0);
-      var hint = pct == null ? '单点观测' : (Math.abs(pct) < 0.05 ? '基本持平' : (pct > 0 ? c.upHint : c.downHint));
+      var ds = pct != null && typeof deltaState === 'function' ? deltaState(pct, 2) : null;
+      var favorable = (!ds || ds.dir === 'flat') ? null : (c.role === 'fx' ? ds.dir === 'up' : ds.dir === 'down');
+      var hint = pct == null ? '单点观测' : ((!ds || ds.dir === 'flat' || Math.abs(pct) < 0.05) ? '基本持平' : (pct > 0 ? c.upHint : c.downHint));
       return {
         pid: c.pid, name: c.name, val: fmtVal(c.pid, last[1]), unit: unitOf(c.pid),
         date: last[0], pct: pct, favorable: favorable, hint: hint,
@@ -282,22 +307,21 @@
     var seen = Object.create(null);
     var list = [];
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
-      if (card.getAttribute('data-change') === 'none') return;
+      // P0：严格排除不可直接相减/无趋势/非时序卡，以及本身已是百分比/利率/增速的序列
+      if (card.getAttribute('data-change') === 'none' || card.getAttribute('data-trend') === 'none') return;
       var kind = card.getAttribute('data-card-kind') || '';
-      if (kind === 'list' || kind === 'review' || card.querySelector('[data-toplist]')) return;
+      if (kind === 'list' || kind === 'review' || kind === 'share' || kind === 'ring' || kind === 'market' || kind === 'multi' || kind === 'planned' || kind === 'cco' || card.querySelector('[data-toplist]')) return;
       var mid = card.getAttribute('data-mid');
       var titleNode = card.querySelector('.card-top .t');
       var title = titleNode ? titleNode.textContent.trim() : mid;
       var section = card.closest('.mod');
       var secName = section && section.querySelector('.sec-head h2') ? section.querySelector('.sec-head h2').textContent.trim() : '';
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
-      if (!pid || seen[pid]) return;
+      if (!pid || seen[pid] || isPercentSeries(pid)) return;
       var rows = validRows(pid, 1);
       if (rows.length < 3) return;
       var last = rows[rows.length - 1], prev = rows[rows.length - 2];
-      if (prev[1] === 0) return;
-      var unit = unitOf(pid);
-      if (!unit && Math.abs(prev[1]) <= 3 && Number.isInteger(prev[1])) return;
+      if (!Number.isFinite(prev[1]) || prev[1] === 0) return;
       var pct = (last[1] - prev[1]) / Math.abs(prev[1]) * 100;
       if (!Number.isFinite(pct)) return;
       seen[pid] = true;
@@ -387,14 +411,14 @@
         + '<button type="button" class="studio-pill-btn" data-open-compare-preset="cost">同屏叠加走势 ↗</button></div></div>'
         + '<div class="br-cost-grid">'
         + costItems.map(function (c) {
-            var lineCol = c.pct == null ? (dark ? '#CFD4DE' : '#232428') : (c.pct >= 0 ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56'));
+            var lineCol = trendColor(c.pct, dark, 2);
             var tone = c.favorable === true ? 'good' : (c.favorable === false ? 'pressure' : 'flat');
             return '<button type="button" class="br-cost-cell" data-br-detail-pid="' + esc(c.pid) + '">'
               + '<div class="br-cost-top"><span class="br-cost-name">' + esc(c.name) + '</span>'
               + '<span class="br-tone ' + tone + '">' + esc(c.hint) + '</span></div>'
               + '<div class="br-cost-val"><b>' + esc(c.val) + '</b><small>' + esc(c.unit) + '</small></div>'
               + '<div class="br-cost-mid">'
-              + (c.pct != null ? '<span class="dpill ' + (c.pct >= 0 ? 'up' : 'down') + '">' + (c.pct >= 0 ? '▲ +' : '▼ ') + c.pct.toFixed(2) + '%</span>' : '')
+              + (c.pct != null ? pctPill(c.pct, 2) : '')
               + '<span class="br-date">' + esc(c.date) + '</span></div>'
               + '<div class="br-cost-spark">' + miniSparkSvg(c.spark, lineCol, 140, 30) + '</div>'
               + '</button>';
@@ -408,17 +432,17 @@
     // 左侧：本期波动雷达
     html += '<div class="br-block br-movers">'
       + '<div class="br-block-head"><div><span class="br-kicker">TOP MOVERS</span><h3>本期波动最显著指标（前 6 项）</h3></div>'
-      + '<span class="br-hint">按相邻观测相对涨跌幅排序</span></div>';
+      + '<span class="br-hint">仅统计可比数值序列，排除累计/预测与百分比指标</span></div>';
     if (movers.length) {
       html += '<div class="br-mover-list">'
         + movers.map(function (m) {
-            var col = m.pct >= 0 ? (dark ? '#F26466' : '#C42529') : (dark ? '#32C98A' : '#0E7A56');
+            var col = trendColor(m.pct, dark, 2);
             return '<button type="button" class="br-mover-row" data-br-jump="' + esc(m.mid) + '">'
               + '<div class="br-mover-info"><span class="br-mover-sec">' + esc(m.secName || m.pid) + '</span>'
               + '<b>' + esc(m.title) + '</b><small>' + esc(m.date) + '</small></div>'
               + '<div class="br-mover-spark">' + miniSparkSvg(m.spark, col, 76, 24) + '</div>'
               + '<div class="br-mover-num"><b>' + esc(m.val) + ' <small>' + esc(m.unit) + '</small></b>'
-              + '<span class="dpill ' + (m.pct >= 0 ? 'up' : 'down') + '">' + (m.pct >= 0 ? '▲ +' : '▼ ') + m.pct.toFixed(2) + '%</span></div>'
+              + pctPill(m.pct, 2) + '</div>'
               + '</button>';
           }).join('')
         + '</div>';
@@ -620,6 +644,10 @@
     validRows: validRows,
     fmtVal: fmtVal,
     unitOf: unitOf,
+    isPercentSeries: isPercentSeries,
+    formatDeltaPill: formatDeltaPill,
+    pctPill: pctPill,
+    trendColor: trendColor,
     provOf: provOf,
     miniSparkSvg: miniSparkSvg,
     collectPeers: collectPeers,

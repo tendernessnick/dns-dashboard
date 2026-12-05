@@ -2,8 +2,9 @@
 """P34 大宗商品-快充协议芯片(多SKU)：立创商城商品页 JSON-LD / __NEXT_DATA__ 解析
 LDR6028/CH224K/IP2726/LDR6328 单价(元/颗)与库存。
 商品页ID经实测确认在售：LDR6028=3222591, CH224K=1060460, IP2726=3269586, LDR6328=3222592。
-v21加固：改用标准 JSON-LD 与 __NEXT_DATA__ 解析（辅以正则兜底），对瞬时200空壳响应礼貌重试1次
-并输出页面<title>/字节数便于定位；_migrate 改用原子落盘。"""
+v21加固：改用标准 JSON-LD 与 __NEXT_DATA__ 解析（辅以正则兜底），对瞬时200空壳响应礼貌重试
+并输出页面<title>/字节数便于定位；_migrate 改用原子落盘。
+v22加固（P0第二波）：空壳礼貌重试 1→2 次（间隔5s）；P35 经 import 复用本实现自动生效。"""
 import csv
 import json
 import os
@@ -128,9 +129,11 @@ def _migrate():
 def _fetch_sku_html(item_id, mpn):
     url = f'https://item.szlcsc.com/{item_id}.html'
     html = common.http_get(url, referer='https://www.szlcsc.com/')
-    if mpn.upper() not in html.upper():
-        # 瞬时200空壳页礼貌退避后重试1次（不做任何反爬绕过，仅应对偶发CDN/空页）
-        time.sleep(3)
+    # v22加固：空壳重试 1→2 次（每次间隔5s礼貌退避，仍不做任何反爬绕过，仅应对偶发CDN/空页）
+    retries = 0
+    while mpn.upper() not in html.upper() and retries < 2:
+        retries += 1
+        time.sleep(5)
         html = common.http_get(url, referer='https://www.szlcsc.com/')
     return html
 

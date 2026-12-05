@@ -20,6 +20,9 @@ import sys
 import time
 import datetime
 import threading
+import functools
+import hashlib
+from pathlib import Path
 
 import requests
 
@@ -36,7 +39,54 @@ _lock = threading.Lock()
 _SESSION = requests.Session()
 _SESSION.trust_env = False
 
-os.makedirs(CSV_DIR, exist_ok=True)
+# Importing shared helpers must never create business/runtime directories.
+
+
+def _runtime():
+    root = Path(__file__).resolve().parents[2]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    import _pipeline_runtime
+    return _pipeline_runtime
+
+
+def write_lease(path=None):
+    """Use the project lease for business paths, an isolated lease for fixtures."""
+    root = Path(__file__).resolve().parents[2]
+    target = Path(path or CSV_DIR).resolve()
+    if not target.is_relative_to(root):
+        root = target.parent
+    return _runtime().lease_context(root, allow_join=True)
+
+
+def _leased_write(fn):
+    @functools.wraps(fn)
+    def guarded(path, *args, **kwargs):
+        with write_lease(path):
+            return fn(path, *args, **kwargs)
+    return guarded
+
+
+def _leased_read_modify(fn):
+    @functools.wraps(fn)
+    def guarded(path, *args, **kwargs):
+        with write_lease(path), _cross_process_lock(str(path) + '.mutation', timeout=30):
+            return fn(path, *args, **kwargs)
+    return guarded
+
+
+def safe_detail(value):
+    return _runtime().redact(str(value))
+
+
+def range_validator(pid, values, existing_rows, period_date, as_of):
+    """Read-only adapter to the existing path-based verifier (no second algorithm)."""
+    from _data_contract import normalize_pid
+    normalized = normalize_pid(pid)
+    if normalized not in _load_ranges():
+        return [{'level': 'info', 'code': 'range_not_configured'}]
+    synthetic = os.path.join(CSV_DIR, 'import-' + normalized + '-schema.csv')
+    return verify_row(synthetic, values, existing_rows, period_date, today=as_of)
 
 
 def http_get(url, referer=None, encoding=None, retries=2, timeout=(6, 20), extra_headers=None):
@@ -60,7 +110,7 @@ def http_get(url, referer=None, encoding=None, retries=2, timeout=(6, 20), extra
             last = e
             if i < retries:
                 time.sleep(2)
-    raise RuntimeError(f'GET失败 {url}: {last}')
+    raise RuntimeError(safe_detail(f'GET失败 {url}: {last}'))
 
 
 def http_post(url, data=None, referer=None, encoding=None, retries=2, timeout=(6, 20), as_json=False):
@@ -80,12 +130,14 @@ def http_post(url, data=None, referer=None, encoding=None, retries=2, timeout=(6
             last = e
             if i < retries:
                 time.sleep(2)
-    raise RuntimeError(f'POST失败 {url}: {last}')
+    raise RuntimeError(safe_detail(f'POST失败 {url}: {last}'))
 
 
+@_leased_write
 def write_csv_atomic(csv_path, fieldnames, rows):
     """CSV原子落盘（v18.7 P0止血，v21进程安全）：先写同目录唯一.tmp再os.replace——
     写入中途崩溃/断电不会截断原文件，并发子进程也不互踩临时文件。调用方自行持锁。"""
+    os.makedirs(os.path.dirname(os.path.abspath(csv_path)), exist_ok=True)
     tmp = f'{csv_path}.{os.getpid()}.{threading.get_ident()}.tmp'
     try:
         with open(tmp, 'w', encoding='utf-8-sig', newline='') as f:
@@ -102,6 +154,7 @@ def write_csv_atomic(csv_path, fieldnames, rows):
         raise
 
 
+@_leased_write
 def write_json_atomic(json_path, obj, indent=1):
     """JSON原子落盘（v21）：先完整序列化并写同目录唯一.tmp再os.replace，避免断电或并发截断。"""
     parent = os.path.dirname(os.path.abspath(json_path))
@@ -146,40 +199,16 @@ def get_secret(name, default=None, required=False):
 
 @contextlib.contextmanager
 def _cross_process_lock(lock_path, timeout=5.0, stale_sec=60.0):
-    """轻量级跨进程文件互斥锁（O_CREAT|O_EXCL 原子抢锁），供并发子进程安全写日志。"""
-    deadline = time.monotonic() + timeout
-    fd = None
-    while True:
-        try:
-            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, str(os.getpid()).encode('ascii'))
-            os.close(fd)
-            fd = None
-            break
-        except FileExistsError:
-            try:
-                if time.time() - os.path.getmtime(lock_path) > stale_sec:
-                    os.remove(lock_path)
-                    continue
-            except OSError:
-                pass
-            if time.monotonic() >= deadline:
-                raise TimeoutError(f'获取文件锁超时: {lock_path}')
-            time.sleep(0.05)
-        except OSError:
-            if fd is not None:
-                try:
-                    os.close(fd)
-                except OSError:
-                    pass
-            raise
+    """Per-object OS lock within the pipeline; no age-based lock stealing."""
+    project = Path(__file__).resolve().parents[2]
+    target = Path(lock_path).resolve()
+    host = project if target.is_relative_to(project) else target.parent
+    name = hashlib.sha256(os.path.normcase(str(target)).encode('utf-8')).hexdigest()
     try:
-        yield
-    finally:
-        try:
-            os.remove(lock_path)
-        except OSError:
-            pass
+        with _runtime().PipelineLock(host / '._pipeline' / 'object_locks' / name, timeout=timeout):
+            yield
+    except _runtime().PipelineBusy as exc:
+        raise TimeoutError('object_lock_timeout') from exc
 
 
 # ---------------- 数值核验（v19）：合理区间(硬拒绝) + 突变检测(软存疑) ----------------
@@ -337,6 +366,7 @@ def http_bin(url, referer=None, timeout=(8, 25), min_bytes=0, retries=1):
     return None
 
 
+@_leased_read_modify
 def save_row(csv_path, date_str, values: dict, columns: list, key_cols=None):
     """按日期upsert一行。values为{列名:值}，columns为表头（第一列须为'数据日期'）。
     key_cols：联合主键列名列表（默认['数据日期']），多行快照型CSV（如榜单）可用多键。
@@ -395,7 +425,7 @@ def begin_run(run_id=None):
     return _RUN['run_id']
 
 
-def run_collector(mod, timeout=180):
+def _run_collector_unlocked(mod, timeout=180):
     """统一包装器（v12治理，v18.8改造）：计时/异常捕获/超时/结构化日志，采集器run()只管返回(状态,详情)。
     mod 为采集器模块、其globals()字典（__main__场景）均可；须暴露 PID/TITLE/run()，可选 BACKFILL。
     超时改守护线程+队列：旧ThreadPoolExecutor的工作线程卡在socket里且非daemon、解释器退出时
@@ -439,6 +469,12 @@ def run_collector(mod, timeout=180):
     elapsed = time.time() - t0
     log_result(pid, title, status, detail, elapsed=elapsed, backfill=backfill)
     return status, detail, elapsed
+
+
+def run_collector(mod, timeout=180):
+    """Standalone collectors must join/acquire the same lease before any IO."""
+    with write_lease():
+        return _run_collector_unlocked(mod, timeout=timeout)
 
 
 PENDING_FILE = os.path.join(BASE, '待补录.csv')
@@ -513,6 +549,8 @@ def log_result(p_id, title, status, detail='', elapsed=None, backfill=None):
     """追加采集日志：状态 ∈ 成功/失败/跳过。日志文件被占用（如Excel打开）时跳过，不影响采集本身。
     v12结构化列：run_id(批次自动带出)/耗时秒/回填策略 可选传入。
     v21加固：增加跨进程文件互斥锁，支持 run_all 分域并发子进程安全同时写日志。"""
+    detail = safe_detail(detail)
+    os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
     lock_fp = LOG_FILE + '.lock'
     try:
         with _lock, _cross_process_lock(lock_fp, timeout=5.0):
@@ -660,6 +698,7 @@ def em_kline(secid, klt=101, fqt=1, lmt=120):
     return _backoff(_one)
 
 
+@_leased_read_modify
 def bulk_backfill(csv_path, klines, column, unit='元/吨', source='东方财富', note='',
                   fill_empty_only=False, rework_days=0):
     """期货日K批量回填（一次读改写，供P22/P23/P27/P31/P32/P39/P40复用）。

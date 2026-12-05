@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dns-dashboard:release-manifest:v1",
+  "title": "DNS static release manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "build_id", "generated_at", "as_of", "data_as_of", "counts", "files_sha256", "gate_level", "degraded_reasons"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "build_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "as_of": {"type": "string", "format": "date"},
+    "data_as_of": {"type": ["string", "null"], "format": "date"},
+    "gate_level": {"enum": ["pass", "degraded", "blocked"]},
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["registered_item_count", "onboard_item_count", "csv_dataset_count", "loaded_csv_series_count"],
+      "properties": {
+        "registered_item_count": {"type": "integer", "minimum": 0},
+        "onboard_item_count": {"type": "integer", "minimum": 0},
+        "csv_dataset_count": {"type": "integer", "minimum": 0},
+        "loaded_csv_series_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "files_sha256": {
+      "type": "object", "minProperties": 7,
+      "propertyNames": {"not": {"enum": ["manifest.json"]}},
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "degraded_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message", "pids", "scopes", "retained_from_build_id"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string"},
+          "pids": {"type": "array", "items": {"type": "string", "pattern": "^P[1-9][0-9]*$"}, "uniqueItems": true},
+          "scopes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "retained_from_build_id": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

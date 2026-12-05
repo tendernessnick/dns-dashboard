@@ -31,9 +31,17 @@
   function buildCatalog() {
     if (typeof DDATA === 'undefined') return [];
     var byPid = Object.create(null);
-    // 先从页面真实卡片读取更直观的中文名（无 .card-top .t 的横条卡回退溯源词条全名）
+    var cardMeta = Object.create(null);
+    // 先从页面真实卡片读取更直观的中文名与口径标志（data-change/data-trend）
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
+      var noChange = card.getAttribute('data-change') === 'none';
+      var noTrend = card.getAttribute('data-trend') === 'none';
+      if (!cardMeta[pid]) cardMeta[pid] = { noChange: noChange, noTrend: noTrend };
+      else {
+        if (noChange) cardMeta[pid].noChange = true;
+        if (noTrend) cardMeta[pid].noTrend = true;
+      }
       if (byPid[pid]) return;
       var t = card.querySelector('.card-top .t');
       if (!t || !t.textContent.trim()) return;
@@ -47,19 +55,33 @@
       var rows = S().validRows(pid, 1);
       if (rows.length < 2) return;
       var prov = S().provOf(pid);
+      var meta = (typeof META !== 'undefined' && META[pid]) || {};
+      var cm = cardMeta[pid] || {};
       var title = byPid[pid] || (prov && prov.title) || pid;
+      var nonComparable = !!(cm.noChange || cm.noTrend || /预测|forecast|年初累计|累计营收|累计净利/i.test((meta.k || '') + ' ' + title));
+      var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : /%|百分点|bp|基点/i.test(S().unitOf(pid));
       items.push({
         pid: pid,
         title: title,
         unit: S().unitOf(pid),
         count: rows.length,
-        lastDate: rows[rows.length - 1][0]
+        lastDate: rows[rows.length - 1][0],
+        nonComparable: nonComparable,
+        noTrend: !!cm.noTrend,
+        isPct: isPct
       });
     });
     items.sort(function (a, b) {
       return Number(a.pid.slice(1)) - Number(b.pid.slice(1));
     });
     return items;
+  }
+
+  function itemOf(pid) {
+    for (var i = 0; i < catalog.length; i++) {
+      if (catalog[i].pid === pid) return catalog[i];
+    }
+    return { pid: pid, title: pid, unit: S().unitOf(pid), nonComparable: false, noTrend: false, isPct: S().isPercentSeries ? S().isPercentSeries(pid) : false };
   }
 
   function titleOf(pid) {
@@ -227,9 +249,13 @@
       var lx = X(lastP.t), ly = yFn(compareMode === 'indexed' ? lastP.idx : lastP.raw);
       svg += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.4" fill="' + surfCol + '" stroke="' + col + '" stroke-width="2"/>';
       if (!dualRaw) {
-        var endTxt = compareMode === 'indexed'
-          ? ((s.chgPct >= 0 ? '+' : '') + s.chgPct.toFixed(1) + '%')
-          : S().fmtVal(s.pid, lastP.raw);
+        var endTxt;
+        if (compareMode === 'indexed') {
+          var dsEnd = typeof deltaState === 'function' ? deltaState(s.chgPct, 1) : null;
+          endTxt = !dsEnd ? '—' : (dsEnd.dir === 'flat' ? '0.0%' : dsEnd.signedText + '%');
+        } else {
+          endTxt = S().fmtVal(s.pid, lastP.raw);
+        }
         endTags.push({ ly: ly, col: col, txt: endTxt });
       }
     });
@@ -281,11 +307,20 @@
       var rowsHtml = seriesList.map(function (s, idx) {
         var p = nearestPoint(s.pts, targetT);
         var col = cols[idx % cols.length];
-        var pctDiff = p.idx - 100;
+        var diffHtml = '';
+        if (!s.nonComparable) {
+          if (s.isPct) {
+            var dsPp = typeof deltaState === 'function' ? deltaState(p.raw - s.firstV, 2) : null;
+            if (dsPp) diffHtml = '<span class="cmp-tip-idx ' + dsPp.dir + '">' + (dsPp.dir === 'flat' ? '0.00 pp' : dsPp.signedText + ' pp') + '</span>';
+          } else {
+            var dsIdx = typeof deltaState === 'function' ? deltaState(p.idx - 100, 1) : null;
+            if (dsIdx) diffHtml = '<span class="cmp-tip-idx ' + dsIdx.dir + '">' + (dsIdx.dir === 'flat' ? '0.0%' : dsIdx.signedText + '%') + '</span>';
+          }
+        }
         return '<div class="cmp-tip-row"><i style="background:' + col + '"></i>'
           + '<span class="cmp-tip-name">' + S().esc(s.title) + '</span>'
           + '<span class="cmp-tip-val"><b>' + S().esc(S().fmtVal(s.pid, p.raw)) + '</b> ' + S().esc(s.unit) + '</span>'
-          + '<span class="cmp-tip-idx ' + (pctDiff >= 0 ? 'up' : 'down') + '">' + (pctDiff >= 0 ? '+' : '') + pctDiff.toFixed(1) + '%</span>'
+          + diffHtml
           + '<span class="cmp-tip-dt">' + S().esc(p.date) + '</span></div>';
       }).join('');
       tip.innerHTML = rowsHtml;
@@ -307,25 +342,34 @@
     }
     var cols = palette();
     var seriesList = selectedPids.map(function (pid) {
+      var info = itemOf(pid);
       var rawRows = filterByMonths(S().validRows(pid, 1), compareMonths);
       if (rawRows.length < 2) return null;
       var base = rawRows[0][1];
       var denom = Math.abs(base) > 1e-9 ? Math.abs(base) : 1;
       var pts = rawRows.map(function (r) {
         var v = r[1];
-        var idxVal = base !== 0 ? (100 + (v - base) / denom * 100) : 100;
+        var idxVal = (!info.nonComparable && !info.isPct && base !== 0) ? (100 + (v - base) / denom * 100) : 100;
         return { date: r[0], t: parseDateMs(r[0]), raw: v, idx: idxVal };
       });
       var vals = rawRows.map(function (r) { return r[1]; });
       var firstV = vals[0], lastV = vals[vals.length - 1];
-      var chgPct = base !== 0 ? ((lastV - firstV) / Math.abs(firstV) * 100) : 0;
+      var chgPct = (!info.nonComparable && !info.isPct && base !== 0) ? ((lastV - firstV) / Math.abs(firstV) * 100) : null;
+      var chgPp = (!info.nonComparable && info.isPct) ? (lastV - firstV) : null;
       return {
         pid: pid, title: titleOf(pid), unit: S().unitOf(pid), pts: pts,
         firstDate: rawRows[0][0], lastDate: rawRows[rawRows.length - 1][0],
         firstV: firstV, lastV: lastV, minV: Math.min.apply(null, vals), maxV: Math.max.apply(null, vals),
-        chgPct: chgPct, n: rawRows.length
+        chgPct: chgPct, chgPp: chgPp, n: rawRows.length,
+        nonComparable: info.nonComparable, isPct: info.isPct
       };
     }).filter(Boolean);
+
+    // P0：含年初累计/预测（data-change="none"）或百分比指标时，强制锁定原值刻度，禁用基期=100归一化
+    var hasNonComparable = seriesList.some(function (s) { return s.nonComparable; });
+    var hasPct = seriesList.some(function (s) { return s.isPct; });
+    var indexBlocked = hasNonComparable || hasPct;
+    if (indexBlocked && compareMode === 'indexed') compareMode = 'raw';
 
     var presetBtns = Object.keys(PRESETS).map(function (k) {
       var pr = PRESETS[k];
@@ -334,28 +378,52 @@
       return '<button type="button" class="studio-pill-btn" data-cmp-preset="' + k + '">' + S().esc(pr.label) + '</button>';
     }).join('');
 
-    var optionsHtml = '<option value="">+ 添加指标到画布…</option>' + catalog.map(function (c) {
+    var optionsHtml = '<option value="">+ 添加指标到画布…</option>' + catalog.filter(function (c) { return !c.noTrend; }).map(function (c) {
       var disabled = selectedPids.indexOf(c.pid) >= 0 ? ' disabled' : '';
-      return '<option value="' + S().esc(c.pid) + '"' + disabled + '>' + S().esc(c.pid + ' · ' + c.title + (c.unit ? '（' + c.unit + '）' : '')) + '</option>';
+      var tag = c.nonComparable ? ' · 原值' : (c.isPct ? ' · %' : '');
+      return '<option value="' + S().esc(c.pid) + '"' + disabled + '>' + S().esc(c.pid + ' · ' + c.title + (c.unit ? '（' + c.unit + '）' : '') + tag) + '</option>';
     }).join('');
 
     var legendHtml = seriesList.map(function (s, idx) {
       var col = cols[idx % cols.length];
+      var chgSpan = '';
+      if (!s.nonComparable) {
+        if (s.isPct && s.chgPp != null) {
+          var dsP = typeof deltaState === 'function' ? deltaState(s.chgPp, 2) : null;
+          if (dsP) chgSpan = '<span class="' + dsP.dir + '">' + (dsP.dir === 'flat' ? '0.00 pp' : dsP.signedText + ' pp') + '</span>';
+        } else if (s.chgPct != null) {
+          var dsC = typeof deltaState === 'function' ? deltaState(s.chgPct, 1) : null;
+          if (dsC) chgSpan = '<span class="' + dsC.dir + '">' + (dsC.dir === 'flat' ? '0.0%' : dsC.signedText + '%') + '</span>';
+        }
+      } else {
+        chgSpan = '<span class="flat">原值参考</span>';
+      }
       return '<span class="cmp-leg-chip"><i style="background:' + col + '"></i>'
         + '<b>' + S().esc(s.title) + '</b>'
-        + '<span class="' + (s.chgPct >= 0 ? 'up' : 'down') + '">' + (s.chgPct >= 0 ? '+' : '') + s.chgPct.toFixed(1) + '%</span>'
+        + chgSpan
         + '<button type="button" data-cmp-rm="' + S().esc(s.pid) + '" aria-label="移除">×</button></span>';
     }).join('');
 
     var tableRows = seriesList.map(function (s, idx) {
       var col = cols[idx % cols.length];
+      var changeCell = '<span class="peer-na">—</span>';
+      if (!s.nonComparable) {
+        if (s.isPct && s.chgPp != null) changeCell = S().formatDeltaPill(s.chgPp, 2, ' pp');
+        else if (s.chgPct != null) changeCell = S().pctPill(s.chgPct, 2);
+      }
       return '<tr><td><i class="cmp-dot" style="background:' + col + '"></i><b>' + S().esc(s.title) + '</b> <small>' + S().esc(s.pid) + '</small></td>'
         + '<td>' + S().esc(s.firstDate) + ' → ' + S().esc(s.lastDate) + '</td>'
         + '<td>' + S().esc(S().fmtVal(s.pid, s.firstV)) + '</td>'
         + '<td><b>' + S().esc(S().fmtVal(s.pid, s.lastV)) + '</b> <small>' + S().esc(s.unit) + '</small></td>'
-        + '<td><span class="dpill ' + (s.chgPct >= 0 ? 'up' : 'down') + '">' + (s.chgPct >= 0 ? '▲ +' : '▼ ') + s.chgPct.toFixed(2) + '%</span></td>'
+        + '<td>' + changeCell + '</td>'
         + '<td>' + S().esc(S().fmtVal(s.pid, s.minV)) + ' ~ ' + S().esc(S().fmtVal(s.pid, s.maxV)) + '</td></tr>';
     }).join('');
+
+    var modeNoteHtml = indexBlocked
+      ? '<p class="cmp-mode-note" role="status">当前所选包含'
+        + [hasNonComparable ? '年初累计/预测口径' : '', hasPct ? '百分比/利率口径' : ''].filter(Boolean).join('及')
+        + '，已自动锁定为原值刻度（禁用基期=100 归一化，避免累计归零或百分比二次缩放误导）。</p>'
+      : '';
 
     dialogEl.innerHTML =
       '<div class="studio-dlg-head">'
@@ -367,7 +435,8 @@
       + '<div class="cmp-right-ctrl">'
       + '<select class="cmp-select" aria-label="添加指标">' + optionsHtml + '</select>'
       + '<div class="cmp-seg" role="group" aria-label="坐标模式">'
-      + '<button type="button" class="' + (compareMode === 'indexed' ? 'on' : '') + '" data-cmp-mode="indexed">归一化 (100)</button>'
+      + '<button type="button" class="' + (compareMode === 'indexed' ? 'on' : '') + '" data-cmp-mode="indexed"'
+      + (indexBlocked ? ' disabled title="含年初累计/预测或百分比指标，不可按基期=100归一化"' : '') + '>归一化 (100)</button>'
       + '<button type="button" class="' + (compareMode === 'raw' ? 'on' : '') + '" data-cmp-mode="raw">' + (seriesList.length === 2 ? '双轴原值' : '原值刻度') + '</button>'
       + '</div>'
       + '<div class="cmp-seg" role="group" aria-label="时间周期">'
@@ -375,6 +444,7 @@
           return '<button type="button" class="' + (compareMonths === p[0] ? 'on' : '') + '" data-cmp-m="' + p[0] + '">' + p[1] + '</button>';
         }).join('')
       + '</div></div></div>'
+      + modeNoteHtml
       + '<div class="cmp-legend">' + legendHtml + '</div>'
       + '<div class="cmp-canvas"></div>'
       + '<div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>指标</th><th>观测窗口</th><th>期初值</th><th>期末值</th><th>区间变化</th><th>最低 ~ 最高</th></tr></thead><tbody>'
@@ -406,7 +476,11 @@
       });
     });
     dialogEl.querySelectorAll('[data-cmp-mode]').forEach(function (b) {
-      b.addEventListener('click', function () { compareMode = b.getAttribute('data-cmp-mode'); renderStudioBody(); });
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        compareMode = b.getAttribute('data-cmp-mode');
+        renderStudioBody();
+      });
     });
     dialogEl.querySelectorAll('[data-cmp-m]').forEach(function (b) {
       b.addEventListener('click', function () { compareMonths = Number(b.getAttribute('data-cmp-m')); renderStudioBody(); });
@@ -432,10 +506,12 @@
     dash.dataset.studioCompareReady = 'true';
     catalog = buildCatalog();
 
-    // 1. 给每张含有效时间序列的 KPI/图表卡片右上角注入轻克制的「+ 对比」按钮（排除榜单/外链资讯卡）
+    // 1. 给每张含有效时间序列的 KPI/图表卡片右上角注入轻克制的「+ 对比」按钮（排除榜单/外链资讯/无趋势预测卡）
     dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
       if (card.getAttribute('data-article-navigation') === 'external') return;
-      if (card.getAttribute('data-card-kind') === 'list' || card.querySelector('[data-toplist]')) return;
+      if (card.getAttribute('data-trend') === 'none') return;
+      var kind = card.getAttribute('data-card-kind') || '';
+      if (kind === 'list' || kind === 'share' || kind === 'ring' || kind === 'market' || card.querySelector('[data-toplist]')) return;
       var top = card.querySelector('.card-top');
       if (!top) return;
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];

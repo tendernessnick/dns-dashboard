@@ -8,25 +8,59 @@
   function safeUrl(value){
     try{var u=new URL(value);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}
   }
-  var today=new Date(),cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
   function localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  var upper=localISO(today),lower=localISO(cutoff);
-  function itemDate(it){
-    var date=String(it.iso||'').slice(0,10);
-    if(!date&&/^\d{2}-\d{2}$/.test(it.date||'')){
-      date=(today.getFullYear()-(it.date>upper.slice(5)?1:0))+'-'+it.date;
+  function isoDay(value){
+    var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(value||'').trim());
+    return m?(m[1]+'-'+m[2]+'-'+m[3]):'';
+  }
+  // P0：议息新闻 30 天窗口锚定快照基准日（as_of/generated_at/data_as_of/ASOF/抓取时间），杜绝离线单文件跨月失效
+  function resolveRefISO(d){
+    if(typeof DDATA!=='undefined'&&DDATA&&DDATA._snapshot){
+      var s=DDATA._snapshot;
+      var hit=isoDay(s.as_of)||isoDay(s.generated_at)||isoDay(s.data_as_of);
+      if(hit)return hit;
+    }
+    if(typeof ASOF==='string'){var a=isoDay(ASOF);if(a)return a;}
+    if(d&&d.资讯采集&&d.资讯采集.抓取时间){var c=isoDay(d.资讯采集.抓取时间);if(c)return c;}
+    return '';
+  }
+  function boundsOf(refISO){
+    var anchor=refISO;
+    if(!anchor){var now=new Date();anchor=localISO(now);}
+    var p=anchor.split('-').map(Number);
+    var end=new Date(p[0],p[1]-1,p[2]);
+    var start=new Date(p[0],p[1]-1,p[2]-30);
+    return {upper:localISO(end),lower:localISO(start),year:p[0],anchored:!!refISO};
+  }
+  function itemDate(it,win,allowUnanchored){
+    var rawIso=isoDay(it.iso||'');
+    var rawMd=/^(\d{2})-(\d{2})$/.test(String(it.date||'').trim())?String(it.date).trim():'';
+    if(!win.anchored&&allowUnanchored){
+      if(rawIso){
+        var p0=rawIso.split('-').map(Number),d0=new Date(p0[0],p0[1]-1,p0[2]);
+        return localISO(d0)===rawIso?rawIso:'';
+      }
+      if(rawMd){
+        var pm=rawMd.split('-').map(Number);
+        return (pm[0]>=1&&pm[0]<=12&&pm[1]>=1&&pm[1]<=31)?(win.year+'-'+rawMd):'';
+      }
+      return '';
+    }
+    var date=rawIso;
+    if(!date&&rawMd){
+      date=(win.year-(rawMd>win.upper.slice(5)?1:0))+'-'+rawMd;
     }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
     var parts=date.split('-').map(Number),parsed=new Date(parts[0],parts[1]-1,parts[2]);
-    return localISO(parsed)===date&&date>=lower&&date<=upper?date:'';
+    return localISO(parsed)===date&&date>=win.lower&&date<=win.upper?date:'';
   }
-  function fallbackNews(pid){
+  function fallbackNews(pid,win){
     var bank=pid==='P16'?/\b(?:fed|fomc|federal reserve)\b|美联储|联邦公开市场/i:/\b(?:ecb|european central bank)\b|欧洲央行/i;
     var policy=/\b(?:fomc|monetary policy|interest rates?|discount rate|rate (?:cut|hike|decision)s?)\b|货币政策|议息|利率|加息|降息|决议|纪要/i;
     var seen={},items=[];
     Object.keys(typeof NEWS==='undefined'?{}:NEWS).forEach(function(key){
       (NEWS[key]||[]).forEach(function(it){
-        var title=[it.title,it.title_zh].filter(Boolean).join(' '),url=safeUrl(it.url),date=itemDate(it);
+        var title=[it.title,it.title_zh].filter(Boolean).join(' '),url=safeUrl(it.url),date=itemDate(it,win,false);
         if(!bank.test(title)||!policy.test(title)||/non-monetary|in addition to decisions setting interest rates|非货币政策/i.test(title)||!url||seen[url]||!date)return;
         var path=new URL(url).pathname;if(!path.replace(/\//g,'')||/\/$/.test(path)||/\/(?:index|home)(?:\.[^/]+)?$/i.test(path))return;
         seen[url]=true;items.push(Object.assign({},it,{iso:date,url:url,source:it.source||new URL(url).hostname}));
@@ -37,6 +71,7 @@
   root.querySelectorAll('[data-cal]').forEach(function(el){
     var pid=el.getAttribute('data-cal');     // 完整P号，即CAL键
     var d=calendars[pid]||{};
+    var win=boundsOf(resolveRefISO(d));
     if(d.时间线&&d.时间线.length){
       el.innerHTML=d.时间线.map(function(it){
         var cls=it.下一个?' class="next"':'';
@@ -48,8 +83,8 @@
     if(desc&&d.说明)desc.textContent=d.说明;
     if(!card)return;
     card.classList.add('calendar-card');
-    var saved=(d.相关新闻||[]).filter(function(it){return it.title&&safeUrl(it.url)&&itemDate(it)});
-    var items=saved.length?saved:fallbackNews(pid),info=d.资讯采集||{};
+    var saved=(d.相关新闻||[]).filter(function(it){return it.title&&safeUrl(it.url)&&itemDate(it,win,true)});
+    var items=saved.length?saved:fallbackNews(pid,win),info=d.资讯采集||{};
     var section=card.querySelector('[data-calendar-news="'+pid+'"]');
     if(!section){
       section=document.createElement('section');section.className='calendar-news';section.setAttribute('data-calendar-news',pid);

@@ -145,7 +145,12 @@ class PackagingTests(unittest.TestCase):
             '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' if sys.platform == 'darwin'
             else 'C:/Program Files/Google/Chrome/Application/chrome.exe')
         if not node or not pathlib.Path(module).exists() or not pathlib.Path(chrome).is_file():
-            self.skipTest('本地Node/Playwright/Chrome不可用')
+            reason = ('浏览器回归环境缺失: node=%s playwright_module=%s chrome=%s'
+                      % (bool(node), pathlib.Path(module).exists(), pathlib.Path(chrome).is_file()))
+            # P0 契约：跳过必须显性；严格门禁（DNS_BROWSER_REQUIRED=1）下缺失即失败，不静默吞
+            if os.environ.get('DNS_BROWSER_REQUIRED'):
+                self.fail('严格门禁禁止跳过 -> ' + reason)
+            self.skipTest(reason)
         self.build()
         script = r"""
 const {chromium}=require(process.argv[2]);

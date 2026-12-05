@@ -2,7 +2,8 @@
 """P35 大宗商品-eMarker芯片(多SKU)：立创商城商品页 JSON-LD / __NEXT_DATA__ 解析
 HUSB332A/HUSB332B 单价(元/颗)与库存。
 商品页ID实测确认在售：HUSB332A_U31DA=8528245, HUSB332B_U31DA=8528243。
-v21加固：复用 P34 的 JSON-LD / __NEXT_DATA__ 结构化解析与空壳礼貌重试、原子迁移。"""
+v21加固：复用 P34 的 JSON-LD / __NEXT_DATA__ 结构化解析与空壳礼貌重试、原子迁移。
+v22加固（P0第二波）：随 P34 的 _fetch_sku_html 加固自动生效——空壳礼貌重试 1→2 次（间隔5s）。"""
 import csv
 import os
 import sys

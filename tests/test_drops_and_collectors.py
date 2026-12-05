@@ -2,7 +2,8 @@
 """C档新增能力回归测试（全离线，只写临时目录，不碰真实生产CSV）：
 1) collect_P34_LDR6028 JSON-LD / __NEXT_DATA__ / 正则兜底解析与空壳礼貌重试
 2) _annual_report_customers 多版式年报前五大客户提取（元/万元/表格合计）
-3) ingest_drops 同业招聘(Excel岗位明细 + 周度CSV)、Sorftime(长表 + 分批合并站点)、年报PDF与异常隔离
+3) ingest_drops P0 冻结契约：招聘(P83/P266-P269)与Sorftime(P275-P285)整批硬拒
+   onboarding_not_approved（force 不可绕过、零目标写入、原件保留、全批拒绝事务）
 """
 import csv
 import importlib.util
@@ -94,39 +95,29 @@ class DropBoxIngestionTests(unittest.TestCase):
         self.enterContext(mock.patch.object(common, '_RANGE_CACHE', {}))
         self.enterContext(mock.patch.object(ing, 'DROP_ROOT', self.drop_dir))
 
-    def test_sorftime_long_format_and_partial_market_merge(self):
+    def test_sorftime_drops_are_hard_rejected_without_writes(self):
+        # P0 契约：Sorftime（P275-P285）未经用户验证整批硬拒，force 不可绕过
         f_us = self.drop_dir / 'Sorftime电商大盘' / '线材_US_2026-11.csv'
         f_us.write_text(
             '数据日期,对象,市场,月销量,月销额USD,均价USD,Top3产品份额%,自营销量份额%,退货率%,品牌数\n'
             '2026-11,线材,US,100000,1200000,12.0,18.5,11.0,4.2,40\n',
             encoding='utf-8-sig',
         )
-        res1 = ing.scan_and_ingest(drop_root=self.drop_dir)
-        self.assertEqual((res1['ok'], res1['failed']), (1, 0))
+        res = ing.scan_and_ingest(drop_root=self.drop_dir, force=True)
+        self.assertEqual(res['error_code'], 'onboarding_not_approved')
+        self.assertEqual(res['state'], 'REJECTED')
+        self.assertEqual(res['exit_code'], 2)
+        self.assertEqual((res['ok'], res['failed']), (0, 1))
+        self.assertFalse(res['can_commit'])
+        # 零目标写入：目标 CSV 目录不得出现任何业务文件
+        self.assertEqual(list(self.csv_dir.glob('*.csv')), [])
+        # 原件保留：未移动、未归档（无 已入库/处理失败 目录）
+        self.assertTrue(f_us.exists())
+        self.assertFalse((self.drop_dir / '已入库').exists())
+        self.assertFalse((self.drop_dir / '处理失败').exists())
 
-        # 第二次只投放欧洲数据：必须保留已入库的美国列，不覆盖清零
-        f_eu = self.drop_dir / 'Sorftime电商大盘' / '线材_EU_2026-11.csv'
-        f_eu.write_text(
-            '数据日期,对象,市场,月销量,月销额USD,均价USD\n'
-            '2026-11,线材,欧洲,50000,650000,13.0\n',
-            encoding='utf-8-sig',
-        )
-        res2 = ing.scan_and_ingest(drop_root=self.drop_dir)
-        self.assertEqual((res2['ok'], res2['failed']), (1, 0))
-
-        out_csv = self.csv_dir / '行业数据-P275-线材电商大盘.csv'
-        self.assertTrue(out_csv.exists())
-        with out_csv.open(encoding='utf-8-sig', newline='') as f:
-            rows = list(csv.DictReader(f))
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['数据日期'], '2026-11-30')
-        self.assertEqual(rows[0]['美国_月销量'], '100000')
-        self.assertEqual(rows[0]['欧洲_月销量'], '50000')
-        # 原始文件已自动归档到 已入库/
-        archived = list((self.drop_dir / '已入库').rglob('*.csv'))
-        self.assertEqual(len(archived), 2)
-
-    def test_recruitment_csv_and_bad_file_quarantine(self):
+    def test_recruitment_drops_hard_rejected_with_originals_kept(self):
+        # P0 契约：招聘（P83/P266-P269）硬拒；好表与坏表同批整批拒绝，原件均保留
         good = self.drop_dir / '同业招聘' / '2026-11-30_同业招聘汇总.csv'
         good.write_text(
             '数据日期,公司,在招职位数,研发技术岗数,起薪均值K,顶薪均值K,高薪岗占比%,备注\n'
@@ -135,13 +126,27 @@ class DropBoxIngestionTests(unittest.TestCase):
         )
         bad = self.drop_dir / '同业招聘' / '未知公司_坏表.csv'
         bad.write_text('列A,列B\n1,2\n', encoding='utf-8-sig')
+        res = ing.scan_and_ingest(drop_root=self.drop_dir, force=True)
+        self.assertEqual(res['error_code'], 'onboarding_not_approved')
+        self.assertEqual((res['ok'], res['failed']), (0, 2))
+        self.assertEqual(res['exit_code'], 2)
+        self.assertEqual(res['counts']['committed_rows'], 0)
+        self.assertEqual(list(self.csv_dir.glob('*.csv')), [])
+        self.assertTrue(good.exists() and bad.exists())
+        self.assertFalse((self.drop_dir / '已入库').exists())
+        self.assertFalse((self.drop_dir / '处理失败').exists())
 
+    def test_one_frozen_file_rejects_entire_batch_including_pdf(self):
+        # 全批拒绝事务：任一冻结文件存在时，同批未冻结的年报 PDF 也不得入库
+        f_us = self.drop_dir / 'Sorftime电商大盘' / '线材_US_2026-11.csv'
+        f_us.write_text('数据日期,对象,市场\n2026-11,线材,US\n', encoding='utf-8-sig')
+        pdf = self.drop_dir / '年报PDF' / 'fixture.pdf'
+        pdf.write_bytes(b'%PDF-1.4 fixture')
         res = ing.scan_and_ingest(drop_root=self.drop_dir)
-        self.assertEqual((res['ok'], res['failed']), (1, 1))
-        out_csv = self.csv_dir / '竞对同业-P269-绿联招聘监测.csv'
-        self.assertTrue(out_csv.exists())
-        quarantined = list((self.drop_dir / '处理失败').glob('*.err.txt'))
-        self.assertEqual(len(quarantined), 1)
+        self.assertEqual(res['error_code'], 'onboarding_not_approved')
+        self.assertEqual((res['ok'], res['failed']), (0, 2))
+        self.assertEqual(list(self.csv_dir.glob('*.csv')), [])
+        self.assertTrue(f_us.exists() and pdf.exists())
 
 
 if __name__ == '__main__':

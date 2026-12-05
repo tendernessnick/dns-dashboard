@@ -54,29 +54,28 @@
     dash.addEventListener('dns:pins-change', syncPinButtons);
   }
 
-  // ===== 2. Amazon 榜单价格带分布微条（静态注入在 .content-pager 上方，翻页零跳动） =====
+  // ===== 2. Amazon 榜单全样本价格带微条（P0：严格消费 TOPS[pid].sample_stats，缺失即跳过，严禁拿前5条重算） =====
   function injectToplistPriceRibbons() {
     if (typeof TOPS === 'undefined') return;
     dash.querySelectorAll('[data-toplist]').forEach(function (ul) {
       var pid = ul.getAttribute('data-toplist');
       var top = TOPS[pid];
-      var items = (top && Array.isArray(top.items)) ? top.items : [];
-      var prices = items.map(function (it) { return Number(it && it.price); })
-        .filter(function (v) { return Number.isFinite(v) && v > 0; })
-        .sort(function (a, b) { return a - b; });
-      if (prices.length < 2) return;
-      var minP = prices[0], maxP = prices[prices.length - 1];
-      var midP = prices[Math.floor(prices.length / 2)];
-      var ankerCount = items.filter(function (it) { return /anker/i.test(String(it && it.title || '')); }).length;
+      var stats = top && top.sample_stats;
+      if (!stats || typeof stats !== 'object') return;
+      var minP = stats.min_price, maxP = stats.max_price, midP = stats.median_price;
+      if (typeof minP !== 'number' || !Number.isFinite(minP) || typeof maxP !== 'number' || !Number.isFinite(maxP)) return;
+      var total = typeof stats.total === 'number' && Number.isFinite(stats.total) ? stats.total : null;
+      var ankerCount = typeof stats.anker_count === 'number' && Number.isFinite(stats.anker_count) ? stats.anker_count : null;
+      var cur = (!stats.currency || stats.currency === 'USD') ? '$' : (S().esc(stats.currency) + ' ');
       var card = ul.closest('.card');
       var pager = ul.closest('.content-pager');
       if (!card || !pager || card.querySelector('.price-band-ribbon')) return;
       var ribbon = document.createElement('div');
       ribbon.className = 'price-band-ribbon';
       ribbon.innerHTML =
-        '<span>样本价格带 <b>$' + minP.toFixed(2) + ' — $' + maxP.toFixed(2) + '</b></span>'
-        + '<span>中位价 <b>$' + midP.toFixed(2) + '</b></span>'
-        + (ankerCount ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + items.length + '</b> 席</span>' : '');
+        '<span>全样本价格带' + (total != null ? '（' + total + ' 条）' : '') + ' <b>' + cur + minP.toFixed(2) + ' — ' + cur + maxP.toFixed(2) + '</b></span>'
+        + (typeof midP === 'number' && Number.isFinite(midP) ? '<span>中位价 <b>' + cur + midP.toFixed(2) + '</b></span>' : '')
+        + (ankerCount != null && total != null ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + total + '</b> 席</span>' : '');
       pager.parentNode.insertBefore(ribbon, pager);
     });
   }
@@ -206,7 +205,7 @@
                 + '<span class="pr-kpi-lbl">' + S().esc(it.name || it.title) + '</span>'
                 + '<div class="pr-kpi-val"><b>' + S().esc(it.val) + '</b><small>' + S().esc(it.unit) + '</small></div>'
                 + '<div class="pr-kpi-foot">'
-                + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+                + (pct != null ? S().pctPill(pct, 2) : '')
                 + '<span>' + S().esc(it.hint || it.date) + '</span></div></div>';
             }).join('')
           + '</div>'
@@ -226,7 +225,7 @@
           var rows = peers.map(function (p) {
             return '<tr><td><b>' + S().esc(p.name) + '</b> <small>' + S().esc(p.code) + '</small></td>'
               + '<td><b>' + p.revVal.toFixed(2) + '</b> 亿</td>'
-              + '<td>' + (p.revYoy != null ? '<span class="dpill ' + (p.revYoy >= 0 ? 'up' : 'down') + '">' + (p.revYoy >= 0 ? '+' : '') + p.revYoy.toFixed(1) + '%</span>' : '—') + '</td>'
+              + '<td>' + (p.revYoy != null ? S().pctPill(p.revYoy, 1) : '—') + '</td>'
               + '<td><b>' + (p.npVal == null ? '—' : p.npVal.toFixed(2) + ' 亿') + '</b></td>'
               + '<td>' + (p.invTurn == null ? '—' : p.invTurn.toFixed(2)) + ' / ' + (p.arTurn == null ? '—' : p.arTurn.toFixed(2)) + '</td>'
               + '<td>' + S().esc(p.mixText) + (p.mixPct != null ? ' <b>' + p.mixPct.toFixed(1) + '%</b>' : '') + '</td></tr>';
@@ -266,15 +265,21 @@
         title: t.trim(),
         subtitle: prov ? ('数据来源：' + (prov.source || '—') + ' · 频率：' + (prov.freq || '—')) : '',
         render: function (stage) {
-          if (rows.length >= 2 && typeof drawChart === 'function') {
+          var noTrend = card.getAttribute('data-trend') === 'none';
+          if (rows.length >= 2 && !noTrend && typeof drawChart === 'function') {
             var last = rows[rows.length - 1];
             var prev = rows[rows.length - 2];
             var comparable = card.getAttribute('data-change') !== 'none';
-            var pct = (comparable && prev[1] !== 0) ? ((last[1] - prev[1]) / Math.abs(prev[1]) * 100) : null;
+            var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : false;
+            var deltaPill = '';
+            if (comparable) {
+              if (isPct) deltaPill = S().formatDeltaPill(last[1] - prev[1], 2, ' pp');
+              else if (prev[1] !== 0) deltaPill = S().pctPill((last[1] - prev[1]) / Math.abs(prev[1]) * 100, 2);
+            }
             stage.innerHTML =
               '<div class="pr-chart-hero">'
               + '<div class="pr-hero-val"><b>' + S().esc(S().fmtVal(pid, last[1])) + '</b><small>' + S().esc(S().unitOf(pid)) + '</small>'
-              + (pct != null ? '<span class="dpill ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '▲ +' : '▼ ') + pct.toFixed(2) + '%</span>' : '')
+              + deltaPill
               + '</div><span class="pr-hero-dt">最新观测：' + S().esc(last[0]) + ' · 共 ' + rows.length + ' 期实测</span></div>'
               + '<div class="chart pr-big-chart" data-chart="' + S().esc(pid) + '"' + (comparable ? '' : ' data-change="none"') + '></div>';
             var ch = stage.querySelector('.pr-big-chart');

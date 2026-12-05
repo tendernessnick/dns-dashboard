@@ -190,9 +190,19 @@
       var group = section('口径与来源');
       pids.forEach(function (p) {
         var meta = state.meta[p] || {}, verify = (state.data._verify || {})[p];
+        var fresh = typeof classifyFreshness === 'function' ? classifyFreshness(p) : null;
         var source = state.prov.find(function (item) { return pid(item.id) === p; });
         var item = node('article', 'detail-source-item'); item.appendChild(node('h4', '', p + (source ? ' · ' + source.title : '')));
         paragraph(item, [meta.k, meta.f ? '更新频率：' + meta.f : '', meta.r ? '来源分级：' + meta.r : ''].filter(Boolean).join(' · '));
+        if (fresh) {
+          var statusSummary = [
+            '当前状态：' + fresh.shortLabel,
+            fresh.reasonText ? ('原因：' + fresh.reasonText) : '',
+            fresh.raw && fresh.raw.retained_previous ? '（保留上期旧值）' : ''
+          ].filter(Boolean).join(' · ');
+          paragraph(item, statusSummary, fresh.isDegraded ? 'detail-meta detail-degraded' : 'detail-meta');
+          paragraph(item, fresh.clocksText, 'detail-meta');
+        }
         if (verify) paragraph(item, [verify.t || (verify.s === 'sus' ? '存疑' : '核验记录'), verify.d, verify.x].filter(Boolean).join(' · '));
         if (source) {
           paragraph(item, [source.source, source.desc, source.status ? '登记状态：' + source.status : ''].filter(Boolean).join(' · '));

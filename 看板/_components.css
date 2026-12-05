@@ -1875,3 +1875,96 @@
   #dns-dash .feed.pager-items .fi,
   #dns-dash .revcards.pager-items .revcard { background: #ffffff; box-shadow: none; }
 }
+
+/* ==================== P0 降级提示、中性 0 变动与对比锁定态（暖石/曜石双皮肤） ==================== */
+#dns-dash .dpill.flat,
+#dns-dash .chg.flat {
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+#dns-dash .ctool .d.flat { color: var(--ink-3); }
+#dns-dash .chip.c-err,
+#dns-dash .pchip.c-err {
+  color: #a31d24;
+  background: #f8ecec;
+  border: 1px solid #e6c2c4;
+}
+#dns-dash .chip.c-err .cdot { background: #a31d24; }
+#dns-dash[data-theme="dark"] .chip.c-err,
+#dns-dash[data-theme="dark"] .pchip.c-err {
+  color: #e8545c;
+  background: #2b181b;
+  border-color: #632a2f;
+}
+#dns-dash[data-theme="dark"] .chip.c-err .cdot { background: #e8545c; }
+#dns-dash .card[data-health="degraded"] { border-left: 2px solid var(--warn); }
+#dns-dash .card[data-health="degraded-err"] { border-left: 2px solid var(--accent); }
+#dns-dash .snapshot-degraded-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #edd3ab;
+  background: #fdf5e8;
+  color: #945610;
+  font: 500 12px/18px var(--fn);
+  box-shadow: none;
+}
+#dns-dash .snapshot-degraded-banner.is-err {
+  border-color: #e6c2c4;
+  background: #f8ecec;
+  color: #a31d24;
+}
+#dns-dash[data-theme="dark"] .snapshot-degraded-banner {
+  border-color: #584426;
+  background: #29231a;
+  color: #f0b55b;
+}
+#dns-dash[data-theme="dark"] .snapshot-degraded-banner.is-err {
+  border-color: #632a2f;
+  background: #2b181b;
+  color: #e8545c;
+}
+#dns-dash .degraded-banner-icon { flex: none; font-size: 13px; line-height: 1; }
+#dns-dash .degraded-banner-text { flex: 1 1 220px; min-width: 0; }
+#dns-dash .degraded-banner-btn {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/16px var(--fn);
+  cursor: pointer;
+}
+#dns-dash .degraded-banner-btn:hover { background: var(--bg-surface); }
+#dns-dash .ptable .ovd.ovd-err {
+  color: #a31d24;
+  background: #f8ecec;
+  border: 1px solid #e6c2c4;
+}
+#dns-dash[data-theme="dark"] .ptable .ovd.ovd-err {
+  color: #e8545c;
+  background: #2b181b;
+  border-color: #632a2f;
+}
+#dns-dash .ptable .ovd.ovd-muted {
+  color: var(--ink-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+#dns-dash .detail-degraded { color: var(--warn); font-weight: 500; }
+#dns-dash .cmp-mode-note {
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font: 500 12px/18px var(--fn);
+}
+#dns-dash .cmp-seg button:disabled { opacity: .45; cursor: not-allowed; }

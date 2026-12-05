@@ -69,8 +69,8 @@
       dt.style.left=lx+'px';dt.style.top=ly+'px';dt.style.borderColor=m.c;dt.style.background=m.surface;dt.style.display='block';
       var b=BIND[pid]||[null,null],dec=(b[1]==null)?2:b[1],unit=b[0]||'';
       var dd='';if(i>0&&vals[i-1]!=null&&canCompare(el)){
-        var d0=Math.round((v-vals[i-1])*Math.pow(10,dec))/Math.pow(10,dec);
-        dd='<span class="d '+(d0>=0?'up':'down')+'">（较前期 '+(d0>=0?'+':'')+d0+'）</span>';}
+        var ds=deltaState(v-vals[i-1],dec);
+        if(ds)dd='<span class="d '+ds.dir+'">（较前期 '+(ds.dir==='flat'?'持平':ds.signedText)+'）</span>';}
       tip.innerHTML='<span class="ct-date" style="display:block">'+escH(s.rows[i][0])+'</span>'
         +'<span class="ct-value"><b>'+fmtN(v,dec)+'</b> <span class="ct-unit">'+escH(unit)+'</span></span>'
         +(dd?'<span style="display:block">'+dd+'</span>':'');
