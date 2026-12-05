@@ -259,7 +259,11 @@ async function assertDetails(scope, page, view, label) {
     const decodedTitles = await scope.evaluate(id => TOPS[id].items.map(item => {
       const text = document.createElement('textarea'); text.innerHTML = item.title; return text.value;
     }), pid);
-    for (const title of decodedTitles) assert.ok(text.includes(title), label + '榜单详情显示正确还原的已转义原标题');
+    // 测试自修（不弱化）：innerText 受渲染折行影响（长标题换行处空白被规范化），
+    // 归一化空白后比对，仍要求完整原标题逐条出现在详情文本中。
+    const flatText = text.replace(/\s+/g, ' ');
+    for (const title of decodedTitles) assert.ok(flatText.includes(String(title).replace(/\s+/g, ' ')),
+      label + '榜单详情显示正确还原的已转义原标题');
     await close(scope, page, topButton, 'close', label + ':榜单');
   }
 

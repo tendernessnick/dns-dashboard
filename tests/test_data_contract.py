@@ -25,6 +25,51 @@ def registry_row(pid='P1', **overrides):
 
 
 class DataContractTests(unittest.TestCase):
+    def test_normalize_pid_still_rejects_suffixed_collector_ids(self):
+        self.assertEqual(dc.normalize_pid('P090'), 'P90')
+        with self.assertRaisesRegex(ValueError, r'^invalid_pid: P90b$'):
+            dc.normalize_pid('P90b')
+
+    def test_partition_collection_evidence_separates_dataset_and_collector(self):
+        import copy
+        raw = {'P090': {'collect_status': 'success', 'collected_at': '2026-12-04T08:00:00+08:00'},
+               'P90b': {'collect_status': 'failed', 'collected_at': '2026-12-05T08:00:00+08:00',
+                        'execution_evidence': {'script': 'collector-fixture'}}}
+        before = copy.deepcopy(raw)
+        result = dc.partition_collection_evidence(raw, registered_pids={'P90'})
+        self.assertEqual(result['dataset_evidence'], {'P90': before['P090']})
+        self.assertEqual(result['collector_evidence'], {'P90b': before['P90b']})
+        self.assertEqual(raw, before)
+        result['collector_evidence']['P90b']['execution_evidence']['script'] = 'changed result'
+        self.assertEqual(raw, before, 'Returned audit payload must not alias the input')
+
+    def test_partition_preserves_suffix_spelling_without_requiring_parent_registration(self):
+        keys = ['P90b', 'P090b', 'P90B2_test-1']
+        result = dc.partition_collection_evidence({key: {} for key in keys}, registered_pids=[])
+        self.assertEqual(result['dataset_evidence'], {})
+        self.assertEqual(set(result['collector_evidence']), set(keys))
+
+    def test_partition_malformed_ids_fail_closed(self):
+        for key in ['bad', 'P0', '', 'P90_', 'P90-b', 'P90b!', 'P0b', None, 90]:
+            with self.subTest(key=key):
+                with self.assertRaisesRegex(ValueError, r'^invalid_pid: '):
+                    dc.partition_collection_evidence({key: {}})
+
+    def test_partition_registration_check_and_numeric_alias_conflicts(self):
+        with self.assertRaisesRegex(ValueError, r'^unregistered_pid: P91$'):
+            dc.partition_collection_evidence({'P091': {}}, registered_pids={'P90'})
+        self.assertEqual(dc.partition_collection_evidence({'P091': {}})['dataset_evidence'], {'P91': {}})
+        with self.assertRaisesRegex(ValueError, r'^conflicting_collection_evidence: P90$'):
+            dc.partition_collection_evidence({'P090': {'state': 'one'}, 'P90': {'state': 'two'}})
+
+    def test_partition_missing_and_invalid_mapping_payloads(self):
+        self.assertEqual(dc.partition_collection_evidence(None), {'dataset_evidence': {}, 'collector_evidence': {}})
+        for value in [[], 'P90b']:
+            with self.assertRaisesRegex(ValueError, r'^invalid_collection_evidence: '):
+                dc.partition_collection_evidence(value)
+        with self.assertRaisesRegex(ValueError, r'^invalid_collection_evidence: P90b$'):
+            dc.partition_collection_evidence({'P90b': None})
+
     def test_four_counts_are_distinct_and_dynamic(self):
         counts = dc.compute_counts([registry_row(), registry_row('P2', 状态='入口/受限')],
                                    ['X-P01-a.csv'], ['P1'])
@@ -133,6 +178,83 @@ class BuilderTests(unittest.TestCase):
 
     def build(self, **kw):
         return self.builder.build_data(base_dir=self.board, data_dir=self.fix, build_context=self.ctx, **kw)
+
+    def prepare_p90_fixture(self):
+        self.reg.append(registry_row('P90'))
+        self.write_csv(self.fix / '词条注册表.csv', self.reg)
+        self.write_csv(self.fix / '溯源表.csv', [{'P号': row['P号']} for row in self.reg])
+        self.write_csv(self.fix / 'CSV数据/x-P90-fixture.csv', [
+            {'数据日期': '2026-12-04', '数值': '12.5', '单位': '元', '数据来源': 'fixture', '备注': ''}])
+
+    def test_builder_mixed_context_keeps_p90b_out_of_dataset_freshness(self):
+        self.prepare_p90_fixture()
+        self.ctx['collection_evidence'] = {
+            'P90': {'collect_status': 'success', 'collected_at': '2026-12-04T08:00:00+08:00'}}
+        baseline = self.build(write=False)
+        self.ctx['collection_evidence']['P90b'] = {
+            'collect_status': 'failed', 'collected_at': '2026-12-05T09:00:00+08:00',
+            'degraded_reasons': ['collector_only_failure']}
+        before = {str(p): p.read_bytes() for p in self.base.rglob('*') if p.is_file()}
+        payload = self.build(write=False)
+        self.assertEqual(payload['DDATA']['_freshness'], baseline['DDATA']['_freshness'])
+        self.assertEqual(payload['DDATA']['_snapshot'], baseline['DDATA']['_snapshot'])
+        self.assertNotIn('P90b', payload['DDATA']['_freshness'])
+        self.assertEqual(payload['DDATA']['_freshness']['P90']['collect_status'], 'success')
+        self.assertEqual(payload['DDATA']['_freshness']['P90']['collected_at'], '2026-12-04T08:00:00+08:00')
+        self.assertEqual(before, {str(p): p.read_bytes() for p in self.base.rglob('*') if p.is_file()})
+
+    def test_builder_accepts_split_collector_context_without_numeric_parent(self):
+        self.prepare_p90_fixture()
+        baseline = self.build(write=False)
+        self.ctx['collector_evidence'] = {'P90b': {
+            'collect_status': 'failed', 'collected_at': '2026-12-05T09:00:00+08:00'}}
+        payload = self.build(write=False)
+        self.assertEqual(payload['DDATA']['_freshness'], baseline['DDATA']['_freshness'])
+        self.assertIsNone(payload['DDATA']['_freshness']['P90']['collected_at'])
+
+    def test_builder_preserves_both_audit_inputs_on_collection_instance(self):
+        self.prepare_p90_fixture()
+        entry = {'execution_evidence': {'script': 'fixture'}, 'collect_status': 'silent'}
+        self.ctx['collection_evidence'] = {'P90b': entry}
+        self.ctx['collector_evidence'] = {'P90b': entry, 'P90c': {'collect_status': 'failed'}}
+        image, contract, translation = self.builder._load_helpers()
+        instance = self.builder._Builder(self.board, self.fix, self.ctx, False, image, contract, translation)
+        self.assertEqual(instance.collection_evidence(), {})
+        self.assertEqual(instance.collector_evidence, {'P90b': entry, 'P90c': {'collect_status': 'failed'}})
+        self.assertEqual(self.ctx['collector_evidence']['P90b'], entry)
+
+    def test_builder_bad_ids_in_either_context_remain_blocking(self):
+        for namespace in ['collection_evidence', 'collector_evidence']:
+            for key in ['bad', 'P0', '']:
+                self.ctx.pop('collection_evidence', None)
+                self.ctx.pop('collector_evidence', None)
+                self.ctx[namespace] = {key: {'collect_status': 'success'}}
+                with self.subTest(namespace=namespace, key=key):
+                    with self.assertRaisesRegex(ValueError, r'^invalid_pid: '):
+                        self.build(write=False)
+
+    def test_builder_rejects_wrong_namespace_and_conflicting_audit(self):
+        self.ctx['collector_evidence'] = {'P1': {'collect_status': 'failed'}}
+        with self.assertRaisesRegex(ValueError, r'^dataset_evidence_in_collector_namespace$'):
+            self.build(write=False)
+        self.ctx['collection_evidence'] = {'P90b': {'collect_status': 'silent'}}
+        self.ctx['collector_evidence'] = {'P90b': {'collect_status': 'failed'}}
+        with self.assertRaisesRegex(ValueError, r'^conflicting_collection_evidence: P90b$'):
+            self.build(write=False)
+
+    def test_cli_accepts_p90b_without_publishing_it_as_a_dataset(self):
+        import subprocess
+        self.ctx['collection_evidence'] = {'P90b': {'collect_status': 'silent'}}
+        target = self.base / 'p90b-cli-data.js'
+        done = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(ROOT / '看板/生成数据.py'),
+                               '--base-dir', str(self.board), '--data-dir', str(self.fix),
+                               '--output', str(target), '--build-context', json.dumps(self.ctx)],
+                              capture_output=True, text=True, encoding='utf-8', timeout=15)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        text = target.read_text(encoding='utf-8')
+        self.assertIn('"_freshness"', text)
+        self.assertNotIn('P90b', text)
+        self.assertFalse((self.board / 'data.js').exists())
 
     def test_import_has_no_filesystem_side_effect_or_pillow_import(self):
         spec = importlib.util.spec_from_file_location('builder_import_pure', ROOT / '看板/生成数据.py')

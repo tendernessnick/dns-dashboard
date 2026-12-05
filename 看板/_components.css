@@ -1891,6 +1891,7 @@
   border: 1px solid #e6c2c4;
 }
 #dns-dash .chip.c-err .cdot { background: #a31d24; }
+#dns-dash .card-top .chip.health-chip { margin-left: 0; }
 #dns-dash[data-theme="dark"] .chip.c-err,
 #dns-dash[data-theme="dark"] .pchip.c-err {
   color: #e8545c;

@@ -1,5 +1,7 @@
 """P0 data contract. Standard library only; pure functions, no disk/network effects."""
 import datetime as dt
+from collections.abc import Mapping
+from copy import deepcopy
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import re
 
@@ -14,6 +16,43 @@ def normalize_pid(value):
     if not m or int(m[1]) <= 0:
         raise ValueError('invalid_pid: ' + str(value))
     return 'P' + str(int(m[1]))
+
+
+def partition_collection_evidence(raw_evidence, registered_pids=None):
+    """Return {dataset_evidence, collector_evidence} without mutating the input.
+
+    Numeric dataset IDs normalize via normalize_pid; optionally require registration.
+    Suffixed collector IDs retain their original spelling and audit payload, never
+    inheriting/overwriting the numeric parent's clocks or health. Invalid keys and
+    conflicting numeric aliases fail closed instead of discarding evidence.
+    """
+    if raw_evidence is None:
+        raw_evidence = {}
+    if not isinstance(raw_evidence, Mapping):
+        raise ValueError('invalid_collection_evidence: expected mapping')
+    registered = ({normalize_pid(pid) for pid in registered_pids}
+                  if registered_pids is not None else None)
+    datasets, collectors = {}, {}
+    for key, entry in raw_evidence.items():
+        if not isinstance(key, str):
+            raise ValueError('invalid_pid: ' + str(key))
+        if re.fullmatch(r'P0*[0-9]+[A-Za-z][A-Za-z0-9_-]*', key):
+            # Match the collector form, but P0 is not a valid numeric parent.
+            parent = re.match(r'P([0-9]+)', key)[1]
+            normalize_pid('P' + parent)
+            target, name = collectors, key
+        else:
+            name = normalize_pid(key)
+            if registered is not None and name not in registered:
+                raise ValueError('unregistered_pid: ' + name)
+            target = datasets
+        if not isinstance(entry, Mapping):
+            raise ValueError('invalid_collection_evidence: ' + key)
+        copied = deepcopy(dict(entry))
+        if name in target and target[name] != copied:
+            raise ValueError('conflicting_collection_evidence: ' + name)
+        target[name] = copied
+    return {'dataset_evidence': datasets, 'collector_evidence': collectors}
 
 
 def registry_index(rows):

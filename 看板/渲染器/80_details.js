@@ -195,10 +195,13 @@
         var item = node('article', 'detail-source-item'); item.appendChild(node('h4', '', p + (source ? ' · ' + source.title : '')));
         paragraph(item, [meta.k, meta.f ? '更新频率：' + meta.f : '', meta.r ? '来源分级：' + meta.r : ''].filter(Boolean).join(' · '));
         if (fresh) {
+          var retainedText = fresh.raw && fresh.raw.retained_previous
+            ? ('已保留上期旧值' + (fresh.raw.retained_from_build_id ? '（来源版本：' + fresh.raw.retained_from_build_id + '）' : ''))
+            : '';
           var statusSummary = [
             '当前状态：' + fresh.shortLabel,
             fresh.reasonText ? ('原因：' + fresh.reasonText) : '',
-            fresh.raw && fresh.raw.retained_previous ? '（保留上期旧值）' : ''
+            retainedText
           ].filter(Boolean).join(' · ');
           paragraph(item, statusSummary, fresh.isDegraded ? 'detail-meta detail-degraded' : 'detail-meta');
           paragraph(item, fresh.clocksText, 'detail-meta');

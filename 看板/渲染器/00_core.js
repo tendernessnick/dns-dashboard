@@ -75,16 +75,47 @@ var DEGRADED_REASON_TEXT={
   verification_fetch_failed:'核验取数失败',
   verification_pending_alignment:'核验待对齐',
   verification_expired:'核验记录超7天过期',
+  value_suspect:'数值存疑',
   data_stale:'数据超SLA',
   collection_stale:'采集超SLA',
   source_silent:'来源静默',
+  retained_previous:'保留上期旧值',
+  future_period_date:'所属期为未来日期',
+  future_published_at:'发布日为未来日期',
+  future_collected_at:'采集时间为未来日期',
+  invalid_period_date:'所属期格式异常',
+  invalid_published_at:'发布日格式异常',
+  invalid_collected_at:'采集时间格式异常',
   clock_unknown:'日期依据缺失',
   collection_clock_unknown:'采集时间缺失',
-  no_payload:'暂无载荷'
+  publication_clock_unknown:'发布日缺失',
+  aggregate_collection_unattributed:'合并采集未单列归属',
+  waiting_source_publication:'等待源站发布',
+  no_payload:'暂无载荷',
+  not_onboard:'暂未上板',
+  onboarding_not_approved:'尚未获批上板'
 };
+// 仅表示信息缺失或未上板的说明性原因码（不单独触发降级，仍遵循各状态主规则）
+var NON_DEGRADED_REASONS={
+  clock_unknown:1,collection_clock_unknown:1,publication_clock_unknown:1,
+  aggregate_collection_unattributed:1,waiting_source_publication:1,
+  no_payload:1,not_onboard:1,onboarding_not_approved:1
+};
+function uniqueReasonCodes(reasons){
+  if(!Array.isArray(reasons)||!reasons.length)return [];
+  var seen=Object.create(null),out=[];
+  reasons.forEach(function(code){
+    var key=String(code||'').trim();
+    if(!key||seen[key])return;
+    seen[key]=true;
+    out.push(key);
+  });
+  return out;
+}
 function formatDegradedReasons(reasons){
-  if(!Array.isArray(reasons)||!reasons.length)return '';
-  return reasons.map(function(code){return DEGRADED_REASON_TEXT[code]||String(code)}).join('、');
+  var codes=uniqueReasonCodes(reasons);
+  if(!codes.length)return '';
+  return codes.map(function(code){return DEGRADED_REASON_TEXT[code]||code}).join('、');
 }
 function classifyFreshness(pid){
   var map=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness)?DDATA._freshness:FRESHNESS;
@@ -100,8 +131,12 @@ function classifyFreshness(pid){
     '采集日：'+(f.collected_at?String(f.collected_at).slice(0,16).replace('T',' '):'—')
   ];
   if(typeof f.sla_days==='number'&&Number.isFinite(f.sla_days))clocks.push('SLA：'+f.sla_days+'天');
-  var reasonText=formatDegradedReasons(f.degraded_reasons);
-  var retainedNote=f.retained_previous?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
+  var codes=uniqueReasonCodes(f.degraded_reasons);
+  var hasSuspect=codes.indexOf('value_suspect')>=0;
+  var substantive=codes.filter(function(code){return !NON_DEGRADED_REASONS[code]});
+  var retained=!!f.retained_previous;
+  var reasonText=formatDegradedReasons(codes);
+  var retainedNote=retained?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
   var detail=[reasonText,retainedNote,clocks.join(' · ')].filter(Boolean).join('；');
   if(fs==='static'){
     return{level:'neutral',tone:'c-static',shortLabel:'静态维护',appendixLabel:'静态说明 · 待人工核查',appendixCls:'static-review',isDegraded:false,kind:'static',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:'静态维护 · '+clocks.join(' · '),raw:f};
@@ -122,11 +157,18 @@ function classifyFreshness(pid){
     return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·核验异常',appendixLabel:(vs==='expired'?'核验过期':'核验异常')+(ovd?'·超'+ovd+'天':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',clocksText:clocks.join(' · '),reasonText:reasonText||'核验异常',tooltip:'核验未在有效期内通过，保留上期旧值；'+detail,raw:f};
   }
   if(fs==='stale'){
-    var lbl=ovd>0?('旧值·超期'+ovd+'天'):'旧值·已超期';
+    var lbl=ovd>0?('旧值·超期'+ovd+'天'+(hasSuspect?'·存疑':'')):(hasSuspect?'旧值·超期/存疑':'旧值·已超期');
     return{level:'warn',tone:'c-warn',shortLabel:lbl,appendixLabel:ovd>0?('逾期'+ovd+'天·旧值'):'已超期·旧值',appendixCls:'ovd',isDegraded:true,kind:'stale',clocksText:clocks.join(' · '),reasonText:reasonText||'数据超期',tooltip:'超过数据更新SLA，保留上期旧值；'+detail,raw:f};
   }
   if(fs==='source_silent'){
     return{level:'warn',tone:'c-warn',shortLabel:'源静默',appendixLabel:'源静默',appendixCls:'ovd',isDegraded:true,kind:'silent',clocksText:clocks.join(' · '),reasonText:reasonText||'源静默',tooltip:'本轮未检测到新增条目；'+detail,raw:f};
+  }
+  // P2-1：保持原始 freshness_status/三时钟不变；若存在数值存疑、其它实质降级原因或已触发保留旧值，绝不回落为绿态
+  if(hasSuspect){
+    return{level:'warn',tone:'c-warn',shortLabel:retained?'旧值·数值存疑':'数值存疑',appendixLabel:retained?'数值存疑·保留旧值':'数值存疑',appendixCls:'ovd',isDegraded:true,kind:'suspect',clocksText:clocks.join(' · '),reasonText:reasonText||'数值存疑',tooltip:(retained?'本轮数值存疑，保留上期旧值；':'本轮数值存疑，待人工核验；')+detail,raw:f};
+  }
+  if(substantive.length||retained){
+    return{level:'warn',tone:'c-warn',shortLabel:retained?'保留旧值':'状态降级',appendixLabel:retained?'降级·保留旧值':'状态降级',appendixCls:'ovd',isDegraded:true,kind:'retained',clocksText:clocks.join(' · '),reasonText:reasonText||'保留上期旧值',tooltip:(retained?'触发降级保护，保留上期旧值；':'存在降级原因，暂不标绿；')+detail,raw:f};
   }
   if(fs==='unknown'){
     return{level:'unknown',tone:'c-static',shortLabel:'状态待核',appendixLabel:'日期依据不足',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'unknown',clocksText:clocks.join(' · '),reasonText:reasonText||'时间依据不足',tooltip:'时间依据不足，暂不标绿；'+detail,raw:f};

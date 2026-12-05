@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import uuid
+from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -119,6 +120,21 @@ def gate_check(prev_stats=None, board_dir=None, *, pages=None, min_series=70):
 def _reason(code, pid=None, scopes=None, **extra):
     return dict(code=code, message=code, pids=[pid] if pid else [], scopes=scopes or ['dataset'],
                 retained_from_build_id=None, **extra)
+
+
+def _redact_audit(value):
+    """Keep audit JSON structured while redacting credential fields and strings."""
+    if isinstance(value, dict):
+        return {key: ('[redacted]' if re.search(r'(?i)(api.?key|token|secret|password|credential|authorization)', str(key))
+                      else _redact_audit(item)) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_audit(item) for item in value]
+    return runtime.redact(value) if isinstance(value, str) else value
+
+
+def _sync_retained_plan(result, context):
+    """Snapshot the materialized plan, never the initializer's shared empty dict."""
+    result['retained_plan'] = _redact_audit(deepcopy(context.get('retained_plan') or {}))
 
 
 def quality_reasons(payload, registry_rows, *, collection_state=None):
@@ -372,7 +388,16 @@ def _execute_build(args, root, py, lease, context, result, runner):
             runtime.atomic_write_json(legacy / 'origin.json', {'trust': 'baseline_only', 'independently_verified': False})
             result['warnings'].append(_reason('legacy_baseline_not_independently_verified'))
     state = _json(effective / '_采集状态.json')
-    context['collection_evidence'] = {p: e['execution_evidence'] for p, e in (state.get('词条') or {}).items() if e.get('execution_evidence')}
+    scripts = str(ROOT / '看板数据固化' / '采集脚本')
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    contract = __import__('_data_contract')
+    registered_pids = contract.registry_index(_csv(effective / '词条注册表.csv')[1])
+    raw_evidence = {p: e['execution_evidence'] for p, e in (state.get('词条') or {}).items() if e.get('execution_evidence')}
+    parts = contract.partition_collection_evidence(raw_evidence, registered_pids=registered_pids)
+    context['collection_evidence'] = parts['dataset_evidence']
+    context['collector_evidence'] = parts['collector_evidence']
+    result['collector_evidence'] = _redact_audit(parts['collector_evidence'])
     ctx_path = work / 'build_context.json'
     def data_step():
         runtime.atomic_write_json(ctx_path, context)
@@ -389,6 +414,7 @@ def _execute_build(args, root, py, lease, context, result, runner):
     if previous is not None:
         context['retained_plan'] = materialize_retention(previous, effective, rows, reasons, context['previous_build_id'],
                                                        '._pipeline/baselines/' + context['previous_build_id'] + '/input.sha256.json')
+    _sync_retained_plan(result, context)
     if reasons or context.get('retained_plan'):
         context['gate_level'] = 'degraded'; data_step(); payload = _data_js(board / 'data.js')
         final_reasons, final_warnings = quality_reasons(payload, rows, collection_state=state)
@@ -478,7 +504,7 @@ def main(argv=None, *, project_root=None, step_runner=None):
     now = dt.datetime.now(dt.timezone.utc)
     bid = now.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:12]
     context = {'build_id': bid, 'generated_at': now.isoformat(), 'as_of': now.astimezone(BEIJING).date().isoformat(), 'retained_plan': {}}
-    result = dict(context, command=args.command, gate_level='blocked', exit_code=2, active_build_id=None,
+    result = dict(deepcopy(context), command=args.command, gate_level='blocked', exit_code=2, active_build_id=None,
                   activation='not_started', degraded_reasons=[], warnings=[], steps=[])
     lease_cm, locked = None, False
     try:
@@ -525,11 +551,20 @@ def main(argv=None, *, project_root=None, step_runner=None):
     except Exception as exc:
         code = getattr(exc, 'code', None) or ('pipeline_busy' if isinstance(exc, runtime.PipelineBusy) else type(exc).__name__)
         result['degraded_reasons'].append(_reason(code, detail=runtime.redact(str(exc))))
+        if code == 'pipeline_busy' and not locked:
+            try:
+                observed_active = release.read_active(root)
+                result['active_build_id'] = observed_active['build_id'] if observed_active else None
+                result['activation'] = 'kept_previous' if observed_active else 'not_started'
+            except Exception:
+                result['active_build_id'] = 'unknown'
+                result['warnings'].append(_reason('active_release_unreadable'))
         if code == 'release_recovery_required':
             result['activation'] = 'rollback_failed'
         elif code == 'activation_failed':
             result['activation'] = 'restored_previous'
     finally:
+        _sync_retained_plan(result, context)
         if locked:
             try:
                 if result['exit_code'] == 2:

@@ -12,17 +12,36 @@
     }
   }
   var seenPagePids=Object.create(null);
-  var pageCounts={stale:0,failed:0,deviation:0,silent:0,total:0};
+  var pageCounts={stale:0,failed:0,deviation:0,suspect:0,silent:0,other:0,total:0};
   function countPagePid(pid){
     if(!pid||seenPagePids[pid])return;
     seenPagePids[pid]=true;
     var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
     if(!info||!info.isDegraded)return;
     pageCounts.total++;
-    if(info.raw.collect_status==='failed')pageCounts.failed++;
-    if(['deviation','fetch_failed','pending_alignment','expired'].indexOf(info.raw.verification_status)>=0)pageCounts.deviation++;
-    if(info.raw.freshness_status==='stale')pageCounts.stale++;
-    if(info.raw.freshness_status==='source_silent')pageCounts.silent++;
+    var raw=info.raw||{};
+    var reasons=Array.isArray(raw.degraded_reasons)?raw.degraded_reasons:[];
+    var matched=false;
+    if(raw.collect_status==='failed'){pageCounts.failed++;matched=true;}
+    if(['deviation','fetch_failed','pending_alignment','expired'].indexOf(raw.verification_status)>=0){pageCounts.deviation++;matched=true;}
+    if(reasons.indexOf('value_suspect')>=0){pageCounts.suspect++;matched=true;}
+    if(raw.freshness_status==='stale'||reasons.indexOf('collection_stale')>=0){pageCounts.stale++;matched=true;}
+    if(raw.freshness_status==='source_silent'){pageCounts.silent++;matched=true;}
+    if(!matched)pageCounts.other++;
+  }
+  function cardHealthInfo(ids){
+    if(typeof classifyFreshness!=='function')return null;
+    var primary=classifyFreshness('P'+ids[0]);
+    if(ids.length<=1)return primary;
+    var rank={err:3,warn:2,unknown:1,fresh:0,neutral:0};
+    var best=primary,bestRank=primary?(rank[primary.level]||0):-1;
+    for(var i=1;i<ids.length;i++){
+      var cand=classifyFreshness('P'+ids[i]);
+      if(!cand)continue;
+      var r=rank[cand.level]||0;
+      if(r>bestRank){best=cand;bestRank=r;}
+    }
+    return best;
   }
   root.querySelectorAll('.card[data-k]').forEach(function(el){
     var ids=el.getAttribute('data-k').split(/\s+/).filter(Boolean);
@@ -30,8 +49,9 @@
     var pid='P'+ids[0];
     ids.forEach(function(id){countPagePid('P'+id)});
     var top=el.querySelector('.card-top');
-    var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
-    // P0：仅 freshness_status==='fresh' 且无采集失败/核验异常才保持绿点；其余异常熄灭绿点转警告/中性
+    var info=cardHealthInfo(ids);
+    // P0：仅 freshness_status==='fresh' 且无降级/留值异常才保持绿点；其余异常熄灭绿点转警告/中性；
+    // P3-3：初始即为 dot.y（受限/接入中）的降级卡保留接入限制芯片，并列追加本轮健康异常芯片与完整悬停提示
     if(info){
       var dot=top?top.querySelector('span.dot.g,span.dot.y'):null;
       if(info.level==='err'||info.level==='warn'){
@@ -41,6 +61,18 @@
           dot.setAttribute('data-status-label',info.shortLabel);
           dot.setAttribute('data-status-tone',info.tone);
           dot.title=info.tooltip;
+        }else if(dot&&dot.classList.contains('y')){
+          dot.title=(dot.title?dot.title+' · ':'')+'本轮状态：'+info.shortLabel+'（'+info.tooltip+'）';
+          if(top&&!top.querySelector('.health-chip')){
+            var hc=document.createElement('span');
+            hc.className='chip health-chip '+info.tone;
+            hc.setAttribute('data-health-chip','1');
+            hc.title=info.tooltip;
+            var hdot=document.createElement('span');hdot.className='cdot';
+            hc.appendChild(hdot);
+            hc.appendChild(document.createTextNode(info.shortLabel));
+            dot.parentNode.insertBefore(hc,dot.nextSibling);
+          }
         }
       }else if(info.level==='unknown'){
         el.setAttribute('data-health','unknown');
@@ -97,11 +129,13 @@
   if(hero&&(pageCounts.total>0||isDegradedSnap)&&!hero.querySelector('.snapshot-degraded-banner')){
     var parts=[];
     if(pageCounts.failed)parts.push(pageCounts.failed+' 项采集异常');
-    if(pageCounts.deviation)parts.push(pageCounts.deviation+' 项核验偏差/过期');
+    if(pageCounts.deviation)parts.push(pageCounts.deviation+' 项核验异常/过期');
+    if(pageCounts.suspect)parts.push(pageCounts.suspect+' 项数值存疑');
     if(pageCounts.stale)parts.push(pageCounts.stale+' 项超期');
     if(pageCounts.silent)parts.push(pageCounts.silent+' 项源静默');
+    if(pageCounts.other)parts.push(pageCounts.other+' 项保留旧值');
     var summaryText=parts.length
-      ?('本页 '+pageCounts.total+' 项保留上期旧值（'+parts.join(' · ')+'）')
+      ?('本页 '+pageCounts.total+' 项降级/保留旧值（'+parts.join(' · ')+'）')
       :('全库共 '+((SNAPSHOT&&SNAPSHOT.degraded_summary&&SNAPSHOT.degraded_summary.total_degraded_items)||0)+' 项处于降级/保留旧值状态');
     var evalDay=(SNAPSHOT&&SNAPSHOT.as_of)||getSnapshotDate();
     var banner=document.createElement('div');

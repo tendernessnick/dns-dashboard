@@ -209,8 +209,22 @@ class _Builder:
                     entry.update(last_attempt_at=attempt, collect_status=row.get('collect_status') or row.get('状态', 'unknown'))
             elif pid not in evidence:
                 evidence[pid] = {'collect_status': row.get('状态', 'unknown')}
-        for pid, entry in (self.ctx.get('collection_evidence') or {}).items():
-            evidence.setdefault(self.contract.normalize_pid(pid), {}).update(entry)
+        # Runtime collector IDs (e.g. P90b) are not registered dataset IDs.
+        # Keep their audit evidence separate; never merge it into numeric P90.
+        supplied = self.contract.partition_collection_evidence(
+            self.ctx.get('collection_evidence'), registered_pids=self.registry)
+        audit = self.contract.partition_collection_evidence(
+            self.ctx.get('collector_evidence'), registered_pids=self.registry)
+        if audit['dataset_evidence']:
+            raise ValueError('dataset_evidence_in_collector_namespace')
+        collectors = supplied['collector_evidence']
+        for collector_id, entry in audit['collector_evidence'].items():
+            if collector_id in collectors and collectors[collector_id] != entry:
+                raise ValueError('conflicting_collection_evidence: ' + collector_id)
+            collectors[collector_id] = entry
+        self.collector_evidence = collectors  # audit-only; excluded from _freshness
+        for pid, entry in supplied['dataset_evidence'].items():
+            evidence.setdefault(pid, {}).update(entry)
         return evidence
 
     def freshness(self, data, news, reviews, calendars, verify_state):

@@ -2,6 +2,7 @@
 import contextlib
 import datetime as dt
 import importlib.util
+import hashlib
 import io
 import json
 import os
@@ -110,6 +111,32 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(pipeline.main(['build'], project_root=self.root), 2)
         self.assertFalse((self.root / '看板数据固化' / '_最新运行报告.md').exists())
 
+    def test_busy_report_observes_active_release_without_any_file_changes(self):
+        release.activate_release(self.root, candidate(self.root, 'active-before-busy'), 'active-before-busy')
+        with runtime.PipelineLock(self.root):
+            def fingerprint(path):
+                if path.name == 'pipeline.lock' and path.parent.name == '._pipeline':
+                    # Windows protects byte zero even from a second handle in
+                    # the owning process. Audit the unlocked metadata plus size.
+                    with path.open('rb') as stream:
+                        stream.seek(1)
+                        digest = hashlib.sha256(stream.read()).hexdigest()
+                else:
+                    digest = runtime.sha256_file(path)
+                return digest, path.stat().st_size, path.stat().st_mtime_ns
+            def inventory():
+                return {p.relative_to(self.root).as_posix(): fingerprint(p)
+                        for p in self.root.rglob('*') if p.is_file()}
+            before = inventory()
+            stderr = io.StringIO()
+            with mock.patch.object(pipeline, 'write_health_report') as writer, contextlib.redirect_stderr(stderr):
+                self.assertEqual(pipeline.main(['build'], project_root=self.root), 2)
+            writer.assert_not_called()
+            self.assertIn('active_build_id=active-before-busy', stderr.getvalue().splitlines()[0])
+            self.assertIn('pipeline_busy', stderr.getvalue())
+            self.assertEqual(inventory(), before)
+            self.assertEqual(release.read_active(self.root)['build_id'], 'active-before-busy')
+
     def test_joined_lease_and_expired_lease_rejected(self):
         with runtime.PipelineLock(self.root) as owner:
             env = runtime.lease_environment(owner)
@@ -198,6 +225,15 @@ class RuntimeTests(unittest.TestCase):
             'P1': {'freshness_status': 'unknown'}, 'P83': {'freshness_status': 'stale'}}}}
         reasons, warnings = pipeline.quality_reasons(payload, [{'P号': 'P1', '状态': '在板'}, {'P号': 'P83', '状态': '入口/受限'}])
         self.assertEqual(reasons, []); self.assertEqual(warnings[0]['code'], 'clock_unknown')
+
+    def test_retained_result_snapshot_is_deep_and_redacted(self):
+        context = {'retained_plan': {'P1': {'degraded_reasons': ['collection_failed'],
+                                          'detail': 'api_key=synthetic-secret-value'}}}
+        result = {}
+        pipeline._sync_retained_plan(result, context)
+        context['retained_plan']['P1']['degraded_reasons'].append('later_change')
+        self.assertEqual(result['retained_plan']['P1']['degraded_reasons'], ['collection_failed'])
+        self.assertNotIn('synthetic-secret-value', json.dumps(result))
 
 
 class ReleaseAndPipelineTests(unittest.TestCase):
@@ -350,6 +386,84 @@ class ReleaseAndPipelineTests(unittest.TestCase):
         (board / 'data.js').write_text('const DDATA={"P1": NaN};\nDDATA._news={};\nvar TOPS={};\nvar REVIEWS={};\nvar CAL={};\n', encoding='utf-8')
         with self.assertRaises(pipeline.PipelineFailure):
             pipeline._data_js(board / 'data.js')
+
+    def test_build_separates_suffixed_collector_audit_from_numeric_dataset(self):
+        recon = source_fixture(self.root)
+        registry = self.root / '看板数据固化' / '词条注册表.csv'
+        registry.write_text(registry.read_text(encoding='utf-8-sig') + 'P90,在板\n', encoding='utf-8-sig')
+        (self.root / '看板数据固化' / '溯源表.csv').write_bytes(registry.read_bytes())
+        main_evidence = {'collect_status': 'success', 'collected_at': '2026-12-05T10:00:00+08:00', 'detail': 'numeric dataset succeeded'}
+        for collector_status in ('silent', 'failed'):
+            with self.subTest(collector_status=collector_status):
+                audit = {'collect_status': collector_status, 'collected_at': '2026-01-01T00:00:00+08:00',
+                         'detail': 'collector audit status', 'token': 'synthetic-private-token'}
+                state = {'词条': {'P90': {'execution_evidence': main_evidence},
+                                  'P90b': {'execution_evidence': audit}}}
+                state_path = self.root / '看板数据固化' / '_采集状态.json'
+                state_path.write_text(json.dumps(state), encoding='utf-8')
+                seen_contexts = []
+                def evidence_runner(name, cmd, **kw):
+                    value = runner(name, cmd, **kw)
+                    if name == '生成数据':
+                        ctx = json.loads(Path(cmd[cmd.index('--build-context') + 1]).read_text(encoding='utf-8'))
+                        seen_contexts.append(ctx)
+                        self.assertEqual(ctx['collection_evidence'], {'P90': main_evidence})
+                        self.assertEqual(ctx['collector_evidence'], {'P90b': audit})
+                        path = Path(kw['cwd']) / 'data.js'
+                        payload = pipeline._data_js(path)
+                        data = payload['DDATA']
+                        data['_snapshot']['counts'].update(registered_item_count=75, onboard_item_count=75)
+                        data['_freshness']['P90'] = dict(main_evidence, freshness_status='fresh')
+                        path.write_text('const DDATA=' + json.dumps(data) + ';\nDDATA._news={};\nvar TOPS={};\nvar REVIEWS={};\nvar CAL={};\n', encoding='utf-8')
+                    return value
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(pipeline.main(['build', '--reconciler', str(recon)], project_root=self.root, step_runner=evidence_runner), 0)
+                self.assertTrue(seen_contexts)
+                active = release.read_active(self.root)
+                data = pipeline._data_js(Path(active['release_dir']) / 'data.js')['DDATA']
+                self.assertEqual(data['_freshness']['P90']['collect_status'], 'success')
+                self.assertEqual(data['_freshness']['P90']['collected_at'], main_evidence['collected_at'])
+                self.assertNotIn('P90b', data['_freshness'])
+                result_path = self.root / '._pipeline' / 'runs' / active['build_id'] / 'result.json'
+                result = json.loads(result_path.read_text(encoding='utf-8'))
+                self.assertEqual(result['collector_evidence']['P90b']['collect_status'], collector_status)
+                self.assertEqual(result['collector_evidence']['P90b']['token'], '[redacted]')
+                self.assertNotIn('synthetic-private-token', result_path.read_text(encoding='utf-8'))
+                self.assertEqual(json.loads(state_path.read_text(encoding='utf-8')), state)
+
+    def test_materialized_retained_plan_matches_result_context_and_baseline(self):
+        recon = source_fixture(self.root)
+        original_csv = self.root / '看板数据固化' / 'CSV数据' / '测试-P1-留值.csv'
+        original_csv.write_text('数据日期,数值\n2026-12-05,10\n', encoding='utf-8-sig')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pipeline.main(['build', '--reconciler', str(recon)], project_root=self.root, step_runner=runner), 0)
+        previous_id = release.read_active(self.root)['build_id']
+        original_csv.write_text('数据日期,数值\n2026-12-05,20\n', encoding='utf-8-sig')
+        def failed_collection(name, cmd, **kw):
+            value = runner(name, cmd, **kw)
+            if name == '生成数据':
+                ctx = json.loads(Path(cmd[cmd.index('--build-context') + 1]).read_text(encoding='utf-8'))
+                path = Path(kw['cwd']) / 'data.js'
+                data = pipeline._data_js(path)['DDATA']
+                data['_freshness']['P1'] = {'freshness_status': 'fresh', 'collect_status': 'failed',
+                                            'retained_previous': bool(ctx.get('retained_plan', {}).get('P1'))}
+                path.write_text('const DDATA=' + json.dumps(data) + ';\nDDATA._news={};\nvar TOPS={};\nvar REVIEWS={};\nvar CAL={};\n', encoding='utf-8')
+            return value
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pipeline.main(['build', '--reconciler', str(recon)], project_root=self.root, step_runner=failed_collection), 1)
+        bid = release.read_active(self.root)['build_id']
+        runtime_root = self.root / '._pipeline'
+        result = json.loads((runtime_root / 'runs' / bid / 'result.json').read_text(encoding='utf-8'))
+        context = json.loads((runtime_root / 'work' / bid / 'build_context.json').read_text(encoding='utf-8'))
+        baseline = json.loads((runtime_root / 'baselines' / bid / 'retained_plan.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(result['retained_plan']), {'P1'})
+        self.assertEqual(result['retained_plan'], context['retained_plan'])
+        self.assertEqual(result['retained_plan'], baseline)
+        self.assertEqual(result['retained_plan']['P1']['retained_from_build_id'], previous_id)
+        self.assertTrue(result['retained_plan']['P1']['input_materialized'])
+        effective_csv = runtime_root / 'work' / bid / '看板数据固化' / 'CSV数据' / original_csv.name
+        self.assertEqual(pipeline._csv(effective_csv)[1][0]['数值'], '10')
+        self.assertEqual(pipeline._csv(original_csv)[1][0]['数值'], '20')
 
 
 if __name__ == '__main__':
