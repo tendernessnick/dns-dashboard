@@ -1,62 +1,186 @@
 {
- "updated": "2026-11-11T16:11:32+00:00",
+ "updated": "2026-12-05T13:12:14+00:00",
  "source": "充电头网·拆解",
  "items": [
   {
-   "date": "11-11",
-   "iso": "2026-11-11",
-   "title": "拆解报告：绿联5000mAh 20W新国标超薄磁吸无线充移动电源",
+   "date": "12-05",
+   "iso": "2026-12-05",
+   "title": "拆解报告：联想thinkplus 67W 2C1A氮化镓快充",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1794303562730.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "edd5ca6a731bb2d8d36cf64cc7cfa686f11dd111391b1b32247a4ce48dbe9e3a",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796381013262.html"
   },
   {
-   "date": "11-11",
-   "iso": "2026-11-11",
-   "title": "拆解报告：传应新国标双面磁吸移动电源",
+   "date": "12-03",
+   "iso": "2026-12-03",
+   "title": "拆解报告：BYD比亚迪7kW便携式充放电枪",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1794305403108.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "76af4d15043efa1089694f007f2741eb489ff785cecbb35b429c0521ccc0124b",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796347253053.html"
   },
   {
-   "date": "11-10",
-   "iso": "2026-11-10",
-   "title": "拆解报告：苹果新款70W USB-C氮化镓快充",
+   "date": "12-02",
+   "iso": "2026-12-02",
+   "title": "视频拆解：海赛力C3 Pro 70W智显氮化镓充电器",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1794282970326.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "65d0cb329c5e5340301ba3c2ee494d0fcfed818c3710f1510bfdd7ea889ed71b",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796208664008.html"
   },
   {
-   "date": "11-10",
-   "iso": "2026-11-10",
-   "title": "拆解报告：喜美诺35W 2C1A主动安全防护插座",
+   "date": "12-02",
+   "iso": "2026-12-02",
+   "title": "拆解报告：惠普100W氮化镓充电器",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1794279489231.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "e940d462ea3e83bdf5bc9b4c550b3b75af99101e46027d754249c559c60faf4f",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796182647524.html"
   },
   {
-   "date": "11-09",
-   "iso": "2026-11-09",
-   "title": "视频拆解：一加67W口袋充超级闪充屏显移动电源",
+   "date": "12-02",
+   "iso": "2026-12-02",
+   "title": "拆解报告：米家智能车载便携充放电枪",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1794222305190.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "fd104d7a2ca72a4a54be7417d3e02447db9d16bfd4daea5856cd3460e7250092",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796174342289.html"
   },
   {
-   "date": "11-05",
-   "iso": "2026-11-05",
-   "title": "拆解报告：倍思PicoGo Pro 100W随身充移动电源",
+   "date": "12-01",
+   "iso": "2026-12-01",
+   "title": "拆解报告：Smartoools五号七号USB-C可充锂电池恒压版",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1793876428261.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "e17bc43c6fc5f1796447c2a8fa1a0d261d4f7ed7649e2cf8b742d964e69d61f3",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796122585577.html"
   },
   {
-   "date": "11-05",
-   "iso": "2026-11-05",
-   "title": "视频拆解：航嘉高能S67 Mini氮化镓快充",
+   "date": "12-01",
+   "iso": "2026-12-01",
+   "title": "拆解报告：酷态科CP26电能块自带线移动电源",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1793862372199.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "7c12431eca656f83cf642803a0b677b6a7aedec267b49c27c158ad26720c55a1",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796119078089.html"
   },
   {
-   "date": "11-05",
-   "iso": "2026-11-05",
-   "title": "拆解报告：Vidda C1 140W 20000mAh超级移动电源",
+   "date": "11-29",
+   "iso": "2026-11-29",
+   "title": "拆解报告：绿联140W四口氮化镓快充充电器",
    "title_zh": "",
-   "url": "https://www.chongdiantou.com/archives/1793849524608.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "dba2ff7b8b7f6527dfd54b2d9d82682ee5679c56887608cabc521cf7e6de64b2",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1795775840565.html"
+  },
+  {
+   "date": "11-28",
+   "iso": "2026-11-28",
+   "title": "拆解报告：图拉斯小冰块MAX 60W氮化镓充电器",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "978081eb677f46cf373313bd02ac90a20c8e564ddbd90473e7e83b340add7471",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1795774839464.html"
   }
  ]
 }

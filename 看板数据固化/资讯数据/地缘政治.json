@@ -1,54 +1,216 @@
 {
- "updated": "2026-11-11T16:02:43+00:00",
+ "updated": "2026-12-05T13:11:33+00:00",
  "source": "CNBC World",
  "items": [
   {
-   "date": "11-12",
-   "title": "CoreWeave soars 23% as CEO reaffirms AI compute demand after strong Q3 report",
-   "title_zh": "在强劲的第三季度财报发布后，首席执行官重申了对人工智能计算的需求，CoreWeave股价飙升23%",
-   "url": "https://www.cnbc.com/2026/11/11/coreweave-crwv-outlook-earnings-ai.html"
+   "date": "12-05",
+   "title": "Hormuz disruption has cost Qatar 'billions and billions of dollars,' energy minister tells CNBC",
+   "title_zh": "卡塔尔能源大臣向CNBC表示，霍尔木兹海峡的动荡已使卡塔尔损失“数以十亿计的美元”。",
+   "title_translation": {
+    "title_zh": "卡塔尔能源大臣向CNBC表示，霍尔木兹海峡的动荡已使卡塔尔损失“数以十亿计的美元”。",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "74493d00f50d77fe4614a3d7a3f208f3e11d3537450c62b8e9cff353e3018449",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/05/hormuz-disruption-cost-qatar-billions-of-dollars-energy-minister.html"
   },
   {
-   "date": "11-12",
-   "title": "Nasdaq surges as CoreWeave leads tech rebound: Live updates",
-   "title_zh": "纳斯达克指数飙升，CoreWeave领涨科技股反弹：实时更新",
-   "url": "https://www.cnbc.com/2026/11/10/stock-market-today-live-updates.html"
+   "date": "12-05",
+   "title": "Trump names Michael Waltz as White House press secretary",
+   "title_zh": "特朗普任命迈克尔·沃尔兹为白宫新闻秘书",
+   "title_translation": {
+    "title_zh": "特朗普任命迈克尔·沃尔兹为白宫新闻秘书",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "9175a110cb999b4c6d2cce5625e01b6354b93cf6cc5e85947d18cf6f44e93eec",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/05/trump-names-michael-waltz-as-white-house-press-secretary.html"
   },
   {
-   "date": "11-11",
-   "title": "JetBlue's CEO has pushed back on creditor fears and is betting on premium to return to profitability",
-   "title_zh": "捷蓝航空的首席执行官驳斥了债权人的担忧，并押注于通过高端服务重回盈利轨道。",
-   "url": "https://www.cnbc.com/2026/11/11/jetblue-ceo-premium.html"
+   "date": "12-05",
+   "title": "U.S. F-16 pilot in good condition after fighter downed near Iran, U.S. military says",
+   "title_zh": "美国军方表示，美国F-16战斗机在伊朗附近坠毁，飞行员情况良好",
+   "title_translation": {
+    "title_zh": "美国军方表示，美国F-16战斗机在伊朗附近坠毁，飞行员情况良好",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "81534fb00c115423a1ca9c2693118a83fd714b407ab9030c4b73a6aab8efef34",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/05/us-pilot-in-good-condition-after-jet-downed-near-iran-us-military.html"
   },
   {
-   "date": "11-11",
-   "title": "Democrats could snarl Trump administration stakes in companies; Watch U.S. Steel CEO speak",
-   "title_zh": "民主党人可能会阻挠特朗普政府在各公司的持股；观看美国钢铁公司首席执行官的讲话",
-   "url": "https://www.cnbc.com/2026/11/11/trump-company-equity-takes.html"
+   "date": "12-05",
+   "title": "China has the world’s highest carbon emissions. It’s also the world's biggest exporter of green technology — by miles",
+   "title_zh": "中国的碳排放量居世界首位。它也是世界上最大的绿色技术出口国——遥遥领先",
+   "title_translation": {
+    "title_zh": "中国的碳排放量居世界首位。它也是世界上最大的绿色技术出口国——遥遥领先",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "3c1221aee970323f30d1b232f6e3e39cba26f27675f979d67ba008fb7d12942c",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/05/china-clean-tech-exports-carbon-emissions.html"
   },
   {
-   "date": "11-11",
-   "title": "CoreWeave CEO Intrator tells CNBC he has canceled his planned share sale program",
+   "date": "12-05",
+   "title": "'Granny core' is the hobby economy's hottest new trend as 'funflation' bites",
+   "title_zh": "随着“趣味通胀”的影响，“奶奶风”成为爱好经济中最热门的新趋势",
+   "title_translation": {
+    "title_zh": "随着“趣味通胀”的影响，“奶奶风”成为爱好经济中最热门的新趋势",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "1dd58c2278f44686bf4d4b15757b9ddf236a2c89f276377f263cac91b697e33a",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/05/funflation-hobby-granny-core-gen-z.html"
+  },
+  {
+   "date": "12-05",
+   "title": "Nvidia delays 10-Q report, investigates ex-sales chief for relationship with customer",
+   "title_zh": "英伟达推迟10-Q报告，调查前销售主管与客户的关系",
+   "title_translation": {
+    "title_zh": "英伟达推迟10-Q报告，调查前销售主管与客户的关系",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "e4c0d28135bf7c37a9cdb8f5ac7776875120b32f6519bea31f8c1bad5369613e",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html"
+  },
+  {
+   "date": "12-05",
+   "title": "Jensen Huang to testify at closed-door House Intelligence hearing Dec. 10, committee says",
    "title_zh": "",
-   "url": "https://www.cnbc.com/2026/11/11/coreweave-ceo-election-data-center-buildout.html"
+   "title_translation": {
+    "title_zh": "",
+    "status": "needs_review",
+    "issues": [
+     "translation_unavailable_or_rejected"
+    ],
+    "provider": "existing",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "a54320a36cc31bda3e213ab525dce70d15685b2f1be2e8a5d32ccb5e5d294cdd",
+    "fallback": "original",
+    "quality_passed": false,
+    "fact_verified": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": [
+       "quantity_or_unit_changed"
+      ]
+     },
+     {
+      "provider": "google_gtx",
+      "issues": [
+       "quantity_or_unit_changed"
+      ]
+     }
+    ],
+    "cache_state": "missing",
+    "needs_refresh": true
+   },
+   "url": "https://www.cnbc.com/2026/12/04/jensen-huang-nvidia-testimony-congress-intelligence.html"
   },
   {
-   "date": "11-11",
-   "title": "Mississippi Senate: Scott Colom leads Hyde-Smith by more than 3,000 votes",
-   "title_zh": "密西西比州参议员竞选：斯科特·科洛姆以超过3000票的优势领先海德-史密斯",
-   "url": "https://www.cnbc.com/2026/11/10/mississippi-senate-scott-colom-hyde-smith.html"
-  },
-  {
-   "date": "11-11",
-   "title": "JPMorgan upgrades this aerospace stock after earnings beat",
-   "title_zh": "摩根大通在盈利超出预期后上调该航空航天股评级",
-   "url": "https://www.cnbc.com/2026/11/11/jpmorgan-mercury-systems-upgrade.html"
-  },
-  {
-   "date": "11-11",
-   "title": "Stocks making the biggest moves Wednesday: CoreWeave, Nvidia, NextNav & more",
-   "title_zh": "",
-   "url": "https://www.cnbc.com/2026/11/11/stocks-moving-the-most-today-live-updates.html"
+   "date": "12-05",
+   "title": "Neoclouds, chip stocks plunge as WSJ reports OpenAI fourth-quarter revenue weakness",
+   "title_zh": "Neoclouds、芯片股暴跌，原因是WSJ报告OpenAI第四季度营收疲软",
+   "title_translation": {
+    "title_zh": "Neoclouds、芯片股暴跌，原因是WSJ报告OpenAI第四季度营收疲软",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "4868bc47253b930139f81ae456af79c53f6b7216d6537413f0fa9d8eac38bcf3",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/04/openai-revenue-target-wsj.html"
   }
  ]
 }

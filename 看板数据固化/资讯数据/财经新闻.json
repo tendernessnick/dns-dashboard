@@ -1,54 +1,216 @@
 {
- "updated": "2026-11-11T16:02:40+00:00",
+ "updated": "2026-12-05T13:11:16+00:00",
  "source": "CNBC Markets",
  "items": [
   {
-   "date": "11-11",
-   "title": "Consumers are showing signs of strain even as they keep spending, CNBC/NRF Retail Monitor shows",
-   "title_zh": "CNBC/NRF零售监测显示，即使消费者仍在消费，但也出现了紧张迹象",
-   "url": "https://www.cnbc.com/2026/11/11/october-retail-sales-cnbc-nrf-2026.html"
+   "date": "12-04",
+   "title": "Jobs market hits the brakes with 'shocking' 6,000 drop in November, clouding the picture for the Fed",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "needs_review",
+    "issues": [
+     "translation_unavailable_or_rejected"
+    ],
+    "provider": "existing",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "afb937920f7ea783df88c4114518069571583f5fce29ac6a5d3851c90ee30e48",
+    "fallback": "original",
+    "quality_passed": false,
+    "fact_verified": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": [
+       "protected_token_lost"
+      ]
+     },
+     {
+      "provider": "google_gtx",
+      "issues": [
+       "protected_token_lost"
+      ]
+     }
+    ],
+    "cache_state": "missing",
+    "needs_refresh": true
+   },
+   "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html"
   },
   {
-   "date": "11-11",
-   "title": "Consumer prices rose 0.4% in October, more than expected, complicating Fed's inflation fight",
-   "title_zh": "10月份消费者价格上涨0.4% ，高于预期，使美联储的通胀斗争复杂化",
-   "url": "https://www.cnbc.com/2026/11/10/cpi-inflation-report-october-2026.html"
+   "date": "12-04",
+   "title": "World economy’s ‘buffers wearing thin’ as OECD warns AI sell-off could hamper global growth",
+   "title_zh": "随着OECD警告AI抛售可能阻碍全球增长，世界经济的“缓冲余地正在缩小”",
+   "title_translation": {
+    "title_zh": "随着OECD警告AI抛售可能阻碍全球增长，世界经济的“缓冲余地正在缩小”",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "27557439e7e185e8aaaaeae520bed044c6678cd70241fb48099d44aa400b70a4",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html"
   },
   {
-   "date": "11-10",
-   "title": "China's goods surplus tops $1 trillion for a second year amid calls for Beijing to rebalance trade",
-   "title_zh": "在呼吁北京重新平衡贸易的情况下，中国的商品盈余连续第二年超过1万$",
-   "url": "https://www.cnbc.com/2026/11/10/china-trade-october-exports-imports-surplus-.html"
+   "date": "12-04",
+   "title": "Trump says he received phone call from Warsh ahead of Fed meeting",
+   "title_zh": "特朗普表示，在美联储会晤前，他接到了沃什的电话。",
+   "title_translation": {
+    "title_zh": "特朗普表示，在美联储会晤前，他接到了沃什的电话。",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "9971b75dcb5a53f11e1223dfef88737acd75550eaa6dd63d01932e88bd6e5ce1",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html"
   },
   {
-   "date": "11-10",
-   "title": "3 unexpected reasons the October jobs report was so strong",
-   "title_zh": "10月就业报告如此强劲的3个意外原因",
-   "url": "https://www.cnbc.com/2026/11/09/october-jobs-report-hiring-by-sector.html"
+   "date": "12-04",
+   "title": "Global economy to add 89 million net new jobs by 2032 — but worker skills gap looms",
+   "title_zh": "全球经济将在2032前新增89 million个工作岗位——但技能缺口问题迫在眉睫",
+   "title_translation": {
+    "title_zh": "全球经济将在2032前新增89 million个工作岗位——但技能缺口问题迫在眉睫",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "24449a018d2d4db2ff7e679cf6649359f5b5b3cfbb24028e6938772640615501",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/03/global-economy-jobs-skills-gap.html"
   },
   {
-   "date": "11-10",
-   "title": "A key report for where inflation stood in October comes out Tuesday. Here's what to expect",
-   "title_zh": "周二发布了一份关于10月通胀状况的重要报告。接下来会发生什么",
-   "url": "https://www.cnbc.com/2026/11/09/october-cpi-report-2026-inflation.html"
+   "date": "12-04",
+   "title": "India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation risks rise",
+   "title_zh": "随着通胀风险上升，印度央行加息幅度超出预期50 basis points",
+   "title_translation": {
+    "title_zh": "随着通胀风险上升，印度央行加息幅度超出预期50 basis points",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "98950cbb8b8c18e95012ecebeb9148f3efd88a44b7b096f7117f9b94b092c918",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html"
   },
   {
-   "date": "11-09",
-   "title": "China wholesale inflation hits highest in more than four years as consumer measure slows",
-   "title_zh": "由于消费者措施放缓，中国批发通货膨胀率达到四年多来的最高水平",
-   "url": "https://www.cnbc.com/2026/11/09/china-wholesale-inflation-rises-consumer.html"
+   "date": "12-04",
+   "title": "The big November jobs report will be released Friday. Here's what to expect",
+   "title_zh": "重磅11月就业报告将于周五发布。以下是值得期待的内容",
+   "title_translation": {
+    "title_zh": "重磅11月就业报告将于周五发布。以下是值得期待的内容",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "37a563f1de302963b4c1d9a39da6dd196514b2fd4ad8afc3aa7a288aa335f4b5",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html"
   },
   {
-   "date": "11-07",
-   "title": "A disturbing employment trend is hiding beneath the latest strong job numbers",
-   "title_zh": "令人不安的就业趋势隐藏在最新的强劲就业数据之下",
-   "url": "https://www.cnbc.com/2026/11/06/long-term-unemployment-october-jobs-report.html"
+   "date": "12-02",
+   "title": "Private companies added 76,000 jobs in November, close to expectations",
+   "title_zh": "私营企业在11月增加了76,000个工作岗位，接近预期",
+   "title_translation": {
+    "title_zh": "私营企业在11月增加了76,000个工作岗位，接近预期",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "96d2f8da3d997061d9a1094c282bae0dcc07b8190751d1be06aafa91b197ec70",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/02/private-companies-added-76000-jobs-in-november-close-to-expectations.html"
   },
   {
-   "date": "11-07",
-   "title": "U.S. economy added 165,000 jobs in October, way more than expected; unemployment rate slips to 4.1%",
-   "title_zh": "美国经济10月新增16.5万个就业岗位，远高于预期；失业率降至4.1%",
-   "url": "https://www.cnbc.com/2026/11/06/jobs-report-october-2026.html"
+   "date": "12-02",
+   "title": "North Korea vows to make China ties top foreign policy priority in historic meeting",
+   "title_zh": "朝鲜在历史性会晤中誓言将对华关系置于外交政策的最高优先地位",
+   "title_translation": {
+    "title_zh": "朝鲜在历史性会晤中誓言将对华关系置于外交政策的最高优先地位",
+    "status": "translated",
+    "issues": [],
+    "provider": "mymemory",
+    "version": "news-zh-v2-1788a2eb7410",
+    "source_hash": "662a7f3cf24454367d5a55b70e9a3a7b643697a9f62472d7ca53aa0e20763105",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "current",
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
+   },
+   "url": "https://www.cnbc.com/2026/12/02/china-north-korea-kim-jong-un-xi-jinping.html"
   }
  ]
 }

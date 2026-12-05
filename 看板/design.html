@@ -5238,6 +5238,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
   border: 1px solid #e6c2c4;
 }
 #dns-dash .chip.c-err .cdot { background: #a31d24; }
+#dns-dash .card-top .chip.health-chip { margin-left: 0; }
 #dns-dash[data-theme="dark"] .chip.c-err,
 #dns-dash[data-theme="dark"] .pchip.c-err {
   color: #e8545c;
@@ -5436,7 +5437,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
 <button id="toTop" aria-label="回到顶部">↑</button>
 </div>
 
-<script>var MEDIA_OMISSIONS=["媒体/P90/Vidda C1 140W 20000mAh超级移动电源_照片1.jpg", "媒体/P90/传应新国标双面磁吸移动电源_照片1.jpg", "媒体/P90/倍思PicoGo Pro 100W随身充移动电源_照片1.jpg", "媒体/P90/喜美诺35W 2C1A主动安全防护插座_照片1.jpg", "媒体/P90/苹果新款70W USB-C氮化镓快充_照片1.jpg"];</script>
+<script>var MEDIA_OMISSIONS=["媒体/P90/传应新国标双面磁吸移动电源_照片1.jpg", "媒体/P90/喜美诺35W 2C1A主动安全防护插座_照片1.jpg", "媒体/P90/惠普100W氮化镓充电器_照片1.jpg"];</script>
 <script src="data.js"></script>
 <script>
 // 00_core.js —— 核心层：根节点/数据契约/格式化/取数/快照时钟与降级分类（渲染器的公共依赖）
@@ -5516,16 +5517,47 @@ var DEGRADED_REASON_TEXT={
   verification_fetch_failed:'核验取数失败',
   verification_pending_alignment:'核验待对齐',
   verification_expired:'核验记录超7天过期',
+  value_suspect:'数值存疑',
   data_stale:'数据超SLA',
   collection_stale:'采集超SLA',
   source_silent:'来源静默',
+  retained_previous:'保留上期旧值',
+  future_period_date:'所属期为未来日期',
+  future_published_at:'发布日为未来日期',
+  future_collected_at:'采集时间为未来日期',
+  invalid_period_date:'所属期格式异常',
+  invalid_published_at:'发布日格式异常',
+  invalid_collected_at:'采集时间格式异常',
   clock_unknown:'日期依据缺失',
   collection_clock_unknown:'采集时间缺失',
-  no_payload:'暂无载荷'
+  publication_clock_unknown:'发布日缺失',
+  aggregate_collection_unattributed:'合并采集未单列归属',
+  waiting_source_publication:'等待源站发布',
+  no_payload:'暂无载荷',
+  not_onboard:'暂未上板',
+  onboarding_not_approved:'尚未获批上板'
 };
+// 仅表示信息缺失或未上板的说明性原因码（不单独触发降级，仍遵循各状态主规则）
+var NON_DEGRADED_REASONS={
+  clock_unknown:1,collection_clock_unknown:1,publication_clock_unknown:1,
+  aggregate_collection_unattributed:1,waiting_source_publication:1,
+  no_payload:1,not_onboard:1,onboarding_not_approved:1
+};
+function uniqueReasonCodes(reasons){
+  if(!Array.isArray(reasons)||!reasons.length)return [];
+  var seen=Object.create(null),out=[];
+  reasons.forEach(function(code){
+    var key=String(code||'').trim();
+    if(!key||seen[key])return;
+    seen[key]=true;
+    out.push(key);
+  });
+  return out;
+}
 function formatDegradedReasons(reasons){
-  if(!Array.isArray(reasons)||!reasons.length)return '';
-  return reasons.map(function(code){return DEGRADED_REASON_TEXT[code]||String(code)}).join('、');
+  var codes=uniqueReasonCodes(reasons);
+  if(!codes.length)return '';
+  return codes.map(function(code){return DEGRADED_REASON_TEXT[code]||code}).join('、');
 }
 function classifyFreshness(pid){
   var map=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness)?DDATA._freshness:FRESHNESS;
@@ -5541,8 +5573,12 @@ function classifyFreshness(pid){
     '采集日：'+(f.collected_at?String(f.collected_at).slice(0,16).replace('T',' '):'—')
   ];
   if(typeof f.sla_days==='number'&&Number.isFinite(f.sla_days))clocks.push('SLA：'+f.sla_days+'天');
-  var reasonText=formatDegradedReasons(f.degraded_reasons);
-  var retainedNote=f.retained_previous?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
+  var codes=uniqueReasonCodes(f.degraded_reasons);
+  var hasSuspect=codes.indexOf('value_suspect')>=0;
+  var substantive=codes.filter(function(code){return !NON_DEGRADED_REASONS[code]});
+  var retained=!!f.retained_previous;
+  var reasonText=formatDegradedReasons(codes);
+  var retainedNote=retained?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
   var detail=[reasonText,retainedNote,clocks.join(' · ')].filter(Boolean).join('；');
   if(fs==='static'){
     return{level:'neutral',tone:'c-static',shortLabel:'静态维护',appendixLabel:'静态说明 · 待人工核查',appendixCls:'static-review',isDegraded:false,kind:'static',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:'静态维护 · '+clocks.join(' · '),raw:f};
@@ -5563,11 +5599,18 @@ function classifyFreshness(pid){
     return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·核验异常',appendixLabel:(vs==='expired'?'核验过期':'核验异常')+(ovd?'·超'+ovd+'天':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',clocksText:clocks.join(' · '),reasonText:reasonText||'核验异常',tooltip:'核验未在有效期内通过，保留上期旧值；'+detail,raw:f};
   }
   if(fs==='stale'){
-    var lbl=ovd>0?('旧值·超期'+ovd+'天'):'旧值·已超期';
+    var lbl=ovd>0?('旧值·超期'+ovd+'天'+(hasSuspect?'·存疑':'')):(hasSuspect?'旧值·超期/存疑':'旧值·已超期');
     return{level:'warn',tone:'c-warn',shortLabel:lbl,appendixLabel:ovd>0?('逾期'+ovd+'天·旧值'):'已超期·旧值',appendixCls:'ovd',isDegraded:true,kind:'stale',clocksText:clocks.join(' · '),reasonText:reasonText||'数据超期',tooltip:'超过数据更新SLA，保留上期旧值；'+detail,raw:f};
   }
   if(fs==='source_silent'){
     return{level:'warn',tone:'c-warn',shortLabel:'源静默',appendixLabel:'源静默',appendixCls:'ovd',isDegraded:true,kind:'silent',clocksText:clocks.join(' · '),reasonText:reasonText||'源静默',tooltip:'本轮未检测到新增条目；'+detail,raw:f};
+  }
+  // P2-1：保持原始 freshness_status/三时钟不变；若存在数值存疑、其它实质降级原因或已触发保留旧值，绝不回落为绿态
+  if(hasSuspect){
+    return{level:'warn',tone:'c-warn',shortLabel:retained?'旧值·数值存疑':'数值存疑',appendixLabel:retained?'数值存疑·保留旧值':'数值存疑',appendixCls:'ovd',isDegraded:true,kind:'suspect',clocksText:clocks.join(' · '),reasonText:reasonText||'数值存疑',tooltip:(retained?'本轮数值存疑，保留上期旧值；':'本轮数值存疑，待人工核验；')+detail,raw:f};
+  }
+  if(substantive.length||retained){
+    return{level:'warn',tone:'c-warn',shortLabel:retained?'保留旧值':'状态降级',appendixLabel:retained?'降级·保留旧值':'状态降级',appendixCls:'ovd',isDegraded:true,kind:'retained',clocksText:clocks.join(' · '),reasonText:reasonText||'保留上期旧值',tooltip:(retained?'触发降级保护，保留上期旧值；':'存在降级原因，暂不标绿；')+detail,raw:f};
   }
   if(fs==='unknown'){
     return{level:'unknown',tone:'c-static',shortLabel:'状态待核',appendixLabel:'日期依据不足',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'unknown',clocksText:clocks.join(' · '),reasonText:reasonText||'时间依据不足',tooltip:'时间依据不足，暂不标绿；'+detail,raw:f};
@@ -6388,17 +6431,36 @@ pbtns.forEach(function(b){
     }
   }
   var seenPagePids=Object.create(null);
-  var pageCounts={stale:0,failed:0,deviation:0,silent:0,total:0};
+  var pageCounts={stale:0,failed:0,deviation:0,suspect:0,silent:0,other:0,total:0};
   function countPagePid(pid){
     if(!pid||seenPagePids[pid])return;
     seenPagePids[pid]=true;
     var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
     if(!info||!info.isDegraded)return;
     pageCounts.total++;
-    if(info.raw.collect_status==='failed')pageCounts.failed++;
-    if(['deviation','fetch_failed','pending_alignment','expired'].indexOf(info.raw.verification_status)>=0)pageCounts.deviation++;
-    if(info.raw.freshness_status==='stale')pageCounts.stale++;
-    if(info.raw.freshness_status==='source_silent')pageCounts.silent++;
+    var raw=info.raw||{};
+    var reasons=Array.isArray(raw.degraded_reasons)?raw.degraded_reasons:[];
+    var matched=false;
+    if(raw.collect_status==='failed'){pageCounts.failed++;matched=true;}
+    if(['deviation','fetch_failed','pending_alignment','expired'].indexOf(raw.verification_status)>=0){pageCounts.deviation++;matched=true;}
+    if(reasons.indexOf('value_suspect')>=0){pageCounts.suspect++;matched=true;}
+    if(raw.freshness_status==='stale'||reasons.indexOf('collection_stale')>=0){pageCounts.stale++;matched=true;}
+    if(raw.freshness_status==='source_silent'){pageCounts.silent++;matched=true;}
+    if(!matched)pageCounts.other++;
+  }
+  function cardHealthInfo(ids){
+    if(typeof classifyFreshness!=='function')return null;
+    var primary=classifyFreshness('P'+ids[0]);
+    if(ids.length<=1)return primary;
+    var rank={err:3,warn:2,unknown:1,fresh:0,neutral:0};
+    var best=primary,bestRank=primary?(rank[primary.level]||0):-1;
+    for(var i=1;i<ids.length;i++){
+      var cand=classifyFreshness('P'+ids[i]);
+      if(!cand)continue;
+      var r=rank[cand.level]||0;
+      if(r>bestRank){best=cand;bestRank=r;}
+    }
+    return best;
   }
   root.querySelectorAll('.card[data-k]').forEach(function(el){
     var ids=el.getAttribute('data-k').split(/\s+/).filter(Boolean);
@@ -6406,8 +6468,9 @@ pbtns.forEach(function(b){
     var pid='P'+ids[0];
     ids.forEach(function(id){countPagePid('P'+id)});
     var top=el.querySelector('.card-top');
-    var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
-    // P0：仅 freshness_status==='fresh' 且无采集失败/核验异常才保持绿点；其余异常熄灭绿点转警告/中性
+    var info=cardHealthInfo(ids);
+    // P0：仅 freshness_status==='fresh' 且无降级/留值异常才保持绿点；其余异常熄灭绿点转警告/中性；
+    // P3-3：初始即为 dot.y（受限/接入中）的降级卡保留接入限制芯片，并列追加本轮健康异常芯片与完整悬停提示
     if(info){
       var dot=top?top.querySelector('span.dot.g,span.dot.y'):null;
       if(info.level==='err'||info.level==='warn'){
@@ -6417,6 +6480,18 @@ pbtns.forEach(function(b){
           dot.setAttribute('data-status-label',info.shortLabel);
           dot.setAttribute('data-status-tone',info.tone);
           dot.title=info.tooltip;
+        }else if(dot&&dot.classList.contains('y')){
+          dot.title=(dot.title?dot.title+' · ':'')+'本轮状态：'+info.shortLabel+'（'+info.tooltip+'）';
+          if(top&&!top.querySelector('.health-chip')){
+            var hc=document.createElement('span');
+            hc.className='chip health-chip '+info.tone;
+            hc.setAttribute('data-health-chip','1');
+            hc.title=info.tooltip;
+            var hdot=document.createElement('span');hdot.className='cdot';
+            hc.appendChild(hdot);
+            hc.appendChild(document.createTextNode(info.shortLabel));
+            dot.parentNode.insertBefore(hc,dot.nextSibling);
+          }
         }
       }else if(info.level==='unknown'){
         el.setAttribute('data-health','unknown');
@@ -6473,11 +6548,13 @@ pbtns.forEach(function(b){
   if(hero&&(pageCounts.total>0||isDegradedSnap)&&!hero.querySelector('.snapshot-degraded-banner')){
     var parts=[];
     if(pageCounts.failed)parts.push(pageCounts.failed+' 项采集异常');
-    if(pageCounts.deviation)parts.push(pageCounts.deviation+' 项核验偏差/过期');
+    if(pageCounts.deviation)parts.push(pageCounts.deviation+' 项核验异常/过期');
+    if(pageCounts.suspect)parts.push(pageCounts.suspect+' 项数值存疑');
     if(pageCounts.stale)parts.push(pageCounts.stale+' 项超期');
     if(pageCounts.silent)parts.push(pageCounts.silent+' 项源静默');
+    if(pageCounts.other)parts.push(pageCounts.other+' 项保留旧值');
     var summaryText=parts.length
-      ?('本页 '+pageCounts.total+' 项保留上期旧值（'+parts.join(' · ')+'）')
+      ?('本页 '+pageCounts.total+' 项降级/保留旧值（'+parts.join(' · ')+'）')
       :('全库共 '+((SNAPSHOT&&SNAPSHOT.degraded_summary&&SNAPSHOT.degraded_summary.total_degraded_items)||0)+' 项处于降级/保留旧值状态');
     var evalDay=(SNAPSHOT&&SNAPSHOT.as_of)||getSnapshotDate();
     var banner=document.createElement('div');
@@ -7600,10 +7677,13 @@ root.addEventListener('click',function(ev){
         var item = node('article', 'detail-source-item'); item.appendChild(node('h4', '', p + (source ? ' · ' + source.title : '')));
         paragraph(item, [meta.k, meta.f ? '更新频率：' + meta.f : '', meta.r ? '来源分级：' + meta.r : ''].filter(Boolean).join(' · '));
         if (fresh) {
+          var retainedText = fresh.raw && fresh.raw.retained_previous
+            ? ('已保留上期旧值' + (fresh.raw.retained_from_build_id ? '（来源版本：' + fresh.raw.retained_from_build_id + '）' : ''))
+            : '';
           var statusSummary = [
             '当前状态：' + fresh.shortLabel,
             fresh.reasonText ? ('原因：' + fresh.reasonText) : '',
-            fresh.raw && fresh.raw.retained_previous ? '（保留上期旧值）' : ''
+            retainedText
           ].filter(Boolean).join(' · ');
           paragraph(item, statusSummary, fresh.isDegraded ? 'detail-meta detail-degraded' : 'detail-meta');
           paragraph(item, fresh.clocksText, 'detail-meta');

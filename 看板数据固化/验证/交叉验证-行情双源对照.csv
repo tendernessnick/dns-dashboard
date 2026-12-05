@@ -27,3 +27,15 @@
 2026-11-11,P4 10年期美债(台账vsFRED),宏观数据-P04-10年期美债收益率.csv@2026-11-09,4.88,FRED DGS10@2026-11-09,4.88,0.0,0.0,一致（同日2026-11-09；偏差0bp≤1bp）
 2026-11-11,P40 铝期货主连,东财113.alM,22530.0,新浪nf_AL0,22145.0,385.0,1.739,偏差>1.5%
 2026-11-11,P52 沪银主连,东财113.agm,12572.0,新浪nf_AG0,12572.0,0.0,0.0,一致
+2026-12-05,P22 美元指数DXY,东财100.UDI,104.95,新浪DINIW,104.9478,0.0022,0.002,一致
+2026-12-05,P23 离岸USDCNH,东财133.USDCNH,6.6664,新浪fx_susdcnh,6.665,0.0014,0.021,一致
+2026-12-05,P26 LME铜,新浪hf_CAD,12394.4,东财109.LCPT,12385.5,8.9,0.072,一致
+2026-12-05,P27 沪铜主连,东财113.cuM,94200.0,新浪nf_CU0,94200.0,0.0,0.0,一致
+2026-12-05,P30 沪金主连,,,新浪nf_AU0,807.78,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=113.aum&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: HTTPSConnectionPool(host='push2.eastmoney.com', port=443): Read timed out. (read timeout=6)"
+2026-12-05,P31 PVC期货主连,,,新浪nf_V0,5116.0,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=114.VM&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: HTTP 502"
+2026-12-05,P32 PP期货主连,,,新浪nf_PP0,9231.0,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=114.ppM&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: HTTP 502"
+2026-12-05,P36 布伦特原油,新浪hf_OIL,90.776,,,,,"取数失败:B源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=112.B00Y&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+2026-12-05,P39 锡期货主连,,,新浪nf_SN0,320520.0,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=113.snM&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+2026-12-05,P4 10年期美债(台账vsFRED),宏观数据-P04-10年期美债收益率.csv@2026-12-03,5.08,FRED DGS10@2026-12-03,5.08,0.0,0.0,一致（同日2026-12-03；偏差0bp≤1bp）
+2026-12-05,P40 铝期货主连,,,新浪nf_AL0,20620.0,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=113.alM&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+2026-12-05,P52 沪银主连,,,新浪nf_AG0,10920.0,,,"取数失败:A源失败:GET失败 https://push2.eastmoney.com/api/qt/stock/get?secid=113.agm&fields=f43,f57,f58,f60,f86,f169,f170&fltt=2&invt=2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
