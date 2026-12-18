@@ -45,10 +45,17 @@ function drawChart(el,redraw,seriesOverride){
   var areaTop=CC.dark?'.26':'.14',areaMid=CC.dark?'.07':'.03';
   var chipTextColor=CC.dark&&(c===CC.base)?'#08090B':'#FFFFFF';
   var svg='<svg class="redraw terminal-plot" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="时间序列，悬停或左右滑动查看实际日期与数值">';
-  svg+='<text class="plot-unit" x="'+pl+'" y="12" style="font-size:12px;fill:'+CC.muted+'">'+escH(b[0]?('单位：'+b[0]):'')+'</text>';
-  // 期初参考值纳入顶部信息栏，杜绝与折线碰撞遮挡。
-  var metaTxt=(!mini&&W>=320)?('期初 '+fmtT(vals[0])+' · '+n+' 点'):(n+' 点');
-  svg+='<text class="plot-meta" x="'+(W-pr)+'" y="12" text-anchor="end" style="font-size:12px;fill:'+CC.muted+'">'+escH(metaTxt)+'</text>';
+  // 窄列优先保留指标、单位和点数，避免两段表头相撞。
+  var label=el.getAttribute('data-series-label');
+  var unitTxt=label?(label+(b[0]?' · '+b[0]:'')):(b[0]?'单位：'+b[0]:'');
+  var metaTxt='期初 '+fmtT(vals[0])+' · '+n+' 点';
+  function textWidth(t){return t.replace(/[^\x00-\xff]/g,'xx').length*7.8}
+  var left=pl,right=W-pr;
+  if(mini||textWidth(unitTxt+metaTxt)+16>right-left)metaTxt=n+' 点';
+  if(textWidth(unitTxt+metaTxt)+12>right-left){left=2;right=W-2}
+  if(textWidth(unitTxt+metaTxt)+8>right-left)metaTxt='';
+  svg+='<text class="plot-unit" x="'+left+'" y="12" style="font-size:12px;fill:'+CC.muted+'">'+escH(unitTxt)+'</text>';
+  svg+='<text class="plot-meta" x="'+right+'" y="12" text-anchor="end" style="font-size:12px;fill:'+CC.muted+'">'+escH(metaTxt)+'</text>';
   var span=hi-lo,rawStep=span/(mini?2.8:3.5),mag=Math.pow(10,Math.floor(Math.log(rawStep)/Math.LN10));
   var nm=rawStep/mag,step=(nm>=5?10:nm>=2?5:nm>=1?2:1)*mag;
   for(var tv=Math.ceil(lo/step)*step,i2=0;tv<=hi+1e-9;tv=(Math.ceil(lo/step)*step+(++i2)*step)){
@@ -89,10 +96,12 @@ function drawChart(el,redraw,seriesOverride){
   var cy=Math.max(pt+chh/2+1,Math.min(H-pb-chh/2-1,ly));
   svg+='<g class="chip-a"><rect class="chiprect" x="'+(W-cw-2).toFixed(1)+'" y="'+(cy-chh/2).toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+chh+'" rx="4" style="fill:'+c+';stroke:none"/>'
     +'<text class="chiptext" x="'+(W-2-cw/2).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" text-anchor="middle" style="fill:'+chipTextColor+';font-size:12px;font-weight:600">'+escH(chipT)+'</text></g>';
-  var lb=(W-pl-pr<190||n<3)?[0,n-1]:[0,Math.floor((n-1)/2),n-1];
+  var lb=[0,n-1],mid=Math.floor((n-1)/2);
+  if(n>=3&&Math.min(X(mid)-X(0),X(n-1)-X(mid))>textWidth(XL(s.rows[0][0]))*1.5+6)lb.splice(1,0,mid);
+  var tight=W-pl-pr<textWidth(XL(s.rows[0][0])+XL(s.rows[n-1][0]))+8;
   for(var li=0;li<lb.length;li++){var i3=lb[li];
     var a=i3===0?'start':(i3===n-1?'end':'middle');
-    svg+='<text class="plot-date" x="'+X(i3).toFixed(1)+'" y="'+(H-5)+'" text-anchor="'+a+'" style="font-size:12px;fill:'+CC.muted+'">'+escH(XL(s.rows[i3][0]))+'<title>'+escH(s.rows[i3][0])+'</title></text>';
+    svg+='<text class="plot-date" x="'+(tight?(i3===0?2:W-2):X(i3)).toFixed(1)+'" y="'+(H-5)+'" text-anchor="'+a+'" style="font-size:12px;fill:'+CC.muted+'">'+escH(XL(s.rows[i3][0]))+'<title>'+escH(s.rows[i3][0])+'</title></text>';
   }
   svg+='<line class="guide" x1="0" y1="'+pt+'" x2="0" y2="'+(H-pb)+'" style="display:none"/>';
   svg+='<circle class="hdot" r="4.6" style="display:none;fill:'+CC.surface+'"/>';
@@ -114,6 +123,14 @@ function drawChart(el,redraw,seriesOverride){
     tip.innerHTML='<span class="ct-date" style="display:block">'+escH(s.rows[i][0])+'</span>'
       +'<span class="ct-value"><b>'+fmtN(s.rows[i][ci],dec())+'</b> <span class="ct-unit">'+escH(b[0]||'')+'</span></span>'
       +(dtxt?'<span style="display:block">'+dtxt+'</span>':'');
+    var extra=el.getAttribute('data-companion'),data=DDATA[key];
+    var idx=extra&&data?(data.cols||[]).indexOf(extra)+1:0;
+    if(idx>0&&s.rows[i][idx]!=null){
+      var note=document.createElement('div');
+      note.textContent=extra.replace(/(?:次\/年|%|\(亿元\))$/,'')+' '+fmtN(s.rows[i][idx],2)+
+        (/亿元/.test(extra)?' 亿元':/%/.test(extra)?'%':' 次/年');
+      tip.appendChild(note);
+    }
     tip.style.maxWidth=Math.max(1,W-8)+'px';tip.style.whiteSpace='normal';
     tip.style.display='block';
     var tx=px+10;if(tx+tip.offsetWidth>W-2)tx=px-tip.offsetWidth-10;

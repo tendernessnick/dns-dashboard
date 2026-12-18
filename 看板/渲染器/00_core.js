@@ -135,6 +135,7 @@ function classifyFreshness(pid){
   var hasSuspect=codes.indexOf('value_suspect')>=0;
   var substantive=codes.filter(function(code){return !NON_DEGRADED_REASONS[code]});
   var retained=!!f.retained_previous;
+  var scoped=retained && Array.isArray(f.retained_fields) && f.retained_fields.length>0;
   var reasonText=formatDegradedReasons(codes);
   var retainedNote=retained?('已保留上期旧值'+(f.retained_from_build_id?'（'+f.retained_from_build_id+'）':'')):'';
   var detail=[reasonText,retainedNote,clocks.join(' · ')].filter(Boolean).join('；');
@@ -149,6 +150,18 @@ function classifyFreshness(pid){
   }
   if(cs==='failed'){
     return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·采集异常',appendixLabel:'采集失败·保留旧值'+(ovd?'（超'+ovd+'天）':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'failed',clocksText:clocks.join(' · '),reasonText:reasonText||'采集失败',tooltip:'采集异常，保留上期旧值；'+detail,raw:f};
+  }
+  if(scoped){
+    var notes=f.retained_futures?['期货核验未通过，保留上期旧值']:[];
+    Object.keys(f.retained_dates||{}).forEach(function(col){
+      var days=f.retained_dates[col];
+      notes.push((col==='数值'?'现货':'期货')+' '+days.join('、')+' 存疑，沿用上期记录，缺值留空');
+    });
+    var explanation=notes.join('。')||'部分字段保留上期旧值';
+    var short=vs==='deviation'?'期货旧值·双源偏差':f.retained_futures?'期货旧值·核验异常':'部分旧值·数值存疑';
+    return {level:'err',tone:'c-warn c-err',shortLabel:short,
+      appendixLabel:explanation,appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',
+      clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:explanation+'。'+detail,raw:f};
   }
   if(vs==='deviation'){
     return{level:'err',tone:'c-warn c-err',shortLabel:'旧值·双源偏差',appendixLabel:'双源偏差·保留旧值'+(ovd?'（超'+ovd+'天）':''),appendixCls:'ovd ovd-err',isDegraded:true,kind:'deviation',clocksText:clocks.join(' · '),reasonText:reasonText||'双源偏差',tooltip:'双源对照偏差，保留上期旧值；'+detail,raw:f};

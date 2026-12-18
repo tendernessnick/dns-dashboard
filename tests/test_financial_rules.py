@@ -6,12 +6,15 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / '看板数据固化'
+sys.path.insert(0, str(FIX / '采集脚本'))
+from _module_catalog import catalog  # noqa: E402
 
 
 def load_module(name, path):
@@ -111,7 +114,8 @@ class FinancialRulesTests(unittest.TestCase):
 
     def test_company_cards_expose_cumulative_period_without_previous_delta(self):
         for pid in sorted(rules.FINANCIAL_PIDS):
-            path, = (ROOT / '看板/模块').glob(pid[1:] + '_*.json')
+            number, = catalog().by_pid[pid]
+            path, = (ROOT / '看板/模块').glob(number + '_*.json')
             with path.open(encoding='utf-8') as f:
                 card = json.load(f)
             with self.subTest(pid=pid):

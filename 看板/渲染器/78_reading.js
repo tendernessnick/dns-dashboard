@@ -5,17 +5,6 @@
       var el=document.createElement(tag);if(cls)el.className=cls;
       if(text!=null)el.textContent=String(text);return el;
     }
-    function imageUrl(value){
-      var s=String(value||'');
-      if(typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(s)>=0)return '';
-      if(/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(s))return s;
-      if(/^(?:\.\/)?媒体\//.test(s)){
-        try{var decoded=decodeURIComponent(s).replace(/\\/g,'/');
-          if(!decoded.split('/').some(function(p){return p==='..'})&&!/[\x00-\x1f]/.test(decoded))return s;
-        }catch(e){}return '';
-      }
-      try{var u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}
-    }
     root.querySelectorAll('[data-focus-kind]').forEach(function(box){
       var kind=box.dataset.focusKind,pid=box.dataset.focusPid,body=box.querySelector('.focus-content');
       var card=Array.from(root.querySelectorAll('[data-mid]')).find(function(c){return c.dataset.mid===box.dataset.focusModule});
@@ -36,7 +25,9 @@
         action.setAttribute('data-detail-pid',pid);action.removeAttribute('data-detail-module');
       }else if(kind==='review'){
         var reviews=typeof REVIEWS!=='undefined'&&REVIEWS[pid],saved=reviews&&reviews.items||[];
-        var item=saved.find(function(it){return imageUrl(it.img)&&it.desc})||saved.find(function(it){return imageUrl(it.img)})||saved[0];
+        var choices=saved.map(function(it){return {item:it,photo:window.DNSReviewMedia(it)}});
+        var choice=choices.find(function(c){return c.photo.src&&c.item.desc})||choices.find(function(c){return c.photo.src})||choices[0];
+        var item=choice&&choice.item;
         if(!item){body.appendChild(node('p','focus-empty','当前没有可展示的图文'));box.querySelector('.focus-link-label').textContent='暂无可用原文';return}
         var sourceURL='';
         try{var parsed=new URL(String(item.url||''));if(/^https?:$/.test(parsed.protocol))sourceURL=parsed.href}catch(_){}
@@ -45,15 +36,14 @@
             ?'图片暂未加载'+(sourceURL?' · 点击查看原文':''):(reviews.noimg||'暂无配图');
           var empty=node('div','focus-image-placeholder',text);empty.setAttribute('data-media-state',reason);return empty;
         }
-        var src=imageUrl(item.img);
+        var src=choice.photo.src;
         if(src){
-          var img=node('img','focus-image');img.src=src;img.alt=item.name||'产品图片';img.loading='lazy';
+          var img=node('img','focus-image');img.src=src;img.alt=item.name||'产品图片';img.loading='lazy';img.decoding='async';
           img.setAttribute('data-media-state','loading');
           img.addEventListener('load',function(){img.setAttribute('data-media-state','loaded')},{once:true});
           img.addEventListener('error',function(){img.replaceWith(mediaPlaceholder('load-error'))},{once:true});body.appendChild(img);
         }else{
-          var omitted=typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(String(item.img))>=0;
-          body.appendChild(mediaPlaceholder(omitted?'pending-review':item.img?'load-error':'missing'));
+          body.appendChild(mediaPlaceholder(choice.photo.reason));
         }
         body.appendChild(node('h3','focus-story',item.name));
         body.appendChild(node('p','focus-date',item.date||'发布日期未提供'));

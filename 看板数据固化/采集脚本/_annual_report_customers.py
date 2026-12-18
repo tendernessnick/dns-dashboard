@@ -5,7 +5,11 @@
   2) 从本地 看板数据固化/源文件/ 与 看板数据固化/人工投递箱/年报PDF/ 自动匹配公司+年份PDF；
   3) 可选从巨潮资讯网官方公告检索接口（同 P231）自动下载最新正式年报PDF（排除摘要/英文版）。
 不伪造任何数值：未命中明确字段或量级异常立即报错。"""
+import csv
+import datetime as dt
+import hashlib
 import glob
+from pathlib import Path
 import os
 import re
 import sys
@@ -18,9 +22,10 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import common
+from _data_contract import BEIJING
 from _comps import COMPANIES
 
-COLS = ['数据日期', '前五大客户占比%', '金额(亿元)', '单位', '数据来源', '备注']
+from _ingest_validation import ANNUAL_CORE as OLD_COLS, ANNUAL_COLUMNS as COLS
 
 # P号 -> 公司简称（与 _comps.COMPANIES 对齐）
 PEER_CUSTOMER_MAP = {
@@ -34,7 +39,7 @@ PEER_CUSTOMER_MAP = {
 
 def csv_path_for(pid):
     short = PEER_CUSTOMER_MAP[int(pid)]
-    return os.path.join(common.CSV_DIR, f'竞对同业-P{int(pid)}-{short}大客户集中度.csv')
+    return common.dataset_csv(f'竞对同业-P{int(pid)}-{short}大客户集中度.csv')
 
 
 def extract_top5_customers(text):
@@ -78,29 +83,36 @@ def extract_top5_customers(text):
     raise RuntimeError('年报PDF中未定位到「前五名客户合计销售金额/占比」字段，请核对年报版式')
 
 
-def parse_annual_report_pdf(pdf_path):
-    """解析单个年报PDF，返回 dict: {year, date, share, amount_yi, method}。"""
-    if not os.path.exists(pdf_path):
-        raise RuntimeError(f'年报PDF不存在: {pdf_path}')
+def parse_annual_report_pdf(pdf_path, expected_pid=None):
+    """校验年报封面，以原文确定期间。明细可跨页，定位到汇总行开始页。"""
     import pymupdf
     with pymupdf.open(pdf_path) as doc:
-        text = '\n'.join(page.get_text() for page in doc)
-    share, amount_yi, method = extract_top5_customers(text)
-    # 推断报告年度：优先文件名中的 20xx，其次首页标题
-    bn = os.path.basename(pdf_path)
-    my = re.search(r'(20\d{2})', bn)
-    if not my:
-        my = re.search(r'(20\d{2})\s*年年度报告', text[:4000])
-    if not my:
-        raise RuntimeError(f'无法识别年报年份: {bn}')
-    year = int(my.group(1))
-    return {
-        'year': year,
-        'date': f'{year}-12-31',
-        'share': share,
-        'amount_yi': amount_yi,
-        'method': method,
-    }
+        cover = re.sub(r'\s+', '', ''.join(doc[i].get_text() for i in range(min(2, len(doc)))))
+        match = re.search(r'(20\d{2})年年度报告', cover)
+        if not match or '年度报告摘要' in cover[:250]:
+            raise ValueError('未识别正式年度报告封面')
+        if expected_pid is not None:
+            comp = COMPANIES[PEER_CUSTOMER_MAP[int(expected_pid)]]
+            if comp['name'] not in cover:
+                raise ValueError('年报发行人不匹配')
+        year = int(match.group(1))
+        named_year = re.search(r'(20\d{2})年(?:度报告|报)', os.path.basename(pdf_path))
+        if named_year and int(named_year[1]) != year:
+            raise ValueError('年报文件名年份与原文不一致')
+        for i, page in enumerate(doc):
+            text = page.get_text()
+            if '前五名客户' not in text:
+                continue
+            # 部分报告在本页给金额、下一页给比例，避免越过供应商分节误取合计值。
+            section = text + ('\n' + doc[i + 1].get_text() if i + 1 < len(doc) else '')
+            section = re.split(r'公司主要供应商情况|前五名供应商合计', section)[0]
+            try:
+                share, amount_yi, method = extract_top5_customers(section)
+            except RuntimeError:
+                continue
+            return {'year': year, 'date': f'{year}-12-31', 'page': i + 1, 'share': share,
+                    'amount_yi': amount_yi, 'method': method}
+    raise RuntimeError('未查到前五名客户销售金额和占比')
 
 
 def detect_peer_from_filename(filename):
@@ -174,7 +186,8 @@ def download_latest_annual_report(pid, target_dir=None):
         if any(bad in title for bad in ('摘要', '英文', '更正', '补充', '取消', '修订说明', '问询')):
             continue
         my = re.search(r'(20\d{2})年年度报告', title)
-        if my and a.get('adjunctUrl'):
+        if (my and a.get('secCode', code) == comp['code']
+                and re.fullmatch(r'/?finalpage/\d{4}-\d{2}-\d{2}/\d+\.pdf', a.get('adjunctUrl') or '', re.I)):
             chosen = (int(my.group(1)), title, a['adjunctUrl'])
             break
     if not chosen:
@@ -183,8 +196,6 @@ def download_latest_annual_report(pid, target_dir=None):
     year, title, adjunct = chosen
     pdf_url = 'https://static.cninfo.com.cn/' + adjunct.lstrip('/')
     dst = os.path.join(target_dir, f'{comp["name"]}{year}年报.pdf')
-    if os.path.exists(dst) and os.path.getsize(dst) > 50_000:
-        return dst, year, pdf_url
     blob = common.http_bin(pdf_url, referer='https://www.cninfo.com.cn/',
                            timeout=(10, 60), min_bytes=50_000)
     if not blob:
@@ -192,25 +203,52 @@ def download_latest_annual_report(pid, target_dir=None):
     tmp = dst + '.part'
     with open(tmp, 'wb') as f:
         f.write(blob)
-    os.replace(tmp, dst)
+    try:
+        if parse_annual_report_pdf(tmp, pid)['year'] != year:
+            raise ValueError('公告年度与年报封面不一致')
+        os.replace(tmp, dst)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
     return dst, year, pdf_url
 
 
-def ingest_pdf_to_csv(pid, pdf_path, dry_run=False):
-    """解析单个年报PDF并落库到对应 P80/P251-P254 CSV，返回解析结果 dict。"""
-    short = PEER_CUSTOMER_MAP[int(pid)]
-    comp = COMPANIES[short]
-    res = parse_annual_report_pdf(pdf_path)
-    csv_fp = csv_path_for(pid)
+def ingest_pdf_to_csv(pid, pdf_path, dry_run=False, *, source_url='', collected_at=None):
+    """保留每次外部核查的来源、哈希与时间，本地重读不会刷新采集时间。"""
+    comp = COMPANIES[PEER_CUSTOMER_MAP[int(pid)]]
+    res = parse_annual_report_pdf(pdf_path, pid)
+    path = Path(csv_path_for(pid))
+    digest = hashlib.sha256(Path(pdf_path).read_bytes()).hexdigest()
+    previous, existing = None, {}
+    if path.is_file():
+        with path.open(encoding='utf-8-sig', newline='') as f:
+            reader = csv.DictReader(f)
+            previous = reader.fieldnames
+            existing = next((row for row in reader if row['数据日期'] == res['date']), {})
+    if source_url:
+        base = source_url.split('#')[0]
+        if not re.fullmatch(r'https://static\.cninfo\.com\.cn/finalpage/\d{4}-\d{2}-\d{2}/\d+\.pdf', base, re.I):
+            raise ValueError('无效的巨潮年报原文链接')
+        link = f'{base}#page={res["page"]}'
+        timestamp = collected_at or dt.datetime.now(BEIJING).isoformat(timespec='seconds')
+    else:
+        if existing.get('原文SHA256') and existing['原文SHA256'] != digest:
+            raise ValueError('本地年报与已核验原文不同，请核对披露版本')
+        link, timestamp = existing.get('链接', ''), existing.get('采集时间', '')
+    record = dict(zip(COLS, [res['date'], res['share'], res['amount_yi'], '%',
+                             f'巨潮资讯 · {comp["name"]}年度报告', f'前五名客户 · {res["method"]}',
+                             link, digest, timestamp]))
     if not dry_run:
-        common.save_row(csv_fp, res['date'], {
-            '前五大客户占比%': res['share'],
-            '金额(亿元)': res['amount_yi'],
-            '单位': '%',
-            '数据来源': f'{comp["name"]}{res["year"]}年年度报告PDF(前五名客户合计)',
-            '备注': f'前五名客户合计销售金额及占年度销售总额比例（{res["method"]}）',
-        }, COLS)
-    res['pid'] = f'P{int(pid)}'
-    res['company'] = comp['name']
-    res['csv'] = csv_fp
-    return res
+        common.save_batch(str(path), [record], COLS, previous_columns=previous)
+    return dict(res, pid=f'P{int(pid)}', company=comp['name'], csv=str(path))
+
+
+def collect_company(pid, online):
+    if online:
+        path, _, url = download_latest_annual_report(pid)
+        records = [ingest_pdf_to_csv(pid, path, source_url=url)]
+    else:
+        records = [ingest_pdf_to_csv(pid, path) for path in find_local_pdfs(pid)]
+    if not records:
+        return '跳过', '缺少本地年报，使用 --fetch-cninfo 查询巨潮资讯'
+    label = '巨潮原文' if online else '本地重解析'
+    return '成功', label + ' ' + ' '.join(f'{r["year"]}年 {r["share"]}% 第{r["page"]}页' for r in records)

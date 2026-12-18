@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / '看板数据固化' / '采集脚本'))
 import common
 
-ACTIVE = ROOT / '看板数据固化/CSV数据/行业数据-P45-TWS.csv'
+ACTIVE = ROOT / '看板数据固化/CSV数据/M036-行业数据-P45-TWS.csv'
 ARCHIVE = ACTIVE.parent / '_归档'
 ORIGINAL = ARCHIVE / '行业数据-P45-TWS混合口径原始_20261111.csv'
 VOLUME = ARCHIVE / '行业数据-P45-TWS出货量历史.csv'

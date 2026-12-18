@@ -9,6 +9,8 @@ import os
 import re
 import time
 
+from _review_media import download_photos
+
 
 def sanitize(name):
     # v19.2修复：截断后再strip——旧顺序(strip→[:50])会在50字符切点重新引入尾随空格/点，
@@ -43,14 +45,7 @@ def save_article(dst, *, url, prod_name, md_title, pdate, tag, paras,
         name += '_'
         ddir = os.path.join(dst, today, name)
     os.makedirs(ddir, exist_ok=True)
-    photos = []
-    for u in img_urls:
-        if len(photos) >= 2:
-            break
-        n = len(photos) + 1
-        ext = '.png' if u.lower().split('?')[0].endswith('.png') else '.jpg'
-        if download(u, os.path.join(ddir, f'照片{n}{ext}')):
-            photos.append(f'照片{n}{ext}')
+    photos = download_photos(ddir, img_urls, download)
     meta = {'产品名': prod_name, '品类tag': tag, '发布日期': pdate, '原文链接': url,
             'chips': [], '摘要': summary, '照片': photos}
     if await_ai:
@@ -88,14 +83,7 @@ def retry_missing_photos(existing, items, fetch, extract, download,
             still.append(hit[1].get('产品名') or ltitle)
             continue
         ddir = os.path.dirname(hit[0])
-        photos = []
-        for u in imgs:
-            if len(photos) >= 2:
-                break
-            n = len(photos) + 1
-            ext = '.png' if u.lower().split('?')[0].endswith('.png') else '.jpg'
-            if download(u, os.path.join(ddir, f'照片{n}{ext}')):
-                photos.append(f'照片{n}{ext}')
+        photos = download_photos(ddir, imgs, download)
         if photos:
             hit[1]['照片'] = photos
             with open(hit[0], 'w', encoding='utf-8') as f:

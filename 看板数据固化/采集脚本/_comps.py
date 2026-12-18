@@ -2,6 +2,7 @@
 """竞对同业公司参数表（P201-P234系列共用）。
 orgId 为巨潮 topSearch/query 实测值（2026-10-27），仅作兜底，采集器运行时会实时解析。"""
 import sys
+import time
 
 COMPANIES = {
     '奥海': dict(name='奥海科技', code='002993', org='9900038941'),
@@ -24,3 +25,21 @@ def select(jobs, argv=None):
     if not out:
         raise SystemExit(f'参数未匹配到任何P号/代码: {argv}')
     return out
+
+
+def collect_companies(jobs, run_one, label, argv=None):
+    """每家单独计时/核验/记日志。即使另一家失败，也保留本公司的成功证据。"""
+    import common
+    results = []
+    for index, (pid, short) in enumerate(select(jobs, argv)):
+        if index:
+            time.sleep(1)
+        status, detail, _ = common.run_collector({
+            'PID': pid, 'TITLE': short + '·' + label, 'BACKFILL': 'full_refresh',
+            'run': lambda p=pid, s=short: run_one(p, s),
+        })
+        results.append((status, f'P{pid} {detail}'))
+    if len(results) == 1:
+        return results[0]
+    return ('失败' if any(s != '成功' for s, _ in results) else '成功',
+            '；'.join(d for _, d in results))

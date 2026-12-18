@@ -533,7 +533,11 @@ body{background:#F5F6F3}
 #dns-dash .card{padding:22px 23px 17px;border-radius:8px;box-shadow:none;border-color:#DAE2DC}
 #dns-dash .card:hover{box-shadow:0 3px 13px rgba(37,66,61,.04);border-color:#B6CBC0}
 #dns-dash .card-top{margin-bottom:17px;gap:8px}
-#dns-dash .card-top .t{font-size:17px;line-height:28px;min-width:0}
+/* 操作组整体换行，标题不与状态、对比和收藏按钮争抢剩余的几个像素。 */
+#dns-dash .card-top .t{font-size:17px;line-height:28px;flex:1 1 max-content;min-width:min(100%,9em);max-width:100%;word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}
+#dns-dash .card-top .card-tools{display:flex;flex-wrap:wrap;align-items:center;max-width:100%;gap:6px}
+#dns-dash .card-top .card-tools:empty{display:none}
+#dns-dash .card-top .card-tools .chip{margin-left:0;white-space:normal;max-width:100%}
 #dns-dash .chip{font-size:12px;line-height:22px;height:auto;min-height:24px;padding:1px 7px}
 #dns-dash .rlbadge{font-size:11px;height:auto;min-height:21px;line-height:19px}
 #dns-dash .kpi .val,#dns-dash .kpi.lg .val{font-size:38px;line-height:48px}
@@ -563,6 +567,12 @@ body{background:#F5F6F3}
 #dns-dash .card.list{height:auto!important;min-height:290px}
 #dns-dash .feed{max-height:360px}
 #dns-dash .feed .fi{font-size:15px;line-height:27px;padding:13px 0}
+
+/* 窄卡标题保持完整词组，状态芯片在空间不足时自然换到下一行。 */
+@media (max-width: 760px){
+  #dns-dash .card-top .t{flex-basis:100%;min-width:0}
+  #dns-dash .card-top .chip{margin-left:0}
+}
 #dns-dash .feed .fi i.dchip{font-size:12px;line-height:22px;padding:2px 5px}
 #dns-dash .feed .lthumb{width:64px;height:64px}
 #dns-dash .top-product-title{font-size:15px;line-height:26px}

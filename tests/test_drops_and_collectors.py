@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """C档新增能力回归测试（全离线，只写临时目录，不碰真实生产CSV）：
-1) collect_P34_LDR6028 JSON-LD / __NEXT_DATA__ / 正则兜底解析与空壳礼貌重试
+1) collect_M123_P34_LDR6028 JSON-LD / __NEXT_DATA__ / 正则兜底解析与空壳礼貌重试
 2) _annual_report_customers 多版式年报前五大客户提取（元/万元/表格合计）
 3) ingest_drops P0 冻结契约：招聘(P83/P266-P269)与Sorftime(P275-P285)整批硬拒
    onboarding_not_approved（force 不可绕过、零目标写入、原件保留、全批拒绝事务）
@@ -32,7 +32,7 @@ def _load(name, path):
     return mod
 
 
-p34 = _load('p34_under_test', SCRIPTS / 'collect_P34_LDR6028.py')
+p34 = _load('p34_under_test', SCRIPTS / 'collect_M123_P34_LDR6028.py')
 arc = _load('arc_under_test', SCRIPTS / '_annual_report_customers.py')
 ing = _load('ing_under_test', SCRIPTS / 'ingest_drops.py')
 

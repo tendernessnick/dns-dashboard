@@ -28,10 +28,11 @@ class CollectorEncodingTests(unittest.TestCase):
     def test_child_status_is_utf8_even_if_parent_environment_requests_gbk(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            script = root / 'collect_P999_编码.py'
+            script = root / 'collect_M999_P999_编码.py'
             script.write_text("print(('成功', '中文详情', 0.1))\n", encoding='utf-8')
             telemetry = root / 'run_summary.jsonl'
-            with patch.object(run_all, 'HERE', str(root)), \
+            with patch.dict(run_all.catalog().by_pid, {'P999': ['M999']}), \
+                    patch.object(run_all, 'HERE', str(root)), \
                     patch.object(run_all, 'PROJECT_ROOT', root), \
                     patch.object(run_all, 'SUMMARY_JSONL', str(telemetry)), \
                     patch.object(run_all.common, 'begin_run', return_value='encoding_test'), \

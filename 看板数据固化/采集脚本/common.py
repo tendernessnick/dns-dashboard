@@ -13,6 +13,7 @@ import contextlib
 import csv
 import io
 import json
+import math
 import os
 import random
 import re
@@ -25,6 +26,8 @@ import hashlib
 from pathlib import Path
 
 import requests
+
+from _module_catalog import catalog
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # 看板数据固化/
 CSV_DIR = os.path.join(BASE, 'CSV数据')
@@ -224,6 +227,11 @@ _RANGE_CACHE = None
 SUSPECTS = []                     # 本次run()累计的存疑告警，run_collector收尾取走汇入detail
 
 
+def dataset_csv(name):
+    """按统一编号写入唯一活跃 CSV，保留原数据键供历史对账。"""
+    return os.path.join(CSV_DIR, catalog().dataset_name(name))
+
+
 def _pid_from_csv(csv_path):
     """从CSV文件名取注册表P号（大宗商品-P22-xxx.csv → P22；-P201- → P201）。"""
     m = re.search(r'-P(\d+)-', os.path.basename(csv_path))
@@ -292,6 +300,9 @@ def verify_row(csv_path, values, existing_rows, date_str, mutation=True, today=N
         try:
             v = float(str(raw).replace(',', '').strip())
         except (TypeError, ValueError):
+            continue
+        if not math.isfinite(v):
+            out.append(('REJECT', f'{col}不是有限数'))
             continue
         hit_rej = hit_sus = None
         has_col_specific = any(s_col == col for _, s_col, _, _ in segs)
@@ -366,6 +377,95 @@ def http_bin(url, referer=None, timeout=(8, 25), min_bytes=0, retries=1):
     return None
 
 
+def _existing_csv(path, columns):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        reader = csv.DictReader(f, strict=True)
+        if not reader.fieldnames:
+            raise RuntimeError(f'{os.path.basename(path)} 无表头，已拒绝写入，防止历史丢失')
+        if reader.fieldnames != columns or len(columns) != len(set(columns)):
+            raise RuntimeError(f'{os.path.basename(path)} 表头不一致，已拒绝写入，请先核对采集器或迁移')
+        rows = list(reader)
+        if any(None in r or None in r.values() for r in rows):
+            raise RuntimeError(f'{os.path.basename(path)} 行宽与表头不一致，已拒绝写入')
+        return rows
+
+
+@_leased_read_modify
+def save_batch(csv_path, records, columns, *, keys=('数据日期',), replace_day=None, previous_columns=None):
+    """先校验整批，再一次替换文件。榜单按快照日替换，公告按附件、时序按日期更新。"""
+    if not columns or columns[0] != '数据日期' or len(columns) != len(set(columns)):
+        raise ValueError('无效表头')
+    if not keys or not set(keys) <= set(columns):
+        raise ValueError('无效主键')
+    if replace_day is not None and '数据日期' not in keys:
+        raise ValueError('快照主键必须包含日期')
+    # 分产品报表允许显式传入旧表头，扩列时不丢旧科目，不给新列补零。
+    if previous_columns is not None and not set(previous_columns).issubset(columns):
+        raise ValueError('扩列不得删除历史字段')
+    rows = _existing_csv(csv_path, previous_columns if previous_columns is not None else columns)
+    if previous_columns and previous_columns != columns:
+        rows = [{c: row.get(c, '') for c in columns} for row in rows]
+
+    def identity(row):
+        k = tuple(str(row[c]).strip() if row[c] is not None else '' for c in keys)
+        if not all(k):
+            raise ValueError('主键缺失')
+        return k
+
+    existing, incoming, warnings = {}, {}, []
+    for row in rows:
+        key = identity(row)
+        if key in existing:
+            raise ValueError(f'历史主键重复，须先核对原始记录: {key}')
+        existing[key] = row
+    for record in records:
+        if set(record) != set(columns):
+            raise ValueError('待写记录与表头不一致')
+        key = identity(record)
+        if key in incoming:
+            raise ValueError(f'批内主键重复: {key}')
+        date = record['数据日期']
+        if datetime.date.fromisoformat(date).isoformat() != date:
+            raise ValueError('无效数据日期')
+        if replace_day is not None and date != replace_day:
+            raise ValueError('快照日期不一致')
+        if any(str(v).strip().lower().lstrip('+-') in {'nan', 'inf', 'infinity'} for v in record.values()):
+            raise ValueError('非有限数值')
+        for level, msg in verify_row(csv_path, record, rows, date, mutation=tuple(keys) == ('数据日期',)):
+            if level == 'REJECT':
+                raise RuntimeError(f'[save_batch]数值核验拒绝写入: {msg}（整批未落库）')
+            warnings.append(f'{date} {msg}')
+        incoming[key] = dict(record)
+    if not incoming:
+        raise ValueError('空批次不能替换历史')
+    if replace_day is not None:
+        existing = {k: row for k, row in existing.items() if row['数据日期'] != replace_day}
+    existing.update(incoming)
+    out = sorted(existing.values(), key=lambda r: (r['数据日期'], int(r.get('排名') or r.get('序号') or 0)))
+    if (previous_columns and previous_columns != columns) or [{c: str(row[c]) for c in columns} for row in out] != rows:
+        write_csv_atomic(csv_path, columns, out)
+    SUSPECTS.extend(warnings)
+    return len(incoming)
+
+
+def save_rank_snapshot(csv_path, date, rows, columns):
+    """拒绝缺项或重复的排名，防止中途失败后半份榜单混入下一轮分析。"""
+    records = [dict(r, 数据日期=date) for r in rows]
+    ranks = [str(r.get('排名', '')) for r in records]
+    if set(ranks) != {str(i) for i in range(1, len(records) + 1)}:
+        raise ValueError('快照排名不连续或重复')
+    for col in ('URL', 'ASIN'):
+        if col in columns:
+            ids = [str(r.get(col) or '').strip() for r in records]
+            if col == 'ASIN':
+                ids = [v.upper() for v in ids]
+            if not all(ids) or len(set(ids)) != len(records):
+                raise ValueError(f'同一批出现空白或重复项目 {col}')
+    return save_batch(csv_path, records, columns, keys=('数据日期', '排名'), replace_day=date)
+
+
 @_leased_read_modify
 def save_row(csv_path, date_str, values: dict, columns: list, key_cols=None):
     """按日期upsert一行。values为{列名:值}，columns为表头（第一列须为'数据日期'）。
@@ -377,20 +477,7 @@ def save_row(csv_path, date_str, values: dict, columns: list, key_cols=None):
     values = dict(values)
     values['数据日期'] = date_str
     key_cols = key_cols or ['数据日期']
-    rows = []
-    if os.path.exists(csv_path):
-        with open(csv_path, encoding='utf-8-sig', newline='') as f:
-            reader = csv.DictReader(f)
-            rows = list(reader)
-            if not reader.fieldnames:
-                raise RuntimeError(
-                    f'[save_row]{os.path.basename(csv_path)} 无表头(0字节或截断损坏)，'
-                    f'已拒绝写入(防历史丢失)——请先从git历史/归档恢复该CSV再采集')
-            if reader.fieldnames != columns:
-                raise RuntimeError(
-                    f'[save_row]表头不一致，已拒绝写入(防历史丢失): {os.path.basename(csv_path)}\n'
-                    f'  现存: {reader.fieldnames}\n  请求: {columns}\n'
-                    f'  → 请按 docs/数据治理/11_固化数据存储规范.md §5 执行迁移，或核对采集器COLUMNS')
+    rows = _existing_csv(csv_path, columns)
     # 数值核验（v19）：[拒]区间越界=放弃写入；[疑]越界/突变=告警汇入采集详情
     # 横截面快照类（联合主键）跳过突变检测——列构成逐日变化，中位数无统计意义
     for lvl, msg in verify_row(csv_path, values, rows, date_str,
@@ -398,12 +485,16 @@ def save_row(csv_path, date_str, values: dict, columns: list, key_cols=None):
         if lvl == 'REJECT':
             raise RuntimeError(f'[save_row]数值核验拒绝写入: {msg}（数据未落库；'
                                f'如确属真实值请核对采集器/注册表合理区间配置）')
-        SUSPECTS.append(msg)
+        SUSPECTS.append(f'{date_str} {msg}')
     keyvals = [str(values.get(k, '')) for k in key_cols]
+    if not all(s.strip() for s in keyvals):
+        raise ValueError('主键缺失')
     replaced = False
     out = []
     for r in rows:
         if [str(r.get(k, '')) for k in key_cols] == keyvals:
+            if replaced:
+                raise ValueError('历史主键重复，已拒绝覆盖')
             out.append({c: values.get(c, r.get(c, '')) for c in columns})
             replaced = True
         else:
@@ -461,7 +552,8 @@ def _run_collector_unlocked(mod, timeout=180):
             status, detail = payload
             susp = pop_suspects()
             if susp:
-                detail = (str(detail) + ' | ⚠存疑:' + '; '.join(susp[:4]))[:380]
+                # 摘要与核验凭据分离。详细日期/列用于发布时逐项重放，不能只留下前四条。
+                detail = str(detail)[:300] + ' | ⚠存疑:' + '; '.join(susp)
         else:
             status, detail = '失败', f'异常: {payload}'
     except queue.Empty:
@@ -930,11 +1022,12 @@ def fut_dual_kline(sina_sym, secid, name_cn, lmt=250):
 
 
 def parse_date_label(label):
-    """把'2026-09'/'2026-09-30'/'2026Q3'/'2025'规范化为期末日期YYYY-MM-DD；解析失败返回抓取日。"""
+    """月、季、年转期末。缺失或非法的所属期不得用采集日代替。"""
     s = str(label).strip()
     m = re.match(r'^(\d{4})[-/年](\d{1,2})月?$', s)
     if m:
         y, mo = int(m.group(1)), int(m.group(2))
+        datetime.date(y, mo, 1)
         nxt = datetime.date(y + (mo == 12), 1 if mo == 12 else mo + 1, 1)
         return (nxt - datetime.timedelta(days=1)).isoformat()
     m = re.match(r'^(\d{4})Q([1-4])$', s, re.I)
@@ -948,12 +1041,12 @@ def parse_date_label(label):
         return f'{m.group(1)}-12-31'
     m = re.match(r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})', s)
     if m:
-        return f'{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
-    return TODAY
+        return datetime.date(*map(int, m.groups())).isoformat()
+    raise ValueError(f'无法识别数据所属期: {s[:50]}')
 
 
 # ---------------- Eurostat ----------------
-def estat_series(dataset, params, since=None, retries=2, timeout=60):
+def estat_series(dataset, params, since=None, retries=2, timeout=60, *, with_status=False):
     """Eurostat JSON API取序列，返回{period: value}（period=YYYY-MM）。
     params: dict，如{'geo':'EA20','coicop':'CP00'}；since: 'YYYY-MM'。"""
     import json
@@ -967,18 +1060,30 @@ def estat_series(dataset, params, since=None, retries=2, timeout=60):
     d = json.loads(http_get(url, retries=retries, timeout=timeout))
     dims = d.get('dimension') or {}
     size = d.get('size') or []
-    names = [k for k in dims if isinstance(dims[k], dict) and 'category' in dims[k]]
+    # JSON-stat 的展平顺序以 id 为准，禁止未筛选的地域、指标或单位互相覆盖。
+    names = d.get('id') or []
+    if len(names) != len(size) or 'time' not in names or any(
+            s != 1 for k, s in zip(names, size) if k != 'time'):
+        raise ValueError(f'{dataset}: 预期单条月度序列，实际维度 {names} {size}')
+    for key, value in params.items():
+        codes = dims.get(key, {}).get('category', {}).get('index', {})
+        if value not in codes:
+            raise ValueError(f'{dataset}: 返回数据不符合筛选条件 {key}={value}')
     tid = dims['time']['category']['index']
     inv = {v: k for k, v in tid.items()}
     out = {}
-    for k, v in (d.get('value') or {}).items():
-        idxs, rem = [], int(k)
-        for s in reversed(size):
-            idxs.append(rem % s)
-            rem //= s
-        ti = dict(zip(names, reversed(idxs))).get('time')
-        if ti is not None:
-            out[inv[ti]] = v
+    statuses = d.get('status') or {}
+    values = d.get('value') or {}
+    for k, v in (enumerate(values) if isinstance(values, list) else values.items()):
+        if v is None:
+            continue
+        if int(k) not in inv or not math.isfinite(v):
+            raise ValueError(f'{dataset}: 观测值或序列位置异常')
+        period = inv[int(k)]
+        if not re.fullmatch(r'\d{4}-(?:0[1-9]|1[012])', period):
+            raise ValueError(f'{dataset}: 不是月度序列')
+        flag = statuses[int(k)] if isinstance(statuses, list) else statuses.get(str(k), '')
+        out[period] = (v, flag or '') if with_status else v
     return out
 
 

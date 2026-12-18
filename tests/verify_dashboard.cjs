@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
-const shellDir = path.join(root, '看板');
+const shellDir = path.resolve(process.env.DNS_BOARD_DIR || path.join(root, '看板'));
 
 (async () => {
   const browser = await chromium.launch({ headless: true,

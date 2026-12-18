@@ -9,7 +9,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
-    'calendar_news', ROOT / '看板数据固化' / '采集脚本' / 'collect_P16_议息日历.py')
+    'calendar_news', ROOT / '看板数据固化' / '采集脚本' / 'collect_M014_P16_议息日历.py')
 CALENDAR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CALENDAR)
 

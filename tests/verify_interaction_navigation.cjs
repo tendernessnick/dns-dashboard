@@ -9,15 +9,16 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
 
-const directory = path.resolve(__dirname, '../看板');
-const config = JSON.parse(fs.readFileSync(path.join(directory, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
+const sourceDir = path.resolve(__dirname, '../看板');
+const directory = path.resolve(process.env.DNS_BOARD_DIR || sourceDir);
+const config = JSON.parse(fs.readFileSync(path.join(sourceDir, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
 const views = config['页面'];
 const widths = [1440, 1100, 768, 390, 320];
 const expectedCounts = { strategy: 112, marketing: 53, design: 16, product: 31, hr: 12 };   // v29：主看板加两张电商大盘卡与五张新品发布规划卡 105→112
 const shareName = '数据看板-单文件版.html';
 const output = path.resolve(process.env.DNS_INTERACTION_OUTPUT || path.join(os.tmpdir(), 'dns-dashboard-interaction'));
 const errors = [], checks = [], screenshots = [];
-const script = name => fs.readFileSync(path.join(directory, '渲染器', name), 'utf8');
+const script = name => fs.readFileSync(path.join(sourceDir, '渲染器', name), 'utf8');
 const sourceHash = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(directory, 'data.js'))).digest('hex');
 
 async function settle(scope) {
@@ -277,7 +278,7 @@ async function assertGeometry(scope, page, view, width, label) {
   assert.ok(parentSize.scroll <= parentSize.client + 1, label + '分享壳不能横向溢出');
   if (view.ID === 'strategy' && width >= 1280) {
     const logistics = await scope.evaluate(() => {
-      const sea = document.querySelector('[data-mid="37_集装箱运价SCFI"]'), air = document.querySelector('[data-mid="38_空运运价需求口径"]');
+      const sea = document.querySelector('[data-mid="M029_集装箱运价SCFI"]'), air = document.querySelector('[data-mid="M030_航空货运需求CTK同比"]');
       return { exists: !!sea && !!air, same: !!sea && !!air && !!sea.closest('.row') && sea.closest('.row') === air.closest('.row'),
         seaTop: sea?.getBoundingClientRect().top, airTop: air?.getBoundingClientRect().top };
     });
@@ -340,12 +341,16 @@ async function fixtures(browser) {
     await page.setContent('<div id="dns-dash"><article class="card"><ul data-cal="P16"><li>保留会议日程</li></ul><p data-cal-desc="P16"></p><div class="foot"></div></article><article class="card"><ul data-cal="P20"><li>保留欧洲央行会议日程</li></ul><p data-cal-desc="P20"></p><div class="foot"></div></article></div>');
     await page.evaluate(() => {
       window.root = document.getElementById('dns-dash'); window.NEWS = {};
-      window.CAL = { P16: { '相关新闻': [{ title: '隔离测试：货币政策公开信息', url: 'https://example.com/fixture-policy', date: '11-12', source: '隔离样本' }] }, P20: { '资讯采集': { '状态': '失败' } } };
+      window.CAL = { P16: { '相关新闻': [
+        { title: '隔离测试：货币政策公开信息', url: 'https://example.com/fixture-policy', iso: '2026-11-12', date: '11-12', source: '隔离样本' },
+        { title: '缺少年份的旧资讯', url: 'https://example.com/no-year', date: '11-12' }
+      ] }, P20: { '资讯采集': { '状态': '失败' } } };
       window.escH = value => { const span = document.createElement('span'); span.textContent = String(value == null ? '' : value); return span.innerHTML.replace(/"/g, '&quot;'); };
     });
     await page.addScriptTag({ content: script('04_pager.js') });
     await page.addScriptTag({ content: script('72_calendar.js') });
     assert.equal(await page.locator('[data-calendar-news="P16"] a').getAttribute('href'), 'https://example.com/fixture-policy', '议息资讯只展示注入的隔离来源');
+    assert.equal(await page.locator('[data-calendar-news="P16"] .dchip').innerText(), '2026-11-12', '优先使用完整日期，缺少年份的条目不得纳入近30天');
     assert.equal(await page.locator('[data-calendar-news="P20"] a').count(), 0, '空资讯不能制造外链');
     assert.match(await page.locator('[data-calendar-news="P20"]').innerText(), /暂无新消息/);
     assert.match(await page.locator('[data-calendar-news="P20"]').innerText(), /暂未更新/);

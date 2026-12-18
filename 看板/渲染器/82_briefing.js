@@ -82,7 +82,12 @@
     try { raw = JSON.parse(window.localStorage.getItem(PIN_STORAGE_KEY) || 'null'); } catch (e) {}
     try { if (!Array.isArray(raw) && window.parent && Array.isArray(window.parent[PIN_MEM_KEY])) raw = window.parent[PIN_MEM_KEY]; } catch (e) {}
     try { if (!Array.isArray(raw) && Array.isArray(window[PIN_MEM_KEY])) raw = window[PIN_MEM_KEY]; } catch (e) {}
-    return Array.isArray(raw) ? raw.filter(function (x) { return typeof x === 'string'; }) : [];
+    // 兼容旧版已钉选卡片，跨部门切换时保留其他页面的选择。
+    if (!Array.isArray(raw)) return [];
+    var aliases = window.MODULE_ALIASES || {};
+    return Array.from(new Set(raw.filter(function (id) { return typeof id === 'string'; })
+      .map(function (id) { return Object.prototype.hasOwnProperty.call(aliases, id) ? aliases[id] : id; })
+      .filter(function (id) { return /^M\d{3}_/.test(id) && !/["\\\r\n]/.test(id); })));
   }
   var pins = loadPins();
   function savePins() {
@@ -347,7 +352,7 @@
           if (u && seenUrls[u]) return;
           if (u) seenUrls[u] = true;
           events.push({
-            kind: '资讯', date: String(it.date || ''), title: String(it.title_zh || it.title),
+            kind: '资讯', date: String(it.iso || it.date || ''), title: String(it.title_display || it.title_zh || it.title),
             source: String(it.src || it.source || ''), url: u
           });
         });
@@ -362,7 +367,7 @@
           if (u && seenUrls[u]) return;
           if (u) seenUrls[u] = true;
           events.push({
-            kind: '拆解/评测', date: String(it.date || ''), title: String(it.name),
+            kind: '拆解/评测', date: String(it.iso || it.date || ''), title: String(it.name),
             source: String(it.tag || k), url: u
           });
         });

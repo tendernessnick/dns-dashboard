@@ -27,6 +27,10 @@ function drawShare(el){
   var meta=node('div','share-current-meta');
   meta.appendChild(node('span','share-current-date','观测日期 '+String(latest[0])));
   meta.appendChild(node('span','share-current-unit','份额（%） · 本期从高到低'));
+  var totalPercent=entries.reduce(function(sum,x){return sum+(x.value||0)},0);
+  if(entries.every(function(x){return x.value!=null})&&Math.abs(totalPercent-100)>.05){
+    meta.lastElementChild.textContent='原表取整后合计 '+Number(totalPercent.toFixed(1))+'%';
+  }
   var list=node('ol','share-ranking');list.setAttribute('aria-label','最新一期品牌份额');
   var brandRank=0;
   entries.forEach(function(entry){

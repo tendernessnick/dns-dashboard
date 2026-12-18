@@ -23,6 +23,7 @@ import _pipeline_runtime as runtime
 import _release_transaction as release
 FIX, BOARD = ROOT / '看板数据固化', ROOT / '看板'
 SCRIPTS, REPORT_PATH = FIX / '采集脚本', FIX / '_最新运行报告.md'
+DUAL_PRICE_PIDS = frozenset({'P31', 'P32', 'P39', 'P40'})
 COMMANDS = ('run', 'build', 'plan', 'check', 'status', 'collect', 'ingest', 'rollback')
 BEIJING = dt.timezone(dt.timedelta(hours=8))
 
@@ -158,7 +159,7 @@ def quality_reasons(payload, registry_rows, *, collection_state=None):
             if anchor and (dt.date.fromisoformat(d['_snapshot']['as_of']) - dt.date.fromisoformat(anchor[:10])).days > 3:
                 codes.append('source_silent_over_3_days')
         for code in dict.fromkeys(codes):
-            reasons.append(_reason(code, pid, ['期货主力元/吨'] if pid == 'P40' and code.startswith('verification_') else None))
+            reasons.append(_reason(code, pid, ['期货主力元/吨'] if pid in DUAL_PRICE_PIDS and code.startswith('verification_') else None))
         if item.get('freshness_status') == 'unknown':
             warnings.append(_reason('clock_unknown', pid))
     ended = str((collection_state or {}).get('结束时间') or '')[:10]
@@ -245,7 +246,7 @@ def _arguments(argv):
 def _copy_input(source, target):
     source, target = Path(source), Path(target)
     target.mkdir(parents=True, exist_ok=True)
-    for rel in ('CSV数据', '资讯数据', '图文数据', '源文件', '词条注册表.csv', '溯源表.csv', '待补录.csv', '采集日志.csv', '_采集状态.json', '核验状态.json'):
+    for rel in ('CSV数据', '资讯数据', '图文数据', '源文件', '词条注册表.csv', '模块编号映射.csv', '溯源表.csv', '待补录.csv', '采集日志.csv', '_采集状态.json', '核验状态.json'):
         path = source / rel
         if not path.exists():
             continue
@@ -273,6 +274,55 @@ def _baseline(root, active):
     return source
 
 
+def _quote_suspects(pid, path, ref):
+    """逐一重放本批字段告警。旧日志缺日期时只接受唯一匹配，截断或不符则整表留值。"""
+    from common import verify_row
+    if pid not in DUAL_PRICE_PIDS or not isinstance(ref, dict):
+        return None
+    match = re.search(r'-P0*(\d+)-', Path(path).name)
+    if not match or 'P' + match[1] != pid:
+        return None
+    as_of = str(ref.get('最近') or '')[:10]
+    summary = str(ref.get('说明') or '').strip()
+    details = ref.get('明细')
+    if not summary or (details is None and len(summary) >= 160):
+        return None
+    if details is None:
+        details = summary.split('; ')
+    if (not isinstance(details, list) or not all(isinstance(t, str) and t for t in details)
+            or '; '.join(details)[:160].strip() != summary):
+        return None
+    fields, rows = _csv(path)
+    if not {'数据日期', '数值', '期货主力元/吨'} <= set(fields):
+        return None
+    warnings, messages = {}, []
+    try:
+        today = dt.date.fromisoformat(as_of)
+        for row in rows:
+            date = row['数据日期']
+            lag = (today - dt.date.fromisoformat(date)).days
+            if lag < 0:
+                return None
+            if lag > 7:
+                continue
+            for level, text in verify_row(str(path), row, rows, date, today=as_of):
+                field = text.split('=', 1)[0]
+                if level != 'SUSPECT' or field not in ('数值', '期货主力元/吨'):
+                    return None
+                warnings.setdefault(field, set()).add(date)
+                messages.append((date, text))
+    except (TypeError, ValueError):
+        return None
+    if len(messages) != len(details):
+        return None
+    for note in details:
+        found = [pair for pair in messages if note in (pair[1], ' '.join(pair))]
+        if len(found) != 1:
+            return None
+        messages.remove(found[0])
+    return {field: sorted(dates) for field, dates in warnings.items()} or None
+
+
 def materialize_retention(previous, effective, rows, reasons, previous_id, evidence_ref):
     if not previous or not previous_id:
         return {}
@@ -289,18 +339,61 @@ def materialize_retention(previous, effective, rows, reasons, previous_id, evide
         if pid not in by_pid:
             continue
         copied, why = False, by_pid[pid]
-        futures_only = pid == 'P40' and all(r['code'].startswith('verification_') for r in why)
+        partial, full_futures, warned = False, False, {}
+        if pid in DUAL_PRICE_PIDS and pid in current and pid in old:
+            codes = {r['code'] for r in why}
+            full_futures = any(code.startswith('verification_') for code in codes)
+            partial = all(code.startswith('verification_') or code == 'value_suspect' for code in codes)
+            if partial and 'value_suspect' in codes:
+                ref = _json(effective / '核验状态.json').get('存疑', {}).get(pid, {})
+                warned = _quote_suspects(pid, current[pid], ref)
+                partial = bool(warned)
         if pid in old:
             dest = current.get(pid) or effective / 'CSV数据' / Path(old[pid]).name
-            if futures_only and pid in current:
+            if partial:
                 fields, values = _csv(dest); oldfields, prior = _csv(old[pid])
-                columns = [x for x in fields if '期货' in x]
-                if not columns or not set(columns) <= set(oldfields):
+                columns = sorted(set(warned) | ({'期货主力元/吨'} if full_futures else set()))
+                if not set(columns) <= set(oldfields).intersection(fields):
                     raise PipelineFailure('retained_scope_unavailable')
                 lookup = {r['数据日期']: r for r in prior}
+                if len(lookup) != len(prior) or any(not any(r.get(col) for r in prior) for col in columns):
+                    raise PipelineFailure('retained_scope_unavailable')
+                # 保留已核验现货，只替换未通过对照的期货。历史单独存在的期货日期也要保留。
+                dates = {r['数据日期'] for r in values}
+                if len(dates) != len(values):
+                    raise PipelineFailure('retained_scope_duplicate_date')
+                for date, prior_row in lookup.items():
+                    if date not in dates and any(prior_row.get(col) for col in columns):
+                        values.append({name: prior_row.get(name, '') if name in ('数据日期', '单位') else ''
+                                       for name in fields})
                 for record in values:
+                    date = record['数据日期']
+                    prior_row = lookup.get(date, {})
                     for col in columns:
-                        record[col] = lookup.get(record['数据日期'], {}).get(col, '')
+                        if ((col == '期货主力元/吨' and full_futures) or date in warned.get(col, ())
+                                or date not in dates):
+                            record[col] = prior_row.get(col, '')
+                    spot_replaced = date in warned.get('数值', ())
+                    future_replaced = full_futures or date in warned.get('期货主力元/吨', ())
+                    if (date not in dates or (spot_replaced and record.get('数值'))
+                            or (future_replaced and not record.get('数值'))):
+                        for name in ('数据来源', '备注'):
+                            if name in fields:
+                                record[name] = prior_row.get(name, '')
+                    if future_replaced and record.get('数值') and '备注' in fields:
+                        # 回退的期货列不能沿用本次期货来源。原值缺失时不生成虚构的期货说明。
+                        note = re.sub(r'期货主连来自[^。]*。|期货沿用上期同日记录。', '', record['备注'])
+                        record['备注'] = note + ('期货沿用上期同日记录。' if record.get('期货主力元/吨') else '')
+                    elif spot_replaced and not record.get('数值') and record.get('期货主力元/吨'):
+                        if '数据来源' in fields:
+                            record['数据来源'] = '期货主力连续行情'
+                        if '备注' in fields:
+                            record['备注'] = '本日现货值未通过核验，仅展示期货。'
+                values = sorted((row for row in values if row.get('数值') or row.get('期货主力元/吨')),
+                                key=lambda row: row['数据日期'])
+                for issue in why:
+                    if issue['code'] == 'value_suspect':
+                        issue['scopes'] = sorted(warned)
                 with Path(dest).open('w', encoding='utf-8-sig', newline='') as f:
                     w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(values)
             else:
@@ -327,6 +420,9 @@ def materialize_retention(previous, effective, rows, reasons, previous_id, evide
         if copied:
             plans[pid] = {'retained_previous': True, 'retained_from_build_id': previous_id,
                           'input_materialized': True, 'evidence_ref': evidence_ref,
+                          'retained_fields': columns if partial else [],
+                          'retained_dates': warned if partial else {},
+                          'retained_futures': bool(partial and full_futures),
                           'degraded_reasons': [r['code'] for r in why]}
             for r in why:
                 r['retained_from_build_id'] = previous_id
@@ -420,6 +516,10 @@ def _execute_build(args, root, py, lease, context, result, runner):
         final_reasons, final_warnings = quality_reasons(payload, rows, collection_state=state)
         unique = {}
         for item in reasons + final_reasons:
+            if item['code'] == 'value_suspect' and len(item['pids']) == 1:
+                coords = context['retained_plan'].get(item['pids'][0], {}).get('retained_dates', {})
+                if coords:
+                    item['scopes'] = sorted(coords)
             key = (item['code'], tuple(item['pids']), tuple(item['scopes']))
             if key not in unique:
                 unique[key] = item
@@ -482,9 +582,25 @@ def main(argv=None, *, project_root=None, step_runner=None):
     root = Path(project_root or ROOT).resolve()
     args = _arguments(sys.argv[1:] if argv is None else argv)
     if args.command == 'plan':
-        print(json.dumps({'command': 'plan', 'mode': args.mode, 'pids': args.pids, 'business_ingest': 'disabled',
-                          'stages': ['collect', 'snapshot', 'build', 'reconcile', 'gate', 'activate'],
-                          'network_executed': False, 'files_written': False}, ensure_ascii=False)); return 0
+        plan = {'command': 'plan', 'mode': args.mode, 'pids': args.pids, 'business_ingest': 'disabled',
+                'stages': ['collect', 'snapshot', 'build', 'reconcile', 'gate', 'activate'],
+                'network_executed': False, 'files_written': False}
+        if args.pids:
+            scripts = root / '看板数据固化' / '采集脚本'
+            try:
+                scheduler = _load(scripts / 'run_all.py', '_preview_scheduler')
+                files = sorted(p.name for p in scripts.glob('collect_*.py'))
+                requested = scheduler.parse_args(args.pids)['only']
+                targets = scheduler.resolve_targets(files, scheduler.load_registry_meta(), requested)
+                plan['collectors'] = [{'pid': 'P' + key, 'script': name} for _, key, name, _ in targets]
+                plan['modules'] = {key: list(scheduler.catalog().targets(key))
+                                   for key in sorted(requested) if key.startswith('M')}
+            except (ValueError, OSError) as exc:
+                plan['error'] = runtime.redact(str(exc))
+                print(json.dumps(plan, ensure_ascii=False))
+                return 2
+        print(json.dumps(plan, ensure_ascii=False))
+        return 0
     if args.command in ('status', 'check'):
         try:
             active = release.read_active(root)

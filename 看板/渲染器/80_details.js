@@ -40,22 +40,20 @@
       try { var text = String(value || '').trim(); return /^https?:\/\//i.test(text) && /^https?:$/.test(new URL(text).protocol) ? text : ''; }
       catch (e) { return ''; }
     }
-    function safeImage(value) {
-      var text = String(value || '').trim();
-      if (typeof MEDIA_OMISSIONS !== 'undefined' && MEDIA_OMISSIONS.indexOf(text) >= 0) return '';
-      if (safeLink(text) || /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp);base64,[a-z0-9+/=\s]+$/i.test(text)) return text;
-      try {
-        var decoded = decodeURIComponent(text).replace(/\\/g, '/');
-        return /^(?:\.\/)?媒体\//.test(decoded) && !decoded.split('/').some(function (part) { return part === '..'; }) && !/[\x00-\x1f]/.test(decoded) ? text : '';
-      } catch (e) { return ''; }
-    }
     function link(parent, label, url) {
       var href = safeLink(url); if (!href) return;
       var a = node('a', 'detail-source-link', label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; parent.appendChild(a);
     }
-    function image(parent, value, alt) {
-      var src = safeImage(value); if (!src) { if (value) parent.appendChild(node('p', 'detail-note', '图片待核对，请以原文为准。')); return; }
-      var img = node('img', 'detail-image'); img.src = src; img.alt = alt || ''; img.loading = 'lazy'; parent.appendChild(img);
+    function image(parent, value, alt, state) {
+      var photo = window.DNSReviewMedia({img: value, imgState: state});
+      if (!photo.src) {
+        if (value || state) parent.appendChild(node('p', 'detail-note', photo.reason === 'missing' ? '暂无配图'
+          : photo.reason === 'load-error' ? '图片暂未加载' : '图片待核对，请以原文为准。'));
+        return;
+      }
+      var img = node('img', 'detail-image');
+      img.addEventListener('error', function () { img.replaceWith(node('p', 'detail-note', '图片暂未加载')); }, {once:true});
+      img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = photo.src; parent.appendChild(img);
     }
     // 仅TOPS字段在生成端已转义；一次还原后仍经textContent/URL白名单输出，不解析HTML。
     function topText(value) {
@@ -99,7 +97,13 @@
       function appendRows() {
         var focusMore = document.activeElement === more, stop = Math.min(shown + 50, newest.length);
         for (; shown < stop; shown++) { var row = node('tr'); names.forEach(function (_, i) {
-          var value = newest[shown][i]; row.appendChild(node('td', '', value === null || value === undefined || value === '' ? '—' : String(value)));
+          var value = newest[shown][i], cell = node('td');
+          if (i === 0 && data.links && safeLink(data.links[value])) {
+            link(cell, String(value) + ' ↗', data.links[value]);
+          } else {
+            cell.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+          }
+          row.appendChild(cell);
         }); tbody.appendChild(row); }
         cap.textContent = p + ' · 已保存完整历史共 ' + rows.length + ' 行，当前显示 ' + shown + ' 行（由新到旧）';
         more.hidden = shown === rows.length; more.textContent = '加载更多（剩余 ' + (rows.length - shown) + ' 行）';
@@ -163,7 +167,7 @@
       var group = section(p + ' · 图文资料');
       items.forEach(function (item) {
         var article = node('article', 'detail-review-item'); article.appendChild(node('h4', '', item.name || '未记录标题'));
-        paragraph(article, [item.date, item.tag].filter(Boolean).join(' · '), 'detail-meta'); image(article, item.img, item.name);
+        paragraph(article, [item.date, item.tag].filter(Boolean).join(' · '), 'detail-meta'); image(article, item.img, item.name, item.imgState);
         if (item.chips && item.chips.length) { var chips = node('div', 'detail-chips'); item.chips.forEach(function (text) { chips.appendChild(node('span', 'detail-chip', text)); }); article.appendChild(chips); }
         paragraph(article, item.desc || '当前未保存摘要，请通过原文核对。'); link(article, '打开原文 ↗', item.url); group.appendChild(article);
       });
@@ -180,12 +184,13 @@
           article.appendChild(node('h4', '', item.title_display || item.title_zh || item.title || '未记录标题'));
           if (item.translation_status === 'needs_review') paragraph(article, '当前展示英文原题，译题待校译。', 'detail-meta');
           if (item.title_zh && item.title && item.title_zh !== item.title) paragraph(article, item.title);
-          paragraph(article, item.iso || item.date, 'detail-meta'); if (item.desc || item.summary) paragraph(article, item.desc || item.summary);
+          var day = item.iso || item.date || '';
+            paragraph(article, item.answer_iso ? '提问 ' + day + ' · 回复 ' + item.answer_iso : day, 'detail-meta'); if (item.desc || item.summary) paragraph(article, item.desc || item.summary);
           link(article, '打开原文 ↗', item.url); group.appendChild(article);
         });
       });
     }
-    function renderSources(pids, state) {
+    function renderSources(pids, state, card) {
       if (!pids.length) return;
       var group = section('口径与来源');
       pids.forEach(function (p) {
@@ -196,7 +201,7 @@
         paragraph(item, [meta.k, meta.f ? '更新频率：' + meta.f : '', meta.r ? '来源分级：' + meta.r : ''].filter(Boolean).join(' · '));
         if (fresh) {
           var retainedText = fresh.raw && fresh.raw.retained_previous
-            ? ('已保留上期旧值' + (fresh.raw.retained_from_build_id ? '（来源版本：' + fresh.raw.retained_from_build_id + '）' : ''))
+            ? ((fresh.raw.retained_fields?.length ? fresh.appendixLabel : '已保留上期旧值') + (fresh.raw.retained_from_build_id ? '（来源版本：' + fresh.raw.retained_from_build_id + '）' : ''))
             : '';
           var statusSummary = [
             '当前状态：' + fresh.shortLabel,
@@ -209,7 +214,17 @@
         if (verify) paragraph(item, [verify.t || (verify.s === 'sus' ? '存疑' : '核验记录'), verify.d, verify.x].filter(Boolean).join(' · '));
         if (source) {
           paragraph(item, [source.source, source.desc, source.status ? '登记状态：' + source.status : ''].filter(Boolean).join(' · '));
+          var record = (state.data._records || {})[p] || {};
+          if (record.by_feed) record = record.by_feed[card.dataset.news] || {};
+          if (source.locator) paragraph(item, source.locator);
+          if (record.source) paragraph(item, [record.date, record.source, record.note].filter(Boolean).join(' · '), 'detail-meta');
           link(item, '查看来源 ↗', source.url);
+          if (record.url && record.url !== source.url) link(item, (record.label || '本版原文') + ' ↗', record.url);
+          if (p === 'P72') {
+            paragraph(item, textFrom(card, '.price-caution'), 'detail-meta detail-degraded');
+            var second = state.prov.find(function (entry) { return pid(entry.id) === 'P68'; });
+            if (second) link(item, 'M048 手机充电配件榜 ↗', second.url);
+          }
           if (source.method || source.note) {
             var technical = node('details', 'detail-technical'); technical.appendChild(node('summary', '', '采集与核验说明'));
             paragraph(technical, source.method ? '采集方式记录：' + source.method : '');
@@ -233,6 +248,7 @@
       var top = pid(trigger.getAttribute('data-detail-top')), requested = pid(trigger.getAttribute('data-detail-pid'));
       var card = wanted ? cards().find(function (item) { return item.getAttribute('data-mid') === wanted; }) : byPid(review || top || requested);
       if (!card) return; // P号入口必须命中本页真实依赖，不从模块数字或任意字符串捏造详情。
+      title.dataset.number = card.dataset.moduleNumber || '';
       opener = trigger; activeCard = card; generation++; drawJobs = []; body.replaceChildren(); title.textContent = caption(card);
       if (card && card.getAttribute('data-module-status') === 'planned') renderPlan(card);
       else {
@@ -253,7 +269,7 @@
           pids.forEach(function (p) { renderTop(p, state.tops[p]); renderReviews(p, state.reviews[p], null); renderSeries(card, p, state.data[p], state); });
           if (!requested) renderNews(card, state);
         }
-        renderSources(pids, state);
+        renderSources(pids, state, card);
         if (!body.childElementCount) paragraph(section('资料状态'), '当前未保存可展开的内容，请结合原卡说明与来源入口核对。');
       }
       if (!dialog.open) dialog.showModal(); body.scrollTop = 0; close.focus();

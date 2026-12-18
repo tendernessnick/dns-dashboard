@@ -48,7 +48,7 @@ class MutationDetectionTests(unittest.TestCase):
         history = [{'数据日期': f'2025-{m:02d}-28', '数值': str(50.0 + (m % 3) * 0.5)}
                    for m in range(1, 13)]
         res = common.verify_row(
-            '宏观数据-P01-美国制造业PMI.csv',
+            'M002-宏观数据-P01-美国制造业PMI.csv',
             {'数值': 95.0},
             history,
             '2026-11-30',
@@ -61,7 +61,7 @@ class MutationDetectionTests(unittest.TestCase):
         # 早于近7日的历史回填行，即使与前序差异巨大也不得触发突变告警
         history = [{'数据日期': f'2024-{m:02d}-28', '数值': '50.0'} for m in range(1, 10)]
         res = common.verify_row(
-            '宏观数据-P01-美国制造业PMI.csv',
+            'M002-宏观数据-P01-美国制造业PMI.csv',
             {'数值': 95.0},
             history,
             '2025-01-31',
@@ -74,7 +74,7 @@ class MutationDetectionTests(unittest.TestCase):
         history = [{'数据日期': f'2026-11-{d:02d}', '数值': str(100.0 + (d % 2) * 0.5)}
                    for d in range(10, 25)]
         res = common.verify_row(
-            '大宗商品-P22-美元指数DXY.csv',
+            'M018-大宗商品-P22-美元指数DXY.csv',
             {'数值': 140.0},
             history,
             '2026-12-01',
@@ -87,7 +87,7 @@ class MutationDetectionTests(unittest.TestCase):
 class CollectSeriesFallbackTests(unittest.TestCase):
     def test_primary_sina_falls_back_to_eastmoney_on_error(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
-        csv_fp = os.path.join(tmp, '大宗商品-P22-美元指数DXY.csv')
+        csv_fp = os.path.join(tmp, 'M018-大宗商品-P22-美元指数DXY.csv')
         common.write_csv_atomic(csv_fp, ['数据日期', '数值', '单位', '数据来源', '备注'], [])
         em_rows = [('2026-12-01', 102.5), ('2026-12-02', 102.8)]
         with mock.patch.object(common, 'time') as mtime, \
@@ -110,7 +110,7 @@ class CollectSeriesFallbackTests(unittest.TestCase):
 
     def test_primary_sina_falls_back_when_sina_returns_empty(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
-        csv_fp = os.path.join(tmp, '大宗商品-P23-离岸USDCNH.csv')
+        csv_fp = os.path.join(tmp, 'M018-大宗商品-P23-离岸USDCNH.csv')
         common.write_csv_atomic(csv_fp, ['数据日期', '数值', '单位', '数据来源', '备注'], [])
         em_rows = [('2026-12-02', 7.12)]
         with mock.patch.object(common, 'time') as mtime, \
@@ -190,7 +190,7 @@ class SecretAndLogRotationTests(unittest.TestCase):
 
 class CollectorSessionHygieneTests(unittest.TestCase):
     def test_custom_session_collectors_disable_trust_env(self):
-        for fname in ('collect_P37_SCFI.py', 'collect_P71_品类增速.py', 'collect_P92_Amazon月销代理.py'):
+        for fname in ('collect_M029_P37_SCFI.py', 'collect_M049_P71_品类增速.py', 'collect_M127_P92_Amazon月销代理.py'):
             txt = (SCRIPTS / fname).read_text(encoding='utf-8')
             self.assertIn('trust_env = False', txt, f'{fname} 未显式关闭 trust_env')
 

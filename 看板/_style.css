@@ -155,7 +155,7 @@
 .revcards::-webkit-scrollbar-thumb:hover{background:var(--n500)}
 .revcard{flex:none;display:flex;gap:10px;padding:8px 10px;background:var(--n25);border:1px solid var(--n100);border-radius:9px;text-decoration:none;color:inherit;height:88px;overflow:hidden;transition:border-color .12s,box-shadow .12s}
 .revcard:hover{border-color:var(--brand-300);box-shadow:var(--sh1)}
-.rthumb{width:74px;height:70px;object-fit:cover;border-radius:6px;flex:none;background:var(--n100)}
+.rthumb{width:74px;height:70px;object-fit:scale-down;border-radius:6px;flex:none;background:var(--n100)}
 .rnoimg{display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--fnnum);color:var(--n300);letter-spacing:.04em}
 .rinfo{flex:1;min-width:0;display:flex;flex-direction:column}
 .rl1{display:flex;align-items:center;gap:6px;min-width:0}
@@ -227,6 +227,7 @@
 .srcline{display:inline-flex;align-items:center;gap:5px;min-width:0}
 .src-name{cursor:default}
 .src-ref{font:500 10.5px/1 var(--fnnum);color:var(--n500);background:var(--n25);border:1px solid var(--n200);border-radius:4px;padding:1.5px 5px;cursor:pointer;font-variant-numeric:tabular-nums}
+.legacy-pid{display:block;margin-top:3px;font:400 9px/1 var(--fnnum);color:var(--n500);opacity:.72}
 .src-ref:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-100)}
 .src-link{font-size:11.5px;text-decoration:none}
 .src-link:hover{color:var(--brand)}
@@ -511,14 +512,14 @@
 .spark .ctool{z-index:6}
 
 /* ==== P81/P83 全宽放大（2026-11-10用户反馈）：公告列表条目与招聘监测说明/按钮适度放大 ==== */
-[data-mid^="81_"] .feed .fi{font-size:13px;line-height:19px}
-[data-mid^="81_"] .feed .fi .fd{font-size:11px}
-[data-mid^="83_"]{justify-content:center}
-[data-mid^="83_"] .desc{margin:0;font-size:14px;line-height:25px;color:var(--n700);display:flex;align-items:center}
-[data-mid^="83_"] .btn-ext{font-size:13.5px;padding:10px 22px}
+[data-mid^="M061_"] .feed .fi{font-size:13px;line-height:19px}
+[data-mid^="M061_"] .feed .fi .fd{font-size:11px}
+[data-mid^="M062_"]{justify-content:center}
+[data-mid^="M062_"] .desc{margin:0;font-size:14px;line-height:25px;color:var(--n700);display:flex;align-items:center}
+[data-mid^="M062_"] .btn-ext{font-size:13.5px;padding:10px 22px}
 
 /* ==== v28 招聘职位量五卡同构（83_ 与 266~269_）+ 四家大客户集中度卡（251~254_）：沿用 P83 说明放大样式 ==== */
-[data-mid^="266_"],[data-mid^="267_"],[data-mid^="268_"],[data-mid^="269_"],
-[data-mid^="251_"],[data-mid^="252_"],[data-mid^="253_"],[data-mid^="254_"]{justify-content:center}
-[data-mid^="266_"] .desc,[data-mid^="267_"] .desc,[data-mid^="268_"] .desc,[data-mid^="269_"] .desc,
-[data-mid^="251_"] .desc,[data-mid^="252_"] .desc,[data-mid^="253_"] .desc,[data-mid^="254_"] .desc{margin:0;font-size:14px;line-height:25px;color:var(--n700);display:flex;align-items:center}
+[data-mid^="M070_"],[data-mid^="M078_"],[data-mid^="M086_"],[data-mid^="M094_"],
+[data-mid^="M069_"],[data-mid^="M077_"],[data-mid^="M085_"],[data-mid^="M093_"]{justify-content:center}
+[data-mid^="M070_"] .desc,[data-mid^="M078_"] .desc,[data-mid^="M086_"] .desc,[data-mid^="M094_"] .desc,
+[data-mid^="M069_"] .desc,[data-mid^="M077_"] .desc,[data-mid^="M085_"] .desc,[data-mid^="M093_"] .desc{margin:0;font-size:14px;line-height:25px;color:var(--n700);display:flex;align-items:center}

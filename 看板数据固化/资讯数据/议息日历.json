@@ -1,25 +1,41 @@
 {
- "updated": "2026-12-05",
+ "updated": "2026-12-18",
  "P16": {
   "时间线": [
    {
     "下一个": true,
-    "日期": "12-08/09",
-    "文本": "2026年内最后一次议息（附带更新经济预测与点阵图）"
+    "日期": "01-26/27",
+    "文本": "2027年1月议息"
    },
    {
     "下一个": false,
-    "日期": "01-26/27",
-    "文本": "2027年第一次议息"
+    "日期": "03-16/17",
+    "文本": "2027年3月议息（附带更新经济预测与点阵图）"
    }
   ],
-  "说明": "最近决议：10月27-28日会议维持联邦基金目标区间 3.75%-4.00% 不变（上次调整：9月17日上调25bp）。下一次：12-08/09，2026年内最后一次议息（附带更新经济预测与点阵图）。会议声明与纪要见官网链接；纪要通常于决议三周后公布。",
+  "说明": "美联储公开市场操作表最新记录为2026年12月10日，上调25个基点，目标区间 4.00%-4.25%。下次会议为01-26/27，2027年1月议息。具体决议见官网声明。",
   "相关新闻": [
+   {
+    "date": "12-09",
+    "iso": "2026-12-09",
+    "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+    "title_zh": "",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+    "source": "美联储官方货币政策资讯"
+   },
+   {
+    "date": "12-09",
+    "iso": "2026-12-09",
+    "title": "Federal Reserve issues FOMC statement",
+    "title_zh": "",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "source": "美联储官方货币政策资讯"
+   },
    {
     "date": "11-24",
     "iso": "2026-11-24",
     "title": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
-    "title_zh": "",
+    "title_zh": "美联储理事会2026年10月19日和10月28日贴现率会议纪要",
     "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
     "source": "美联储官方货币政策资讯"
    }
@@ -28,35 +44,54 @@
    "来源": "美联储官方货币政策资讯",
    "来源URL": "https://www.federalreserve.gov/feeds/press_monetary.xml",
    "窗口天数": 30,
-   "抓取时间": "2026-12-05T13:12:07+00:00",
+   "抓取时间": "2026-12-18T04:28:20+00:00",
    "状态": "成功",
    "说明": "官方RSS原题与原文链接",
-   "条数": 1
-  }
+   "条数": 3
+  },
+  "日历采集时间": "2026-12-18T12:28:20+08:00"
  },
  "P20": {
   "时间线": [
    {
     "下一个": true,
-    "日期": "12-16/17",
-    "文本": "2026年最后一次议息（17日新闻发布·含员工预测更新）"
+    "日期": "02-03/04",
+    "文本": "2027年第一次议息（2月4日新闻发布会）"
    },
    {
     "下一个": false,
-    "日期": "02-03/04",
-    "文本": "2027年第一次议息（4日新闻发布）"
+    "日期": "03-17/18",
+    "文本": "2027年3月议息（3月18日新闻发布会）"
    }
   ],
-  "说明": "最近决议：存款便利利率现为 2.50%（最近一次调整为9月16日生效，上调25bp），其后的议息会议未再调整利率。决议于会议第二日14:15 CET新闻稿发布、拉加德记者会解读。下一次：12-16/17，2026年最后一次议息（17日新闻发布·含员工预测更新）。",
-  "相关新闻": [],
+  "说明": "存款便利利率将于2026-12-23上调25个基点至 2.75%。下次会议为02-03/04，2027年第一次议息（2月4日新闻发布会）。具体决议见欧洲央行公告。",
+  "相关新闻": [
+   {
+    "date": "12-17",
+    "iso": "2026-12-17",
+    "title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
+    "title_zh": "",
+    "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html",
+    "source": "欧洲央行官方新闻"
+   },
+   {
+    "date": "12-17",
+    "iso": "2026-12-17",
+    "title": "Monetary policy decisions",
+    "title_zh": "",
+    "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+    "source": "欧洲央行官方新闻"
+   }
+  ],
   "资讯采集": {
    "来源": "欧洲央行官方新闻",
    "来源URL": "https://www.ecb.europa.eu/rss/press.html",
    "窗口天数": 30,
-   "抓取时间": "2026-12-05T13:12:08+00:00",
-   "状态": "静默",
-   "说明": "官方RSS近30天无符合货币政策主题的条目",
-   "条数": 0
-  }
+   "抓取时间": "2026-12-18T04:28:21+00:00",
+   "状态": "成功",
+   "说明": "官方RSS原题与原文链接",
+   "条数": 2
+  },
+  "日历采集时间": "2026-12-18T12:28:21+08:00"
  }
 }

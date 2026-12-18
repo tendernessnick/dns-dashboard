@@ -6,6 +6,7 @@ Importing this module does not read business files, create directories or connec
 """
 import argparse
 import csv
+import hashlib
 import datetime as dt
 import json
 from pathlib import Path
@@ -82,13 +83,14 @@ def _parse_annual(path, date_override=None):
     if not hit:
         raise ImportTransactionError('annual_company_unknown')
     pid, short, full_name = hit
-    result = arc.parse_annual_report_pdf(str(path))
+    result = arc.parse_annual_report_pdf(str(path), expected_pid=pid)
     if date_override and str(date_override) != result['date']:
         raise ImportTransactionError('annual_period_override_conflict')
     values = {'数据日期': result['date'], '前五大客户占比%': result['share'],
               '金额(亿元)': result['amount_yi'], '单位': '%',
               '数据来源': '%s%s年年度报告PDF(前五名客户合计)' % (full_name, result['year']),
-              '备注': '前五名客户合计销售金额及占年度销售总额比例（%s）' % result['method']}
+              '备注': '前五名客户合计销售金额及占年度销售总额比例（%s）' % result['method'],
+              '链接': '', '原文SHA256': hashlib.sha256(path.read_bytes()).hexdigest(), '采集时间': ''}
     return [{'pid': 'P%d' % pid, 'values': values, 'columns': list(ANNUAL_COLUMNS),
              'source': {'file': str(path.resolve()), 'row': 1}}]
 
@@ -121,7 +123,7 @@ def _existing_and_targets(root, records):
             number = int(pid[1:])
             if number not in arc.PEER_CUSTOMER_MAP:
                 raise ImportTransactionError('target_not_configured')
-            path = csv_dir / ('竞对同业-P%d-%s大客户集中度.csv' % (number, arc.PEER_CUSTOMER_MAP[number]))
+            path = csv_dir / Path(arc.csv_path_for(number)).name
         targets[pid] = path
     return tables, targets
 
@@ -136,6 +138,14 @@ def _preflight(files, kind, *, as_of, project_root, date_override=None):
         records.extend(_parse_annual(path, date_override))
     registry, registry_path = _load_registry(project_root)
     tables, targets = _existing_and_targets(project_root, records)
+    for record in records:
+        # 同份年报重复预检时保留已查验的原文链接和采集时钟。不同版本按重复键冲突处理。
+        values = record['values']
+        for previous in tables.get(record['pid'], {}).get('rows', []):
+            if (values.get('原文SHA256') and previous.get('原文SHA256') == values['原文SHA256']
+                    and previous.get('数据日期') == values['数据日期']):
+                for field in ('链接', '采集时间', '数据来源', '备注'):
+                    values[field] = previous.get(field, '')
     import common
     return prepare_batch(records=records, kind=kind, registry=registry,
                          existing_tables=tables, targets=targets, sources=files,

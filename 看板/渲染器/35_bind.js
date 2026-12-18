@@ -5,13 +5,36 @@ function v8count(el,to,dec){
   el.textContent=fmtN(to,dec);
 }
 function v8dec(b){return (b[1]==null)?2:b[1]}
+// 同期字段不跨期补值。仅“最新”允许不同期的独立行情，标明其日期。
+function templateValue(pid,key,last){
+  var m=/^(字段|最新):(.+)$/.exec(key);
+  if(!m)return null;
+  var data=DDATA[pid],idx=(data.cols||[]).indexOf(m[2])+1;
+  if(idx<1)return '—';
+  var row=last;
+  if(m[1]==='最新'){
+    for(var i=data.rows.length-1;i>=0;i--){
+      if(data.rows[i][idx]!=null){row=data.rows[i];break}
+    }
+  }
+  var val=row[idx];
+  if(val==null||val==='')return '—';
+  var n=Number(val),text=Number.isFinite(n)?fmtN(n,null):String(val);
+  return row[0]===last[0]?text:row[0]+' · '+text;
+}
 function applyBind(pid, el, valEl, subEl){
   var s=getSeries(pid);if(!s)return;
   var b=BIND[pid]||[null,null];
   var last=s.rows[s.rows.length-1],v=last[1];
   if(subEl&&subEl.hasAttribute('data-sub-template')){
     var date=String(last[0]),parts={'日期':date,'期间':date.slice(0,7),'年度':date.slice(0,4),'月份':Number(date.slice(5,7))+'月'};
-    subEl.textContent=subEl.getAttribute('data-sub-template').replace(/\{(日期|期间|年度|月份)\}/g,function(_,k){return parts[k]});
+    if(pid==='P37'){
+      var scfi=(DDATA._records||{}).P37||{};
+      parts['航线日期']=scfi.date===date&&scfi.route_date?scfi.route_date:'日期待核';
+    }
+    subEl.textContent=subEl.getAttribute('data-sub-template').replace(/\{([^}]+)\}/g,function(_,k){
+      return Object.prototype.hasOwnProperty.call(parts,k)?parts[k]:(templateValue(pid,k,last) ?? '');
+    }).replace(/—\s*(?:%|元\/吨|亿元|次\/年)/g,'—');
   }
   if(valEl){
     valEl.innerHTML='<span class="vnum"></span>'+(b[0]?'<span class="unit">'+b[0]+'</span>':'');

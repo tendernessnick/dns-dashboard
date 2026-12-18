@@ -7,10 +7,13 @@ import json
 import os
 import re
 import datetime
+from pathlib import Path
+from urllib.parse import urldefrag, urlsplit
 from email.utils import parsedate_to_datetime
 
 import common
 import _news_translation as _translation
+from _data_contract import news_day
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEWS_DIR = os.path.join(BASE, '资讯数据')
@@ -29,7 +32,7 @@ def _clean(s):
 
 def fetch_rss(url, referer=None):
     # v18.8：统一走common.http_get（trust_env=False防代理劫持+重试+超时元组），裸requests退役
-    return common.http_get(url, referer=referer)
+    return common.http_get(url, referer=referer, encoding='utf-8-sig')
 
 
 def parse_items(xml, keywords=None, exclude=None, _drop=None):
@@ -68,40 +71,61 @@ def parse_items(xml, keywords=None, exclude=None, _drop=None):
     return out
 
 
+def recent_unique(items, now=None):
+    """按发布时间倒排，再按去掉片段的链接或规范化标题去重。"""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    valid = []
+    for dt, title, url in items:
+        if dt is None or dt.tzinfo is None or not _translation.normalize_title(title):
+            continue
+        if (now - dt).total_seconds() > DAYS * 86400 or dt > now + datetime.timedelta(hours=2):
+            continue
+        try:
+            parts = urlsplit(url or '')
+            if parts.scheme not in ('http', 'https') or not parts.hostname:
+                continue
+        except ValueError:
+            continue
+        valid.append((dt, title, url))
+    kept, urls, titles = [], set(), set()
+    for dt, title, url in sorted(valid, key=lambda x: x[0], reverse=True):
+        key = _translation.normalize_title(title).casefold()
+        link = urldefrag(url).url
+        if key in titles or link in urls:
+            continue
+        titles.add(key)
+        urls.add(link)
+        kept.append((dt.astimezone(datetime.timezone(datetime.timedelta(hours=8))), title, url))
+    return kept
+
+
 def save_news(filename, source, items):
     """items: [(dt|None,title,url)] → 过滤7天 → 翻译英文标题 → 写JSON。返回保留条数。
     翻译：术语与数量保护+响应/质量检查；只缓存通过项，失败明确保留英文原题。"""
     now = datetime.datetime.now(datetime.timezone.utc)
-    kept = []
-    for dt, title, url in items:
-        if dt is None:
-            continue                      # 无法判日期的一律丢弃，保证"近7天"口径
-        if (now - dt).total_seconds() > DAYS * 86400 or dt > now + datetime.timedelta(hours=2):
-            continue
-        local = dt.astimezone(datetime.timezone(datetime.timedelta(hours=8)))
-        kept.append((local, title, url))
-    kept.sort(key=lambda x: x[0], reverse=True)
-    kept = kept[:MAX_ITEMS]
+    kept = recent_unique(items, now)[:MAX_ITEMS]
+    if not kept:
+        raise ValueError('近7天无有效资讯，保留原快照')
     cache = _load_tcache()
     os.makedirs(NEWS_DIR, exist_ok=True)
+    path = Path(NEWS_DIR, filename)
+    previous = json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
+    titles = {(it.get('url'), it.get('title')): it.get('title_zh') or ''
+              for it in previous.get('items') or []}
     data = {'updated': now.isoformat(timespec='seconds'), 'source': source,
-            'items': [{'date': d.strftime('%m-%d'), **_translated_item(t, cache), 'url': u}
+            # date 保持看板旧字段兼容，iso 保存 RSS 的完整本地日期证据。
+            # 生成器优先使用 iso，不再从 MM-DD 猜年份。
+            'items': [{'date': d.strftime('%m-%d'), 'iso': d.date().isoformat(),
+                       **_translated_item(t, cache, titles.get((u, t), '')), 'url': u}
                       for d, t, u in kept]}
-    with open(os.path.join(NEWS_DIR, filename), 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+    tmp = path.with_suffix(f'.{os.getpid()}.tmp')
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8')
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
     _save_tcache(cache)
     return len(kept)
-
-
-def _mmdd_to_iso(md, now):
-    """旧items只有MM-DD日期：补全年份（跨年启发式——月日"在未来"则归去年）。"""
-    try:
-        y = now.year
-        if (int(md[:2]), int(md[3:5])) > (now.month, now.day):
-            y -= 1
-        return f'{y}-{md}'
-    except Exception:
-        return ''
 
 
 def merge_rolling(filename, source, picked, keep_days=DAYS, max_items=60):
@@ -120,7 +144,7 @@ def merge_rolling(filename, source, picked, keep_days=DAYS, max_items=60):
         for it in (json.load(open(fp, encoding='utf-8')).get('items') or []):
             u = it.get('url') or ''
             if u:
-                by_url[u] = {'iso': it.get('iso') or _mmdd_to_iso(it.get('date', ''), now),
+                by_url[u] = {'iso': news_day(it),
                              'title': it.get('title', ''), 'title_zh': it.get('title_zh', '')}
     except Exception:
         pass
@@ -140,7 +164,7 @@ def merge_rolling(filename, source, picked, keep_days=DAYS, max_items=60):
             cur['iso'] = iso               # 站方改期以新见为准
     cutoff = (now.astimezone(cst) - datetime.timedelta(days=keep_days)).strftime('%Y-%m-%d')
     items = sorted(({'date': e['iso'][5:], 'iso': e['iso'],
-                     **_translated_item(e['title'], cache), 'url': u}
+                     **_translated_item(e['title'], cache, e['title_zh']), 'url': u}
                     for u, e in by_url.items() if e['iso'] >= cutoff),
                    key=lambda x: x['iso'], reverse=True)[:max_items]
     # 新见=新入库且留在窗口内的条数（窗外旧文每跑都会重见，不计避免假阳性刷屏）
@@ -269,8 +293,10 @@ def _load_tcache():
 
 
 def _save_tcache(cache):
+    if not cache or os.environ.get('DNS_NEWS_OFFLINE_TRANSLATION') == '1':
+        return
     try:
-        tmp = _TCACHE_FILE + '.tmp'
+        tmp = _TCACHE_FILE + f'.{os.getpid()}.tmp'
         with open(tmp, 'w', encoding='utf-8') as f:
             json.dump(cache, f, ensure_ascii=False)
         os.replace(tmp, _TCACHE_FILE)
@@ -320,7 +346,8 @@ def translate_title_result(title, cache=None, *, allow_network=False, existing_t
     if cache is None:
         cache = {}
     current = _translation.resolve_cached_title(title, existing_title_zh, cache)
-    if current['status'] == 'original' or current['cache_state'] == 'current' or not allow_network:
+    if (current['status'] == 'original' or current['cache_state'] == 'current' or not allow_network
+            or os.environ.get('DNS_NEWS_OFFLINE_TRANSLATION') == '1'):
         return current
     protected = _translation.protect_title(title)
     attempts = []
@@ -355,19 +382,19 @@ def translate_title(title, cache):
     return translate_title_result(title, cache, allow_network=True)['title_zh']
 
 
-def _translated_item(title, cache):
-    result = translate_title_result(title, cache, allow_network=True)
+def _translated_item(title, cache, existing_title_zh=''):
+    result = translate_title_result(title, cache, allow_network=True,
+                                    existing_title_zh=existing_title_zh)
     return {'title': title, 'title_zh': result['title_zh'], 'title_translation': result}
 
 
-# ---------------- 充电头网（自定义CMS，curl_cffi过JS验证） ----------------
+# ---------------- 充电头网（公开分类及文章页面） ----------------
 def fetch_ctw(path='/'):
-    """抓充电头网页面（需curl_cffi伪装浏览器），返回文本。path如 '/'、'/archives/category/news'。"""
-    from curl_cffi import requests as cr
-    r = cr.get('https://www.chongdiantou.com' + path, impersonate='chrome', timeout=25)
-    if r.status_code != 200:
-        raise RuntimeError(f'HTTP {r.status_code}')
-    return r.text
+    """读取充电头网公开栏目和文章。无法取得正文则保留原有快照。"""
+    if not path.startswith('/') or path.startswith('//'):
+        raise ValueError('充电头网路径无效')
+    return common.http_get('https://www.chongdiantou.com' + path,
+                           encoding='utf-8', timeout=25, retries=1)
 
 
 def extract_ctw_article(html, maincats=('拆解', '评测', '新闻', '方案', '专题')):
@@ -378,7 +405,9 @@ def extract_ctw_article(html, maincats=('拆解', '评测', '新闻', '方案', 
     import datetime as _dt
 
     def _cl(s):
-        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', _h.unescape(s or ''))).strip()
+        plain = re.sub(r'<[^>]+>', '', _h.unescape(s or ''))
+        plain = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\ufeff]', '', plain)
+        return re.sub(r'\s+', ' ', plain).strip()
 
     t = re.search(r'class="post-title[^"]*">([^<]+)</h1>', html)
     title = _h.unescape(t.group(1)).strip() if t else ''

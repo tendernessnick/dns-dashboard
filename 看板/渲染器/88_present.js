@@ -6,20 +6,6 @@
 
   function S() { return window.DNSStudio; }
 
-  function safeImage(value) {
-    var s = String(value || '');
-    if (typeof MEDIA_OMISSIONS !== 'undefined' && MEDIA_OMISSIONS.indexOf(s) >= 0) return '';
-    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(s)) return s;
-    if (/^(?:\.\/)?媒体\//.test(s)) {
-      try {
-        var decoded = decodeURIComponent(s).replace(/\\/g, '/');
-        if (!decoded.split('/').some(function (p) { return p === '..'; }) && !/[\x00-\x1f]/.test(decoded)) return s;
-      } catch (e) {}
-      return '';
-    }
-    return S().safeUrl(s);
-  }
-
   // ===== 1. 重点钉选按钮（★）注入常规卡片右上角 =====
   function syncPinButtons() {
     dash.querySelectorAll('[data-pin-mid]').forEach(function (btn) {
@@ -48,7 +34,7 @@
         S().togglePin(mid);
         syncPinButtons();
       });
-      top.appendChild(btn);
+      (top.querySelector('.card-tools') || top).appendChild(btn);
     });
     syncPinButtons();
     dash.addEventListener('dns:pins-change', syncPinButtons);
@@ -83,6 +69,38 @@
   // ===== 3. 拆解 / 评测视觉策展画廊灯箱（Gallery Lightbox） =====
   var galleryDialog = null;
 
+  function openPhoto(img) {
+    var viewer = document.createElement('dialog');
+    viewer.className = 'studio-dialog gal-viewer';
+    viewer.setAttribute('aria-label', img.alt || '查看大图');
+    viewer.innerHTML =
+      '<div class="studio-dlg-head"><span class="gal-photo-title"></span>'
+      + '<button type="button" class="studio-pill-btn" data-photo-size>实际大小</button>'
+      + '<button type="button" class="studio-dlg-close">关闭大图 ✕</button></div>'
+      + '<div class="gal-photo-body" tabindex="0"></div>';
+    viewer.querySelector('.gal-photo-title').textContent = img.alt;
+    var body = viewer.querySelector('.gal-photo-body');
+    var photo = img.cloneNode();
+    photo.className = 'gal-full';
+    photo.loading = 'eager';
+    var size = viewer.querySelector('[data-photo-size]');
+    size.addEventListener('click', function () {
+      var actual = body.classList.toggle('gal-actual');
+      size.textContent = actual ? '适应窗口' : '实际大小';
+      body.scrollTo(0, 0);
+    });
+    photo.addEventListener('error', function () {
+      size.hidden = true;
+      body.textContent = '图片暂未加载';
+    }, { once: true });
+    body.appendChild(photo);
+    viewer.querySelector('.studio-dlg-close').addEventListener('click', function () { viewer.close(); });
+    viewer.addEventListener('click', function (ev) { if (ev.target === viewer) viewer.close(); });
+    viewer.addEventListener('close', function () { viewer.remove(); }, { once: true });
+    dash.appendChild(viewer);
+    viewer.showModal();
+  }
+
   function openGallery(pid, title) {
     if (!galleryDialog || typeof REVIEWS === 'undefined' || !REVIEWS[pid]) return;
     var r = REVIEWS[pid];
@@ -114,16 +132,16 @@
       }).join('');
 
       var cardsHtml = list.map(function (it) {
-        var imgSrc = safeImage(it.img);
+        var photo = window.DNSReviewMedia(it);
         var url = S().safeUrl(it.url);
         var chips = Array.isArray(it.chips) ? it.chips.slice(0, 4).map(function (ch) {
           var txt = typeof ch === 'string' ? ch : (ch && ch.t);
           return txt ? '<span class="gal-chip">' + S().esc(txt) + '</span>' : '';
         }).join('') : '';
-        var omitted = typeof MEDIA_OMISSIONS !== 'undefined' && MEDIA_OMISSIONS.indexOf(String(it.img)) >= 0;
-        var media = imgSrc
-          ? '<img class="gal-img" src="' + S().esc(imgSrc) + '" alt="' + S().esc(it.name || '') + '" loading="lazy">'
-          : '<div class="gal-noimg">' + (omitted ? '图片待核对' : '暂无配图') + '</div>';
+        var media = photo.src
+          ? '<button type="button" class="gal-expand" title="查看大图" aria-label="查看大图 · ' + S().esc(it.name || '') + '">'
+            + '<img class="gal-img" src="' + S().esc(photo.src) + '" alt="' + S().esc(it.name || '') + '" loading="lazy" decoding="async"></button>'
+          : '<div class="gal-noimg">' + (photo.reason === 'pending-review' ? '图片待核对' : photo.reason === 'load-error' ? '图片暂未加载' : '暂无配图') + '</div>';
         return '<article class="gal-card">'
           + '<div class="gal-media">' + media + '</div>'
           + '<div class="gal-info">'
@@ -144,6 +162,16 @@
         + '<div class="gal-grid">' + (cardsHtml || '<p class="br-empty">当前筛选条件下暂无图文记录</p>') + '</div>';
 
       galleryDialog.querySelector('[data-gal-close]').addEventListener('click', function () { galleryDialog.close(); });
+      galleryDialog.querySelectorAll('.gal-img').forEach(function (img) {
+        var button = img.closest('.gal-expand');
+        button.addEventListener('click', function () { openPhoto(img); });
+        img.addEventListener('error', function () {
+          var empty = document.createElement('div');
+          empty.className = 'gal-noimg';
+          empty.textContent = '图片暂未加载';
+          button.replaceWith(empty);
+        }, { once: true });
+      });
       galleryDialog.querySelectorAll('[data-gal-filter]').forEach(function (b) {
         b.addEventListener('click', function () { activeFilter = b.getAttribute('data-gal-filter'); renderGallery(); });
       });
@@ -172,7 +200,7 @@
         ev.stopPropagation();
         openGallery(pid, title);
       });
-      top.appendChild(btn);
+      (top.querySelector('.card-tools') || top).appendChild(btn);
     });
   }
 
@@ -261,7 +289,7 @@
       var prov = pid ? S().provOf(pid) : null;
       deck.push({
         id: 'mod-' + mid,
-        kicker: (S().isPinned(mid) ? '★ 重点钉选 · ' : '') + secT + (pid ? ' · ' + pid : ''),
+        kicker: (S().isPinned(mid) ? '★ 重点钉选 · ' : '') + secT + ' · ' + card.dataset.moduleNumber + (pid ? ' · ' + pid : ''),
         title: t.trim(),
         subtitle: prov ? ('数据来源：' + (prov.source || '—') + ' · 频率：' + (prov.freq || '—')) : '',
         render: function (stage) {

@@ -99,17 +99,17 @@
     b.className='rlbadge '+(rl==='A'?'a':rl==='C'?'c':'b');
     b.textContent=rl;
     b.title='可靠度'+rl+'级'+(meta.k?('：'+meta.k):'')+'（数据治理分级）';
-    top.appendChild(b);
+    (top.querySelector('.card-tools') || top).appendChild(b);
     if(PEND[pid]){
       var w=document.createElement('span');w.className='warn-tag';
       w.textContent='缺'+PEND[pid]+'待考证';w.title='缺失季度待人工考证补录（见待补录清单）';
-      top.appendChild(w);
+      (top.querySelector('.card-tools') || top).appendChild(w);
     }
     var s=getSeries(pid,1);
     if(s&&/快报|闪估|ECFIN/.test(s.src||'')){
       var kb=document.createElement('span');kb.className='kbflag';kb.textContent='快报';
       kb.title='当前为快报/闪估值，正式值发布后自动替换';
-      top.appendChild(kb);
+      (top.querySelector('.card-tools') || top).appendChild(kb);
     }
   });
   // 横条项（.sc）与行情速记（.tk）子词条降级提示（不改变高度，悬停可见降级原因与三时钟）

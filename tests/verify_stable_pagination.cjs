@@ -8,12 +8,13 @@ const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
 
-const directory = path.resolve(__dirname, '../看板');
+const sourceDir = path.resolve(__dirname, '../看板');
+const directory = path.resolve(process.env.DNS_BOARD_DIR || sourceDir);
 const output = path.resolve(process.env.DNS_STABLE_OUTPUT || path.join(os.tmpdir(), 'dns-stable-pagination'));
 const fixturesOnly = process.argv.includes('--fixtures-only');
-const config = JSON.parse(fs.readFileSync(path.join(directory, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
-const source = name => fs.readFileSync(path.join(directory, '渲染器', name), 'utf8');
-const css = ['_style.css', '_workspace.css', '_pagination.css', '_navigation.css', '_market.css', '_editorial.css', '_components.css'].map(name => fs.readFileSync(path.join(directory, name), 'utf8')).join('\n');
+const config = JSON.parse(fs.readFileSync(path.join(sourceDir, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
+const source = name => fs.readFileSync(path.join(sourceDir, '渲染器', name), 'utf8');
+const css = ['_style.css', '_workspace.css', '_pagination.css', '_navigation.css', '_market.css', '_editorial.css', '_components.css'].map(name => fs.readFileSync(path.join(sourceDir, name), 'utf8')).join('\n');
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=', 'base64');
 const dataImage = 'data:image/png;base64,' + png.toString('base64');
 const tolerance = 1;

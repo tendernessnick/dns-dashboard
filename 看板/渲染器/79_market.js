@@ -130,6 +130,14 @@
       if (!page) return;
       fitCharts(page);
       tabs.forEach(function (tab, i) { tab.classList.toggle('on', i === index); tab.setAttribute('aria-pressed', i === index ? 'true' : 'false'); });
+      var ref = card && card.querySelector('.src-ref[data-ref]');
+      if (ref) {
+        ref.dataset.ref = page.dataset.marketPid;
+        var name = card.querySelector('.src-name[data-ref]');
+        if (name) name.dataset.ref = page.dataset.marketPid;
+        ref.title = '查看 ' + page.dataset.marketPid + ' 来源';
+        ref.setAttribute('aria-label', ref.title);
+      }
       if (action) {
         action.setAttribute('data-detail-pid', page.getAttribute('data-market-pid'));
         action.textContent = '查看「' + (page.getAttribute('data-market-name') || '') + '」完整数据';

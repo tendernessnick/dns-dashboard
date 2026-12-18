@@ -1,6 +1,7 @@
 # DNS 深圳和宏市场与竞对监测数据看板 — Python 运行依赖清单（推荐 Python 3.12+）
 # 说明：
 #   - 看板离线构建（生成数据.py / 生成看板.py / 打包单文件.py）必需：Pillow
+#   - AVIF 图片会按原图保留，Pillow 是否能解码取决于本机编译时的 libavif 支持；构建会记录无法解码的资源，不伪造缩略图。
 #   - 常规 HTTP 采集与双源校验必需：requests
 #   - 人工投递箱 Excel 入库（同业招聘 / Sorftime）必需：openpyxl
 #   - 年报 PDF 大客户集中度解析（P80 / P251-P254）必需：PyMuPDF
@@ -9,6 +10,7 @@
 # 多环境机器可通过环境变量 DNS_PYTHON 或 `python run_pipeline.py --python <path>` 指定解释器。
 
 requests>=2.31.0
+beautifulsoup4>=4.12.0
 Pillow>=10.0.0
 openpyxl>=3.1.0
 PyMuPDF>=1.24.0

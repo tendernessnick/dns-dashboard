@@ -7,7 +7,8 @@ import re
 
 BEIJING = dt.timezone(dt.timedelta(hours=8))
 DEFAULT_SLA = {'每日': 7, '每周': 16, '每月': 55, '每季': 125, '半年度': 220, '每年': 420}
-FROZEN_PIDS = frozenset(['P83', 'P266', 'P267', 'P268', 'P269'] + ['P' + str(i) for i in range(275, 286)])
+PAUSED_PIDS = frozenset({'P83', 'P266', 'P267', 'P268', 'P269'})
+FROZEN_PIDS = PAUSED_PIDS | frozenset('P' + str(i) for i in range(275, 286))
 FRESHNESS_STATUSES = frozenset(('fresh', 'stale', 'static', 'pending', 'source_silent', 'exempt', 'unknown'))
 
 
@@ -110,6 +111,15 @@ def parse_date(value):
         return stamp.astimezone(BEIJING).date() if stamp.tzinfo else stamp.date()
     except ValueError:
         return None
+
+
+def news_day(item):
+    """仅使用有年份的原始发布日期，时间戳按北京时间换日。"""
+    for key in ('iso', 'published_at', 'date'):
+        day = parse_date(item.get(key))
+        if day:
+            return day.isoformat()
+    return ''
 
 
 def normalize_build_context(build_context=None, *, now=None):
@@ -261,6 +271,9 @@ def evaluate_freshness(registry_row, evidence, as_of, *, verification=None, reta
                 sla_days=sla, overdue_days=overdue, collect_status=collect,
                 verification_status=verify, degraded_reasons=list(dict.fromkeys(reasons)),
                 retained_previous=bool(keep.get('retained_previous')),
+                retained_fields=list(keep.get('retained_fields') or []),
+                retained_dates=dict(keep.get('retained_dates') or {}),
+                retained_futures=bool(keep.get('retained_futures')),
                 retained_from_build_id=keep.get('retained_from_build_id') if keep.get('retained_previous') else None)
 
 

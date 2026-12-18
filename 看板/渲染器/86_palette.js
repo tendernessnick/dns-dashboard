@@ -43,13 +43,13 @@
       var panel = card.closest('[data-copanel]');
       var co = panel ? panel.getAttribute('data-copanel') : '';
       var dk = card.getAttribute('data-k') || '';
-      var pid = dk ? ('P' + dk.split(/\s+/)[0]) : (card.getAttribute('data-planned-id') || '');
+      var pid = dk ? ('P' + dk.split(/\s+/)[0]) : (card.getAttribute('data-planned-id') || (card.dataset.sourcePids || '').split(' ')[0]);
       var kind = card.getAttribute('data-card-kind') || '';
       out.push({
-        kind: 'module', id: mid, mid: mid, pid: pid, cardKind: kind,
+        kind: 'module', id: mid, mid: mid, number: card.dataset.moduleNumber, pid: pid, cardKind: kind,
         title: (co ? co + ' · ' : '') + title,
         meta: [secTitle, pid].filter(Boolean).join(' · '),
-        kw: [title, mid, secTitle, co, pid].join(' ').toLowerCase(),
+        kw: [title, mid, card.dataset.legacyMid, secTitle, co, pid, card.dataset.sourcePids].join(' ').toLowerCase(),
         card: card
       });
     });
@@ -58,7 +58,7 @@
 
   function renderPreview(item, host) {
     if (!item) {
-      host.innerHTML = '<div class="pal-empty">输入关键词搜索指标、P号或快捷指令</div>';
+      host.innerHTML = '<div class="pal-empty">输入关键词搜索指标、M 编号、P 号或快捷指令</div>';
       return;
     }
     if (item.kind === 'action' || item.kind === 'dept') {
@@ -112,7 +112,7 @@
     } else if (card && card.getAttribute('data-news') && typeof NEWS !== 'undefined') {
       var nItems = (NEWS[card.getAttribute('data-news')] || []).slice(0, 3);
       bodyHtml += '<ul class="pal-mini-list">' + nItems.map(function (it) {
-        return '<li><b>' + S().esc(it.title_zh || it.title) + '</b><small>' + S().esc(it.date || '') + '</small></li>';
+        return '<li><b>' + S().esc(it.title_display || it.title_zh || it.title) + '</b><small>' + S().esc(it.iso || it.date || '') + '</small></li>';
       }).join('') + '</ul>';
     } else {
       var desc = card ? card.querySelector('.desc, .plan-purpose, .cd') : null;
@@ -170,7 +170,7 @@
     if (activeIdx >= filtered.length) activeIdx = 0;
     if (activeIdx < 0) activeIdx = filtered.length - 1;
     listEl.innerHTML = filtered.slice(0, 14).map(function (it, idx) {
-      var badge = it.kind === 'action' ? '指令' : (it.kind === 'dept' ? '部门' : (it.pid || '模块'));
+      var badge = it.kind === 'action' ? '指令' : (it.kind === 'dept' ? '部门' : (it.number || it.pid || '模块'));
       return '<button type="button" class="pal-item' + (idx === activeIdx ? ' on' : '') + '" data-pal-idx="' + idx + '">'
         + '<span class="pal-item-badge">' + S().esc(badge) + '</span>'
         + '<span class="pal-item-main"><b>' + S().esc(it.title) + '</b><small>' + S().esc(it.meta) + '</small></span>'
@@ -206,7 +206,11 @@
       var terms = norm.split(/\s+/);
       filtered = items.filter(function (it) {
         var hay = (it.title + ' ' + it.meta + ' ' + it.kw).toLowerCase();
-        return terms.every(function (t) { return hay.indexOf(t) >= 0; });
+        return terms.every(function (t) {
+          if (/^m\d+$/.test(t)) return !!it.number && Number(it.number.slice(1)) === Number(t.slice(1));
+          if (/^p\d+$/.test(t)) return hay.split(/\s+/).includes('p' + Number(t.slice(1)));
+          return hay.indexOf(t) >= 0;
+        });
       });
     }
     activeIdx = 0;
@@ -231,7 +235,7 @@
     dialogEl.innerHTML =
       '<div class="pal-head">'
       + '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>'
-      + '<input type="search" class="pal-input" placeholder="输入模块名、P号、公司或指令（如：铜价、对比、简报、演示）…" autocomplete="off" aria-label="搜索命令或指标">'
+      + '<input type="search" class="pal-input" placeholder="搜索 M 编号、P 号、模块名、公司或指令…" autocomplete="off" aria-label="搜索命令或指标">'
       + '<button type="button" class="pal-esc" data-pal-close="1">Esc</button>'
       + '</div>'
       + '<div class="pal-body">'

@@ -30,7 +30,7 @@ _MONEY_PREFIX = re.compile(r'(?P<sign>[+\-−]?)(?P<currency>US\$|USD\s*|EUR\s*|
 _MONEY_SUFFIX = re.compile(r'(?P<number>' + _NUM + r')\s*(?P<scale>' + _SCALE + r')?\s*'
                            r'(?P<currency>美元|欧元|英镑|人民币|元|USD|EUR|GBP|CNY|\$|€|£|¥)', re.I)
 _UNIT = r'(?:percentage points?|basis points?|percent|bps|bp|GHz|MHz|kHz|Hz|kWh|mAh|Wh|kW|mW|W|mV|V|mA|A|GB|TB|MB|mm|cm|kg|°C|%|％|百分点|基点)(?![A-Za-z])'
-_NUMBER = re.compile(r'(?<![A-Za-z0-9_.])(?P<number>' + _NUM + r')\s*(?P<scale>' + _SCALE + r')?\s*(?P<unit>' + _UNIT + r')?', re.I)
+_NUMBER = re.compile(r'(?<![A-Za-z0-9_.])(?P<number>' + _NUM + r')\s*(?P<scale>' + _SCALE + r')?\s*(?:个(?=基点|百分点))?(?P<unit>' + _UNIT + r')?', re.I)
 _FACTORS = {'trillion': Decimal('1e12'), 'billion': Decimal('1e9'), 'million': Decimal('1e6'),
             'thousand': Decimal('1e3'), '万亿': Decimal('1e12'), '亿': Decimal('1e8'),
             '万': Decimal('1e4'), '千': Decimal('1e3')}
@@ -40,6 +40,14 @@ _CURRENCIES = {'$': 'USD', 'US$': 'USD', 'USD': 'USD', '美元': 'USD', '€': '
 _CURRENCY_ZH = {'USD': '美元', 'EUR': '欧元', 'GBP': '英镑', 'CNY': '元', '¥': '¥'}
 _UNIT_CANON = {'percent': '%', '％': '%', 'percentage point': 'pp', 'percentage points': 'pp',
                '百分点': 'pp', 'basis point': 'bp', 'basis points': 'bp', 'bps': 'bp', '基点': 'bp'}
+# 这些词在中文译题中应被翻译或规范化。品牌、公司名和行业缩写不放入此表，
+# 避免把合理保留的英文专名误判为质量问题。
+_UNTRANSLATED_COMMON = re.compile(
+    r'(?<![A-Za-z])(?:trillion|billion|million|thousand|basis\s+points?|percentage\s+points?|'
+    r'percent|percentage|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|'
+    r'January|February|March|April|June|July|August|September|October|November|December)(?![A-Za-z])',
+    re.I,
+)
 
 
 def normalize_title(value):
@@ -82,21 +90,39 @@ def _format_decimal(value):
     return format(value, 'f').rstrip('0').rstrip('.') if '.' in format(value, 'f') else format(value, 'f')
 
 
+def _scaled_display(raw, scale):
+    value = _decimal(raw, scale)
+    positive = '+' if raw.startswith('+') else ''
+    for factor, unit in [(Decimal('1e12'), '万亿'), (Decimal('1e8'), '亿'), (Decimal('1e4'), '万')]:
+        if abs(value) >= factor:
+            return positive + _format_decimal(value / factor) + unit
+    return positive + _format_decimal(value)
+
+
 def _money_display(match):
     raw_number = (match.groupdict().get('sign') or '') + match.group('number')
-    value = _decimal(raw_number, match.group('scale'))
-    positive = '+' if raw_number.startswith('+') else ''
     currency = _CURRENCIES[match.group('currency').strip().upper()]
     if currency == '¥':
         return match.group(0).strip()  # ¥本身不能区分人民币/日元，不擅自推定。
-    for factor, unit in [(Decimal('1e12'), '万亿'), (Decimal('1e8'), '亿'), (Decimal('1e4'), '万')]:
-        if abs(value) >= factor:
-            return positive + _format_decimal(value / factor) + unit + _CURRENCY_ZH[currency]
-    return positive + _format_decimal(value) + _CURRENCY_ZH[currency]
+    return _scaled_display(raw_number, match.group('scale')) + _CURRENCY_ZH[currency]
+
+
+def _quantity_display(match):
+    """保护阶段直接给出中文数量与金融单位，避免复原标记时重新混入英文。"""
+    scale, unit = match.group('scale'), match.group('unit') or ''
+    number = match.group('number')
+    suffix = {'bp': '个基点', 'pp': '个百分点', '%': '%'}
+    if scale:
+        number = _scaled_display(number, scale)
+    return number + suffix.get(_UNIT_CANON.get(unit.lower(), unit.lower()), unit)
 
 
 def canonical_source(title):
     text = normalize_title(title)
+    # 只在明确接日号时识别日期缩写，避免把公司名或情态动词当月份。
+    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    text = re.sub(r'\b(' + '|'.join(months) + r')\.?\s+(?=\d{1,2}\b)',
+                  lambda m: str(months.index(m[1].title()) + 1) + '月', text, flags=re.I)
     replacements = _term_values(text)
     for start, end, _, target in sorted(replacements, reverse=True):
         text = text[:start] + target + text[end:]
@@ -120,13 +146,14 @@ def protect_title(title):
              (re.compile(r'\b(?:18|19|20)\d0s\b'), lambda m: m[0][:-1] + '年代'),
              (re.compile(r'(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9+.-]*\d[A-Za-z0-9+.-]*(?![A-Za-z0-9])'), lambda m: m[0]),
              (re.compile(r'\b(?:USB-C|USB-A|Wi-Fi|[A-Z][A-Z0-9-]{1,}|[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+)\b'), lambda m: m[0]),
-             (_NUMBER, lambda m: m[0].strip())]
+             (_NUMBER, _quantity_display)]
     for pattern, display in extra:
         for match in pattern.finditer(text):
             if any(i in occupied for i in range(match.start(), match.end())):
                 continue
-            occupied.update(range(match.start(), match.end()))
-            replacements.append((match.start(), match.end(), match[0], display(match)))
+            end = match.start() + len(match[0].rstrip())
+            occupied.update(range(match.start(), end))
+            replacements.append((match.start(), end, match[0], display(match)))
     tokens, chunks, at = [], [], 0
     for index, (start, end, _, display) in enumerate(sorted(replacements)):
         # 字母标记不混入数值；响应若损坏任何标记，整条拒用。
@@ -144,7 +171,7 @@ def restore_tokens(candidate, protected):
     missing = []
     for token, display in protected.tokens:
         pattern = r'\s*'.join(re.escape(c) for c in token)
-        if not re.search(pattern, text, re.I):
+        if len(re.findall(pattern, text, re.I)) != 1:
             missing.append(token)
         text = re.sub(pattern, lambda _: display, text, flags=re.I)
     if missing or re.search(r'ZXQ[A-Z\s]+ZXQ', text, re.I):
@@ -215,6 +242,15 @@ def review_translation(title, candidate, *, provider='existing'):
     elif len(_HAN.findall(text)) < 2 or text == source:
         issues.append('not_chinese_translation')
     if text:
+        # 允许 AI、IPO、Q3 等受控缩写和公司名保留英文，但数量级、基点、星期和月份
+        # 仍应进入中文标题。否则会出现“89 million个”“50 basis points”这类表面通过。
+        if _UNTRANSLATED_COMMON.search(text):
+            issues.append('untranslated_common_word')
+        if re.search(r'[\ufffd\x80-\x9f]|ZXQ[A-Z\s]{1,10}ZXQ', text, re.I):
+            issues.append('corrupt_translation_text')
+        if (re.search(r'\bby (?:a )?[\w-]*than-expected \d+ basis points?\b', source, re.I)
+                and re.search(r'(?:高于|超过|超出|低于)预期\s*\d+个?基点', text)):
+            issues.append('rate_change_confused_with_forecast_gap')
         # 数字型清单标题须有名词/量词承接；数字不能直接悬挂在因果/转折连接词前。
         # 同时适用于“5由于…”“10但是…”，不针对某一整句标题。
         if re.search(r'^\d+(?:\.\d+)?\s*(?:由于|因为|因此|所以|但是|然而|不过|尽管|而且|随着|同时|此外|于是)', text):
@@ -305,6 +341,8 @@ def store_cache_result(cache, title, result):
 def resolve_cached_title(title, candidate='', cache=None):
     """生成器可直接使用的离线接口；无网络/写入/采集依赖，英文原题从不改写。"""
     entry = cache_entry(cache, title)
+    if entry.get('source_hash') and entry['source_hash'] != hashlib.sha256(normalize_title(title).encode('utf-8')).hexdigest():
+        entry = {}
     current = entry.get('version') == TRANSLATION_VERSION
     if current:
         result = review_translation(title, entry.get('title_zh'), provider=entry.get('provider', 'cache'))

@@ -57,6 +57,12 @@ if os.path.isdir(media_root):
                 MEDIA_OMISSIONS.extend(paths)
 DEFAULT_PAGE, PAGES = load_pages(BASE)
 
+sys.path.insert(0, os.path.join(os.path.dirname(BASE), '看板数据固化', '采集脚本'))
+from _module_catalog import catalog
+from _data_contract import PAUSED_PIDS
+
+CATALOG = catalog()
+MODULE_NUMBERS = CATALOG.by_pid
 CARDS = {}
 for fp in sorted(glob.glob(os.path.join(MOD_DIR, '*.json'))):
     try:
@@ -64,7 +70,8 @@ for fp in sorted(glob.glob(os.path.join(MOD_DIR, '*.json'))):
     except Exception as e:
         raise SystemExit(f'模块JSON解析失败: {os.path.basename(fp)}: {e}')   # v18.8：报错带文件名
     cid = cfg.get('ID') or os.path.basename(fp)[:-5]
-    cfg.setdefault('ID', cid)
+    if not cid or cid + '.json' != os.path.basename(fp) or cfg.get('ID') != cid:
+        raise ValueError(f'模块文件名与 ID 不一致 {fp}')
     if cid in CARDS:
         raise SystemExit(f'卡片ID重复：{cid}（{fp}）')
     CARDS[cid] = cfg
@@ -76,9 +83,9 @@ def validate_planned(config):
     """预留模块只描述未来能力；不得绑定尚不存在的数据或伪装成已接入。"""
     cid = config.get('ID', '')
     number = config.get('预留编号', '')
-    if (not isinstance(number, str) or not re.fullmatch(r'P[1-9]\d*', number)
-            or not isinstance(cid, str) or cid.split('_', 1)[0] != number[1:]):
-        raise ValueError(f'{cid}预留编号须沿用P+模块数字编号')
+    if (not isinstance(number, str) or (number and not re.fullmatch(r'P[1-9]\d*', number))
+            or not isinstance(cid, str) or CATALOG.cards.get(cid, {}).get('旧预留编号') != number):
+        raise ValueError(f'{cid}预留编号与模块登记不一致')
     if config.get('主数据') or config.get('关联数据'):
         raise ValueError(f'{cid}规划模块不能绑定数据P号')
     bindings = {'资讯键', '榜单', '榜单统计', '图表组', '多品类', '份额图', '环形',
@@ -125,9 +132,10 @@ for cid, cfg in CARDS.items():
         raise SystemExit(f'{cid}：未知卡型 {cfg["类型"]}（允许：{sorted(TYPES)}）')
     if cfg['类型'] == 'planned':
         validate_planned(cfg)
-        if cfg['预留编号'] in planned_numbers:
+        if cfg.get('预留编号') in planned_numbers:
             raise ValueError(f'预留编号重复：{cfg["预留编号"]}')
-        planned_numbers.add(cfg['预留编号'])
+        if cfg.get('预留编号'):
+            planned_numbers.add(cfg['预留编号'])
     elif cfg['类型'] == 'market':
         validate_market(cfg)
 
@@ -157,7 +165,7 @@ def b_top(c):
     if c.get('状态点'):
         label = f' data-status-label="{atattr(c["状态文案"])}"' if c.get('状态文案') else ''
         dot = f'<span class="dot {c["状态点"]}"{label}{ti(c.get("状态说明"))}></span>'
-    return f'<div class="card-top"><span class="t"{ti(c.get("标题提示"))}>{c["卡名"]}</span>{dot}</div>'
+    return f'<div class="card-top"><span class="t"{ti(c.get("标题提示"))}>{c["卡名"]}</span><div class="card-tools">{dot}</div></div>'
 
 
 _FOOT_TAGS = {'a', 'span', 'i', 'b', 'em', 'strong'}   # v18.8：脚注标签白名单，防坏配置产出任意标签
@@ -168,11 +176,17 @@ def b_foot(c):
     if not items:
         return ''
     parts = []
-    for it in items:
+    for pos, it in enumerate(items):
         tag = str(it.get('标签') or 'span').lower()
         if tag not in _FOOT_TAGS:
             raise SystemExit(f'{c.get("ID", "?")}：脚注标签 {tag!r} 不在白名单 {sorted(_FOOT_TAGS)}')
-        a = f' href="{atattr(it["href"])}"' if it.get('href') else ''
+        # 卡片与附录共用同一登记入口，避免模块里的老首页覆盖公司、榜单或序列链接。
+        url = it.get('href') or ''
+        if pos == 0 and tag == 'a':
+            url = PROV_URLS.get(c.get('主数据'), url)
+            if not url:
+                tag = 'span'
+        a = f' href="{atattr(url)}"' if url else ''
         a += f' target="{it["target"]}"' if it.get('target') else ''
         a += f' rel="{it["rel"]}"' if it.get('rel') else ''
         a += st(it.get('style'))
@@ -181,7 +195,8 @@ def b_foot(c):
 
 
 def b_val(c):
-    return f'<div class="val">{c["数值占位"]}</div>' if c.get('数值占位') else ''
+    placeholder = c.get('数值占位')
+    return f'<div class="val">{placeholder}</div>' if placeholder else ''
 
 
 def b_sub(c, after=None):
@@ -205,7 +220,9 @@ def b_charts(c):
             out.append(f'<div class="chart-cap">{ch["标题"]}</div>')
         col = (f' data-col="{ch["列"]}"'
                if (ch.get('显式列') or len(chs) > 1 or ch["列"] != 1) else '')
-        out.append(f'<div class="chart" data-chart="{ch["P"]}"{col}{st(ch.get("样式"))}></div>')
+        label = f' data-series-label="{atattr(ch["指标"])}"' if ch.get('指标') else ''
+        extra = f' data-companion="{atattr(ch["辅助字段"])}"' if ch.get('辅助字段') else ''
+        out.append(f'<div class="chart" data-chart="{ch["P"]}"{col}{label}{extra}{st(ch.get("样式"))}></div>')
     return ''.join(out)
 
 
@@ -252,7 +269,8 @@ def b_btn(c):
     b = c.get('按钮')
     if not b or not b.get('链接'):
         return ''
-    return f'<a class="btn-ext" href="{atattr(b["链接"])}" target="_blank" rel="noopener">{b["文本"]}</a>'
+    url = PROV_URLS.get(c["主数据"]) if c["类型"] == "cco" else b["链接"]
+    return f'<a class="btn-ext" href="{atattr(url)}" target="_blank" rel="noopener">{b["文本"]}</a>'
 
 
 def b_feed(c):
@@ -348,7 +366,8 @@ def b_hlines(c):
 def b_cco(c):
     dot = ''
     if c.get('状态点'):
-        dot = (f'<span class="dot {c["状态点"]}"{ti(c.get("状态说明"))}{st(c.get("状态点样式"))}></span>')
+        label = f' data-status-label="{atattr(c["状态文案"])}"' if c.get('状态文案') else ''
+        dot = (f'<span class="dot {c["状态点"]}"{label}{ti(c.get("状态说明"))}{st(c.get("状态点样式"))}></span>')
     head = (f'<div class="chead"><span class="mono">{c.get("角标字", "")}</span>'
             f'<span><div class="cn">{c["卡名"]}</div><div class="cs">{c.get("代码", "")}</div></span>{dot}</div>')
     cd = f'<div class="cd">{c["说明"]}</div>' if c.get('说明') else ''
@@ -367,7 +386,7 @@ def b_planned(c):
             '<details class="plan-details"><summary>候选来源与使用边界</summary>'
             '<p><b>候选公开来源</b> ' + escape(' / '.join(plan['候选来源'])) + '</p>'
             '<p><b>使用边界</b> ' + escape(plan['使用边界']) + '</p></details>'
-            '<div class="foot plan-foot"><span class="plan-number">' + escape(c['预留编号']) + '</span>'
+            '<div class="foot plan-foot"><span class="plan-number">' + escape(c['模块编号']) + '</span>'
             '<span>尚未接入数据</span></div>'
             '<div class="card-action-row"><button type="button" class="detail-open" data-detail-module="'
             + atattr(c['ID']) + '">查看建设规划<span aria-hidden="true">↗</span></button></div>')
@@ -411,7 +430,7 @@ def card_html(c, slot=None):
              + (f' data-k="{dk}"' if dk else '')
              + (' data-change="none"' if c.get('显示前值变化') is False else '')
              + (' data-trend="none"' if c.get('显示趋势') is False else '')
-             + (' data-module-status="planned" data-planned-id="' + atattr(c['预留编号']) + '"' if t == 'planned' else '')
+             + (' data-module-status="planned" data-planned-id="' + atattr(c.get('预留编号', '')) + '"' if t == 'planned' else '')
              + (f' data-news="{atattr(c["资讯键"])}"' if c.get('资讯键') else ''))
     if t == 'planned':
         inner = b_planned(c)
@@ -467,7 +486,15 @@ def render_sections(layout, use_layout_columns=False):
 
     out = []
     for sec in sections:
-        meta, body = sec['meta'], sec['body']
+        meta, body = dict(sec['meta']), sec['body']
+        if not meta['角标']:
+            group = [CARDS[item['引用']] for item in body if item['类型'] == 'C']
+            planned = sum(card['类型'] == 'planned' for card in group)
+            sources = set().union(*(CARD_PIDS[card['ID']] for card in group))
+            totals = [f'{len(group) - planned} 个模块', f'{len(sources)} 个来源词条']
+            if planned:
+                totals.append(f'{planned} 个规划位')
+            meta['角标'] = ' · '.join(totals)
         out.append(f'<section class="mod" id="{meta["引用"]}">')
         out.append('  <div class="sec-head"><div class="sec-no">%s</div><div><h2>%s</h2><p>%s</p></div><div class="sec-meta">%s</div></div>'
                    % (meta['编号'], meta['标题'], meta['副标题'], meta['角标']))
@@ -579,8 +606,12 @@ with open(PROV_CSV, encoding='utf-8-sig', newline='') as f:
     _prov_rows = sorted(csv.DictReader(f), key=lambda r: int(r['P号'][1:]))
 PROV = [{'id': int(r['P号'][1:]), 'cat': r['板块'], 'sub': r['分组'], 'title': r['词条'],
          'source': r['来源'], 'url': r['来源URL'], 'desc': r['条目说明'], 'freq': r['频率'],
-         'status': r['状态'], 'sample': r['实测样例'], 'note': r['备注'], 'method': r['采集方式']}
+         'status': r['状态'], 'locator': r.get('定位说明', ''), 'method': r['采集方式']}
         for r in _prov_rows]
+PROV_URLS = {'P' + str(p['id']): p['url'] for p in PROV}
+for pid, url in PROV_URLS.items():
+    if url and not re.match(r'^https?://[^\s/]+', url, re.I):
+        raise ValueError('溯源网址无效 ' + pid)
 
 # ============ 注册页面组装 ============
 
@@ -598,10 +629,19 @@ registered_pids.update('P' + str(source['id']) for source in PROV)
 conflicting_plans = planned_numbers & registered_pids
 if conflicting_plans:
     raise ValueError('规划预留编号已被正式词条占用：' + '、'.join(sorted(conflicting_plans)))
-STATIC_PIDS = {record['P号'] for record in REGISTRY if record.get('状态') == '静态维护'}
+# 溯源表的“成功”仅记录历史访问结果。入口、停显和暂停状态以当前注册表和数据契约为准。
+REG_STATUS = {record['P号']: record['状态'] for record in REGISTRY}
+if set(REG_STATUS) != set(PROV_URLS) or len(REG_STATUS) != len(REGISTRY) or len(PROV_URLS) != len(PROV):
+    raise ValueError('注册表和溯源表须逐键对应且无重复')
 for source in PROV:
-    if 'P' + str(source['id']) in STATIC_PIDS:
-        source['status'] = '静态维护'
+    key = 'P' + str(source['id'])
+    status = REG_STATUS[key]
+    if key in PAUSED_PIDS:
+        source['status'] = '暂停采集'
+    elif status in ('静态维护', '入口/受限'):
+        source['status'] = status
+    elif status in ('停显保留采集', '不展示(采集保留)'):
+        source['status'] = '停显保留'
 NEWS_PIDS = {}
 for record in REGISTRY:
     for key in (record.get('资讯key') or '').split(';'):
@@ -632,11 +672,14 @@ def module_pids(config):
 
 
 CARD_PIDS = {cid: module_pids(c) for cid, c in CARDS.items()}
+CATALOG.check_cards(CARDS, CARD_PIDS, registered_pids)
 
 
 def source_attrs(config):
     pids = sorted(CARD_PIDS.get(config.get('ID'), set()), key=lambda p: int(p[1:]))
-    return ' data-source-pids="' + ' '.join(pids) + '"' if pids else ''
+    base = (' data-module-number="' + atattr(config['模块编号']) + '"'
+            + ' data-legacy-mid="' + atattr(CATALOG.cards[config['ID']]['旧模块ID']) + '"')
+    return base + (' data-source-pids="' + ' '.join(pids) + '"' if pids else '')
 
 
 def read_layout(page):
@@ -704,21 +747,21 @@ def build_page(page):
                                                  ('已建模块', active_count, '含原有受限项'),
                                                  ('规划预留', planned_count, '尚未接入数据')])
     focus_map = {
-        'strategy': [('26_LME铜伦铜3月', 'series', 'P26', '原材料', '伦铜价格', '伦铜3个月合约，单位见图'),
-                     ('21_汇率横条', 'series', 'P21', '汇率', '美元兑人民币', '人民币中间价'),
-                     ('71_品类增速3C通讯零售', 'series', 'P71', '消费背景', '通讯器材零售', '同比变化，广义零售口径')],
-        'marketing': [('42_手机厂家新品发布近7天', 'review', 'P42', '新品', '终端新品', '已收录的公开发布与产品信息'),
-                      ('66_品牌销量排名Amazon线材榜', 'top', 'P66', '渠道', '线材榜单', 'Amazon美国站商品样本'),
-                      ('90_充电头网拆解报告', 'review', 'P90', '产品', '充电产品拆解', '已有拆解图片与摘要')],
-        'design': [('90_充电头网拆解报告', 'review', 'P90', '结构与工艺', '产品拆解', '从公开拆解了解设计取舍'),
-                   ('91_我爱音频网评测', 'review', 'P91', '公开体验', '音频产品评测', '第三方评测，不代表全部用户'),
-                   ('42_手机厂家新品发布近7天', 'review', 'P42', '形态与交互', '终端新品', '查看已收录的外观与产品信息')],
-        'product': [('42_手机厂家新品发布近7天', 'review', 'P42', '新品', '终端产品动态', '已收录的公开产品信息'),
-                    ('68_亚马逊销量榜充电类', 'top', 'P68', '渠道价格', '手机配件榜单', '商品排名与价格，不等同销量'),
-                    ('44_全球手机出货量', 'series', 'P44', '需求背景', '全球手机出货', '终端出货不等同配件需求')],
-        'hr': [('83_招聘职位量监测', 'module', '', '公开招聘', '同行招聘职位量', '来源未绑定，职位数据待采集表接入'),
-               ('81_产能扩产募投公告', 'module', '', '公司公告', '公开项目动态', '公告不直接代表招聘计划'),
-               ('84_专利公告投关监控', 'module', '', '公司问答', '同行业务观察', '用公开信息了解业务背景')],
+        'strategy': [('M019_伦铜CFD', 'series', 'P26', '原材料', '伦铜价格', '伦铜 CFD 日线，单位见图'),
+                     ('M018_汇率横条', 'series', 'P21', '汇率', '美元兑人民币', '人民币中间价'),
+                     ('M049_品类增速3C通讯零售', 'series', 'P71', '消费背景', '通讯器材零售', '同比变化，广义零售口径')],
+        'marketing': [('M032_手机厂家新品发布近7天', 'review', 'P42', '新品', '终端新品', '已收录的公开发布与产品信息'),
+                      ('M047_Amazon线材榜', 'top', 'P66', '渠道', '线材榜单', 'Amazon美国站商品样本'),
+                      ('M101_充电头网拆解报告', 'review', 'P90', '产品', '充电产品拆解', '已有拆解图片与摘要')],
+        'design': [('M101_充电头网拆解报告', 'review', 'P90', '结构与工艺', '产品拆解', '从公开拆解了解设计取舍'),
+                   ('M102_我爱音频网评测', 'review', 'P91', '公开体验', '音频产品评测', '第三方评测，不代表全部用户'),
+                   ('M032_手机厂家新品发布近7天', 'review', 'P42', '形态与交互', '终端新品', '查看已收录的外观与产品信息')],
+        'product': [('M032_手机厂家新品发布近7天', 'review', 'P42', '新品', '终端产品动态', '已收录的公开产品信息'),
+                    ('M048_Amazon手机充电配件榜', 'top', 'P68', '渠道价格', '手机充电配件榜', '商品排名与价格，不等同销量'),
+                    ('M034_全球手机出货量', 'series', 'P44', '需求背景', '全球手机出货', '终端出货不等同配件需求')],
+        'hr': [('M062_招聘职位量监测', 'module', '', '公开招聘', '同行招聘职位量', '暂停采集，暂无在招职位统计'),
+               ('M061_产能扩产募投公告', 'module', '', '公司公告', '公开项目动态', '公告不直接代表招聘计划'),
+               ('M059_投资者问答与公告线索', 'module', '', '公司问答', '同行业务观察', '用公开信息了解业务背景')],
     }
     focus = []
     for cid, kind, pid, category, title, note in focus_map.get(page['ID'], []):
@@ -751,6 +794,8 @@ def build_page(page):
         '<!--__ENGINE__-->': '<script>\n' + ENGINE + '</script>',
         '<style>/*__CSS__*/</style>': '<style>\n' + css + '\n</style>',
         'var PROV=/*__PROV__*/[];': 'var PROV=' + json.dumps(sources, ensure_ascii=False).replace('</', '<\\/') + ';',
+        'var MODULE_ALIASES=/*__MODULE_ALIASES__*/{};': 'var MODULE_ALIASES=' + json.dumps(CATALOG.aliases, ensure_ascii=False).replace('</', '<\\/') + ';',
+        'var MODULE_NUMBERS=/*__MODULE_NUMBERS__*/{};': 'var MODULE_NUMBERS=' + json.dumps(MODULE_NUMBERS, ensure_ascii=False).replace('</', '<\\/') + ';',
         'var PAGE_INFO=/*__PAGE_INFO__*/{};': 'var PAGE_INFO=' + json.dumps(page_info, ensure_ascii=False).replace('</', '<\\/') + ';',
     }
     html = skeleton

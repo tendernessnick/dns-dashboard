@@ -1,23 +1,32 @@
 // 图文资讯整卡打开原文，左右按钮切页；图片、摘要及标签均来自已有REVIEWS。
 (function(){
-  if(typeof REVIEWS==='undefined')return;
   function webURL(value){
     var text=String(value||'').trim();if(!/^https?:\/\//i.test(text))return '';
     try{var url=new URL(text);return url.protocol==='http:'||url.protocol==='https:'?url.href:''}catch(_){return ''}
   }
-  function imageURL(value){
-    var text=String(value||'').trim();
-    if(typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(text)>=0)return '';
+  function imageURL(text){
     var remote=webURL(text);if(remote)return remote;
-    if(/^data:image\/(?:jpeg|png|gif|webp|avif|bmp);base64,[a-z0-9+/=\s]+$/i.test(text))return text;
+    if(/^data:image\/(?:jpe?g|png|gif|webp|avif|bmp);base64,[a-z0-9+/=\s]+$/i.test(text))return text;
     if(!/^(?:\.\/)?媒体\/P\d+\//.test(text)||/[\\\u0000-\u001f]/.test(text))return '';
     text=text.replace(/^\.\//,'');
     var unsafe=text.split('/').some(function(part){
-      try{part=decodeURIComponent(part)}catch(_){}
-      return part==='..'||part==='.'||/[\\/]/.test(part);
+      try{part=decodeURIComponent(part)}catch(_){return true}
+      return part==='..'||part==='.'||/[\\/\u0000-\u001f]/.test(part);
     });
     return unsafe?'':text;
   }
+  // 图文卡、首页精选、详情和画廊共用判定。待核对内容不会进入图片请求。
+  function reviewMedia(item){
+    var value=String(item.img||'').trim();
+    if(item.imgState==='pending-review'||(typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(value)>=0)){
+      return {src:'',reason:'pending-review'};
+    }
+    if(item.imgState==='load-error')return {src:'',reason:'load-error'};
+    var src=imageURL(value);
+    return {src:src,reason:src?'':value?'load-error':'missing'};
+  }
+  window.DNSReviewMedia=reviewMedia;
+  if(typeof REVIEWS==='undefined')return;
   function node(tag,cls,text){
     var el=document.createElement(tag);if(cls)el.className=cls;
     if(text!=null)el.textContent=String(text);return el;
@@ -37,7 +46,7 @@
       if(!it||typeof it!=='object')return;
       var url=webURL(it.url);
       var card=node(url?'a':'article','revcard story-link'),media=node('div','rmedia'),info=node('div','rinfo');
-      var name=String(it.name||'未命名图文'),src=imageURL(it.img);
+      var name=String(it.name||'未命名图文'),photo=reviewMedia(it),src=photo.src;
       card.setAttribute('data-article-pid',pid);card.setAttribute('data-article-index',String(index));
       if(url){card.href=url;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label','打开原文：'+name)}
       function placeholder(reason){
@@ -51,7 +60,7 @@
         media.setAttribute('data-media-state','loading');
         img.addEventListener('load',function(){media.setAttribute('data-media-state','loaded')},{once:true});
         img.addEventListener('error',function(){placeholder('load-error')},{once:true});media.appendChild(img);
-      }else placeholder(it.img?(typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(String(it.img))>=0?'pending-review':'load-error'):'missing');
+      }else placeholder(photo.reason);
       var title=node('h4','rname',name);title.title=name;
       // 完整标题保留在DOM与title中，卡片中按可用空间排版。
       title.style.whiteSpace='normal';title.style.display='-webkit-box';

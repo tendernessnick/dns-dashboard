@@ -36,7 +36,7 @@
 </section>
 <div class="toolbar" aria-label="研究工具">
 <div class="toolbar-in">
-  <div class="module-search"><label class="module-search-field" for="moduleSearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" id="moduleSearch" placeholder="搜索本页模块、P号或板块…" aria-label="搜索本页模块" aria-controls="moduleSearchResults" autocomplete="off"><kbd aria-hidden="true">/</kbd></label><button id="clearModuleSearch" type="button" aria-label="清空模块搜索" hidden>清空</button><div id="moduleSearchResults" class="workspace-search-results" role="status" aria-live="polite" hidden></div></div>
+  <div class="module-search"><label class="module-search-field" for="moduleSearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" id="moduleSearch" placeholder="搜索名称、M 编号或 P 号…" aria-label="搜索本页模块" aria-controls="moduleSearchResults" autocomplete="off"><kbd aria-hidden="true">/</kbd></label><button id="clearModuleSearch" type="button" aria-label="清空模块搜索" hidden>清空</button><div id="moduleSearchResults" class="workspace-search-results" role="status" aria-live="polite" hidden></div></div>
   <span class="tb2"><button id="readingSize" class="reading-size" type="button" aria-pressed="false" title="切换阅读字号">放大阅读</button><span class="pctl" title="切换折线图显示周期（仅影响曲线渲染，不改动固化数据）"><i>周期</i><button class="on" type="button" aria-pressed="true">默认</button><button type="button" data-m="3" aria-pressed="false">3月</button><button type="button" data-m="6" aria-pressed="false">6月</button><button type="button" data-m="12" aria-pressed="false">1年</button><button type="button" data-m="36" aria-pressed="false">3年</button><button type="button" data-all="1" aria-pressed="false">全部</button></span>
   <a class="tbtn" href="#appendix" id="provbtn" title="查看数据溯源索引"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10h5M8 13h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>数据溯源</a></span>
 </div></div>
@@ -59,15 +59,15 @@
 <section class="prov-app" id="appendix" data-open="false">
   <button class="prov-toggle" type="button" id="provToggle">附录 · 数据溯源索引<span class="sum" id="provSum"></span><span class="chev">▼</span></button>
   <div class="prov-body">
-    <p class="prov-note">按词条追溯来源、统计口径与有效数据日期。点击词条回到对应卡片，点击来源链接查看原文；不同指标的观测期与更新频率可能不同。</p>
+    <p class="prov-note">点击词条返回卡片，展开“如何核对”查看筛选条件和本版记录。登记状态表示来源接入情况，数据时效和核验结果见最近数据列。</p>
     <div class="prov-tools">
       <select id="pfCat" aria-label="筛选板块"><option value="">全部板块</option></select>
-      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="__degraded__">仅看过期/降级项</option><option>成功</option><option>部分成功</option><option>静态维护</option></select>
-      <input id="pfQ" aria-label="搜索数据来源" placeholder="搜索词条、来源或网址…">
+      <select id="pfStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="__degraded__">仅看过期/降级项</option><option value="成功">已接入</option><option>部分成功</option><option>入口/受限</option><option>静态维护</option><option>暂停采集</option><option>停显保留</option></select>
+      <input id="pfQ" aria-label="搜索数据来源" placeholder="搜索 M 编号、P 号、指标或来源…">
       <span class="pcount" id="pfCount"></span>
     </div>
     <div class="twrap"><table class="ptable">
-      <thead><tr><th style="width:52px">序号</th><th style="width:88px">板块</th><th>词条</th><th>来源</th><th>来源URL</th><th style="width:110px">采集方式</th><th style="width:64px">频率</th><th style="width:110px">最近数据</th><th style="width:88px">状态</th></tr></thead>
+      <thead><tr><th style="width:82px">模块 / 数据</th><th style="width:88px">板块</th><th>词条</th><th>来源</th><th>来源URL</th><th style="width:110px">采集方式</th><th style="width:64px">频率</th><th style="width:110px">最近数据</th><th style="width:88px">状态</th></tr></thead>
       <tbody id="provRows"></tbody>
     </table></div>
   </div>
@@ -88,14 +88,16 @@
 
 <!--__MEDIA_POLICY__-->
 <!--__DATA_JS__-->
+<script>var MODULE_ALIASES=/*__MODULE_ALIASES__*/{};</script>
 <!--__ENGINE__-->
 <script>
 // ===== 数据溯源系统（注册表驱动） =====
 var root=document.getElementById('dns-dash');
 if(!root)throw new Error('dns-dash root missing');
 var PROV=/*__PROV__*/[];
+var MODULE_NUMBERS=/*__MODULE_NUMBERS__*/{};
 var PAGE_INFO=/*__PAGE_INFO__*/{};
-var STATMAP={'成功':['c-ok','已接入'],'部分成功':['c-warn','受限/接入中'],'失败':['c-warn','失败'],'静态维护':['c-static','静态维护']};
+var STATMAP={'入口/受限':['c-warn','入口/受限'],'暂停采集':['c-static','暂停采集'],'停显保留':['c-static','停显保留'],'成功':['c-ok','已接入'],'部分成功':['c-warn','部分成功'],'失败':['c-warn','失败'],'静态维护':['c-static','静态维护']};
 // 状态点 → 文字chip（支持 50_governance.js 下发的 data-status-tone 降级态，不制造重复 chip）
 root.querySelectorAll('span.dot.g,span.dot.y').forEach(function(d){
   var label=d.getAttribute('data-status-label')||(d.classList.contains('g')?'已接入':'受限/接入中');
@@ -116,9 +118,17 @@ root.querySelectorAll('.card[data-mid],.cco[data-mid]').forEach(function(el,inde
   el.id=id;cardIds[id]=true;
   pids.forEach(function(pid){(SOURCE_CARDS[pid]||(SOURCE_CARDS[pid]=[])).push(el)});
 });
-function focusSourceCard(pid){
+function requestedModule(){
+  var q=document.getElementById('pfQ').value.trim();
+  return /^m\d+$/i.test(q)?'M'+String(Number(q.slice(1))).padStart(3,'0'):'';
+}
+function sourceCardFor(pid,number){
   var cards=SOURCE_CARDS[pid]||[];
-  var card=cards.find(function(el){return !el.closest('[data-copanel][hidden]')})||cards[0];
+  if(number)return cards.find(function(el){return el.dataset.moduleNumber===number});
+  return cards.find(function(el){return !el.closest('[data-copanel][hidden]')})||cards[0];
+}
+function focusSourceCard(pid){
+  var card=sourceCardFor(pid,requestedModule());
   if(!card)return false;
   var panel=card.closest('[data-copanel]');
   if(panel&&panel.hidden){
@@ -134,19 +144,26 @@ function focusSourceCard(pid){
   return true;
 }
 // 底部来源行注入（只为真实卡片处理，跳过内部指标的data-k）
-root.querySelectorAll('.card[data-k],.cco[data-k]').forEach(function(el){
-  var ids=el.getAttribute('data-k').split(' ');
+root.querySelectorAll('.card[data-source-pids],.cco[data-source-pids]').forEach(function(el){
+  var ids=(el.getAttribute('data-k')||el.dataset.sourcePids.replace(/^P/,'')).split(' ');
   var pid='P'+ids[0];
   var p=null;for(var i=0;i<PROV.length;i++){if(PROV[i].id==ids[0]){p=PROV[i];break}}
   var foot=el.querySelector('.foot');if(!foot||!p)return;
   var first=foot.firstElementChild;
-  var sup=document.createElement('sup');sup.className='src-ref';sup.setAttribute('data-ref',pid);sup.textContent='['+pid+']';sup.title='点击查看溯源详情';
-  if(first&&first.tagName==='A'){first.appendChild(sup);}
+  var moduleLabel=el.dataset.moduleNumber||pid;
+  var activePage=el.querySelector('[data-detail-pid]');
+  if(activePage&&activePage.dataset.detailPid)pid=activePage.dataset.detailPid;
+  var sup=document.createElement('sup');sup.className='src-ref';sup.setAttribute('data-ref',pid);sup.textContent='['+moduleLabel+']';sup.title='点击查看溯源详情（'+pid+'）';
+  sup.tabIndex=0;sup.setAttribute('role','button');sup.setAttribute('aria-label','查看'+pid+'溯源详情');
+  if(first&&first.tagName==='A'){
+    var group=document.createElement('span');group.className='srcline';
+    first.replaceWith(group);group.append(first,sup);
+  }
   else if(first&&first.tagName==='SPAN'&&!first.querySelector('a')){
     first.classList.add('srcline');
-    first.innerHTML='<span class="src-name" data-ref="'+pid+'">'+first.textContent+'</span>'+sup.outerHTML+
+    first.innerHTML='<span class="src-name" data-ref="'+pid+'">'+esc(first.textContent)+'</span>'+sup.outerHTML+
       // v28：来源未绑定的词条（来源与网址留空）只保留可点的溯源序号，不生成指向自身的空链接
-      (p.url?'<a class="src-link" href="'+p.url+'" target="_blank" rel="noopener" title="打开来源页">⧉</a>':'');
+      (p.url?'<a class="src-link" href="'+esc(p.url)+'" target="_blank" rel="noopener" title="打开来源页">⧉</a>':'');
   }
   if(ids.length>1&&foot.querySelector('.srcline')){
     var sup2=document.createElement('sup');sup2.className='src-ref';sup2.setAttribute('data-ref',pid);
@@ -159,16 +176,37 @@ var tip=document.createElement('div');tip.className='prov-tip';tip.setAttribute(
 var tipTimer=null,hideTimer=null;
 function provById(pid){for(var i=0;i<PROV.length;i++){if('P'+PROV[i].id===pid)return PROV[i]}return null}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}   // v18.8：转义引号——esc同时用于拼href属性，URL含"可破属性边界
+function sourceRecord(p){
+  return typeof DDATA!=='undefined'&&DDATA._records&&DDATA._records['P'+p.id]||{};
+}
+function recordHTML(p){
+  var r=sourceRecord(p),html='';
+  if(p.locator)html+='<div>'+esc(p.locator)+'</div>';
+  if(r.by_feed){
+    var number=requestedModule(),card=number&&sourceCardFor('P'+p.id,number);
+    Object.keys(r.by_feed).forEach(function(key){
+      if(number&&(!card||card.dataset.news!==key))return;
+      var it=r.by_feed[key];
+      if(/^https?:\/\/[^\s/]+/i.test(it.url||''))html+='<div><a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">'+esc([it.label,it.date].filter(Boolean).join(' · '))+' ↗</a></div>';
+    });
+  }
+  if(r.source)html+='<div>'+esc([r.date,r.source].filter(Boolean).join(' · '))+'</div>';
+  if(r.note)html+='<div>'+esc(r.note)+'</div>';
+  if(/^https?:\/\/[^\s/]+/i.test(r.url||''))html+='<div><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc([r.label,r.date].filter(Boolean).join(' · '))+' ↗</a></div>';
+  var other=p.id===72&&provById('P68');
+  if(other&&other.url)html+='<div><a href="'+esc(other.url)+'" target="_blank" rel="noopener">M048 手机充电配件榜 ↗</a></div>';
+  return html;
+}
+function moduleLabelFor(pid){return (MODULE_NUMBERS[pid]||[pid]).join(' / ')}
 function tipHTML(p){
   var st=STATMAP[p.status]||['',''];
-  var h='<div class="pt-t">'+esc(p.title)+' · P'+p.id+'</div>';
+  var legacy='P'+p.id,h='<div class="pt-t">'+esc(p.title)+' · '+esc(moduleLabelFor(legacy))+' <small>('+legacy+')</small></div>';
   h+='<div class="pt-row"><span class="pt-k">来源</span><span class="pt-v">'+esc(p.source)+'</span></div>';
   if(p.url)h+='<div class="pt-row"><span class="pt-k">链接</span><span class="pt-v"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.url.length>58?p.url.slice(0,58)+'…':p.url)+'</a></span></div>';   // v28：网址留空不显示空链接
   h+='<div class="pt-row"><span class="pt-k">采集</span><span class="pt-v">'+esc(p.method||'—')+'</span></div>';
   h+='<div class="pt-row"><span class="pt-k">频率</span><span class="pt-v">'+esc(p.freq||'—')+' · 有效观测期见溯源表</span></div>';
-  h+='<div class="pt-row"><span class="pt-k">状态</span><span class="pt-v"><span class="pchip '+st[0]+'">'+st[1]+'</span></span></div>';
-  if(p.sample)h+='<div class="pt-row"><span class="pt-k">实测</span><span class="pt-v">'+esc(p.sample.length>76?p.sample.slice(0,76)+'…':p.sample)+'</span></div>';
-  if(p.note)h+='<div class="pt-row"><span class="pt-k">备注</span><span class="pt-v">'+esc(p.note.length>70?p.note.slice(0,70)+'…':p.note)+'</span></div>';
+  h+='<div class="pt-row"><span class="pt-k">登记</span><span class="pt-v"><span class="pchip '+st[0]+'">'+st[1]+'</span></span></div>';
+  if(p.locator)h+='<div class="pt-row"><span class="pt-k">核对</span><span class="pt-v">'+esc(p.locator)+'</span></div>';
   return h;
 }
 document.addEventListener('mouseover',function(e){
@@ -193,13 +231,29 @@ document.addEventListener('mouseout',function(e){
 tip.addEventListener('mouseenter',function(){clearTimeout(hideTimer)});
 tip.addEventListener('mouseleave',function(){tip.style.display='none'});
 // 序号点击 → 附录行
+document.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest('.src-ref')){
+    e.preventDefault();e.target.closest('.src-ref').click();
+  }
+});
 document.addEventListener('click',function(e){
   var t=e.target.closest('.src-ref');if(!t)return;
+  e.preventDefault();tip.style.display='none';clearTimeout(tipTimer);
   var app=document.getElementById('appendix');
   app.setAttribute('data-open','true');
+  var card=t.closest('[data-module-number]'),ref=t.getAttribute('data-ref');
+  if(card&&(SOURCE_CARDS[ref]||[]).length>1){
+    ['pfCat','pfStatus'].forEach(function(id){document.getElementById(id).value=''});
+    document.getElementById('pfQ').value=card.dataset.moduleNumber;
+  }
   renderProv();
   var row=document.getElementById('prov-'+t.getAttribute('data-ref'));
-  if(row){row.scrollIntoView({behavior:'smooth',block:'center'});
+  if(!row){
+    ['pfCat','pfStatus','pfQ'].forEach(function(id){document.getElementById(id).value=''});
+    renderProv();row=document.getElementById('prov-'+t.getAttribute('data-ref'));
+  }
+  if(row){var guide=row.querySelector('details');if(guide)guide.open=true;
+    row.scrollIntoView({behavior:'smooth',block:'center'});
     row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');}
 });
 document.getElementById('provbtn').addEventListener('click',function(){
@@ -240,6 +294,16 @@ function freshHTML(pid){
     var f=info.raw||{};
     var baseDate=f.period_date||f.published_at||(f.collected_at?String(f.collected_at).slice(0,10):'')||'—';
     var badge=info.appendixLabel?(' <span class="'+info.appendixCls+'">'+esc(info.appendixLabel)+'</span>'):'';
+    var record=(DDATA._records||{})[pid]||{};
+    if(record.by_feed){
+      var number=requestedModule(),selected=number&&sourceCardFor(pid,number);
+      var own=selected&&record.by_feed[selected.dataset.news];
+      var date=number?(own&&own.date||'—'):baseDate;
+      var caption=(number?'本公司提问 ':'各公司最近提问 ')+date;
+      var observed=f.collected_at?'查询 '+String(f.collected_at).slice(0,10):'查询日期未知';
+      return '<span class="feed-clock">'+esc(caption)+'<br>'+esc(observed)+'</span>'+
+        (info.isDegraded?'<br><span title="'+esc('共享采集状态 · '+info.tooltip)+'">'+badge+vrfHTML(pid)+'</span>':'');
+    }
     return '<span title="'+esc(info.tooltip)+'">'+esc(baseDate)+badge+'</span>'+vrfHTML(pid);
   }
   // 兼容无 _freshness 载荷（历史 data.js 或隔离测试样本）：仅呈现真实最新日期与 _verify，不再以浏览器时钟估算逾期
@@ -270,15 +334,27 @@ function renderProv(){
     if(cat&&p.cat!==cat)return false;
     if(st==='__degraded__'){if(!isPidDegraded('P'+p.id))return false;}
     else if(st&&p.status!==st)return false;
-    if(q&&(p.title+' '+p.source+' '+p.url).toLowerCase().indexOf(q)<0)return false;
+    if(/^p0*\d+$/.test(q)){if(Number(q.slice(1))!==p.id)return false;}
+    else if(/^m\d+$/.test(q)){if(!(MODULE_NUMBERS['P'+p.id]||[]).includes('M'+String(Number(q.slice(1))).padStart(3,'0')))return false;}
+    else if(q&&[moduleLabelFor('P'+p.id),p.title,p.source,p.url,p.method,p.locator,p.desc,sourceRecord(p).source].join(' ').toLowerCase().indexOf(q)<0)return false;
     return true;
   });
   document.getElementById('provRows').innerHTML=rows.map(function(p){
     var stc=STATMAP[p.status]||['',''];
-    var u=esc(p.url);var us=u.replace(/^https?:\/\//,'');
-    return '<tr id="prov-P'+p.id+'"><td class="pnum">P'+p.id+'</td><td>'+esc(p.cat)+'</td>'+
-      '<td class="ptitle" data-goto="P'+p.id+'" tabindex="0" role="button" title="回跳本页看板卡片">'+((typeof DDATA!=='undefined'&&DDATA._meta&&DDATA._meta['P'+p.id]&&DDATA._meta['P'+p.id].r)?('<span class="rlbadge '+(DDATA._meta['P'+p.id].r==='A'?'a':DDATA._meta['P'+p.id].r==='C'?'c':'b')+'" title="可靠度'+DDATA._meta['P'+p.id].r+'级'+(DDATA._meta['P'+p.id].k?'：'+DDATA._meta['P'+p.id].k:'')+'">'+DDATA._meta['P'+p.id].r+'</span> '):'')+esc(p.title)+'</td>'+
-      '<td>'+esc(p.source)+'</td>'+
+    var u=esc(p.url);var us=String(p.url||'').replace(/^https?:\/\//,'');var record=p.source?recordHTML(p):'';
+    var legacyPid='P'+p.id,displayPid=moduleLabelFor(legacyPid);
+    var number=requestedModule(),target=sourceCardFor(legacyPid,number);
+    var titleText=p.title;
+    if(number&&target&&sourceRecord(p).by_feed){
+      displayPid=number;
+      var company=target.closest('[data-copanel]')?.dataset.copanel;
+      if(company)titleText=company+' · 互动易问答';
+    }
+    var titleCell=target?'<td class="ptitle" data-goto="'+legacyPid+'" tabindex="0" role="button" title="回跳本页看板卡片">':
+      '<td class="source-only" title="本项仅在数据索引中保留，没有对应的页面卡片">';
+    return '<tr id="prov-P'+p.id+'" data-source-key="'+legacyPid+'"><td class="pnum">'+displayPid+'<small class="legacy-pid">'+legacyPid+'</small></td><td>'+esc(p.cat)+'</td>'+
+      titleCell+((typeof DDATA!=='undefined'&&DDATA._meta&&DDATA._meta['P'+p.id]&&DDATA._meta['P'+p.id].r)?('<span class="rlbadge '+(DDATA._meta['P'+p.id].r==='A'?'a':DDATA._meta['P'+p.id].r==='C'?'c':'b')+'" title="可靠度'+DDATA._meta['P'+p.id].r+'级'+(DDATA._meta['P'+p.id].k?'：'+DDATA._meta['P'+p.id].k:'')+'">'+DDATA._meta['P'+p.id].r+'</span> '):'')+esc(titleText)+'</td>'+
+      '<td>'+esc(p.source)+(record?'<details class="prov-guide"><summary>如何核对</summary>'+record+'</details>':'')+'</td>'+
       '<td>'+(u?'<a href="'+u+'" target="_blank" rel="noopener">'+esc(us.length>44?us.slice(0,44)+'…':us)+'</a>':'—')+'</td>'+
       '<td>'+esc(p.method||'—')+'</td><td>'+esc(p.freq||'—')+'</td><td class="pfresh">'+freshHTML('P'+p.id)+'</td>'+
       '<td><span class="pchip '+stc[0]+'">'+stc[1]+'</span></td></tr>';
@@ -306,9 +382,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   var sel=document.getElementById('pfCat');
   Object.keys(cats).forEach(function(c){var o=document.createElement('option');o.textContent=c;sel.appendChild(o)});
   var srcs={};PROV.forEach(function(p){if(p.source)srcs[p.source]=1});   // v28：来源留空的词条不计入来源数
-  var lim=PROV.filter(function(p){return p.status!=='成功'&&p.status!=='静态维护'}).length;
-  var manual=PROV.filter(function(p){return p.status==='静态维护'}).length;
-  document.getElementById('provSum').textContent='本页 '+PROV.length+' 条 · '+Object.keys(srcs).length+' 个来源 · '+lim+' 项受限/接入中'+(manual?' · '+manual+' 项静态维护':'');
+  var parts=['本页 '+PROV.length+' 条',Object.keys(srcs).length+' 个来源'];
+  ['部分成功','入口/受限','静态维护','暂停采集','停显保留'].forEach(function(label){
+    var count=PROV.filter(function(p){return p.status===label}).length;
+    if(count)parts.push(count+' 项'+label);
+  });
+  document.getElementById('provSum').textContent=parts.join(' · ');
   window.__provOK=true;
 })();</script>
 </body>

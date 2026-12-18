@@ -10,6 +10,8 @@ import json
 import os
 import re
 
+from _review_media import download_photos
+
 
 def sanitize(name):
     # v19.2修复：截断后再strip（同 _article_common.sanitize——防切点尾随空格致 Windows 路径错位）
@@ -49,13 +51,9 @@ def upsert_project(dst, url, name, tag, chips, sortval, summary='',
             m['摘要'] = summary
         photos = m.get('照片') or []
         if not photos and img_urls and download:
-            # 缺照重试（v18.7 P0止血）：建档时下载失败的项目不再永久缺照
-            ddir = os.path.dirname(fp)
-            for u in img_urls:
-                ext = '.png' if u.lower().split('?')[0].endswith('.png') else '.jpg'
-                if download(u, os.path.join(ddir, f'照片1{ext}')):
-                    photos = [f'照片1{ext}']
-                    break
+            # 缺照重试（v18.7 P0止血）：建档时下载失败的项目不再永久缺照。
+            # 下载后先解码校验，避免把 HTTP200 HTML 或站点头像写入图文数据。
+            photos = download_photos(os.path.dirname(fp), img_urls, download, limit=1)
             if photos:
                 m['照片'] = photos
         with open(fp, 'w', encoding='utf-8') as f:
@@ -66,13 +64,7 @@ def upsert_project(dst, url, name, tag, chips, sortval, summary='',
         name += '_'
         ddir = os.path.join(dst, (fetch_date or datetime.date.today().strftime('%Y%m%d')), name)
     os.makedirs(ddir, exist_ok=True)
-    photos = []
-    if download:
-        for u in img_urls:
-            ext = '.png' if u.lower().split('?')[0].endswith('.png') else '.jpg'
-            if download(u, os.path.join(ddir, f'照片1{ext}')):
-                photos = [f'照片1{ext}']
-                break
+    photos = download_photos(ddir, img_urls, download, limit=1) if download else []
     meta = {'产品名': name, '品类tag': tag, '发布日期': today, '原文链接': url,
             'chips': [str(c) for c in chips], '摘要': summary, '照片': photos,
             '排序值': sortval}

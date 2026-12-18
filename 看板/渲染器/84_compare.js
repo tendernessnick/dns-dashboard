@@ -527,7 +527,7 @@
         ev.stopPropagation();
         togglePid(pid);
       });
-      top.appendChild(btn);
+      (top.querySelector('.card-tools') || top).appendChild(btn);
     });
 
     // 2. 底部浮选对比条与对比沙盘 Modal

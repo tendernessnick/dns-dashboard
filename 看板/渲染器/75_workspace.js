@@ -27,13 +27,14 @@
     var entries = Array.prototype.map.call(workspaceRoot.querySelectorAll('.card[data-mid],.cco[data-mid]'), function (card) {
       var moduleId = card.getAttribute('data-mid') || '';
       var titleNode = card.querySelector('.card-top .t,.cn');
-      var title = (titleNode ? titleNode.textContent : moduleId).trim();
+      var title = (titleNode ? titleNode.textContent : moduleId.replace(/^M\d+_/, '')).trim();
       var section = card.closest('.mod');
       var sectionTitle = section && section.querySelector('.sec-head h2');
       var sectionName = sectionTitle ? sectionTitle.textContent.trim() : '本页模块';
       var panel = card.closest('[data-copanel]');
       var company = panel ? panel.getAttribute('data-copanel') : '';
-      var moduleNumber = /^(\d+)(?:_|$)/.exec(moduleId);
+      var oldId = card.getAttribute('data-legacy-mid') || '';
+      var canonicalNumber = card.getAttribute('data-module-number') || '';
       var plannedPid = card.getAttribute('data-planned-id') || '';
       var pids = [];
       [plannedPid, card.getAttribute('data-k'), card.getAttribute('data-source-pids')].forEach(function (value) {
@@ -43,10 +44,9 @@
         });
       });
       var sourceLabel = pids.map(function (pid) { return pid.replace(/^p/, 'P'); }).join(' / ');
-      var numberLabel = '模块 ' + (moduleNumber ? moduleNumber[1] : moduleId);
-      var detail = [sectionName, company, plannedPid ? '规划预留 ' + plannedPid : (sourceLabel || numberLabel)].filter(Boolean).join(' · ');
-      return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail,
-        pids: pids, text: normalized([title, moduleId, sectionName, company].join(' ')) };
+      var detail = [sectionName, company, canonicalNumber, plannedPid ? '规划预留 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
+      return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail, number: canonicalNumber,
+        pids: pids, text: normalized([title, moduleId, oldId, canonicalNumber, sourceLabel, sectionName, company].join(' ')) };
     }).filter(function (entry) { return entry.id && entry.moduleId; });
 
     function clearSelection() {
@@ -115,6 +115,7 @@
       var terms = query.split(' ');
       var matches = entries.filter(function (entry) {
         return terms.every(function (term) {
+          if (/^m\d+$/i.test(term)) return Number(term.slice(1)) === Number(entry.number.slice(1));
           // 完整P号作精确匹配，避免P2同时命中P20/P201；普通文字仍支持片段检索。
           return /^p\d+[a-z]?$/i.test(term)
             ? entry.pids.indexOf(normalizedPid(term)) >= 0 : entry.text.indexOf(term) >= 0;

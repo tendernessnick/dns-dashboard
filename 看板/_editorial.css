@@ -1827,3 +1827,62 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
   #dns-dash .card,
   #dns-dash .focus-item { box-shadow: none; }
 }
+
+/* 同行财务与报价卡按绘图区底线对齐，长标题和多行说明自然向上占用空间。 */
+#dns-dash .card:is(.financial-kpi,.material-quote) > .sub { padding-bottom: 16px; }
+#dns-dash .card:is(.financial-kpi,.material-quote) > .chart { margin-top: auto; flex: none; }
+#dns-dash .card:is(.financial-kpi,.material-quote) > .foot { margin-top: 10px; }
+#dns-dash .business-mix .multi { margin-block: 4px 12px; }
+#dns-dash .business-mix .multi li {
+  position: relative;
+  align-items: baseline;
+  border-bottom: 0;
+  padding: 7px 0 9px;
+  column-gap: 6px;
+}
+#dns-dash .business-mix .multi li span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#dns-dash .business-mix .multi li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--share), var(--border-subtle) var(--share));
+}
+/* 两张榜单按各自的价格分档展示，完整金额和占比在窄屏也可读取。 */
+#dns-dash .card ul.price-bands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 18px 40px;
+  overflow: visible;
+  margin: 4px 0 14px;
+}
+#dns-dash .card ul.price-bands > .price-group { display: block; min-width: 0; padding: 0; border: 0; }
+#dns-dash .price-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+#dns-dash .price-head strong { margin-right: auto; font-size: 15px; }
+#dns-dash .price-head span { font-size: 12px; color: var(--ink-2); }
+#dns-dash .price-bands .price-bin {
+  display: grid;
+  grid-template-columns: 7.4em minmax(24px, 1fr) 4.2em;
+  align-items: center;
+  gap: 10px;
+  padding-block: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+#dns-dash .price-bin b { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+#dns-dash .bin-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--share), var(--border-subtle) var(--share));
+}
+@media(max-width: 400px) {
+  #dns-dash .price-bands .price-bin { column-gap: 6px; grid-template-columns: 7em minmax(8px,1fr) 4em; }
+}

@@ -33,11 +33,15 @@ BASE = os.path.dirname(HERE)  # 看板数据固化/
 sys.path.insert(0, HERE)
 
 import common
+from _module_catalog import COLLECTOR_RE, catalog
+from _data_contract import FROZEN_PIDS
 PROJECT_ROOT = Path(BASE).parent.resolve()
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 import _pipeline_runtime as runtime
 SCRIPT_EVIDENCE = {}
+# 这些脚本显式支持单公司参数。每个词条有自己的返回值、重试和成功采集时间。
+COMPANY_SCRIPTS = {'201', '211', '221', '231', '251'}
 
 # 东财push2行情族（来源归一期P-C4）：单IP渐进式限流，组内采集器间保持≥8s间隔
 EM_HEAVY = {'22', '23', '27', '30', '31', '32', '39', '40', '52'}
@@ -115,7 +119,7 @@ PID_BUCKETS = {
     '71': ('nbs',),
     '72': ('local',),
     '79': ('eastmoney_dc',),
-    '80': ('local',),
+    '80': ('cninfo',),
     '82': ('eastmoney_dc',),
     '84': ('cninfo',),
     '90': ('chongdiantou',),
@@ -126,7 +130,7 @@ PID_BUCKETS = {
     '211': ('eastmoney_dc',),
     '221': ('eastmoney_dc',),
     '231': ('cninfo',),
-    '251': ('local',),
+    '251': ('cninfo',),
 }
 
 # 历史长跑任务优先排程（LPT策略，缩短并发尾部拖延）
@@ -325,21 +329,67 @@ def evaluate_due(pid_key, reg_row, prev_entry, today=None, mode='all', force=Fal
 
 
 def _parse_child_output(out, returncode):
-    """子进程stdout末行的 ('状态','详情') 元组解析；解析不出按退出码兜底。"""
+    """零退出码只表示进程正常结束，成功还须有明确的业务结果。"""
     text = (out or '').strip()
-    if text:
+    if text and returncode == 0:
         last = text.splitlines()[-1].strip()
         if last.startswith('('):
             try:
                 t = ast.literal_eval(last)
-                if isinstance(t, tuple) and len(t) == 3:
-                    return t[0], str(t[1])
-                if isinstance(t, tuple) and len(t) == 2:
+                if isinstance(t, tuple) and len(t) in (2, 3) and t[0] in ('成功', '失败', '静默', '跳过'):
                     return t[0], str(t[1])
             except Exception:  # noqa: BLE001
                 pass
-        return ('成功' if returncode == 0 else '失败'), text[-150:]
-    return ('成功' if returncode == 0 else '失败'), f'无输出, 退出码{returncode}'
+    return '失败', f'采集器未返回有效业务状态(退出码{returncode}): {text[-150:]}'
+
+
+def _collector_targets(files, registry):
+    """按注册表拆分支持单词条参数的公司采集器，其他采集器保持一次执行。"""
+    for filename in files:
+        match = COLLECTOR_RE.fullmatch(filename)
+        if not match:
+            raise ValueError('采集器名称不合法: ' + filename)
+        raw = match[2]
+        parent = norm_pid_num(raw)
+        dataset = 'P' + re.match(r'\d+', parent)[0]
+        if dataset in FROZEN_PIDS:
+            continue
+        if catalog().by_pid.get(dataset, [None])[0] != match[1]:
+            raise ValueError('采集脚本和模块编号不匹配: ' + filename)
+        if parent in COMPANY_SCRIPTS:
+            targets = [k for k, r in registry.items() if r.get('采集器') == filename]
+            if parent not in targets:
+                raise ValueError('多公司采集器缺少注册项: ' + filename)
+            for key in targets:
+                if 'P' + key not in FROZEN_PIDS:
+                    yield key, key, filename, parent
+        else:
+            yield raw, parent, filename, parent
+
+
+def resolve_targets(files, registry, only):
+    """计划及执行使用同一解析。M 号精确到卡片，保留原 P 组号的一次多公司语义。"""
+    targets = list(_collector_targets(files, registry))
+    if not only:
+        return targets
+    groups = set(only).intersection(COMPANY_SCRIPTS)
+    selected = set()
+    for key in only:
+        if key.startswith('M'):
+            selected.update(norm_pid_num(pid) for pid in catalog().targets(key))
+        else:
+            selected.add(key)
+    # 共用日历文件由 P16 采集器统一维护。
+    if '20' in selected:
+        selected.remove('20')
+        selected.add('16')
+    paused = {key for key in selected if 'P' + key in FROZEN_PIDS}
+    if paused:
+        raise ValueError('采集已暂停: ' + ', '.join('P' + p for p in sorted(paused)))
+    unsupported = selected - {key for _, key, _, _ in targets}
+    if unsupported:
+        raise ValueError('未找到对应采集器: ' + ', '.join('P' + p for p in sorted(unsupported)))
+    return [job for job in targets if job[1] in selected or job[3] in groups]
 
 
 def _run_one_subprocess(filename, pid_raw):
@@ -350,8 +400,14 @@ def _run_one_subprocess(filename, pid_raw):
     script = Path(HERE, filename).resolve()
     evidence = {'script_path': str(script), 'script_sha256': runtime.sha256_file(script),
                 'executed_at': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat()}
+    cmd = [sys.executable, '-B', '-X', 'utf8', str(script)]
+    match = COLLECTOR_RE.fullmatch(filename)
+    if match and norm_pid_num(match[2]) in COMPANY_SCRIPTS:
+        cmd.append('P' + pid_key)
+    if pid_key in ('80', '251', '252', '253', '254'):
+        cmd.append('--fetch-cninfo')
     with runtime.lease_context(PROJECT_ROOT, allow_join=True) as lease:
-        result = runtime.run_step(filename, [sys.executable, '-B', '-X', 'utf8', str(script)],
+        result = runtime.run_step(filename, cmd,
                                   cwd=HERE, timeout=timeout, env=runtime.lease_environment(lease))
     if result.get('timed_out') or result.get('error_code'):
         status, detail = '失败', result.get('error_code') or 'collector_failed'
@@ -362,8 +418,9 @@ def _run_one_subprocess(filename, pid_raw):
     evidence.update(status=status, collect_status={'成功': 'success', '失败': 'failed', '静默': 'silent', '跳过': 'skipped'}.get(status, 'unknown'),
                     detail=detail, timed_out=result.get('timed_out', False), children_stopped=result.get('children_stopped', False),
                     error_code=result.get('error_code'))
-    if status == '成功':
-        evidence['collected_at'] = evidence['executed_at']
+    evidence['last_attempt_at'] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat()
+    if status == '成功' and pid_key not in ('80', '251', '252', '253', '254', '72'):
+        evidence['collected_at'] = evidence['last_attempt_at']
     # Evidence belongs only to the collector's explicit dataset; group successes
     # are never silently copied to P202/P203/... child datasets.
     SCRIPT_EVIDENCE['P' + pid_key.upper()] = evidence
@@ -516,9 +573,9 @@ def _main(argv=None):
     opts = parse_args(argv)
     SCRIPT_EVIDENCE.clear()
     files = sorted(f for f in os.listdir(HERE)
-                   if f.startswith('collect_P') and f.endswith('.py'))
+                   if f.startswith('collect_') and f.endswith('.py'))
     if not files:
-        print('未发现任何 collect_P*.py 采集器')
+        print('未发现任何 collect_Mxxx_P*.py 采集器')
         return 0
 
     reg_map = load_registry_meta()
@@ -529,12 +586,12 @@ def _main(argv=None):
 
     jobs = []
     skipped_due = []
-    for f in files:
-        m = re.match(r'collect_P(\d+)([a-z]?)', f)
-        pid_raw = (m.group(1) + (m.group(2) or '')) if m else f[len('collect_P'):].split('_')[0]
-        pid_key = norm_pid_num(pid_raw)
-        if opts['only'] and pid_key not in opts['only']:
-            continue
+    try:
+        targets = resolve_targets(files, reg_map, opts['only'])
+    except ValueError as exc:
+        print('[阻断]', exc)
+        return 2
+    for pid_raw, pid_key, f, parent in targets:
         reg_row = reg_map.get(pid_key)
         prev_e = prev_entries.get(f'P{pid_raw}') or prev_entries.get(f'P{pid_key}') or {}
         if prev_e and not prev_e.get('上次运行') and prev_end_date:
@@ -546,10 +603,17 @@ def _main(argv=None):
             force=opts['force'], data_date=data_dt,
         )
         if should_run:
-            jobs.append((pid_raw, pid_key, f, get_buckets(pid_key), reason))
+            jobs.append((pid_raw, pid_key, f, get_buckets(parent), reason))
         else:
             skipped_due.append((f'P{pid_raw}', f[:-3], '跳过(未到期)', reason, 0.0))
 
+    # 计划内两份上游同步，显式指定单项排障时不自行追加外部请求。
+    if not opts['only'] and any(j[1] in ('66', '68', '72') for j in jobs):
+        scheduled = {j[1] for j in jobs}
+        for raw, key, name, parent in targets:
+            if key in ('66', '68', '72') and key not in scheduled:
+                jobs.append((raw, key, name, get_buckets(parent), '同日价格带配套刷新'))
+                skipped_due = [r for r in skipped_due if norm_pid_num(r[0]) != key]
     if opts['dry_run']:
         print(f'==== [DRY-RUN] mode={opts["mode"]} workers={opts["workers"]} retry={opts["retry"]} ====')
         print(f'计划执行 {len(jobs)} 个 | 频率跳过 {len(skipped_due)} 个')
@@ -566,6 +630,8 @@ def _main(argv=None):
           f'计划={len(jobs)} 频率跳过={len(skipped_due)} ====')
 
     exec_jobs = [(pid_raw, pid_key, f, buckets) for pid_raw, pid_key, f, buckets, _ in jobs]
+    derived = [job for job in exec_jobs if job[1] == '72']
+    exec_jobs = [job for job in exec_jobs if job[1] != '72']
     results = run_concurrent_jobs(exec_jobs, workers=opts['workers']) if exec_jobs else []
 
     # 尾部瞬时故障补跑队列（只重跑网络/超时类，不重跑确定性解析/区间错误）
@@ -590,6 +656,16 @@ def _main(argv=None):
                     retried_recovered.append(rr[0])
                 results[old_idx] = rr
 
+    # 等待主轮及重试完全结束，不能让本地任务读到两个不同日期或半批次。
+    if derived:
+        failed = [pid for pid, _, status, _, _ in results if norm_pid_num(pid) in ('66', '68') and status != '成功']
+        if failed:
+            detail = '上游榜单未成功: ' + ','.join(failed)
+            SCRIPT_EVIDENCE['P72'] = {'collect_status': 'failed', 'detail': detail}
+            results.append(('P72', derived[0][2][:-3], '失败', detail, 0.0))
+            common.log_result('72', '价格带结构', '失败', detail, elapsed=0)
+        else:
+            results.extend(run_concurrent_jobs(derived, workers=1))
     wall_sec = round(time.monotonic() - wall_t0, 1)
     ok = sum(1 for r in results if r[2] == '成功')
     skip = sum(1 for r in results if r[2] == '跳过')
@@ -714,8 +790,9 @@ def write_state(run_id, only, ok, skip, fail, results, mode='all', skipped_due=0
     vst.setdefault('存疑', {})
     now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
     for pid, d in sus:
-        vst['存疑'][pid] = {'最近': now, '说明': d.split('⚠存疑:')[-1][:160]}
-    for pid in {p for p, *_ in results} - {p for p, _ in sus}:
+        notes = d.split('⚠存疑:')[-1].strip()
+        vst['存疑'][pid] = {'最近': now, '说明': notes[:160], '明细': notes.split('; ')}
+    for pid in {p for p, _, st, *_ in results if st == '成功'} - {p for p, _ in sus}:
         vst['存疑'].pop(pid, None)
     if sus:
         print('存疑告警已并入 核验状态.json:', [p for p, _ in sus])
@@ -761,17 +838,18 @@ def write_news_health(results):
                 elif not items:
                     cand = ('sus', f'{fn} 近7天窗内0条（源静默或关键词待校）')
                 else:
-                    isos = [str(i.get('iso') or '') for i in items]
-                    if not all(isos):
-                        from _news_common import _mmdd_to_iso
-                        isos = [x or _mmdd_to_iso(i.get('date', ''), now) for x, i in zip(isos, items)]
-                    iso = max(isos)
-                    try:
+                    from _data_contract import news_day
+                    iso = max(news_day(i) for i in items)
+                    if not iso:
+                        cand = ('warn', f'{fn} 缺少完整发布日期，无法核验时效')
+                    else:
                         dd = (now.date() - datetime.date.fromisoformat(iso)).days
-                    except Exception:  # noqa: BLE001
-                        dd = 99
-                    cand = ('ok', f'最新条目{iso[5:]}') if dd <= lim else \
-                           ('sus', f'最新条目{iso[5:]} 距今{dd}天(>{lim}天阈值)')
+                        if dd < 0:
+                            cand = ('warn', f'最新条目{iso}的发布日期在未来')
+                        elif dd <= lim:
+                            cand = ('ok', f'最新条目{iso}')
+                        else:
+                            cand = ('sus', f'最新条目{iso} 距今{dd}天(>{lim}天阈值)')
             if worst is None or rank[cand[0]] > rank[worst[0]]:
                 worst = cand
         for p, _m, st, dtl, _e in results:

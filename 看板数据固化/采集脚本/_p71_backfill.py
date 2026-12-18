@@ -18,7 +18,7 @@ import common
 
 BASE = 'https://www.stats.gov.cn'
 LIST_URL = f'{BASE}/sj/zxfb/'
-CSV = os.path.join(common.CSV_DIR, '行业数据-P71-品类增速.csv')
+CSV = common.dataset_csv('行业数据-P71-品类增速.csv')
 COLUMNS = ['数据日期', '通讯器材类同比%', '零售额(亿元)', '数据来源', '备注']
 SESSION = requests.Session()
 SESSION.headers.update({'User-Agent': common.UA, 'Accept-Language': 'zh-CN,zh;q=0.9'})

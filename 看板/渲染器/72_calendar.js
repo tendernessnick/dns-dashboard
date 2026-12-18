@@ -1,5 +1,5 @@
 // 72_calendar.js —— 渲染器：议息日历动态覆盖（data-cal 锚点 ← CAL，v18.6）
-// P16美联储 / P20欧洲央行：collect_P16_议息日历.py 解析官网日历与决议数据 → 议息日历.json → data.js。
+// P16美联储 / P20欧洲央行：collect_M014_P16_议息日历.py 解析官网日历与决议数据 → 议息日历.json → data.js。
 // CAL 有值时覆盖模块JSON静态快照（时间线 + 说明行）；无数据时保留静态兜底不动。
 // 锚点约定（v18.9统一）：data-cal 与 data-cal-desc 都存完整P号（如"P16"），与 CAL 键同名——
 // v18.6的两套键（锚点存数字/CAL带P前缀）曾致静默失败，现一处同名处处同名。
@@ -30,29 +30,14 @@
     var p=anchor.split('-').map(Number);
     var end=new Date(p[0],p[1]-1,p[2]);
     var start=new Date(p[0],p[1]-1,p[2]-30);
-    return {upper:localISO(end),lower:localISO(start),year:p[0],anchored:!!refISO};
+    return {upper:localISO(end),lower:localISO(start),anchored:!!refISO};
   }
   function itemDate(it,win,allowUnanchored){
-    var rawIso=isoDay(it.iso||'');
-    var rawMd=/^(\d{2})-(\d{2})$/.test(String(it.date||'').trim())?String(it.date).trim():'';
-    if(!win.anchored&&allowUnanchored){
-      if(rawIso){
-        var p0=rawIso.split('-').map(Number),d0=new Date(p0[0],p0[1]-1,p0[2]);
-        return localISO(d0)===rawIso?rawIso:'';
-      }
-      if(rawMd){
-        var pm=rawMd.split('-').map(Number);
-        return (pm[0]>=1&&pm[0]<=12&&pm[1]>=1&&pm[1]<=31)?(win.year+'-'+rawMd):'';
-      }
-      return '';
-    }
-    var date=rawIso;
-    if(!date&&rawMd){
-      date=(win.year-(rawMd>win.upper.slice(5)?1:0))+'-'+rawMd;
-    }
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return '';
+    var date=isoDay(it.iso)||isoDay(it.published_at)||isoDay(it.date);
+    if(!date)return '';
     var parts=date.split('-').map(Number),parsed=new Date(parts[0],parts[1]-1,parts[2]);
-    return localISO(parsed)===date&&date>=win.lower&&date<=win.upper?date:'';
+    if(localISO(parsed)!==date)return '';
+    return ((!win.anchored&&allowUnanchored)||(date>=win.lower&&date<=win.upper))?date:'';
   }
   function fallbackNews(pid,win){
     var bank=pid==='P16'?/\b(?:fed|fomc|federal reserve)\b|美联储|联邦公开市场/i:/\b(?:ecb|european central bank)\b|欧洲央行/i;
@@ -96,7 +81,7 @@
       ul.innerHTML=items.map(function(it){
         var zh=it.title_zh&&it.title_zh!==it.title;
         return '<li><a class="fi story-link" href="'+escH(safeUrl(it.url))+'" target="_blank" rel="noopener noreferrer">'
-          +'<i class="dchip">'+escH(it.date||(it.iso||'').slice(5))+'</i><span class="story-body">'
+          +'<i class="dchip">'+escH(itemDate(it,win,true))+'</i><span class="story-body">'
           +'<span class="story-title" title="'+escH(zh?it.title_zh+'\n'+it.title:it.title)+'">'+escH(it.title_display||(zh?it.title_zh:it.title))+'</span>'
           +'<small class="story-source">'+escH(it.source||'已有资讯')+(it.translation_status==='needs_review'?' · 英文原题待校译':'')+' · 阅读原文 ↗</small></span></a></li>';
       }).join('');

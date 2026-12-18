@@ -28,7 +28,7 @@ class P4ComparisonTests(unittest.TestCase):
     def setUp(self):
         self.temp = self.enterContext(tempfile.TemporaryDirectory())
         self.base = pathlib.Path(self.temp)
-        self.ledger = self.base / '宏观数据-P04-10年期美债收益率.csv'
+        self.ledger = self.base / 'M001-宏观数据-P04-10年期美债收益率.csv'
         self.output = self.base / '交叉验证.csv'
         self.state = self.base / '核验状态.json'
         self.enterContext(mock.patch.object(cc.common, 'CSV_DIR', self.temp))

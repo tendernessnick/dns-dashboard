@@ -15,7 +15,7 @@ const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
 
-const board = path.resolve(__dirname, '../看板');
+const board = path.resolve(process.env.DNS_BOARD_DIR || path.resolve(__dirname, '../看板'));
 const share = '数据看板-单文件版.html';
 const results = [];
 const errors = [];
@@ -123,14 +123,14 @@ async function assertRetainedAndRestricted(scope, page, label) {
   }
   const p72 = state.suspects.P72;
   assert.equal(p72.raw.freshness_status, 'fresh', label + ':不得篡改 P72 真实新鲜度');
-  assert.equal(p72.raw.sla_days, 55, label + ':不得篡改 P72 SLA');
+  assert.equal(p72.raw.sla_days, 16, label + ':周度 P72 的 SLA 应与注册表一致');
   assert.ok(p72.cards.length > 0, label + ':P72 卡片须真实存在');
   for (const card of p72.cards) {
     assert.equal(card.health, 'degraded');
     assert.match(card.text, /旧值.*存疑|存疑.*旧值/);
   }
   const p84 = state.restricted;
-  assert.equal(p84.raw.collect_status, 'failed', label + ':P84 必须是真实失败样本');
+  assert.equal(p84.raw.collect_status, 'failed', label + ':失败夹具必须生效');
   assert.equal(p84.health, 'degraded-err');
   assert.match(p84.access, /受限\/接入中/, label + ':保留接入限制说明');
   assert.ok(p84.accessTitle.includes('互动易已接入') && p84.accessTitle.includes('专利诉讼'), label + ':保留原接入限制悬停说明');
@@ -139,7 +139,7 @@ async function assertRetainedAndRestricted(scope, page, label) {
   for (const term of ['采集', '旧值', '所属期', 'SLA', p84.raw.retained_from_build_id]) {
     assert.ok(p84.currentTitle.includes(term), label + ':健康悬停缺少 ' + term);
   }
-  await scope.locator('button[data-detail-module^="72_"]').first().click();
+  await scope.locator('button[data-detail-module^="M052_"]').first().click();
   await scope.waitForFunction(() => document.getElementById('moduleDetail').open);
   const detail = await scope.locator('#moduleDetail .detail-degraded').allTextContents();
   assert.ok(detail.some(text => text.includes('数值存疑') && text.includes('保留上期旧值') &&
@@ -213,14 +213,23 @@ async function assertRetainedAndRestricted(scope, page, label) {
     assert.ok(basics.degradedTotal > 0, '快照应处于降级态');
     assert.equal(basics.falseGreen, 0, '存在降级卡片仍亮绿点');
     record('治理基础（降级横幅/零假绿点/P1绿/as_of）', basics);
-    await assertRetainedAndRestricted(page, page, 'file');
+    const live = await page.evaluate(() => {
+      const stats=DDATA._freshness.P84, el=document.querySelector('article.card[data-k="84"],.card[data-k="84"]');
+      return { state:stats.collect_status, chips:el.querySelectorAll('.health-chip').length,
+        access:el.querySelector('.chip:not(.health-chip)')?.textContent,
+        severity:stats.freshness_status, retained:stats.retained_previous };
+    });
+    assert.match(live.access,/受限\/接入中/);
+    if(live.state==='failed')assert.equal(live.chips,1);
+    if(live.state==='success' && live.severity==='fresh' && !live.retained)assert.equal(live.chips,0);
+    record('实际版本接入与健康分开',live);
 
     // B) P66/P68 全样本价格带与 sample_stats 一致
     const ribbons = await page.evaluate(() => {
       const out = {};
       for (const pid of ['P66', 'P68']) {
         const stats = (typeof TOPS !== 'undefined' && TOPS[pid] && TOPS[pid].sample_stats) || null;
-        const mid = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.mid.startsWith(pid.slice(1) + '_'));
+        const mid = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.k === pid.slice(1));
         const ribbon = mid ? mid.querySelector('.price-band-ribbon') : null;
         out[pid] = { stats, text: ribbon ? ribbon.innerText : null };
       }
@@ -264,7 +273,7 @@ async function assertRetainedAndRestricted(scope, page, label) {
         if (/%$|同比|环比|占比|份额|毛利率|增速$/i.test(col0)) bad.push({ mid, why: 'percent_col:' + col0 });
       });
       return { count: rows.length, bad,
-        hasP72: rows.some(r => (r.getAttribute('data-br-jump') || '').startsWith('72_')) };
+        hasP72: rows.some(r => (r.getAttribute('data-br-jump') || '').startsWith('M052_')) };
     });
     assert.ok(movers.count >= 1 && movers.count <= 6, 'Top Movers 条数异常: ' + movers.count);
     assert.deepEqual(movers.bad, [], 'Top Movers 混入不可比/百分比序列');
@@ -309,8 +318,7 @@ async function assertRetainedAndRestricted(scope, page, label) {
       const sel = document.getElementById('pfStatus');
       const rows = [...document.querySelectorAll('#provRows tr')].filter(tr => tr.getClientRects().length);
       const pids = rows.map(tr => {
-        const goto = tr.querySelector('[data-goto]');
-        return goto ? goto.getAttribute('data-goto') : null;
+        return tr.dataset.sourceKey;
       }).filter(Boolean);
       const degraded = pids.filter(p => {
         if (typeof isPidDegraded === 'function') { try { return !isPidDegraded(p); } catch (e) { /* fallthrough */ } }
@@ -322,10 +330,12 @@ async function assertRetainedAndRestricted(scope, page, label) {
     });
     assert.equal(filter.value, '__degraded__', '筛选未切到 仅看过期/降级项');
     assert.ok(filter.shown > 0, '__degraded__ 筛选结果为空');
+    assert.equal(filter.shown, await page.evaluate(() => PROV.filter(p=>isPidDegraded('P'+p.id)).length),
+      '降级索引包含仅数据项，不需要卡片回跳控件');
     assert.deepEqual(filter.nonDegraded, [], '筛选结果混入非降级词条');
     record('降级条直达附录 __degraded__ 筛选', { shown: filter.shown });
 
-    await page.locator('[data-mid^="37_"] button[data-detail-module]').first().click();
+    await page.locator('[data-mid^="M029_"] button[data-detail-module]').first().click();
     await page.waitForFunction(() => document.getElementById('moduleDetail').open);
     const detail = await page.evaluate(() => {
       const d = document.getElementById('moduleDetail');
@@ -367,6 +377,22 @@ async function assertRetainedAndRestricted(scope, page, label) {
     // ========== G) 删除 sample_stats 优雅跳过零报错（HTTP + 路由注入） ==========
     const base = loadDataJsPayload();
     // P84 的“接入受限”与“本轮异常”是独立维度；健康时不得凭受限状态追加异常标签。
+    // 真实快照会随采集恢复，使用独立 HTTP 夹具验证指定异常组合，不改写构建产物。
+    const retained = JSON.parse(JSON.stringify(base.payload));
+    for (const pid of ['P28','P33','P37','P58','P72','P84']) {
+      const f = retained.DDATA._freshness[pid];
+      Object.assign(f, {retained_previous:true, retained_from_build_id:'fixture-retained', retained_fields:[],
+        retained_dates:{}, retained_futures:false, verification_status:'not_checked', overdue_days:0,
+        freshness_status:'fresh', collect_status:pid==='P84'?'failed':'success',
+        degraded_reasons:[pid==='P84'?'collection_failed':'value_suspect']});
+    }
+    const degradedContext = await makeContext(false);
+    await degradedContext.route(/\/data\.js$/, route => route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:serializeDataJs(retained)}));
+    const degradedPage = await degradedContext.newPage();
+    await degradedPage.goto(origin+'/index.html',{waitUntil:'load'});
+    await degradedPage.waitForFunction(()=>window.__provOK===true);
+    await assertRetainedAndRestricted(degradedPage,degradedPage,'同日留值和采集失败夹具');
+    await degradedContext.close();
     const healthyRestricted = JSON.parse(JSON.stringify(base.payload));
     Object.assign(healthyRestricted.DDATA._freshness.P84, { freshness_status: 'fresh', collect_status: 'success',
       verification_status: 'not_checked', degraded_reasons: [], retained_previous: false,
@@ -393,8 +419,8 @@ async function assertRetainedAndRestricted(scope, page, label) {
     await pageG.waitForFunction(() => window.__provOK === true);
     await settle(pageG);
     const graceful = await pageG.evaluate(() => {
-      const mid66 = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.mid.startsWith('66_'));
-      const mid68 = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.mid.startsWith('68_'));
+      const mid66 = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.mid.startsWith('M047_'));
+      const mid68 = [...document.querySelectorAll('[data-mid]')].find(e => e.dataset.mid.startsWith('M048_'));
       return { p66ribbon: !!mid66.querySelector('.price-band-ribbon'),
         p68ribbon: !!mid68.querySelector('.price-band-ribbon'),
         tops66: !!(typeof TOPS !== 'undefined' && TOPS.P66 && TOPS.P66.sample_stats) };
@@ -409,6 +435,7 @@ async function assertRetainedAndRestricted(scope, page, label) {
     const equalized = JSON.parse(JSON.stringify(base.payload));
     const rows37 = equalized.DDATA.P37.rows;
     assert.ok(rows37.length >= 2, 'P37 序列行数不足');
+    rows37[rows37.length - 1][1] = 3633.45;
     rows37[rows37.length - 2][1] = rows37[rows37.length - 1][1];
     const ctxH = await makeContext(false);
     await ctxH.route(/\/data\.js$/, route => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8',
@@ -466,7 +493,8 @@ async function assertRetainedAndRestricted(scope, page, label) {
       p1fresh: DDATA._freshness['P1'].freshness_status,
       news: document.querySelector('[data-calendar-news="P16"]').innerText,
       timeline: document.querySelectorAll('[data-cal="P16"] li').length,
-      p37: document.querySelector('.card[data-k="37"]').innerText.includes('3,633.45'),
+      p37: document.querySelector('.card[data-k="37"] .vnum').textContent,
+      health: Object.fromEntries(['P72','P84'].map(p=>[p,DDATA._freshness[p]])),
     }));
     assert.equal(shifted.snap, shifted.asOf, 'getSnapshotDate 未锚定快照基准日');
     assert.equal(shifted.snap, base.payload.DDATA._snapshot.as_of, '快照基准日须等于源数据评估日: ' + shifted.snap);
@@ -474,8 +502,9 @@ async function assertRetainedAndRestricted(scope, page, label) {
     assert.equal(shifted.p1fresh, 'fresh', 'P1 新鲜度状态被未来时钟改写');
     assert.equal(shifted.news, baseCal.news, 'P16 议息新闻内容被未来时钟清空/改写');
     assert.equal(shifted.timeline, baseCal.timeline, 'P16 议息时间线被未来时钟清空');
-    assert.ok(shifted.p37, '离线包 P37 应保留 3,633.45');
-    await assertRetainedAndRestricted(frameB, pageB, 'offline+90d');
+    assert.equal(shifted.p37, Number(base.payload.DDATA.P37.rows.at(-1)[1]).toLocaleString('en-US',
+      {minimumFractionDigits:2, maximumFractionDigits:2}), '离线包须保留实际快照与两位小数');
+    for(const pid of ['P72','P84']) assert.deepEqual(shifted.health[pid],JSON.parse(JSON.stringify(base.payload.DDATA._freshness[pid])));
     await ctxB.close();
     record('离线包 +90 天时钟锚定', { snap: shifted.snap, p1: shifted.p1fresh, timeline: shifted.timeline });
 

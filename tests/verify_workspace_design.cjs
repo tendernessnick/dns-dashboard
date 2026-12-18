@@ -7,8 +7,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
 
-const directory = path.resolve(__dirname, '../看板');
-const config = JSON.parse(fs.readFileSync(path.join(directory, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
+const sourceDir = path.resolve(__dirname, '../看板');
+const directory = path.resolve(process.env.DNS_BOARD_DIR || sourceDir);
+const config = JSON.parse(fs.readFileSync(path.join(sourceDir, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
 const views = config['页面'];
 const widths = [320, 390, 768, 1440, 1920];
 const shareFilename = '数据看板-单文件版.html';
@@ -156,7 +157,7 @@ async function assertSearch(scope, page, view, label) {
   await search(scope, withPid.pids[0].toLowerCase(), label + ':P号忽略大小写', withPid.module);
   await unchanged('P号');
   await clearSearch(scope, page, 'button', label);
-  const questionCard = entries.find(entry => entry.module.startsWith('241_'));
+  const questionCard = entries.find(entry => entry.module.startsWith('M068_'));
   if (questionCard) {
     await search(scope, 'P241', label + ':模块数字不冒充数据P号');
     assert.equal(await scope.locator(`#moduleSearchResults button[data-module-id="${questionCard.module}"]`).count(), 0,

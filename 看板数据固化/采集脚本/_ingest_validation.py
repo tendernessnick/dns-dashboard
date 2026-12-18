@@ -5,7 +5,8 @@ import re
 
 from _data_contract import FROZEN_PIDS, normalize_pid, parse_date, registry_index
 
-ANNUAL_COLUMNS = ['数据日期', '前五大客户占比%', '金额(亿元)', '单位', '数据来源', '备注']
+ANNUAL_CORE = ['数据日期', '前五大客户占比%', '金额(亿元)', '单位', '数据来源', '备注']
+ANNUAL_COLUMNS = ANNUAL_CORE + ['链接', '原文SHA256', '采集时间']
 FROZEN_KINDS = frozenset(('recruitment', 'sorftime', '招聘', '同业招聘', 'sorftime电商大盘'))
 EMPTY = (None, '', '-', '—', 'N/A', 'None', 'null')
 

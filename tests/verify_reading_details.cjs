@@ -7,8 +7,9 @@ const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
-const directory = path.resolve(__dirname, '../看板');
-const config = JSON.parse(fs.readFileSync(path.join(directory, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
+const sourceDir = path.resolve(__dirname, '../看板');
+const directory = path.resolve(process.env.DNS_BOARD_DIR || sourceDir);
+const config = JSON.parse(fs.readFileSync(path.join(sourceDir, '页面.json'), 'utf8').replace(/^\uFEFF/, ''));
 const views = config['页面'];
 const shareFilename = '数据看板-单文件版.html';
 const focused = process.env.DNS_DETAILS_FOCUSED === '1';
@@ -181,7 +182,7 @@ async function mediaPolicy(scope, label) {
 }
 
 async function announcementSemantics(scope, page, label) {
-  const trigger = scope.locator('[data-mid^="81_"] button[data-detail-module]').first();
+  const trigger = scope.locator('[data-mid^="M061_"] button[data-detail-module]').first();
   if (!(await trigger.count())) return;
   const data = await scope.evaluate(() => DDATA.P81);
   const onlyIndex = data?.cols?.length && data.cols.every(column => /序号|排名|名次|编号|^id$|索引/i.test(column));
@@ -238,7 +239,7 @@ async function assertDetails(scope, page, view, label) {
     await modalKeyboard(scope, page, trigger, label + ':公开说明键盘');
   }
 
-  const sampleButton = scope.locator('button[data-detail-module^="72_"]').first();
+  const sampleButton = scope.locator('button[data-detail-module^="M052_"]').first();
   if (await sampleButton.count()) {
     const dialog = await open(scope, sampleButton, label + ':样本价格');
     assert.match(await dialog.innerText(), /样本|分箱/);
@@ -246,13 +247,13 @@ async function assertDetails(scope, page, view, label) {
     await validateTables(scope, label + ':样本价格');
     await close(scope, page, sampleButton, 'bottom', label + ':样本价格');
   }
-  const topButton = scope.locator('button[data-detail-module^="66_"],button[data-detail-module^="68_"]').first();
+  const topButton = scope.locator('button[data-detail-module^="M047_"],button[data-detail-module^="M048_"]').first();
   if (await topButton.count()) {
     const dialog = await open(scope, topButton, label + ':榜单');
     const text = await dialog.innerText();
     assert.match(text, /榜单|Best Sellers|Amazon/);
     const expected = await scope.evaluate(() => ({ P66: TOPS.P66, P68: TOPS.P68 }));
-    const pid = (await topButton.getAttribute('data-detail-module')).startsWith('66_') ? 'P66' : 'P68';
+    const pid = (await topButton.getAttribute('data-detail-module')).startsWith('M047_') ? 'P66' : 'P68';
     assert.ok(text.includes(expected[pid].date), label + '榜单详情显示快照日期');
     assert.ok(text.includes(String(expected[pid].total)), label + '榜单明确全快照样本数，不把可见5项当全榜');
     assert.ok(text.includes('$') || text.includes('美元') || text.includes('USD'), label + '榜单价格保留币种');
@@ -397,7 +398,7 @@ async function readingLayout(scope, page, label, results) {
     assert.ok(measurements.coverage.length && measurements.coverage.every(open => !open), label + '覆盖统计默认折叠');
     for (const button of measurements.buttons) assert.ok(button.width >= 43.5 && button.height >= 43.5,
       label + '明确详情动作至少44px：' + JSON.stringify(button));
-    const candidate = scope.locator('button[data-detail-module^="72_"]').first();
+    const candidate = scope.locator('button[data-detail-module^="M052_"]').first();
     let trigger = await candidate.count() ? candidate : null;
     if (!trigger) for (const button of await scope.locator('button[data-detail-module]').all()) {
       if (await button.isVisible()) { trigger = button; break; }

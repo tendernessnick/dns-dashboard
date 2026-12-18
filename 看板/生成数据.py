@@ -21,7 +21,8 @@ import sys
 import tempfile
 
 SOURCE_BASE = Path(__file__).resolve().parent
-SKIP_COLS = {'数据日期', '数据来源', '备注'}
+SKIP_COLS = {'数据日期', '数据来源', '备注', '链接', '原文SHA256', '采集时间'}
+ANNUAL_PIDS = {'P80', 'P251', 'P252', 'P253', 'P254'}
 
 
 def num(s):
@@ -42,7 +43,7 @@ def _read_json(path, default=None):
 
 def _read_csv(path):
     with open(path, encoding='utf-8-sig', newline='') as source:
-        reader = csv.DictReader(source)
+        reader = csv.DictReader(source, strict=True)
         columns = reader.fieldnames or []
         if not columns or len(columns) != len(set(columns)) or any(not c for c in columns):
             raise ValueError('invalid_csv_header: ' + str(path))
@@ -105,8 +106,12 @@ class _Builder:
                 continue
             num_cols = [c for c in cols if c not in SKIP_COLS and any(num(r.get(c)) is not None for r in raw)]
             primary = self.registry.get(pid, {}).get('主数值列')
-            if primary in num_cols:
-                num_cols.remove(primary)
+            if primary and primary not in cols:
+                raise ValueError('missing_primary_column: ' + pid + ' ' + primary)
+            if primary:
+                # 主列整列缺测时也保持列位，不能把第二列挪到主数值上。
+                if primary in num_cols:
+                    num_cols.remove(primary)
                 num_cols.insert(0, primary)
             rows = []
             for row in raw:
@@ -119,7 +124,63 @@ class _Builder:
             rows.sort(key=lambda row: row[0])
             src = next((r['数据来源'] for r in reversed(raw) if r.get('数据来源')), '')
             data[pid] = {'cols': num_cols, 'rows': rows, 'src': src, 'file': os.path.basename(self.csv_index[pid])}
+            # 同一日期的多条公告并非同一资料，不按日期强行关联。仅为唯一观测提供逐期原文。
+            if '链接' in cols and len({r.get('数据日期') for r in raw}) == len(raw):
+                links = {r['数据日期']: r['链接'] for r in raw if str(r.get('链接') or '').startswith('https://')}
+                if links:
+                    data[pid]['links'] = links
         return data
+
+    def source_records(self, data):
+        """定位本版有效记录。对多条资讯只给一篇原文示例，整批入口仍由溯源表管理。"""
+        result = {}
+        for pid, (cols, raw) in self.tables.items():
+            names = data.get(pid, {}).get('cols', [])
+            primary = names[0] if names else ''
+            valid = (r for r in raw if not primary or num(r.get(primary)) is not None)
+            record = max(valid, key=lambda r: r.get('数据日期', ''), default=None)
+            if not record:
+                continue
+            item = {'date': record.get('数据日期', ''), 'source': record.get('数据来源', '')}
+            if record.get('链接'):
+                label = ('年报原文' if pid in ANNUAL_PIDS else '当期统计公报' if pid == 'P7'
+                         else '同日公告原件')
+                item.update(url=record['链接'], label=label)
+            if pid in ('P31', 'P32') and '塑价365' in item['source']:
+                item.update(url='https://www.pla365.com/data/sf_basis.csv', label='期现对照原表',
+                            note='同步核对历史行情表。期货列单独校验，保留旧值时以图中日期为准。')
+            if pid in ('P2', 'P8', 'P10', 'P37', 'P46', 'P48', 'P49', 'P72', 'P84', 'P95'):
+                item['note'] = record.get('备注', '')
+            if pid == 'P37':
+                route_date = re.search(r'SCFIS.*?(\d{4}-\d{2}-\d{2})', item.get('note', ''))
+                if route_date and self.contract.parse_date(route_date[1]):
+                    item['route_date'] = route_date[1]
+            result[pid] = item
+        for pid, reg in self.registry.items():
+            if reg.get('图文目录'):
+                items = [(str(m.get('发布日期') or ''), m.get('原文链接'))
+                         for m in self.review_metas.get(pid, []) if m.get('原文链接')]
+            elif reg.get('资讯文件'):
+                items = [(self.contract.news_day(it), it.get('url')) for feed in self.feeds.get(pid, [])
+                         for it in feed.get('items', []) if it.get('url')]
+            else:
+                continue
+            if items:
+                date, url = max(items, key=lambda x: x[0])
+                result[pid] = {'date': date, 'url': url, 'label': '本版原文示例'}
+                # 一项资讯来源可能分属多家公司。保存各自的原文，不用全组最新记录替代某家公司。
+                feeds = self.feeds.get(pid, [])
+                if len(feeds) > 1:
+                    by_feed = {}
+                    keys = [k.strip() for k in reg.get('资讯key', '').split(';') if k.strip()]
+                    for key, feed in zip(keys, feeds):
+                        latest = max((it for it in feed.get('items', []) if it.get('url')),
+                                     key=self.contract.news_day, default=None)
+                        if latest:
+                            by_feed[key] = {'date': self.contract.news_day(latest), 'url': latest['url'],
+                                            'label': key + ' · 原文示例'}
+                    result[pid] = {'date': date, 'by_feed': by_feed}
+        return result
 
     def metadata(self):
         bind, win, meta = {}, {}, {}
@@ -152,7 +213,8 @@ class _Builder:
                 self.feeds[pid].append(feed)
                 items = feed.get('items') or []
                 if items:
-                    result[key] = [self.display_news_item(it) for it in items[:8]]
+                    limit = 50 if pid in ('P84', 'P96') else 8
+                    result[key] = [self.display_news_item(it, feed.get('source')) for it in items[:limit]]
             if not files:
                 for key in keys:
                     items = self._ann_items(pid)
@@ -184,14 +246,13 @@ class _Builder:
                 details = row.get('详情', '')
                 aggregate = len(set(re.findall(r'P[0-9]+', details))) > 1
                 entry = evidence.setdefault(pid, {})
-                if aggregate:
-                    entry.setdefault('degraded_reasons', []).append('aggregate_collection_unattributed')
                 if stamp >= entry.get('last_attempt_at', ''):
+                    entry['degraded_reasons'] = ['aggregate_collection_unattributed'] if aggregate else []
                     entry.update(last_attempt_at=stamp, collect_status='unknown' if aggregate else row.get('状态', 'unknown'))
                 if row.get('状态') == '成功':
                     # Multi-company aggregate runs and re-parsing a local annual PDF are not
                     # evidence for each child dataset nor a fresh external collection.
-                    if not aggregate and pid != 'P80' and stamp >= entry.get('collected_at', ''):
+                    if not aggregate and pid not in ANNUAL_PIDS and pid != 'P72' and stamp >= entry.get('collected_at', ''):
                         entry['collected_at'] = stamp
         state = _read_json(os.path.join(self.FIX, '_采集状态.json'))
         for pid, row in (state.get('词条') or {}).items():
@@ -224,11 +285,44 @@ class _Builder:
             collectors[collector_id] = entry
         self.collector_evidence = collectors  # audit-only; excluded from _freshness
         for pid, entry in supplied['dataset_evidence'].items():
-            evidence.setdefault(pid, {}).update(entry)
-        return evidence
+            local = evidence.setdefault(pid, {})
+            attempt = entry.get('last_attempt_at') or entry.get('executed_at') or entry.get('collected_at')
+            # 旧调度快照不能覆盖之后的逐项人工核查或单独采集记录。
+            prior = local.get('last_attempt_at')
+            if attempt and prior:
+                try:
+                    left, right = (dt.datetime.fromisoformat(str(x).replace('Z', '+00:00')) for x in (attempt, prior))
+                    if left.tzinfo and right.tzinfo and left < right:
+                        continue
+                except ValueError:
+                    pass
+            local.update(entry)
+        # 年报只信任最新财年记录中与原文一起写入的核查时间。离线解析、历史回填均不续期。
+        for pid in ANNUAL_PIDS.intersection(self.tables):
+            records = self.tables[pid][1]
+            if not records:
+                continue
+            row = max(records, key=lambda item: item['数据日期'])
+            entry = evidence.setdefault(pid, {})
+            entry.pop('collected_at', None)
+            stamp = row.get('采集时间', '')
+            if (not re.fullmatch(r'[0-9a-f]{64}', row.get('原文SHA256', ''))
+                    or not row.get('链接', '').startswith('https://static.cninfo.com.cn/finalpage/')
+                    or not stamp):
+                continue
+            parsed = dt.datetime.fromisoformat(stamp)
+            if parsed.tzinfo is None:
+                raise ValueError('年报核查时间缺少时区 ' + pid)
+            entry['collected_at'] = parsed.isoformat()
+            if stamp >= entry.get('last_attempt_at', ''):
+                entry.update(last_attempt_at=stamp, collect_status='success', degraded_reasons=[])
+        # 实验和历史日志照常留存，暂停中的词条不得据此显示已采集时间。
+        return {pid: item for pid, item in evidence.items() if pid not in self.contract.FROZEN_PIDS}
 
     def freshness(self, data, news, reviews, calendars, verify_state):
         result, feedfresh, verify = {}, {}, {}
+        suspects = {self.contract.normalize_pid(p) for p in (verify_state.get('存疑') or {})
+                    if re.fullmatch(r'P\d+', str(p), re.I)}
         collected = self.collection_evidence()
         retained = self.ctx.get('retained_plan') or {}
         if not isinstance(retained, dict):
@@ -257,8 +351,7 @@ class _Builder:
                 if not valid:
                     ev['has_payload'] = bool(items)
                 # MM-DD remains a legacy display fallback, never an asserted source timestamp.
-                dates = [it.get('iso') or it.get('published_at') for it in items]
-                full = [x for x in dates if self.contract.parse_date(x)]
+                full = [day for it in items if (day := self.contract.news_day(it))]
                 if full:
                     ev['published_at'] = max(full)
                     if not valid:
@@ -267,6 +360,16 @@ class _Builder:
                     ev['degraded_reasons'].append('publication_clock_unknown')
             elif row.get('日历键'):
                 ev['has_payload'] = pid in calendars
+                # P16/P20 共用一个脚本，各自使用成功解析时写入的时间，不复用另一央行的时钟。
+                stamp = calendars.get(pid, {}).get('日历采集时间')
+                if stamp and self.contract.parse_date(stamp):
+                    when = dt.datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+                    if when.tzinfo is not None:
+                        ev['collected_at'] = when.isoformat()
+                        if not ev.get('last_attempt_at') or ev.get('collect_status') in ('unknown', 'success', '成功'):
+                            ev['collect_status'] = 'success'
+                            ev['degraded_reasons'] = [reason for reason in ev['degraded_reasons']
+                                                      if reason != 'aggregate_collection_unattributed']
             pair = (verify_state.get('对照') or {}).get(pid)
             keep = retained.get(pid) or {}
             if keep.get('retained_previous'):
@@ -276,7 +379,7 @@ class _Builder:
                 if keep.get('input_materialized') is not True:
                     raise ValueError('retained_input_not_materialized: ' + pid)
             status = self.contract.evaluate_freshness(row, ev, self.ctx['as_of'], verification=pair, retained=keep)
-            if pid in (verify_state.get('存疑') or {}):
+            if pid in suspects and 'value_suspect' not in status['degraded_reasons']:
                 status['degraded_reasons'].append('value_suspect')
             result[pid] = status
             if row.get('资讯文件') and status['published_at']:
@@ -326,13 +429,20 @@ class _Builder:
         freshness, feedfresh, verify = self.freshness(data, news, reviews, calendars, _read_json(os.path.join(self.FIX, '核验状态.json')))
         counts = self.contract.compute_counts(self.reg_rows, self.csv_index.values(), data.keys())
         snapshot = self.contract.build_snapshot(self.ctx, counts, freshness, self.reg_rows, data_as_of=asof)
-        data.update(_bind=bind, _win=win, _meta=meta, _pending=pending, _asof=asof,
+        data.update(_bind=bind, _win=win, _meta=meta, _records=self.source_records(data), _pending=pending, _asof=asof,
                     _verify=verify, _feedfresh=feedfresh, _snapshot=snapshot, _freshness=freshness)
         return {'DDATA': data, 'NEWS': news, 'TOPS': tops, 'REVIEWS': reviews, 'CAL': calendars}
 
-    def display_news_item(self, item):
+    def display_news_item(self, item, source=None):
         """原题、链接和采集字段只读保留；译题质量信息是独立的展示元数据。"""
         result = dict(item)
+        day = self.contract.news_day(item)
+        if day:
+            result['iso'] = day
+        else:
+            result.pop('iso', None)
+        if source and not result.get('source'):
+            result['source'] = source
         original = item.get('title') or ''
         checked = self.resolve_cached_title(original, candidate=item.get('title_zh') or '', cache=self.TITLE_CACHE)
         result['title_zh'] = checked['title_zh']
@@ -343,55 +453,26 @@ class _Builder:
 
     def _ann_items(self, pid):
         """公告CSV快照 → feed items（近10条去重）"""
-        fp = self.csv_index.get(pid)
-        if not fp:
-            return []
-        try:
-            with open(fp, encoding='utf-8-sig', newline='') as fh:
-                rows = list(csv.DictReader(fh))
-        except Exception:
-            return []
-        hdr = rows[0].keys() if rows else []
-        tcol = next((c for c in hdr if '标题' in c), None)
-        ncol = next((c for c in hdr if '序号' in c), None)
-        if not tcol:
-            return []
-        items = []
-        seen_t = set()
-        for r in sorted(rows, key=lambda r: r.get('数据日期', ''), reverse=True):
-            if r.get(tcol) in seen_t:      # v18.7：用探测出的标题列名去重（旧版硬取'标题'，列名含"标题"但不同名时全key=None致feed只剩1条）
+        _, rows = self.tables.get(pid, ([], []))
+        seen, items = set(), []
+        for row in sorted(rows, key=lambda r: r.get('数据日期', ''), reverse=True):
+            date = row.get('数据日期') or ''
+            title = (row.get('标题') or row.get('公告标题') or '').strip()
+            if not title:
                 continue
-            seen_t.add(r.get(tcol))
-            if len(items) >= 10:
-                break
-            url = (r.get('链接') or '').strip()  # v12治理：链接专用列优先
+            url = (row.get('链接') or '').strip()
             if not url:
-                for c in ('备注', '数据来源'):
-                    v = r.get(c) or ''
-                    m = re.search(r'https?://[^\s,;，；]+\.pdf', v, re.I)
-                    if m:
-                        url = m.group(0)
-                        break
-            url = url or 'http://www.cninfo.com.cn/new/commonUrl?url=disclosure/list/notice'
-            no = r.get(ncol, '') if ncol else ''
-            items.append({'date': (r.get('数据日期') or '')[5:10],
-                          'title': (('[%s] ' % no) if no else '') + (r.get(tcol) or ''),
-                          'title_zh': '', 'url': url})
+                match = re.search(r'https?://[^\s,;，；]+\.pdf', (row.get('备注') or '') + ' ' + (row.get('数据来源') or ''), re.I)
+                url = match.group() if match else ''
+            identity = url or (date, title)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            items.append({'date': date[5:10], 'iso': date, 'title': title,
+                          'title_zh': '', 'url': url, 'source': row.get('类型', '')})
+            if len(items) == 10:
+                break
         return items
-
-    def _feed_iso(self, it, _ref):
-        """feed条目完整日期：iso直取；旧条目MM-DD按跨年启发式补年。"""
-        s = it.get('iso') or ''
-        if s:
-            return s
-        md = it.get('date') or ''
-        try:
-            y = _ref.year
-            if (int(md[:2]), int(md[3:5])) > (_ref.month, _ref.day):
-                y -= 1
-            return f'{y}-{md}'
-        except Exception:
-            return ''
 
     def _tops(self, pid, label):
         fp = self.csv_index.get(pid)
@@ -433,69 +514,89 @@ class _Builder:
         return {'date': last, 'total': stats['total'], 'anker': stats['anker_count'],
                 'avg': stats['avg_price'], 'items': items, 'label': label, 'sample_stats': stats}
 
-    def _img_media(self, path, pid, width=240, quality=60, max_bytes=18000, media_root=None):
-        """照片文件 → <media_root>/<pid>/ 下压缩JPEG，返回相对路径（失败返回空串，卡面以占位块渲染）。
-        v18.9照片外置：data.js不再base64内联（照片曾占约47%体积且随图文增长无界）；
-        v21原子重建：先写临时暂存目录，确认全部构建与 data.js 序列化无误后再原子替换 看板/媒体/。
-        超 max_bytes 逐级降质兜底。"""
-        try:
-            import io
-            im = self.image_module.open(path).convert('RGB')
-            if im.width > width:
-                im = im.resize((width, round(im.height * width / im.width)), self.image_module.LANCZOS)
-            root_dir = media_root or os.path.join(self.BASE, '媒体')
-            out_dir = os.path.join(root_dir, pid)
-            base = os.path.splitext(os.path.basename(path))[0]
-            parent = os.path.basename(os.path.dirname(path))   # 文章/项目夹名——源图都叫照片1.jpg，不带夹名会互相覆盖
-            out_fp = os.path.join(out_dir, f'{parent}_{base}.jpg')
-            if not self.write:
-                return f'{self.media_prefix}/{pid}/{parent}_{base}.jpg'
-            os.makedirs(out_dir, exist_ok=True)
-            q = quality
-            while True:
-                buf = io.BytesIO()
-                im.save(buf, 'JPEG', quality=q, optimize=True)
-                data = buf.getvalue()
-                if len(data) <= max_bytes or q <= 30:
-                    break
-                q -= 10
-            with open(out_fp, 'wb') as f:
-                f.write(data)
-            return f'{self.media_prefix}/{pid}/{parent}_{base}.jpg'
-        except Exception:
-            return ''
+    def _img_media(self, path, pid, digest, media_root):
+        """卡片、精选和灯箱共享一份离线图。限制两边及总字节，缩放不裁剪、不放大。"""
+        import io
+        from PIL import ImageOps
+
+        # 内容指纹避免文章夹同名覆盖、标题含 URL 特殊字符以及变更后沿用旧缓存。
+        name = digest[:24] + '.jpg'
+        relative = f'{self.media_prefix}/{pid}/{name}'
+        if not self.write:
+            return relative
+        with self.image_module.open(path) as source:
+            im = ImageOps.exif_transpose(source)
+        if 'A' in im.getbands() or 'transparency' in im.info:
+            rgba = im.convert('RGBA')
+            im = self.image_module.new('RGB', rgba.size, 'white')
+            im.paste(rgba, mask=rgba.getchannel('A'))
+        else:
+            im = im.convert('RGB')
+        im.thumbnail((1024, 1536), self.image_module.LANCZOS)
+        # 为复杂照片保留质量下限，仍超限时降低分辨率，避免低质量文字和色块。
+        budget = 192 * 1024
+        quality = 86
+        while True:
+            buf = io.BytesIO()
+            im.save(buf, 'JPEG', quality=quality, optimize=True)
+            if buf.tell() <= budget:
+                break
+            if quality > 78:
+                quality -= 4
+            else:
+                ratio = min(0.9, math.sqrt(budget / buf.tell()))
+                im.thumbnail((max(1, int(im.width * ratio)), max(1, int(im.height * ratio))),
+                             self.image_module.LANCZOS)
+        target = Path(media_root) / pid / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(buf.getvalue())  # 写盘失败交给原子构建回滚，不能悄悄发布缺图版
+        return relative
 
     def _scan_reviews(self, rel, noimg='', pid='', media_root=None):
-        """扫描 图文数据/<rel>/*/*/_meta.json → {'items':[最近6篇], 'updated':最大发布日期, 'noimg':占位标签} 或 None
-        排序：发布日期 desc，同日按 排序值(如已筹金额) desc（文章无该字段视为0，不影响原序）
-        照片经 _img_media 外置到 看板/媒体/<pid>/（v18.9）。"""
-        rdir = os.path.join(self.FIX, '图文数据', rel)
+        """按发布日期、同日排序值取最近六篇，只解码本次入板条目的同篇候选图。"""
+        from _review_media import review_candidates
+        from _phone_topics import is_phone_launch, launch_label
+
+        rdir = Path(self.FIX) / '图文数据' / rel
         metas = []
-        for _fp in glob.glob(os.path.join(rdir, '*', '*', '_meta.json')):
-            try:
-                _m = json.load(open(_fp, encoding='utf-8'))
-            except Exception:
-                continue
-            if not (_m.get('产品名') and _m.get('原文链接')):
-                continue
-            _photos = [os.path.normpath(os.path.join(os.path.dirname(_fp), _ph))
-                       for _ph in (_m.get('照片') or [])[:2]]
-            metas.append({'m': _m, 'photos': [p for p in _photos if os.path.exists(p)]})
-        self.review_metas[pid] = [x['m'] for x in metas]
+        for fp in rdir.glob('*/*/_meta.json'):
+            m = _read_json(fp)
+            if isinstance(m, dict) and m.get('产品名') and m.get('原文链接'):
+                if pid == 'P42':
+                    if not is_phone_launch(m['产品名']):
+                        continue
+                    m['品类tag'] = launch_label(m['产品名'])
+                metas.append((m, fp.parent))
+        self.review_metas[pid] = [m for m, _ in metas]
         if not metas:
             return None
-        metas.sort(key=lambda x: (x['m'].get('发布日期') or '',
-                                  float(x['m'].get('排序值') or 0)), reverse=True)
+        metas.sort(key=lambda x: (x[0].get('发布日期') or '', float(x[0].get('排序值') or 0)), reverse=True)
+        # 同一模块不同文章共用的头像、站点素材先排除，以便有后备图时仍能选到。
+        owners = {}
+        selected = []
+        for m, folder in metas[:6]:
+            photos, reason = review_candidates(folder, m.get('照片'))
+            selected.append((m, photos, reason))
+            for _, digest in photos:
+                owners.setdefault(digest, set()).add(m['原文链接'])
         items = []
-        for _x in metas[:6]:
-            _m = _x['m']
-            items.append({'name': _m['产品名'], 'tag': _m.get('品类tag', ''),
-                          'date': (_m.get('发布日期') or '')[5:10],
-                          'chips': [str(c) for c in (_m.get('chips') or [])[:6]],
-                          'desc': _m.get('摘要', ''), 'url': _m['原文链接'],
-                          'img': self._img_media(_x['photos'][0], pid, media_root=media_root) if _x['photos'] else ''})
+        for m, photos, reason in selected:
+            src = ''
+            for path, digest in photos:
+                if len(owners[digest]) > 1:
+                    reason = 'pending-review'
+                    continue
+                src = self._img_media(path, pid, digest, media_root)
+                break
+            item = {'name': m['产品名'], 'tag': m.get('品类tag', ''),
+                    'date': (m.get('发布日期') or '')[5:10], 'iso': m.get('发布日期') or '',
+                    'chips': [str(c) for c in (m.get('chips') or [])[:6]],
+                    'desc': m.get('摘要', ''), 'url': m['原文链接'], 'img': src}
+            if not src:
+                item['imgState'] = reason
+            items.append(item)
         return {'items': items, 'noimg': noimg,
-                'updated': max(x['m'].get('发布日期') or '' for x in metas)}
+                'updated': max(m.get('发布日期') or '' for m, _ in metas)}
 
 
 def render_data_js(payload):

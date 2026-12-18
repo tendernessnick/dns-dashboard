@@ -2,7 +2,7 @@
 """D档数据治理与元数据一致性回归单测：
 1) 词条注册表.csv 与 溯源表.csv 的 P号集合严格一致（防双表静默漂移）
 2) 词条注册表.csv 状态/更新频率枚举合法 + 全部「合理区间」语法可解析且 lo <= hi
-3) 全部 collect_P*.py 语法合法、无绕过 trust_env=False 的裸 requests.Session()
+3) 全部 collect_M*_P*.py 语法合法、无绕过 trust_env=False 的裸 requests.Session()
 4) calibrate_ranges 体检工具可无错运行并返回结构化结果
 """
 import ast
@@ -66,7 +66,9 @@ class MetadataGovernanceTests(unittest.TestCase):
                     self.assertLessEqual(lo, hi, f'{pid} 合理区间下界大于上界: {spec!r}')
 
     def test_all_collectors_valid_ast_and_no_unprotected_requests_session(self):
-        for fp in sorted(SCRIPTS.glob('collect_P*.py')):
+        collectors = sorted(SCRIPTS.glob('collect_M*_P*.py'))
+        self.assertTrue(collectors, '没有找到编号采集器')
+        for fp in collectors:
             txt = fp.read_text(encoding='utf-8')
             try:
                 ast.parse(txt, filename=str(fp))

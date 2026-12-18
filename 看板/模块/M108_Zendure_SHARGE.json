@@ -1,0 +1,19 @@
+{
+ "类型": "cco",
+ "跨列": 0,
+ "ID": "M108_Zendure_SHARGE",
+ "卡名": "Zendure / SHARGE",
+ "主数据": "P102",
+ "角标字": "Z",
+ "代码": "zendure.com",
+ "说明": "目录仅含 Zendure。SHARGE 动态见品牌新闻。",
+ "状态点": "y",
+ "状态说明": "官网及产品目录，仅作资料入口。",
+ "状态点样式": "margin-left:auto",
+ "按钮": {
+  "文本": "看产品目录 ↗",
+  "链接": "https://zendure.com/collections/all"
+ },
+ "模块编号": "M108",
+ "状态文案": "官网入口"
+}

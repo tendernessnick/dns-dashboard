@@ -23,8 +23,8 @@ spec.loader.exec_module(builder)
 PAGE_IDS = {'strategy', 'marketing', 'design', 'product', 'hr'}
 EXPECTED_PLANNED = {f'P{i}' for i in range(255, 266)} | {f'P{i}' for i in range(270, 275)}
 STRATEGY_PLANNED = {'P255', 'P256', 'P257'} | {f'P{i}' for i in range(270, 275)}
-MARKET_CARDS = {'275_电商大盘_各类产品': ['P275', 'P276', 'P277', 'P278', 'P279'],
-                '280_电商大盘_各品牌': ['P280', 'P281', 'P282', 'P283', 'P284', 'P285']}
+MARKET_CARDS = {'M043_电商大盘_各类产品': ['P275', 'P276', 'P277', 'P278', 'P279'],
+                'M044_电商大盘_各品牌': ['P280', 'P281', 'P282', 'P283', 'P284', 'P285']}
 
 
 class FragmentAudit(HTMLParser):
@@ -85,7 +85,7 @@ class PageConfigurationTests(unittest.TestCase):
         self.assertEqual(sum(c['类型'] != 'planned' for c in builder.CARDS.values()), 104)
         self.assertEqual(sum(c['类型'] == 'planned' for c in builder.CARDS.values()), 16)
         self.assertEqual(builder.CARDS, before)
-        self.assertIn('data-mid="205_营收趋势季度"', html)
+        self.assertIn('data-mid="M055_累计营收"', html)
         self.assertIn('data-source-pids="P96"', html)
         self.assertNotIn('<!--__', html)
         self.assertNotIn('id="m1"', html)
@@ -117,7 +117,7 @@ class PageConfigurationTests(unittest.TestCase):
         self.assertEqual(set(panels), set(plans))
         for company, number in plans.items():
             with self.subTest(company=company):
-                cid = number[1:] + '_新品发布监测'
+                cid = builder.CATALOG.aliases[number[1:] + '_新品发布监测']
                 self.assertEqual(panels[company][-1], cid)
                 self.assertEqual(panels[company].count(cid), 1)
                 card = builder.CARDS[cid]
@@ -138,7 +138,7 @@ class PageConfigurationTests(unittest.TestCase):
         strategy = next(p for p in builder.PAGES if p['ID'] == 'strategy')
         refs = [row['引用'] for row in builder.read_layout(strategy) if row['类型'] == 'C']
         self.assertEqual([ref for ref in refs if builder.CARDS[ref]['类型'] == 'market'], list(MARKET_CARDS))
-        self.assertLess(refs.index('280_电商大盘_各品牌'), refs.index('59_充电头网早报'))
+        self.assertLess(refs.index('M044_电商大盘_各品牌'), refs.index('M045_充电头网早报'))
         for cid, pids in MARKET_CARDS.items():
             with self.subTest(module=cid):
                 card = builder.CARDS[cid]
@@ -168,10 +168,13 @@ class PageConfigurationTests(unittest.TestCase):
                     self.assertEqual(registry[pid]['状态'], '入口/受限')
                     self.assertEqual((registry[pid]['采集器'], registry[pid]['可靠度']), ('', '—(无数值数据)'))
                     self.assertEqual((sources[pid]['source'], sources[pid]['url'], sources[pid]['status']),
-                                     ('Sorftime 类目报告（美/欧/日）', '', '部分成功'))
+                                     ('Sorftime 类目报告（美/欧/日）', '', '入口/受限'))
+                    # 历史渠道的访问结论保存在源表，页面必须显示当前的接入限制。
+                    historical = next(row for row in builder._prov_rows if row['P号'] == pid)
+                    self.assertEqual(historical['状态'], '部分成功')
 
     def test_market_config_rejects_mismatched_or_duplicated_pages(self):
-        original = builder.CARDS['275_电商大盘_各类产品']
+        original = builder.CARDS['M043_电商大盘_各类产品']
         cases = [('关联数据', ['P276', 'P277', 'P278']), ('主数据', 'P276'), ('页面', []), ('市场', []), ('页名', ' '),
                  ('页面', [{'P': 'P275', '名称': '线材'}, {'P': 'P275', '名称': '线材'}]),
                  ('页面', [{'P': 'P275', '名称': '线材'}, {'P': '276', '名称': '充电器'}]),
@@ -190,10 +193,17 @@ class PageConfigurationTests(unittest.TestCase):
         self.assertFalse([cid for cid in builder.CARDS if cid.endswith('_大客户招聘监测')])
         for company, (customer, recruit) in companies.items():
             for number, title in ((customer, '大客户集中度'), (recruit, '招聘职位量监测')):
-                card = builder.CARDS[f'{number}_{title}']
-                self.assertEqual((card['面板'], card['主数据'], card['类型']), (company, 'P' + number, 'desc'))
-                self.assertEqual(card['状态点'], 'y')
-                self.assertNotIn('数值占位', card)
+                card = builder.CARDS[builder.CATALOG.aliases[f'{number}_{title}']]
+                self.assertEqual((card['面板'], card['主数据']), (company, 'P' + number))
+                if number == customer:
+                    self.assertEqual((card['类型'], card['状态点']), ('kpi', 'g'))
+                    self.assertIn('数值占位', card)
+                    self.assertEqual(card['图表组'][0]['P'], 'P' + customer)
+                    self.assertEqual(card['图表组'][0]['辅助字段'], '金额(亿元)')
+                    self.assertIn('#page=', builder.card_html(card))
+                else:
+                    self.assertEqual((card['类型'], card['状态点']), ('desc', 'y'))
+                    self.assertNotIn('数值占位', card)
         page = next(p for p in builder.PAGES if p['ID'] == 'strategy')
         panels, current = {}, None
         for row in builder.read_layout(page):
@@ -205,9 +215,9 @@ class PageConfigurationTests(unittest.TestCase):
         self.assertEqual(set(panels), set(expected))
         for company, (customer, recruit) in expected.items():
             self.assertEqual([r for r in panels[company] if r.endswith('_大客户集中度')],
-                             [f'{customer}_大客户集中度'])
+                             [builder.CATALOG.aliases[f'{customer}_大客户集中度']])
             self.assertEqual([r for r in panels[company] if r.endswith('_招聘职位量监测')],
-                             [f'{recruit}_招聘职位量监测'])
+                             [builder.CATALOG.aliases[f'{recruit}_招聘职位量监测']])
 
     def test_recruitment_modules_are_registered_without_source_bindings(self):
         """v28：招聘职位量五卡不接入官方招聘站点——模块无外链，注册表无采集器，溯源表来源与网址留空。"""
@@ -218,6 +228,7 @@ class PageConfigurationTests(unittest.TestCase):
                 self.assertEqual(registry[pid]['采集器'], '')
                 self.assertEqual(registry[pid]['状态'], '入口/受限')
                 self.assertEqual((sources[pid]['source'], sources[pid]['url']), ('', ''))
+                self.assertEqual(sources[pid]['status'], '暂停采集')
                 card = next(c for c in builder.CARDS.values() if c['主数据'] == pid)
                 self.assertNotIn('按钮', card)
                 self.assertEqual(card['脚注'][0]['文本'], '')
@@ -225,8 +236,8 @@ class PageConfigurationTests(unittest.TestCase):
         hr = next(p for p in builder.PAGES if p['ID'] == 'hr')
         refs = [row['引用'] for row in builder.read_layout(hr) if row['类型'] == 'C']
         self.assertEqual([r for r in refs if r.endswith('_招聘职位量监测')],
-                         ['83_招聘职位量监测', '266_招聘职位量监测', '267_招聘职位量监测',
-                          '268_招聘职位量监测', '269_招聘职位量监测'])
+                         ['M062_招聘职位量监测', 'M070_招聘职位量监测', 'M078_招聘职位量监测',
+                          'M086_招聘职位量监测', 'M094_招聘职位量监测'])
         self.assertEqual([r for r in refs if r.endswith('_大客户集中度')], [])
 
     def test_every_page_has_unique_existing_references_and_all_plans_are_used(self):
@@ -259,7 +270,8 @@ class PageConfigurationTests(unittest.TestCase):
                 builder.validate_planned(card)
                 self.assertFalse(card.get('主数据'))
                 self.assertFalse(card.get('关联数据'))
-                self.assertEqual(card['预留编号'][1:], card['ID'].split('_')[0])
+                self.assertEqual(card['模块编号'], card['ID'].split('_')[0])
+                self.assertEqual(builder.CATALOG.cards[card['ID']]['旧预留编号'], card['预留编号'])
                 self.assertFalse(builder.module_pids(card))
                 audit = FragmentAudit()
                 audit.feed(builder.card_html(card))

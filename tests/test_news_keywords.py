@@ -17,8 +17,8 @@ import _news_common as news
 
 
 COLLECTORS = [importlib.import_module(name) for name in (
-    'collect_P41_Apple新闻', 'collect_P42_手机新品', 'collect_P59_充电头网早报',
-    'collect_P61_苹果AVS资讯', 'collect_P90b_非上市同业新闻',
+    'collect_M031_P41_Apple新闻', 'collect_M032_P42_手机新品', 'collect_M045_P59_充电头网早报',
+    'collect_M046_P61_苹果AVS资讯', 'collect_M101_P90b_非上市同业新闻',
 )]
 
 

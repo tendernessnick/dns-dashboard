@@ -49,6 +49,9 @@
   ["October", "10月"], ["November", "11月"], ["December", "12月"]
  ],
  "abbreviation_equivalents": {
+    "UK": ["UK", "英国"],
+    "US": ["US", "美国"],
+    "EU": ["EU", "欧盟"],
   "CEO": ["CEO", "首席执行官"],
   "CFO": ["CFO", "首席财务官", "财务总监"],
   "AI": ["AI", "人工智能"],

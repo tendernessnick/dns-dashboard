@@ -164,7 +164,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 瑞士报刊汇率横条（21_汇率横条 · 同系高亮，去突兀黑条） ==================== */
+/* ==================== 瑞士报刊汇率横条（M018_汇率横条 · 同系高亮，去突兀黑条） ==================== */
 #dns-dash .card.strip {
   position: relative;
   padding: 0;
@@ -573,6 +573,7 @@
 #dns-dash .revcards.pager-items .rthumb,
 #dns-dash [data-review="41"].pager-items .rthumb,
 #dns-dash [data-review="42"].pager-items .rthumb {
+  object-fit: scale-down;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
@@ -807,6 +808,7 @@
   color: var(--ink-1);
 }
 #dns-dash .detail-load-more:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+#dns-dash .focus-image, #dns-dash .detail-image { object-fit: scale-down; }
 #dns-dash .detail-image { background: #ffffff; border: 1px solid var(--border-subtle); border-radius: 8px; }
 #dns-dash .detail-review-item,
 #dns-dash .detail-top-item,
@@ -1722,7 +1724,34 @@
   padding: 8px;
 }
 #dns-dash[data-theme="dark"] .gal-media { background: #1a1c22; }
-#dns-dash .gal-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+#dns-dash .gal-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+}
+#dns-dash .gal-img { min-width: 0; max-width: 100%; max-height: 100%; object-fit: scale-down; border-radius: 4px; }
+#dns-dash .gal-viewer { width: min(94vw, 1060px); }
+#dns-dash .gal-viewer .studio-dlg-head { gap: 8px; padding: 12px; }
+#dns-dash .gal-photo-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dns-dash .gal-viewer button { flex: none; }
+#dns-dash .gal-photo-body { max-height: calc(90dvh - 64px); overflow: auto; overscroll-behavior: contain; }
+#dns-dash .gal-full {
+  display: block;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(90dvh - 64px);
+  object-fit: scale-down;
+}
+#dns-dash .gal-actual .gal-full { max-width: none; max-height: none; }
 #dns-dash .gal-noimg { color: var(--ink-3); font-size: 13px; }
 #dns-dash .gal-info { padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
 #dns-dash .gal-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); font-family: var(--fnmono); }
@@ -1969,3 +1998,59 @@
   font: 500 12px/18px var(--fn);
 }
 #dns-dash .cmp-seg button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 模块编号与数据键分开显示。共享数据允许换行。 */
+#dns-dash .ptable .pnum { white-space: normal; line-height: 1.45; }
+#dns-dash .detail-heading[data-number]::before {
+  content: attr(data-number);
+  display: inline-block;
+  margin-right: 10px;
+  font: 500 13px/1.4 var(--fnmono);
+  color: var(--ink-3);
+  vertical-align: 0.1em;
+}
+
+/* 报价卡成对比较。窄屏保持单列，避免标题和图轴互相遮挡。 */
+@media (min-width: 768px) and (max-width: 1100px) {
+  #dns-dash .row:has(> .material-quote.c6 + .material-quote.c6) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #dns-dash .row > .material-quote.c6 { grid-column: span 1 !important; grid-row: auto !important; }
+}
+@media (min-width: 1000px) and (max-width: 1100px) {
+  #dns-dash .co-panel .row:has(> .financial-kpi.c4 + .financial-kpi.c4) > .c4 {
+    grid-column: span 4 !important;
+  }
+}
+@media (min-width: 769px) and (max-width: 999px) {
+  #dns-dash .co-panel .row:has(> .financial-kpi.c4 + .financial-kpi.c4) > .c4:last-child {
+    grid-column: span 12 !important;
+  }
+}
+
+/* 展会按实际展项均分，避免把已取消的第四个位置留空。 */
+@media (min-width: 769px) {
+  #dns-dash .hlines { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+#dns-dash .card-top .card-tools .chip { max-width: 100%; }
+#dns-dash .card-top .card-tools { min-width: 0; }
+#dns-dash .card .card-top .t { overflow-wrap: break-word; word-break: normal; }
+#dns-dash .card .card-top .t:lang(zh) { line-break: strict; }
+#dns-dash .card[data-k="72"] .price-period {
+  padding: 4px 0 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  #dns-dash .row > .material-quote .card-top .t { flex-basis: 100%; }
+}
+#dns-dash .card .price-caution {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  background: var(--surface-2, rgba(151, 112, 57, .08));
+  border-left: 2px solid var(--warn, #a66312);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
