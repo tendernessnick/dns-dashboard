@@ -19,7 +19,7 @@ function templateValue(pid,key,last){
   }
   var val=row[idx];
   if(val==null||val==='')return '—';
-  var n=Number(val),text=Number.isFinite(n)?fmtN(n,null):String(val);
+  var n=Number(val),text=Number.isFinite(n)?fmtN(n,m[2]==='研发技术岗数'?0:null):String(val);
   return row[0]===last[0]?text:row[0]+' · '+text;
 }
 function applyBind(pid, el, valEl, subEl){

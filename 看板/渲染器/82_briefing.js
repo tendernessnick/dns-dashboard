@@ -933,7 +933,7 @@
       fallbackSlots: [
         { label: '同行募投与扩产公告', target_mid: 'M061_产能扩产募投公告', empty_text: '查阅已收录的公开产能与募投项目公告原文' },
         { label: '投资者问答业务线索', target_mid: 'M059_投资者问答与公告线索', empty_text: '从互动易公开问答了解同行业务方向背景' },
-        { label: '公开招聘监测状态', target_mid: null, empty_text: '三家公司已提供挂牌数，佳禾待核实，海能待补采。' }
+        { label: '公开招聘监测状态', target_mid: null, empty_text: '五家同业按企业主页非实习挂牌统计，薪资仅含月薪岗位。' }
       ]
     }
   };

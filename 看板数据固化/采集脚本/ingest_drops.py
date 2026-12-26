@@ -140,7 +140,7 @@ def _existing_and_targets(root, records):
             tables[pid] = {'columns': columns, 'rows': rows, 'sha256': hashlib.sha256(raw).hexdigest()}
         elif pid in jobs:
             mid, company = jobs[pid]
-            path = csv_dir / f'{mid}-竞对同业-{pid}-{company}招聘职位量监测.csv'
+            path = csv_dir / f'{mid}-竞对同业-{pid}-{company}非实习招聘职位量监测.csv'
         else:
             number = int(pid[1:])
             if number not in arc.PEER_CUSTOMER_MAP:
@@ -245,6 +245,11 @@ def scan_and_ingest(drop_root=None, dry_run=False, *, as_of=None, project_root=N
         for path in sorted(directory.iterdir()):
             if (path.is_file() and path.suffix.lower() in extensions and
                     not path.name.startswith(('~', '.', '_')) and '模板' not in path.name):
+                # 旧深圳检索卡和技术样本保留在原投递位置，仅精确匹配已归档版本时跳过。
+                if (kind == 'recruitment' and path.name == '同业招聘_20261226_标准汇总.csv'
+                        and not path.is_symlink() and (root.parent / 'CSV数据' / '_归档' / '同业招聘_旧口径_20261226').is_dir()
+                        and hashlib.sha256(path.read_bytes()).hexdigest() == '5d97494ffcf29ddd16e3d7d37aa52cb65c8dba97063ad8577e1a04c8215738de'):
+                    continue
                 selected.append((path, kind))
     if any(kind in FROZEN_KINDS for _, kind in selected):
         return _blocked('onboarding_not_approved', processed=len(selected))

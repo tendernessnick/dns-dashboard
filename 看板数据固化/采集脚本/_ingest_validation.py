@@ -160,6 +160,9 @@ def validate_records(records, kind, registry, existing_tables, as_of, range_vali
                     raise ValueError('recruitment_pending_verification')
                 if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(raw.get('数据日期') or '')):
                     raise ValueError('invalid_period_date')
+                if (reg[pid].get('采集通道') == '人工投递箱/同业招聘' and '非实习挂牌' in reg[pid].get('备注', '')
+                        and raw.get('数据来源') != 'BOSS直聘企业主页列表（非实习）'):
+                    raise ValueError('recruitment_scope_mismatch')
                 if not str(raw.get('备注') or '').strip():
                     raise ValueError('sample_scope_required')
                 for field in RECRUITMENT_COLUMNS[2:7]:

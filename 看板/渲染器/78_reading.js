@@ -9,6 +9,17 @@
       var kind=box.dataset.focusKind,pid=box.dataset.focusPid,body=box.querySelector('.focus-content');
       var card=Array.from(root.querySelectorAll('[data-mid]')).find(function(c){return c.dataset.mid===box.dataset.focusModule});
       if(!body||!card)return;
+      if(box.dataset.focusModule==='M062_招聘职位量监测'){
+        var items=['P83','P266','P267','P268','P269'].map(function(k){
+          var series=DDATA[k],info=(DDATA._freshness||{})[k]||{};
+          if(!series||!series.rows.length||info.freshness_status!=='fresh'||info.retained_previous)return null;
+          return series.rows[series.rows.length-1];
+        });
+        var aligned=items.every(function(v){return v&&v[0]===items[0][0]&&Number.isInteger(v[1])});
+        var note=aligned?items[0][0]+' · 五家合计 '+fmtN(items.reduce(function(n,v){return n+v[1]},0),0)+' 条非实习挂牌':'各家公司采集日或时效不同，请分开查看';
+        body.appendChild(node('p','focus-module-text',note));
+        return;
+      }
       if(kind==='series'){
         var data=DDATA[pid],rows=data&&data.rows?data.rows.filter(function(r){return r[1]!=null}):[];
         if(!rows.length){body.appendChild(node('p','focus-empty','暂无有效观测'));return}
@@ -182,9 +193,6 @@
       }
     }
 
-    // 已接入的招聘卡沿用正常布局，取消旧版的全员暂停提示。
-    var hrNote=document.querySelector('[data-focus-module="M062_招聘职位量监测"] .focus-note');
-    if(hrNote)hrNote.textContent='三家公司有深圳挂牌数，佳禾待核实，海能待补采。';
 
     var large=document.getElementById('readingSize');
     if(large)large.addEventListener('click',function(){

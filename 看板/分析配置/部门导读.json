@@ -193,7 +193,7 @@
         "label": "岗位信息",
         "metric_ids": [],
         "target_mid": null,
-        "empty_text": "三家公司有深圳检索挂牌数，佳禾待核实，海能待补采。",
+        "empty_text": "五家同业按非实习挂牌统计，时薪不计入月薪均值。",
         "priority": 30,
         "max_items": 1,
         "fallback": "empty_text"
