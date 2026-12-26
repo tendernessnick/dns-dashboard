@@ -22,6 +22,7 @@ import os
 import sys
 import re
 import hashlib
+from pathlib import Path
 from html import escape
 from urllib.parse import urlsplit
 from 页面配置 import load_pages
@@ -1310,7 +1311,7 @@ def read_layout(page):
         layout = list(reader)
     seen_cards, seen_sections = set(), set()
     fixed_ids = {'dns-dash', 'appendix', 'dnav', 'provbtn', 'asof', 'toTop', 'themeToggle',
-                 'workspaceOverview', 'deptLens', 'slaHealthMatrix', 'fxCostPanel',
+                 'workspaceOverview', 'deptLens', 'slaHealthMatrix', 'fxCostPanel', 'hr-talent', 'hr-talent-data',
                  'moduleSearch', 'moduleSearchResults', 'clearModuleSearch',
                  'readingSize', 'moduleDetail', 'detailTitle',
                  'pfCat', 'pfStatus', 'pfQ', 'provRows', 'provToggle', 'provSum', 'pfCount'}
@@ -1338,6 +1339,41 @@ def read_layout(page):
 
 ENGINE = ''.join(open(fp, encoding='utf-8').read().rstrip() + '\n'
                  for fp in sorted(glob.glob(os.path.join(REN_DIR, '*.js'))))
+
+
+def _embed_hr_talent(html):
+    """只读取隔离工作区的同批画像。公共引擎和公共 data.js 不携带招聘明细。"""
+    base = Path(BASE)
+    profile = base / '分析配置' / 'hr_talent_profile.json'
+    if not profile.exists():
+        return html
+    import hr_talent_contract as talent
+    talent.require(profile.is_file() and profile.resolve() == profile.absolute(), '画像路径异常')
+    doc, cards = talent.load_profile(profile.read_bytes())
+    # 独立执行组装器时也不能把上一批的画像挂到新五卡上。
+    data_js = (base / 'data.js').read_text(encoding='utf-8')
+    start = re.search(r'\bconst\s+DDATA\s*=\s*', data_js)
+    talent.require(start, '缺少当期 DDATA')
+    data, _ = json.JSONDecoder().raw_decode(data_js, start.end())
+    talent.check_cards(data, doc['cutoff_date'], cards)
+
+    def asset(filename, tag):
+        file = base / filename
+        if not file.is_file():
+            return ''
+        talent.require(file.resolve() == file.absolute(), '人力页资源路径异常')
+        source = file.read_text(encoding='utf-8-sig')
+        talent.require(not re.search(r'</' + tag + r'\b', source, re.I), '人力页资源含 HTML 结束标签')
+        return '<' + tag + '>\n' + source + '\n</' + tag + '>\n'
+
+    # PAGE_INFO 在公共引擎后声明，专属脚本末尾执行，避免前端的部门守卫提前返回。
+    head, end, tail = html.rpartition('</body>')
+    anchor = '<main class="d-main">'
+    talent.require(end and head.count(anchor) == 1 and '</style>' in head, '人力页骨架不完整')
+    head = head.replace(anchor, anchor + '\n' + talent.MOUNT, 1)
+    head = head.replace('</style>', '</style>' + asset('_hr_talent.css', 'style'), 1)
+    return (head + talent.DATA_TAG + talent.inline_json(doc) + '</script>\n' + talent.BIND + '\n'
+            + asset('hr_talent.js', 'script') + end + tail)
 
 
 def build_page(page):
@@ -1380,7 +1416,7 @@ def build_page(page):
         'product': [('M032_手机厂家新品发布近7天', 'review', 'P42', '新品', '终端产品动态', '已收录的公开产品信息'),
                     ('M048_Amazon手机充电配件榜', 'top', 'P68', '渠道价格', '手机充电配件榜', '商品排名与价格，不等同销量'),
                     ('M034_全球手机出货量', 'series', 'P44', '需求背景', '全球手机出货', '终端出货不等同配件需求')],
-        'hr': [('M062_招聘职位量监测', 'module', '', '公开招聘', '同行招聘职位量', '暂停采集，暂无在招职位统计'),
+        'hr': [('M062_招聘职位量监测', 'module', '', '公开招聘', '同行招聘职位量', '五家公司按采集日更新，已排除实习及待核记录。'),
                ('M061_产能扩产募投公告', 'module', '', '公司公告', '公开项目动态', '公告不直接代表招聘计划'),
                ('M059_投资者问答与公告线索', 'module', '', '公司问答', '同行业务观察', '用公开信息了解业务背景')],
     }
@@ -1431,6 +1467,8 @@ def build_page(page):
                         '<title>DNS · ' + escape(page['名称']) + '</title>', 1)
     if re.search(r'<!--__[A-Z_]+__-->|/\*__[A-Z_]+__\*/', html):
         raise ValueError(page['ID'] + '仍有未替换的骨架占位符')
+    if page['ID'] == 'hr':
+        html = _embed_hr_talent(html)
     return html, page_info
 
 

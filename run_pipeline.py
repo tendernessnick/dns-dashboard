@@ -375,6 +375,10 @@ def materialize_retention(previous, effective, rows, reasons, previous_id, evide
                 warned = _quote_suspects(pid, current[pid], ref)
                 partial = bool(warned)
         if pid in old:
+            # 旧深圳卡、技术抽样含实习，不可作为非实习挂牌的降级输入。
+            if (row.get('采集通道') == '人工投递箱/同业招聘' and '非实习挂牌' in row.get('备注', '')
+                    and any(x.get('数据来源') != 'BOSS直聘企业主页列表（非实习）' for x in _csv(old[pid])[1])):
+                continue
             dest = current.get(pid) or effective / 'CSV数据' / Path(old[pid]).name
             if partial:
                 fields, values = _csv(dest); oldfields, prior = _csv(old[pid])
@@ -514,6 +518,36 @@ def _validate_candidate_analytics(board, data, registry, context, *, required=Fa
         raise PipelineFailure('analytics_contract_failed') from None
 
 
+def _stage_hr_talent(root, board, data):
+    # 历史或最小化隔离项目没有招聘输入，沿用普通组装流程。
+    if not (board / 'hr_talent_contract.py').is_file():
+        if (root / '同业招聘信息搜集/标准汇总').is_dir():
+            raise PipelineFailure('hr_talent_contract_missing')
+        return None, {'status': 'skipped', 'reason': 'no_hr_contract'}
+    contract = _load(board / 'hr_talent_contract.py', '_candidate_hr_talent')
+    try:
+        return contract, contract.stage(root, board, data)
+    except (OSError, KeyError, ValueError, TypeError, RecursionError) as exc:
+        raise PipelineFailure('hr_talent_contract_failed', str(exc)) from exc
+
+
+def _check_hr_pages(board, pages, data, contract, receipt):
+    if not contract:
+        return
+    found = False
+    for page in pages:
+        html = (board / page['文件']).read_text(encoding='utf-8')
+        if page['ID'] == 'hr' and receipt['status'] == 'staged':
+            contract.verify_page(html, data, receipt['inline_sha256'])
+            found = True
+        elif 'id="hr-talent' in html or 'DDATA._hrTalent' in html:
+            raise PipelineFailure('hr_talent_unexpected_payload')
+    if receipt['status'] == 'staged':
+        if not found:
+            raise PipelineFailure('hr_talent_page_missing')
+        receipt['status'] = 'embedded'
+
+
 def _execute_build(args, root, py, lease, context, result, runner):
     reconciler = Path(args.reconciler or root / 'tests' / 'verify_data_reconciliation.py').resolve()
     if not reconciler.is_file():
@@ -587,12 +621,14 @@ def _execute_build(args, root, py, lease, context, result, runner):
         result['degraded_reasons'] = reasons
         result['warnings'] = result['warnings'] + [w for w in final_warnings if w not in result['warnings']]
     _validate_candidate_analytics(board, payload['DDATA'], registered_pids, context, required=analytics_required)
+    talent, result['hr_talent'] = _stage_hr_talent(root, board, payload['DDATA'])
     data_digest = runtime.sha256_file(board / 'data.js')
     for label, cmd in [('生成看板', [py, '-B', '-X', 'utf8', str(board / '生成看板.py')]),
                        ('打包单文件', [py, '-B', '-X', 'utf8', str(board / '打包单文件.py'), '--base-dir', str(board), '--build-context', str(ctx_path)])]:
         step = runner(label, cmd, cwd=board, timeout=300)
         result['steps'].append(step); _step_or_fail(step)
     pages = _load_registered_pages(board)[1]
+    _check_hr_pages(board, pages, payload['DDATA'], talent, result['hr_talent'])
     previous_stats = parse_data_js_stats(Path(active['release_dir']) / 'data.js') if active else None
     passed, checks, stats = gate_check(previous_stats, board, pages=pages)
     result.update(checks=checks, stats=stats)
