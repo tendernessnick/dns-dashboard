@@ -104,12 +104,33 @@ class IngestValidationTests(unittest.TestCase):
         self.assertEqual(self.validate([row()])['counts']['skipped_rows'], 1)
 
     def test_frozen_kind_and_all_frozen_pids_hard_rejected(self):
-        for kind in ['recruitment', 'sorftime']:
+        for kind in ['sorftime', 'Sorftime电商大盘']:
             item = row();item['force'] = True
             self.assertIn('onboarding_not_approved', self.codes(self.validate([item], kind=kind)))
-        for pid in ['P83', 'P266', 'P267', 'P268', 'P269'] + ['P' + str(i) for i in range(275, 286)]:
+        for pid in ['P' + str(i) for i in range(275, 286)]:
             item = row();item.update(pid=pid, force=True)
             self.assertIn('onboarding_not_approved', self.codes(self.validate([item])))
+
+    def test_recruitment_approved_schema_keeps_unknown_salary_empty(self):
+        columns = ['数据日期', '公司', '在招职位数', '研发技术岗数', '起薪均值K', '顶薪均值K', '高薪岗占比%', '数据来源', '备注']
+        item = {'pid': 'P83', 'columns': columns, 'source_columns': columns,
+                'values': dict(zip(columns, ['2026-11-30', '安克创新', 17, '', '', '', '', 'fictional fixture', '虚构深圳卡片样本'])),
+                'source': {'file': 'fictional.csv', 'row': 2}}
+        self.registry.append({'P号': 'P83', '状态': '在板', '合理区间': ''})
+        for kind in ('recruitment', '招聘', '同业招聘'):
+            result = self.validate([item], kind=kind)
+            self.assertTrue(result['can_commit'], result)
+            self.assertEqual(result['counts']['accepted_rows'], 1)
+            for field in columns[3:7]:
+                self.assertIsNone(result['accepted_rows'][0]['values'][field])
+        for changes in [{'在招职位数': -1}, {'在招职位数': 1.5}, {'研发技术岗数': 18},
+                        {'起薪均值K': 30, '顶薪均值K': 20}, {'高薪岗占比%': 101},
+                        {'数据来源': ''}, {'备注': ''}, {'公司': '未知虚构企业'}]:
+            bad = copy.deepcopy(item);bad['values'].update(changes)
+            with self.subTest(changes=changes):
+                result = self.validate([bad], kind='recruitment')
+                self.assertFalse(result['can_commit'], result)
+                self.assertEqual(result['counts']['rejected_rows'], 1)
 
     def test_range_validator_is_shared_and_hard_bound_is_checked(self):
         calls = []

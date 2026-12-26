@@ -69,13 +69,129 @@
       }
     });
     // 自然阅读顺序：规划位置放在末尾，单张规划卡原位展开。
-    root.querySelectorAll('.plan-details summary').forEach(function(s){s.textContent='查看建设规划'});
+    var scopeRoot=(typeof root!=='undefined'&&root)?root:(document.getElementById('dns-dash')||document);
+    scopeRoot.querySelectorAll('.plan-details summary').forEach(function(s){s.textContent='查看建设规划'});
+
+    // ===== Wave 1 · FE-B6 规划卡紧凑收起与顶部路线图索引面板（仅用 data-target-mid 定位原件，严禁复制 data-mid） =====
+    var planCards=Array.from(scopeRoot.querySelectorAll('.card.planned-card[data-module-status="planned"]'));
+    planCards.forEach(function(card){
+      var toggle=card.querySelector('.plan-toggle-btn');
+      if(!toggle||toggle.getAttribute('data-plan-bound')==='1')return;
+      toggle.setAttribute('data-plan-bound','1');
+      toggle.addEventListener('click',function(){
+        var open=card.classList.toggle('is-plan-open');
+        toggle.setAttribute('aria-expanded',open?'true':'false');
+        toggle.textContent=open?'收起说明':'展开说明';
+      });
+    });
+
+    if(planCards.length&&!scopeRoot.querySelector('.roadmap-overview-panel')){
+      var pageId=(typeof PAGE_INFO!=='undefined'&&PAGE_INFO&&PAGE_INFO.id)?PAGE_INFO.id:'';
+      var analyticsPlans=(typeof window!=='undefined'&&window.DNSAnalytics&&typeof window.DNSAnalytics.getRoadmap==='function')
+        ?window.DNSAnalytics.getRoadmap(pageId):[];
+      var planGroupByMid=Object.create(null);
+      analyticsPlans.forEach(function(item){if(item&&item.mid)planGroupByMid[item.mid]=item;});
+
+      var hostSection=null;
+      var sections=Array.from(scopeRoot.querySelectorAll('section.mod'));
+      for(var sIdx=0;sIdx<sections.length;sIdx++){
+        var secCards=sections[sIdx].querySelectorAll('.card[data-mid],.cco[data-mid]');
+        var secPlans=sections[sIdx].querySelectorAll('.card.planned-card[data-module-status="planned"]');
+        if(secCards.length>0&&secCards.length===secPlans.length){hostSection=sections[sIdx];break;}
+      }
+      if(!hostSection)hostSection=planCards[planCards.length-1].closest('section.mod');
+
+      if(hostSection){
+        var panel=node('div','roadmap-overview-panel');
+        panel.setAttribute('role','region');
+        panel.setAttribute('aria-label','本页规划预留路线图索引');
+
+        var pHead=node('div','roadmap-overview-head');
+        var pLeft=node('div','roadmap-overview-copy');
+        pLeft.appendChild(node('span','roadmap-kicker','ROADMAP INDEX'));
+        pLeft.appendChild(node('strong','roadmap-title','本页 '+planCards.length+' 项建设规划路线图（默认紧凑收起，点击直达原位展开）'));
+        pHead.appendChild(pLeft);
+
+        var expandAllBtn=node('button','roadmap-expand-all','展开全部说明');
+        expandAllBtn.type='button';
+        expandAllBtn.setAttribute('aria-pressed','false');
+        var allOpen=false;
+        expandAllBtn.addEventListener('click',function(){
+          allOpen=!allOpen;
+          expandAllBtn.setAttribute('aria-pressed',allOpen?'true':'false');
+          expandAllBtn.textContent=allOpen?'收起全部说明':'展开全部说明';
+          planCards.forEach(function(card){
+            card.classList.toggle('is-plan-open',allOpen);
+            var btn=card.querySelector('.plan-toggle-btn');
+            if(btn){btn.setAttribute('aria-expanded',allOpen?'true':'false');btn.textContent=allOpen?'收起说明':'展开说明';}
+          });
+        });
+        pHead.appendChild(expandAllBtn);
+        panel.appendChild(pHead);
+
+        var grid=node('div','roadmap-index-grid');
+        planCards.forEach(function(card){
+          var mid=card.getAttribute('data-mid')||'';
+          var modNo=card.getAttribute('data-module-number')||'';
+          var rPid=card.getAttribute('data-planned-id')||'';
+          var tNode=card.querySelector(':scope > .card-top > .t');
+          var cTitle=tNode?tNode.textContent.trim():mid;
+          var coPanel=card.closest('[data-copanel]');
+          var secEl=card.closest('section.mod');
+          var secH2=secEl&&secEl.querySelector('.sec-head h2');
+          var metaFromAnalytics=planGroupByMid[mid];
+          var groupLabel=(coPanel&&coPanel.getAttribute('data-copanel'))||(metaFromAnalytics&&metaFromAnalytics.group)||(secH2?secH2.textContent.trim():'规划预留');
+
+          var jump=node('button','roadmap-jump-btn');
+          jump.type='button';
+          jump.setAttribute('data-target-mid',mid);
+          jump.title='定位并展开 '+modNo+'（预留 '+rPid+'）';
+          var codeEl=node('span','roadmap-item-code',modNo+(rPid?' · '+rPid:''));
+          var nameEl=node('span','roadmap-item-name',cTitle);
+          var grpEl=node('span','roadmap-item-group',groupLabel);
+          jump.appendChild(codeEl);
+          jump.appendChild(nameEl);
+          jump.appendChild(grpEl);
+          jump.addEventListener('click',function(){
+            if(typeof window!=='undefined'&&typeof window.DNSRevealCard==='function'){
+              window.DNSRevealCard(card);
+            }else{
+              if(coPanel&&coPanel.hidden){
+                var modScope=coPanel.closest('.mod')||scopeRoot;
+                var tabBtn=Array.from(modScope.querySelectorAll('[data-cotab]')).find(function(b){
+                  return b.getAttribute('data-cotab')===coPanel.getAttribute('data-copanel');
+                });
+                if(tabBtn)tabBtn.click();
+              }
+              card.classList.add('is-plan-open');
+              var tb=card.querySelector('.plan-toggle-btn');
+              if(tb){tb.setAttribute('aria-expanded','true');tb.textContent='收起说明';}
+            }
+            var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            card.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+            var detailBtn=card.querySelector('button[data-detail-module]');
+            if(detailBtn)detailBtn.focus({preventScroll:true});
+          });
+          grid.appendChild(jump);
+        });
+        panel.appendChild(grid);
+
+        var secHead=hostSection.querySelector('.sec-head');
+        if(secHead&&secHead.nextSibling)hostSection.insertBefore(panel,secHead.nextSibling);
+        else hostSection.appendChild(panel);
+      }
+    }
+
+    // 已接入的招聘卡沿用正常布局，取消旧版的全员暂停提示。
+    var hrNote=document.querySelector('[data-focus-module="M062_招聘职位量监测"] .focus-note');
+    if(hrNote)hrNote.textContent='三家公司有深圳挂牌数，佳禾待核实，海能待补采。';
+
     var large=document.getElementById('readingSize');
     if(large)large.addEventListener('click',function(){
-      var on=root.classList.toggle('large-reading');large.setAttribute('aria-pressed',String(on));
+      var on=scopeRoot.classList.toggle('large-reading');large.setAttribute('aria-pressed',String(on));
       large.textContent=on?'标准字号':'放大阅读';
-      charts.forEach(function(el){if(el.clientWidth)drawChart(el,true)});
-      shareEls.forEach(function(el){if(el.clientWidth)drawShare(el)});
+      if(typeof charts!=='undefined'&&Array.isArray(charts))charts.forEach(function(el){if(el.clientWidth)drawChart(el,true)});
+      if(typeof shareEls!=='undefined'&&Array.isArray(shareEls))shareEls.forEach(function(el){if(el.clientWidth)drawShare(el)});
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startReading,{once:true});else startReading();

@@ -194,3 +194,184 @@ function getSeries(pid,col){col=col||1;var d=DDATA[pid];if(!d||!d.rows||!d.rows.
   return rows.length?{rows:rows,col:col,src:d.src}:null;}
 // 累计财报/预测等不可直接以前一观测差值解释为涨跌，卡配置可显式关闭。
 function canCompare(el){return !el.closest('[data-change="none"]');}
+
+// ===== Wave 1 · FIX-FE 严格资格门禁、分列留值判定与折叠容器自动展开 =====
+var FROZEN_PID_MAP={
+  P275:1,P276:1,P277:1,P278:1,P279:1,P280:1,P281:1,P282:1,P283:1,P284:1,P285:1
+};
+function normalizePidKey(value){
+  var m=/^P?([1-9]\d*)$/i.exec(String(value||'').trim());
+  return m?('P'+m[1]):'';
+}
+function isFrozenPid(pid){
+  var p=normalizePidKey(pid);
+  if(!p)return true;
+  if(FROZEN_PID_MAP[p])return true;
+  var map=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness)?DDATA._freshness:FRESHNESS;
+  var f=map&&map[p];
+  if(f&&Array.isArray(f.degraded_reasons)&&f.degraded_reasons.indexOf('onboarding_not_approved')>=0)return true;
+  if(typeof PROV!=='undefined'&&Array.isArray(PROV)){
+    for(var i=0;i<PROV.length;i++){
+      if('P'+PROV[i].id===p&&PROV[i].status==='暂停采集')return true;
+    }
+  }
+  return false;
+}
+function parseClockBeijing(val){
+  if(typeof val!=='string')return '';
+  var s=val.trim();
+  if(s.length===10)return parseIsoDate(s);
+  if(/(?:Z|[+-]\d{2}:\d{2})$/i.test(s)){
+    var ms=Date.parse(s);
+    if(!Number.isFinite(ms))return '';
+    var bj=new Date(ms+8*3600000);
+    return bj.getUTCFullYear()+'-'+('0'+(bj.getUTCMonth()+1)).slice(-2)+'-'+('0'+bj.getUTCDate()).slice(-2);
+  }
+  return parseIsoDate(s);
+}
+// 严格资格判定（FIX-FE）：仅 !isDegraded 不够，必须同时硬拒冻结/未知/豁免/静态/待接入/源静默/留值/超期/偏差/失败/存疑
+function isAnalyticsEligible(pid,options){
+  var p=normalizePidKey(pid);
+  if(!p||isFrozenPid(p))return false;
+  var snap=(typeof DDATA!=='undefined'&&DDATA&&DDATA._snapshot&&typeof DDATA._snapshot==='object')?DDATA._snapshot:SNAPSHOT;
+  var map=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness&&typeof DDATA._freshness==='object')?DDATA._freshness:FRESHNESS;
+  if(!snap||!map)return false;
+  var asOf=parseIsoDate(snap.as_of);
+  if(!asOf)return false;
+  var f=map[p];
+  if(!f||typeof f!=='object')return false;
+  if(f.freshness_status!=='fresh'||f.onboard===false||f.frozen===true||f.not_onboard===true)return false;
+  var health=DDATA._analytics&&DDATA._analytics.health_summary;
+  var item=health&&health.items&&health.items[p];
+  if(item&&(item.onboard!==true||item.frozen||item.retained||item.status!=='fresh'))return false;
+  if(f.retained_previous!==false)return false;
+  if(Array.isArray(f.retained_fields)&&f.retained_fields.length>0)return false;
+  if(f.retained_dates&&typeof f.retained_dates==='object'&&Object.keys(f.retained_dates).length>0)return false;
+  if(f.retained_futures===true||!!f.retained_from_build_id||f.value_suspect===true)return false;
+  if(f.collect_status!=='success')return false;
+  if(typeof f.overdue_days==='number'&&f.overdue_days!==0)return false;
+  var vs=f.verification_status||'not_checked';
+  var requirePass=!!(options&&options.requireVerifiedPass);
+  if(requirePass){
+    if(vs!=='pass')return false;
+  }else{
+    if(vs!=='pass'&&vs!=='not_checked')return false;
+  }
+  if(Array.isArray(f.degraded_reasons)&&f.degraded_reasons.length>0)return false;
+  var pDate=f.period_date?parseClockBeijing(f.period_date):'';
+  var pubDate=f.published_at?parseClockBeijing(f.published_at):'';
+  var colDate=f.collected_at?parseClockBeijing(f.collected_at):'';
+  if((f.period_date&&(!pDate||pDate>asOf))||(f.published_at&&(!pubDate||pubDate>asOf))||(f.collected_at&&(!colDate||colDate>asOf)))return false;
+  if(typeof DDATA!=='undefined'&&DDATA&&DDATA._verify&&DDATA._verify[p]){
+    var v=DDATA._verify[p].s;
+    if(v==='warn'||v==='sus')return false;
+  }
+  return true;
+}
+// 按 data-chart + data-col 精确识别当前曲线是否为留值/超期/部分留值（绝不把有效现货写成旧期货）
+function inspectSeriesRetention(pid,colIndex,rows){
+  var p=normalizePidKey(pid);
+  var out={endpointRetained:false,endpointStale:false,badgeText:'',noteText:'',pointIndices:[],colName:'',lastDate:''};
+  if(!p||typeof DDATA==='undefined'||!DDATA)return out;
+  var map=DDATA._freshness||FRESHNESS;
+  var f=map&&map[p];
+  var d=DDATA[p];
+  var ci=Number(colIndex)||1;
+  var cols=(d&&Array.isArray(d.cols))?d.cols:[];
+  var offset=(d&&Array.isArray(d.rows)&&d.rows[0]&&cols.length===d.rows[0].length)?0:1;
+  var colName=String(cols[ci-offset]||'');
+  out.colName=colName;
+  var seriesRows=Array.isArray(rows)?rows:[];
+  var lastDate=seriesRows.length?String(seriesRows[seriesRows.length-1][0]||''):'';
+  out.lastDate=lastDate;
+  if(!f||typeof f!=='object')return out;
+  var retained=!!f.retained_previous;
+  var rFields=Array.isArray(f.retained_fields)?f.retained_fields:[];
+  var rDates=(f.retained_dates&&typeof f.retained_dates==='object')?f.retained_dates:{};
+  var scoped=retained&&rFields.length>0;
+  if(scoped){
+    var inFields=(colName&&rFields.indexOf(colName)>=0)||(!!f.retained_futures&&/期货/.test(colName));
+    var colDates=(colName&&Array.isArray(rDates[colName]))?rDates[colName]:null;
+    if(colDates&&colDates.length){
+      seriesRows.forEach(function(r,idx){
+        if(colDates.indexOf(String(r[0]||''))>=0)out.pointIndices.push(idx);
+      });
+    }
+    if(inFields){
+      if(colDates&&colDates.length){
+        if(colDates.indexOf(lastDate)>=0||f.freshness_status==='stale'){
+          out.endpointRetained=true;
+          out.badgeText='留';
+          out.noteText='留值点 '+(lastDate||'旧期');
+        }else if(out.pointIndices.length){
+          out.noteText='含留值日 '+colDates.join('、');
+        }
+      }else{
+        out.endpointRetained=true;
+        out.badgeText='留';
+        out.noteText=(/期货/.test(colName)?'期货留值 ':'保留旧值 ')+(lastDate||'');
+      }
+    }else if(f.freshness_status==='stale'){
+      out.endpointStale=true;
+      out.badgeText='旧';
+      out.noteText='超期 '+(lastDate||'');
+    }
+  }else if(retained){
+    out.endpointRetained=true;
+    out.badgeText='留';
+    out.noteText='保留旧值 '+(lastDate||'');
+  }else if(f.freshness_status==='stale'){
+    out.endpointStale=true;
+    out.badgeText='旧';
+    out.noteText='超期 '+(lastDate||'');
+  }
+  return out;
+}
+// 定位目标卡片前统一展开隐藏公司面板、紧凑路线图说明与人力暂停折叠带
+function revealTargetCard(card){
+  if(!card||!card.isConnected)return false;
+  var scopeRoot=document.getElementById('dns-dash')||document;
+  var panel=card.closest('[data-copanel]');
+  if(panel&&panel.hidden){
+    var mod=panel.closest('.mod')||scopeRoot;
+    var co=panel.getAttribute('data-copanel');
+    var tabs=mod.querySelectorAll('[data-cotab]');
+    for(var i=0;i<tabs.length;i++){
+      if(tabs[i].getAttribute('data-cotab')===co){tabs[i].click();break;}
+    }
+  }
+  if(card.classList&&card.classList.contains('planned-card')){
+    card.classList.add('is-plan-open');
+    var pt=card.querySelector('.plan-toggle-btn');
+    if(pt){pt.setAttribute('aria-expanded','true');pt.textContent='收起说明';}
+    var pd=card.querySelector('details.plan-details');
+    if(pd)pd.open=true;
+  }
+  var hrBand=card.closest('.hr-paused-band');
+  if(hrBand&&hrBand.classList.contains('is-collapsed')){
+    hrBand.classList.remove('is-collapsed');
+    hrBand.classList.add('is-expanded');
+    var ht=hrBand.querySelector('.hr-paused-toggle');
+    if(ht){ht.setAttribute('aria-expanded','true');ht.textContent='收起逐家说明 ▴';}
+  }
+  return !panel||!panel.hidden;
+}
+window.DNSRevealCard=revealTargetCard;
+// 打印纸面模式检测（双保险①）：兼容 beforeprint/afterprint 标志与 matchMedia('print')，不改写屏幕 data-theme。
+if(typeof window!=='undefined'&&typeof window.__dnsPrintPaper!=='boolean'){
+  window.__dnsPrintPaper=false;
+}
+function isPrintPaperMode(){
+  if(typeof window!=='undefined'&&window.__dnsPrintPaper===true)return true;
+  try{
+    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('print').matches)return true;
+  }catch(e){}
+  return false;
+}
+function isDarkVisualMode(el){
+  if(isPrintPaperMode())return false;
+  var target=el||(typeof root!=='undefined'&&root)||document.getElementById('dns-dash');
+  return !!(target&&target.getAttribute&&target.getAttribute('data-theme')==='dark');
+}
+window.DNSIsPrintPaper=isPrintPaperMode;
+window.DNSIsDarkVisual=isDarkVisualMode;

@@ -1,0 +1,908 @@
+{
+  "version": 1,
+  "event_sources": {
+    "SRC-CAL-JSON": {
+      "label": "本地议息日历JSON",
+      "as_of": "2026-12-18"
+    },
+    "SRC-MOD-M014": {
+      "label": "美联储议息日历模块静态快照",
+      "as_of": "2026-12-05"
+    },
+    "SRC-MOD-M015": {
+      "label": "欧洲央行议息日历模块静态快照",
+      "as_of": "2026-12-05"
+    },
+    "SRC-MOD-M040": {
+      "label": "展会横排模块静态配置(P50/P51/P53)",
+      "as_of": "2026-12-18"
+    },
+    "SRC-NEWS-FIN": {
+      "label": "本地财经新闻JSON(CNBC US Top News)",
+      "as_of": "2026-12-18"
+    },
+    "SRC-NEWS-GEO": {
+      "label": "本地地缘政治JSON(CNBC International)",
+      "as_of": "2026-12-18"
+    },
+    "SRC-CSV-P44": {
+      "label": "全球智能手机出货量CSV(IDC新闻稿日期)",
+      "as_of": "2026-09-30"
+    },
+    "SRC-CSV-P56": {
+      "label": "WPC Qi2认证数CSV",
+      "as_of": "2026-11-12"
+    },
+    "SRC-CSV-P78": {
+      "label": "安克创新定期公告CSV(巨潮)",
+      "as_of": "2026-10-30"
+    },
+    "SRC-CSV-P81": {
+      "label": "安克创新募投/可转债公告CSV(巨潮)",
+      "as_of": "2026-12-14"
+    },
+    "SRC-CSV-P231": {
+      "label": "奥海科技公告CSV(巨潮)",
+      "as_of": "2026-12-09"
+    },
+    "SRC-CSV-P232": {
+      "label": "佳禾智能公告CSV(巨潮)",
+      "as_of": "2026-12-11"
+    },
+    "SRC-CSV-P233": {
+      "label": "海能实业公告CSV(巨潮)",
+      "as_of": "2026-12-01"
+    },
+    "SRC-CSV-P234": {
+      "label": "绿联科技公告CSV(巨潮)",
+      "as_of": "2026-12-11"
+    },
+    "SRC-02-FR301": {
+      "label": "02外部报告实测FR Doc. 2026-22925(91 FR 72610)",
+      "as_of": "2026-12-25"
+    },
+    "SRC-02-EU2380": {
+      "label": "02外部报告实测EU 2022/2380指令页",
+      "as_of": "2026-12-25"
+    },
+    "SRC-02-EU2052": {
+      "label": "02外部报告实测EU 2025/2052法规页",
+      "as_of": "2026-12-25"
+    },
+    "SRC-02-FOMC": {
+      "label": "02外部报告实测Fed 2027 FOMC日历",
+      "as_of": "2026-12-25"
+    },
+    "SRC-02-ECB": {
+      "label": "02外部报告实测ECB 2027管委会日历",
+      "as_of": "2026-12-25"
+    }
+  },
+  "events": [
+    {
+      "event_id": "EVT-REG-EU2380-PHONE",
+      "date": "2024-12-28",
+      "category": "regulation",
+      "label_short": "EU通用接口生效",
+      "summary": "欧盟EU 2022/2380对手机等设备生效，02核验（同期公开事件参考）。",
+      "target_pids": [
+        "P18",
+        "P44"
+      ],
+      "source_id": "SRC-02-EU2380",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2022/2380/oj",
+      "verification_status": "verified_02_external"
+    },
+    {
+      "event_id": "EVT-REG-EU2380-LAPTOP",
+      "date": "2026-04-28",
+      "category": "regulation",
+      "label_short": "EU接口扩至笔电",
+      "summary": "欧盟EU 2022/2380适用范围扩至笔记本电脑，02核验（同期公开事件参考）。",
+      "target_pids": [
+        "P18",
+        "P44"
+      ],
+      "source_id": "SRC-02-EU2380",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2022/2380/oj",
+      "verification_status": "verified_02_external"
+    },
+    {
+      "event_id": "EVT-REG-EU2052-20281214",
+      "date": "2028-12-14",
+      "category": "regulation",
+      "label_short": "EU电源新规适用",
+      "summary": "欧盟EU 2025/2052外置电源法规强制适用日，02核验（未来计划，同期参考）。",
+      "target_pids": [
+        "P18",
+        "P56"
+      ],
+      "source_id": "SRC-02-EU2052",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2025/2052/oj",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-RATE-FED-20260917",
+      "date": "2026-09-17",
+      "category": "rate",
+      "label_short": "Fed升息25bp",
+      "summary": "M014快照记9-17美联储上调利率25bp（同期公开事件参考，建议复核原表）。",
+      "target_pids": [
+        "P4",
+        "P16",
+        "P21",
+        "P26"
+      ],
+      "source_id": "SRC-MOD-M014",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-FED-20261028",
+      "date": "2026-10-27",
+      "end_date": "2026-10-28",
+      "category": "rate",
+      "label_short": "Fed维持3.75-4%",
+      "summary": "M014快照记FOMC维持3.75%-4.00%区间不变（同期公开事件参考）。",
+      "target_pids": [
+        "P1",
+        "P2",
+        "P4",
+        "P21"
+      ],
+      "source_id": "SRC-MOD-M014",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-ECB-20261029",
+      "date": "2026-10-28",
+      "end_date": "2026-10-29",
+      "category": "rate",
+      "label_short": "ECB维持2.50%",
+      "summary": "M015快照记欧央行维持存款便利利率2.50%不变（同期公开事件参考）。",
+      "target_pids": [
+        "P5",
+        "P6",
+        "P20"
+      ],
+      "source_id": "SRC-MOD-M015",
+      "source_url": "https://www.ecb.europa.eu/press/govcdec/html/index.en.html",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-FED-20261209",
+      "date": "2026-12-08",
+      "end_date": "2026-12-09",
+      "category": "rate",
+      "label_short": "Fed议息升25bp",
+      "summary": "FOMC发布声明，12-10操作表记升25bp至4.00%-4.25%（同期参考）。",
+      "target_pids": [
+        "P1",
+        "P2",
+        "P4",
+        "P16",
+        "P21",
+        "P26",
+        "P27",
+        "P36"
+      ],
+      "source_id": "SRC-CAL-JSON",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-ECB-20261217",
+      "date": "2026-12-17",
+      "category": "rate",
+      "label_short": "ECB公布升息决议",
+      "summary": "欧央行发布12-17货币政策决议，预告存款便利升至2.75%（同期参考）。",
+      "target_pids": [
+        "P4",
+        "P20",
+        "P21",
+        "P27",
+        "P36"
+      ],
+      "source_id": "SRC-CAL-JSON",
+      "source_url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-ECB-20261223",
+      "date": "2026-12-23",
+      "category": "rate",
+      "label_short": "ECB2.75%生效日",
+      "summary": "12-18日历预告该日存款便利升至2.75%，实际执行待二次复核（同期参考）。",
+      "target_pids": [
+        "P20"
+      ],
+      "source_id": "SRC-CAL-JSON",
+      "source_url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-RATE-BOJ-20261218",
+      "date": "2026-12-18",
+      "category": "rate",
+      "label_short": "日本加息31年高",
+      "summary": "本地CNBC报道日本加息至31年新高，未列具体利率数值（同期公开事件参考）。",
+      "target_pids": [
+        "P21",
+        "P26",
+        "P36"
+      ],
+      "source_id": "SRC-NEWS-FIN",
+      "source_url": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-RATE-FED-20270126",
+      "date": "2027-01-26",
+      "end_date": "2027-01-27",
+      "category": "rate",
+      "label_short": "Fed1月议息日程",
+      "summary": "FOMC 2027年1月议息既定日程（未来计划，同期公开事件参考）。",
+      "target_pids": [
+        "P4",
+        "P16"
+      ],
+      "source_id": "SRC-02-FOMC",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-RATE-ECB-20270203",
+      "date": "2027-02-03",
+      "end_date": "2027-02-04",
+      "category": "rate",
+      "label_short": "ECB2月议息日程",
+      "summary": "欧央行2027年首次议息日程，2月4日发布会（未来计划，同期参考）。",
+      "target_pids": [
+        "P20"
+      ],
+      "source_id": "SRC-02-ECB",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-RATE-FED-20270316",
+      "date": "2027-03-16",
+      "end_date": "2027-03-17",
+      "category": "rate",
+      "label_short": "Fed3月点阵图会",
+      "summary": "FOMC 2027年3月议息附经济预测与点阵图（未来计划，同期参考）。",
+      "target_pids": [
+        "P16"
+      ],
+      "source_id": "SRC-02-FOMC",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-TARIFF-USTR-20261110",
+      "date": "2026-11-10",
+      "category": "tariff",
+      "label_short": "301豁免延期公告",
+      "summary": "91 FR 72610发布178项中国301豁免延期公告，02核验（同期参考）。",
+      "target_pids": [
+        "P1",
+        "P2",
+        "P5",
+        "P6",
+        "P17",
+        "P26",
+        "P27",
+        "P36"
+      ],
+      "source_id": "SRC-02-FR301",
+      "source_url": "https://www.federalregister.gov/api/v1/documents/2026-22925.json",
+      "verification_status": "verified_02_external"
+    },
+    {
+      "event_id": "EVT-POLICY-USAUTO-20261218",
+      "date": "2026-12-18",
+      "category": "policy",
+      "label_short": "美议会涉华车法案",
+      "summary": "本地CNBC记美议会通过禁中国汽车法案提交签署（同期公开事件参考）。",
+      "target_pids": [
+        "P17"
+      ],
+      "source_id": "SRC-NEWS-GEO",
+      "source_url": "https://www.cnbc.com/2026/12/17/connected-vehicle-security-act-china-us-car-restrictions.html",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-TARIFF-USTR-20270109",
+      "date": "2027-01-09",
+      "category": "tariff",
+      "label_short": "301豁免到期节点",
+      "summary": "178项301豁免定于23:59 ET到期，待核续期公告（未来节点，同期参考）。",
+      "target_pids": [
+        "P1",
+        "P5",
+        "P6",
+        "P17",
+        "P26",
+        "P27",
+        "P36"
+      ],
+      "source_id": "SRC-02-FR301",
+      "source_url": "https://www.federalregister.gov/api/v1/documents/2026-22925.json",
+      "verification_status": "verified_02_external"
+    },
+    {
+      "event_id": "EVT-EXH-CES-2027",
+      "date": "2027-01-06",
+      "end_date": "2027-01-09",
+      "category": "exhibition",
+      "label_short": "CES 2027展会",
+      "summary": "拉斯维加斯CES 2027消费电子展既定展期（未来计划，同期参考）。",
+      "target_pids": [
+        "P44",
+        "P56"
+      ],
+      "source_id": "SRC-MOD-M040",
+      "source_url": "https://www.ces.tech/plan-your-visit/dates-and-hours/",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-EXH-MWC-2027",
+      "date": "2027-03-01",
+      "end_date": "2027-03-04",
+      "category": "exhibition",
+      "label_short": "MWC 2027展会",
+      "summary": "巴塞罗那MWC 2027移动通信展既定展期（未来计划，同期参考）。",
+      "target_pids": [
+        "P56"
+      ],
+      "source_id": "SRC-MOD-M040",
+      "source_url": "https://www.mwcbarcelona.com/about/location-venue",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-EXH-CANTON-141",
+      "date": "2027-04-15",
+      "end_date": "2027-05-05",
+      "category": "exhibition",
+      "label_short": "141届广交会暂定",
+      "summary": "第141届广交会暂定分三期展期，以主办方通知为准（未来计划，同期参考）。",
+      "target_pids": [
+        "P17"
+      ],
+      "source_id": "SRC-MOD-M040",
+      "source_url": "https://commerce.sz.gov.cn/szsswjwzgkml/szsswjwzgkml/qt/tzgg/content/post_13060858.html",
+      "verification_status": "planned_calendar"
+    },
+    {
+      "event_id": "EVT-IND-IDC-20260305",
+      "date": "2026-03-05",
+      "category": "industry",
+      "label_short": "IDC年报快稿发布",
+      "summary": "本地P44记IDC发布2025Q4及全年手机出货快稿（同期公开事件参考）。",
+      "target_pids": [
+        "P44"
+      ],
+      "source_id": "SRC-CSV-P44",
+      "source_url": null,
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-IND-IDC-20260415",
+      "date": "2026-04-15",
+      "category": "industry",
+      "label_short": "IDC一季报快稿",
+      "summary": "本地P44记IDC发布2026Q1手机出货快稿，提存储涨价（同期参考）。",
+      "target_pids": [
+        "P44"
+      ],
+      "source_id": "SRC-CSV-P44",
+      "source_url": null,
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-TECH-QI22-TRACK",
+      "date": "2026-11-10",
+      "category": "tech",
+      "label_short": "Qi2.2启用统计",
+      "summary": "WPC认证监测表启用Qi2.2(25W)字段统计，非规范正式发布日（同期参考）。",
+      "target_pids": [
+        "P56"
+      ],
+      "source_id": "SRC-CSV-P56",
+      "source_url": "https://jpsapi.wirelesspowerconsortium.com/products/qi",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-AOHAI-H1",
+      "date": "2026-08-27",
+      "category": "earnings",
+      "label_short": "奥海2026半年报",
+      "summary": "奥海科技披露2026半年报，累计营收79.23亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P201"
+      ],
+      "source_id": "SRC-CSV-P231",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225507990.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-IND-AOHAI-ZHIXIN",
+      "date": "2026-11-17",
+      "category": "industry",
+      "label_short": "奥海受让智新股权",
+      "summary": "奥海科技公告受让子公司智新控制21.58%股权（同期公开事件参考）。",
+      "target_pids": [
+        "P201"
+      ],
+      "source_id": "SRC-CSV-P231",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-11-17/1225674390.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-AOHAI-BUYBACK",
+      "date": "2026-12-05",
+      "category": "earnings",
+      "label_short": "奥海回购股份方案",
+      "summary": "奥海科技公告回购方案暨专项贷款承诺函（同期公开事件参考）。",
+      "target_pids": [
+        "P201"
+      ],
+      "source_id": "SRC-CSV-P231",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-12-05/1225708549.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-IND-JIAHE-MA",
+      "date": "2026-09-18",
+      "category": "industry",
+      "label_short": "佳禾收购意向公告",
+      "summary": "佳禾智能公告筹划股权收购并签意向协议（同期公开事件参考）。",
+      "target_pids": [
+        "P202"
+      ],
+      "source_id": "SRC-CSV-P232",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-09-18/1225572226.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-JIAHE-Q3",
+      "date": "2026-10-30",
+      "category": "earnings",
+      "label_short": "佳禾2026三季报",
+      "summary": "佳禾智能披露2026三季报，累计营收19.82亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P202"
+      ],
+      "source_id": "SRC-CSV-P232",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225640167.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-IND-JIAHE-REV",
+      "date": "2026-11-30",
+      "category": "industry",
+      "label_short": "佳禾收购补充协议",
+      "summary": "佳禾智能公告就收购事项签补充修订协议（同期公开事件参考）。",
+      "target_pids": [
+        "P202"
+      ],
+      "source_id": "SRC-CSV-P232",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-11-30/1225696040.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-HAINENG-Q3",
+      "date": "2026-10-27",
+      "category": "earnings",
+      "label_short": "海能2026三季报",
+      "summary": "海能实业披露2026三季报，累计营收27.44亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P203"
+      ],
+      "source_id": "SRC-CSV-P233",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-27/1225622882.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-HAINENG-IMP",
+      "date": "2026-10-27",
+      "category": "earnings",
+      "label_short": "海能计提减值公告",
+      "summary": "海能实业公告计提2026前三季度减值准备（同期公开事件参考）。",
+      "target_pids": [
+        "P203"
+      ],
+      "source_id": "SRC-CSV-P233",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-27/1225622885.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-UGREEN-H",
+      "date": "2026-10-09",
+      "category": "earnings",
+      "label_short": "绿联H股审议公告",
+      "summary": "绿联科技公告联交所审议发行H股事项（同期公开事件参考）。",
+      "target_pids": [
+        "P204"
+      ],
+      "source_id": "SRC-CSV-P234",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-09/1225599932.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-UGREEN-BUYBACK",
+      "date": "2026-10-15",
+      "category": "earnings",
+      "label_short": "绿联回购股份方案",
+      "summary": "绿联科技公告回购公司股份方案（同期公开事件参考）。",
+      "target_pids": [
+        "P204"
+      ],
+      "source_id": "SRC-CSV-P234",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-15/1225606438.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-UGREEN-Q3",
+      "date": "2026-10-30",
+      "category": "earnings",
+      "label_short": "绿联2026三季报",
+      "summary": "绿联科技披露2026三季报，累计营收91.81亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P204"
+      ],
+      "source_id": "SRC-CSV-P234",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225641746.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-ANKER-H1",
+      "date": "2026-08-31",
+      "category": "earnings",
+      "label_short": "安克2026半年报",
+      "summary": "安克创新披露2026半年报，累计营收166.05亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P205"
+      ],
+      "source_id": "SRC-CSV-P78",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-08-31/1225533054.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-ANKER-Q3",
+      "date": "2026-10-30",
+      "category": "earnings",
+      "label_short": "安克2026三季报",
+      "summary": "安克创新披露2026三季报，累计营收261.40亿元（同期公开事件参考）。",
+      "target_pids": [
+        "P205"
+      ],
+      "source_id": "SRC-CSV-P78",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-10-30/1225645146.PDF",
+      "verification_status": "verified_local"
+    },
+    {
+      "event_id": "EVT-EARN-ANKER-CB1214",
+      "date": "2026-12-14",
+      "category": "earnings",
+      "label_short": "安克转股价格公告",
+      "summary": "安克公告限制性股票归属不调整可转债转股价格（同期公开事件参考）。",
+      "target_pids": [
+        "P205"
+      ],
+      "source_id": "SRC-CSV-P81",
+      "source_url": "https://static.cninfo.com.cn/finalpage/2026-12-14/1225725201.PDF",
+      "verification_status": "verified_local"
+    }
+  ],
+  "news_themes": [
+    {
+      "theme_id": "all",
+      "label": "全部",
+      "match_mode": "all",
+      "keywords_zh": [],
+      "keywords_en": []
+    },
+    {
+      "theme_id": "tariff_reg",
+      "label": "关税与法规",
+      "match_mode": "any_keyword_word_boundary",
+      "keywords_zh": [
+        "关税",
+        "301",
+        "豁免",
+        "贸易协议",
+        "贸易协定",
+        "贸易战",
+        "出口限制",
+        "禁止中国",
+        "制裁",
+        "法案",
+        "罚款",
+        "欧盟",
+        "新国标",
+        "能效",
+        "生态设计",
+        "召回",
+        "知识产权",
+        "起诉",
+        "纠纷",
+        "利率",
+        "加息",
+        "降息",
+        "议息",
+        "货币政策",
+        "贴现率",
+        "央行",
+        "美联储",
+        "欧央行"
+      ],
+      "keywords_en": [
+        "tariff",
+        "section 301",
+        "exclusion",
+        "trade deal",
+        "trade war",
+        "export ban",
+        "banning",
+        "fined",
+        "sanction",
+        "regulation",
+        "directive",
+        "ecodesign",
+        "recall",
+        "lawsuit",
+        "fomc",
+        "interest rate",
+        "discount rate",
+        "monetary policy",
+        "raises rates",
+        "rate hike",
+        "rate cut",
+        "federal reserve",
+        "ecb",
+        "boj"
+      ]
+    },
+    {
+      "theme_id": "copper_cost",
+      "label": "铜铝与成本",
+      "match_mode": "any_keyword_word_boundary",
+      "keywords_zh": [
+        "铜",
+        "伦铜",
+        "沪铜",
+        "铝",
+        "锡",
+        "无氧铜杆",
+        "工程塑料",
+        "布伦特",
+        "原油价",
+        "原油期货",
+        "油价",
+        "运价",
+        "SCFI",
+        "涨价",
+        "成本",
+        "原材料",
+        "物料",
+        "存储芯片",
+        "内存涨价",
+        "汇率",
+        "人民币",
+        "贬值",
+        "升值",
+        "套期保值",
+        "通胀"
+      ],
+      "keywords_en": [
+        "copper",
+        "aluminum",
+        "aluminium",
+        "tin",
+        "resin",
+        "plastic",
+        "brent",
+        "crude oil",
+        "wti",
+        "freight",
+        "scfi",
+        "memory chip",
+        "dram",
+        "nand",
+        "raw material",
+        "commodity",
+        "core inflation",
+        "inflation",
+        "cost pressure",
+        "supply chain",
+        "exchange rate"
+      ]
+    },
+    {
+      "theme_id": "fastcharge_qi2",
+      "label": "快充与Qi2",
+      "match_mode": "any_keyword_word_boundary",
+      "keywords_zh": [
+        "快充",
+        "氮化镓",
+        "Qi2",
+        "Qi2.2",
+        "磁吸",
+        "无线充",
+        "无线充电",
+        "移动电源",
+        "充电宝",
+        "充电器",
+        "充电头",
+        "动态充电器",
+        "充放电枪",
+        "数据线",
+        "雷电5",
+        "USB-C",
+        "USB4",
+        "AVS",
+        "80 PLUS",
+        "电源模块",
+        "液冷",
+        "超节点"
+      ],
+      "keywords_en": [
+        "fast charg",
+        "gan",
+        "qi2",
+        "qi2.2",
+        "magsafe",
+        "wireless charg",
+        "power bank",
+        "charger",
+        "usb-c",
+        "usb4",
+        "usb-pd",
+        "pd 3.1",
+        "pd 3.2",
+        "thunderbolt",
+        "epr",
+        "avs",
+        "240w",
+        "140w",
+        "100w",
+        "67w",
+        "25w",
+        "emarker",
+        "psu",
+        "power shelf",
+        "hvdc"
+      ]
+    },
+    {
+      "theme_id": "earnings_ir",
+      "label": "财报与投关",
+      "match_mode": "any_keyword_word_boundary",
+      "keywords_zh": [
+        "财报",
+        "季报",
+        "三季度报告",
+        "半年报",
+        "半年度报告",
+        "年报",
+        "业绩",
+        "营收",
+        "净利润",
+        "净利",
+        "扣非",
+        "毛利率",
+        "现金流",
+        "存货",
+        "减值",
+        "回购",
+        "转股",
+        "可转债",
+        "募投",
+        "募集资金",
+        "股东户数",
+        "股东人数",
+        "收购",
+        "股权",
+        "并表",
+        "H股",
+        "联交所",
+        "董事会",
+        "股东会",
+        "受托管理",
+        "分红",
+        "质押"
+      ],
+      "keywords_en": [
+        "earnings",
+        "beat-and-raise",
+        "revenue",
+        "profit",
+        "margin",
+        "guidance",
+        "post-earnings",
+        "buyback",
+        "dividend",
+        "ipo",
+        "cash flow",
+        "inventory",
+        "impairment",
+        "stock reaction",
+        "futures slide"
+      ]
+    },
+    {
+      "theme_id": "launches_bigtech",
+      "label": "新品与大厂",
+      "match_mode": "any_keyword_word_boundary",
+      "keywords_zh": [
+        "苹果",
+        "Apple",
+        "iPhone",
+        "iPad",
+        "Mac",
+        "MacBook",
+        "AirPods",
+        "AirTag",
+        "Apple Watch",
+        "Siri",
+        "小米",
+        "华为",
+        "三星",
+        "荣耀",
+        "联想",
+        "惠普",
+        "努比亚",
+        "酷派",
+        "魅族",
+        "比亚迪",
+        "BYD",
+        "贝尔金",
+        "绿联",
+        "安克",
+        "倍思",
+        "酷态科",
+        "图拉斯",
+        "Bose",
+        "Beats",
+        "谷歌",
+        "Google",
+        "ChatGPT",
+        "OpenAI",
+        "美光",
+        "Micron",
+        "开售",
+        "上架",
+        "预售",
+        "曝光",
+        "首发",
+        "新品",
+        "登场"
+      ],
+      "keywords_en": [
+        "apple",
+        "iphone",
+        "ipad",
+        "macbook",
+        "airpods",
+        "samsung",
+        "google",
+        "pixel",
+        "micron",
+        "openai",
+        "chatgpt",
+        "xgimi",
+        "bose",
+        "beats",
+        "anker",
+        "ugreen",
+        "baseus",
+        "belkin",
+        "launch",
+        "unveil",
+        "debut"
+      ]
+    }
+  ]
+}

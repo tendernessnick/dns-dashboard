@@ -34,6 +34,7 @@
   <div class="hero-heading"><div><h1><!--__PAGE_TITLE__--></h1><p class="m-sub"><!--__PAGE_SUBTITLE__--></p></div><div class="hero-date"><span>全库最新观测</span><b id="asof">—</b><small>各指标观测期见卡片</small></div></div>
   <details class="coverage-summary"><summary>数据范围与说明</summary><p class="hero-description"><!--__PAGE_DESCRIPTION__--></p><div class="workspace-metrics"><!--__PAGE_METRICS__--></div></details>
 </section>
+<section class="dept-lens" id="deptLens" aria-label="部门一分钟导读" hidden></section>
 <div class="toolbar" aria-label="研究工具">
 <div class="toolbar-in">
   <div class="module-search"><label class="module-search-field" for="moduleSearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" id="moduleSearch" placeholder="搜索名称、M 编号或 P 号…" aria-label="搜索本页模块" aria-controls="moduleSearchResults" autocomplete="off"><kbd aria-hidden="true">/</kbd></label><button id="clearModuleSearch" type="button" aria-label="清空模块搜索" hidden>清空</button><div id="moduleSearchResults" class="workspace-search-results" role="status" aria-live="polite" hidden></div></div>
@@ -130,6 +131,7 @@ function sourceCardFor(pid,number){
 function focusSourceCard(pid){
   var card=sourceCardFor(pid,requestedModule());
   if(!card)return false;
+  if(typeof window.DNSRevealCard==='function')window.DNSRevealCard(card);
   var panel=card.closest('[data-copanel]');
   if(panel&&panel.hidden){
     var group=panel.closest('.mod');
@@ -328,10 +330,28 @@ function freshHTML(pid){
   return esc(last)+vrfHTML(pid);
 }
 // ===== 溯源索引表 =====
+function matchProvHealthFilter(p,hf){
+  if(!hf)return true;
+  var pid='P'+p.id;
+  if(hf==='__degraded__')return isPidDegraded(pid);
+  var fMap=(typeof DDATA!=='undefined'&&DDATA&&DDATA._freshness)?DDATA._freshness:null;
+  var f=fMap&&fMap[pid];
+  if(f&&typeof f==='object'){
+    var fs=f.freshness_status||'unknown';
+    return fs===hf;
+  }
+  if(hf==='static')return p.status==='静态维护';
+  if(hf==='exempt')return p.status==='暂停采集'||p.status==='停显保留'||p.status==='入口/受限';
+  if(hf==='fresh')return p.status==='成功';
+  return false;
+}
 function renderProv(){
+  var appEl=document.getElementById('appendix');
+  var hf=appEl?(appEl.getAttribute('data-health-filter')||''):'';
   var cat=document.getElementById('pfCat').value,st=document.getElementById('pfStatus').value,q=document.getElementById('pfQ').value.trim().toLowerCase();
   var rows=PROV.filter(function(p){
     if(cat&&p.cat!==cat)return false;
+    if(hf&&!matchProvHealthFilter(p,hf))return false;
     if(st==='__degraded__'){if(!isPidDegraded('P'+p.id))return false;}
     else if(st&&p.status!==st)return false;
     if(/^p0*\d+$/.test(q)){if(Number(q.slice(1))!==p.id)return false;}
@@ -367,7 +387,19 @@ document.getElementById('provToggle').addEventListener('click',function(){
   app.setAttribute('data-open',open?'false':'true');
   if(!open)renderProv();
 });
-['pfCat','pfStatus'].forEach(function(id){document.getElementById(id).addEventListener('change',renderProv)});
+document.getElementById('pfCat').addEventListener('change',renderProv);
+document.getElementById('pfStatus').addEventListener('change',function(){
+  var app=document.getElementById('appendix');
+  if(app&&app.hasAttribute('data-health-filter')){
+    app.removeAttribute('data-health-filter');
+    app.querySelectorAll('[data-sla-filter]').forEach(function(btn){
+      var on=btn.getAttribute('data-sla-filter')==='';
+      btn.classList.toggle('is-active',on);
+      btn.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  renderProv();
+});
 document.getElementById('pfQ').addEventListener('input',renderProv);
 document.getElementById('provRows').addEventListener('click',function(e){
   var t=e.target.closest('[data-goto]');if(!t)return;

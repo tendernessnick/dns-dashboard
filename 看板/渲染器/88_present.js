@@ -40,7 +40,86 @@
     dash.addEventListener('dns:pins-change', syncPinButtons);
   }
 
-  // ===== 2. Amazon 榜单全样本价格带微条（P0：严格消费 TOPS[pid].sample_stats，缺失即跳过，严禁拿前5条重算） =====
+  // ===== 2. Amazon 榜单全样本价格带微条 + FE-A5 全样本落点图（严格消费 TOPS[pid].sample_stats + top30_strips[pid].points） =====
+  function buildTop30StripSvg(pid, top, stats, cur) {
+    if (typeof window === 'undefined' || !window.DNSAnalytics || !DNSAnalytics.isAvailable()) return '';
+    var strip = DNSAnalytics.getTop30Strip(pid);
+    if (!strip || !Array.isArray(strip.points) || !strip.points.length) return '';
+    var minP = stats.min_price, maxP = stats.max_price, midP = stats.median_price;
+    if (typeof minP !== 'number' || typeof maxP !== 'number' || maxP < minP) return '';
+
+    var ankerAsins = Object.create(null);
+    if (top && Array.isArray(top.items)) {
+      top.items.forEach(function (it) {
+        if (it && it.asin && /anker/i.test(String(it.title || ''))) {
+          ankerAsins[String(it.asin).trim().toUpperCase()] = true;
+        }
+      });
+    }
+
+    var priced = [];
+    strip.points.forEach(function (pt) {
+      if (typeof pt.price !== 'number' || !Number.isFinite(pt.price) || pt.price <= 0) return;
+      var isAnker = (typeof pt.brand === 'string' && /anker/i.test(pt.brand)) || !!ankerAsins[pt.asin];
+      priced.push({ rank: pt.rank, asin: pt.asin, price: pt.price, brand: pt.brand, isAnker: isAnker });
+    });
+    if (!priced.length) return '';
+
+    var q25 = null, q75 = null;
+    if (Array.isArray(strip.metrics)) {
+      strip.metrics.forEach(function (m) {
+        if (!m || typeof m.value !== 'number') return;
+        if (/\.(?:q1|q25)$/i.test(m.id)) q25 = m.value;
+        else if (/\.(?:q3|q75)$/i.test(m.id)) q75 = m.value;
+      });
+    }
+
+    var W = 320, H = 36, padL = 10, padR = 10;
+    var span = (maxP - minP) || 1;
+    function pxOf(val) {
+      var clamped = Math.max(minP, Math.min(maxP, val));
+      return padL + ((clamped - minP) / span) * (W - padL - padR);
+    }
+
+    var svg = '<div class="top30-strip-wrap" role="region" aria-label="Amazon 榜单全样本正价落点分布">'
+      + '<svg class="top30-strip-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="榜单 1 至 30 名正价样本落点图">';
+    svg += '<line class="top30-axis" x1="' + padL + '" y1="18" x2="' + (W - padR) + '" y2="18"/>';
+    if (q25 !== null && q75 !== null && q75 >= q25) {
+      var qx1 = pxOf(q25), qx2 = pxOf(q75);
+      svg += '<rect class="top30-iqr-box" x="' + qx1.toFixed(1) + '" y="8" width="' + Math.max(2, qx2 - qx1).toFixed(1) + '" height="20" rx="2">'
+        + '<title>四分位价格区间 Q1 ' + cur + q25.toFixed(2) + ' — Q3 ' + cur + q75.toFixed(2) + '</title></rect>';
+    }
+    if (typeof midP === 'number' && Number.isFinite(midP)) {
+      var mx = pxOf(midP);
+      svg += '<line class="top30-median-line" x1="' + mx.toFixed(1) + '" y1="5" x2="' + mx.toFixed(1) + '" y2="31">'
+        + '<title>全样本中位价 ' + cur + midP.toFixed(2) + '</title></line>';
+    }
+    // 先画普通墨点，再叠画 Anker 高亮绯红实点，确保重点品牌点不被遮挡；price==null 严格不画点
+    [false, true].forEach(function (wantAnker) {
+      priced.forEach(function (pt) {
+        if (pt.isAnker !== wantAnker) return;
+        var cx = pxOf(pt.price);
+        var cy = 18 + ((pt.rank % 3) - 1) * 4.4;
+        var r = pt.isAnker ? 3.7 : 2.8;
+        var cls = pt.isAnker ? 'top30-dot is-anker' : 'top30-dot';
+        var tip = '#' + pt.rank + ' · ' + pt.asin + (pt.isAnker ? ' · Anker' : (pt.brand ? ' · ' + pt.brand : '')) + ' · ' + cur + pt.price.toFixed(2);
+        svg += '<circle class="' + cls + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r + '"><title>' + S().esc(tip) + '</title></circle>';
+      });
+    });
+    svg += '</svg>';
+
+    var missingCnt = strip.points.length - priced.length;
+    var footParts = ['正价落点 ' + priced.length + '/' + strip.points.length + ' 席'];
+    if (missingCnt > 0) footParts.push('缺价 ' + missingCnt + ' 席未绘点');
+    if (q25 !== null && q75 !== null) footParts.push('IQR ' + cur + q25.toFixed(2) + '–' + cur + q75.toFixed(2));
+    footParts.push('单日席位价格分布 · 不代表销量');
+    svg += '<div class="top30-strip-legend">'
+      + '<span class="top30-leg-dots"><i class="dot-anker"></i>Anker 已识别席位 <i class="dot-peer"></i>其余正价席位</span>'
+      + '<span class="top30-leg-note">' + S().esc(footParts.join(' · ')) + '</span>'
+      + '</div></div>';
+    return svg;
+  }
+
   function injectToplistPriceRibbons() {
     if (typeof TOPS === 'undefined') return;
     dash.querySelectorAll('[data-toplist]').forEach(function (ul) {
@@ -59,9 +138,12 @@
       var ribbon = document.createElement('div');
       ribbon.className = 'price-band-ribbon';
       ribbon.innerHTML =
-        '<span>全样本价格带' + (total != null ? '（' + total + ' 条）' : '') + ' <b>' + cur + minP.toFixed(2) + ' — ' + cur + maxP.toFixed(2) + '</b></span>'
+        '<div class="price-band-summary">'
+        + '<span>全样本价格带' + (total != null ? '（' + total + ' 条）' : '') + ' <b>' + cur + minP.toFixed(2) + ' — ' + cur + maxP.toFixed(2) + '</b></span>'
         + (typeof midP === 'number' && Number.isFinite(midP) ? '<span>中位价 <b>' + cur + midP.toFixed(2) + '</b></span>' : '')
-        + (ankerCount != null && total != null ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + total + '</b> 席</span>' : '');
+        + (ankerCount != null && total != null ? '<span class="pb-anker">Anker 占 <b>' + ankerCount + '/' + total + '</b> 席</span>' : '')
+        + '</div>'
+        + buildTop30StripSvg(pid, top, stats, cur);
       pager.parentNode.insertBefore(ribbon, pager);
     });
   }
@@ -215,7 +297,7 @@
     var pageSub = (dash.querySelector('.m-sub') || {}).textContent || '';
     var asof = (document.getElementById('asof') || {}).textContent || '';
 
-    // Slide 1: 执行摘要（封面 + 核心成本/异动快览）
+    // Slide 1: 执行摘要（封面 + 核心成本/异动快览，FIX-FE 严格资格门禁：留值/未知/冻结绝不进当前异动封面）
     deck.push({
       id: 'cover',
       kicker: 'EXECUTIVE BRIEFING',
@@ -225,51 +307,74 @@
         var cost = S().computeCostLens();
         var movers = S().computeTopMovers(4);
         var items = cost.length ? cost : movers;
-        stage.innerHTML =
-          '<div class="pr-cover-grid">'
-          + items.map(function (it) {
-              var pct = it.pct;
-              return '<div class="pr-kpi-card">'
-                + '<span class="pr-kpi-lbl">' + S().esc(it.name || it.title) + '</span>'
-                + '<div class="pr-kpi-val"><b>' + S().esc(it.val) + '</b><small>' + S().esc(it.unit) + '</small></div>'
-                + '<div class="pr-kpi-foot">'
-                + (pct != null ? S().pctPill(pct, 2) : '')
-                + '<span>' + S().esc(it.hint || it.date) + '</span></div></div>';
-            }).join('')
-          + '</div>'
+        var gridHtml = items.length
+          ? ('<div class="pr-cover-grid">'
+            + items.map(function (it) {
+                var pct = it.pct;
+                return '<div class="pr-kpi-card">'
+                  + '<span class="pr-kpi-lbl">' + S().esc(it.name || it.title) + (it.notChecked ? ' <small class="pr-nc-tag">未核验</small>' : '') + '</span>'
+                  + '<div class="pr-kpi-val"><b>' + S().esc(it.val) + '</b><small>' + S().esc(it.unit) + '</small></div>'
+                  + '<div class="pr-kpi-foot">'
+                  + (pct != null ? S().pctPill(pct, 2) : '')
+                  + '<span>' + S().esc([it.date, it.hint].filter(Boolean).join(' · ')) + '</span></div></div>';
+              }).join('')
+            + '</div>')
+          : '<div class="pr-empty-gate">当前页面无可验证的在期异动或成本序列（留值、超期与日期未知项已按治理门禁隔离，详见各原始卡片历史归档）。</div>';
+        stage.innerHTML = gridHtml
           + '<p class="pr-cover-note">键盘 <b>← / →</b> 切换演示页 · 所有图表均支持鼠标悬停实时查值 · <b>Esc</b> 退出演示</p>';
       }
     });
 
-    // Slide 2: 若当前页包含五强竞对，生成同业横向对标投影页
+    // Slide 2: 若当前页包含五强竞对，生成同业横向对标投影页（严格同报告期 + 归母净利占营收比命名 + 未核验标注）
     if (dash.querySelector('.co-tabs')) {
       deck.push({
         id: 'peers',
-        kicker: 'PEER BENCHMARK MATRIX',
-        title: '上市同业五强核心指标横向对标',
-        subtitle: '安克创新 · 奥海科技 · 绿联科技 · 海能实业 · 佳禾智能',
+        kicker: 'PEER BENCHMARK MATRIX · 未核验 · 同报告期公开财报对照',
+        title: '上市同业五强同报告期核心指标对照',
+        subtitle: '安克创新 · 奥海科技 · 佳禾智能 · 海能实业 · 绿联科技（归母净利占营收比 ≠ 毛利率/合并净利率）',
         render: function (stage) {
           var peers = S().collectPeers();
+          if (!peers.length) {
+            stage.innerHTML = '<div class="pr-empty-gate">当前快照无通过时效资格的五强同报告期财报记录。</div>';
+            return;
+          }
           var rows = peers.map(function (p) {
             return '<tr><td><b>' + S().esc(p.name) + '</b> <small>' + S().esc(p.code) + '</small></td>'
-              + '<td><b>' + p.revVal.toFixed(2) + '</b> 亿</td>'
+              + '<td>' + S().esc(p.revDate || '—') + '</td>'
+              + '<td><b>' + (p.revVal == null ? '—' : p.revVal.toFixed(2) + ' 亿') + '</b></td>'
               + '<td>' + (p.revYoy != null ? S().pctPill(p.revYoy, 1) : '—') + '</td>'
               + '<td><b>' + (p.npVal == null ? '—' : p.npVal.toFixed(2) + ' 亿') + '</b></td>'
-              + '<td>' + (p.invTurn == null ? '—' : p.invTurn.toFixed(2)) + ' / ' + (p.arTurn == null ? '—' : p.arTurn.toFixed(2)) + '</td>'
-              + '<td>' + S().esc(p.mixText) + (p.mixPct != null ? ' <b>' + p.mixPct.toFixed(1) + '%</b>' : '') + '</td></tr>';
+              + '<td>' + (p.parentShare == null ? '—' : p.parentShare.toFixed(2) + '%') + '</td></tr>';
           }).join('');
-          stage.innerHTML = '<div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>公司</th><th>累计营收</th><th>营收同比</th><th>归母净利</th><th>存货 / 应收周转</th><th>第一主营</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+          stage.innerHTML = '<div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>公司（固定顺序）</th><th>报告期末</th><th>累计营收</th><th>累计营收同比</th><th>累计归母净利</th><th>归母净利占营收比</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
         }
       });
     }
 
-    // Slide 3..N: 优先展示用户「重点钉选」卡片，其次精选带趋势图的核心卡（最多 8 页）
-    var mids = S().getPins().filter(function (mid) { return !!dash.querySelector('.card[data-mid="' + mid + '"]'); });
+    // Slide 3..N: 优先展示已通过严格资格门禁的「重点钉选」卡片，其次精选在期趋势卡（留值/未知/冻结绝不误作健康演示页）
+    function isCardSlideEligible(card) {
+      if (!card || card.getAttribute('data-module-status') === 'planned') return false;
+      var pids = (card.getAttribute('data-source-pids') || '').split(/\s+/).filter(Boolean);
+      if (!pids.length) {
+        var dk0 = card.getAttribute('data-k') || '';
+        if (dk0) pids = dk0.split(/\s+/).filter(Boolean).map(function (x) { return 'P' + x; });
+      }
+      if (!pids.length) return false;
+      return pids.every(function (p) {
+        return typeof isAnalyticsEligible === 'function' && isAnalyticsEligible(p);
+      });
+    }
+
+    var mids = S().getPins().filter(function (mid) {
+      var c = dash.querySelector('.card[data-mid="' + mid + '"]');
+      return isCardSlideEligible(c);
+    });
     if (!mids.length) {
       var seenP = Object.create(null);
       dash.querySelectorAll('.card[data-mid][data-k]').forEach(function (card) {
         if (mids.length >= 6) return;
         if (card.closest('[data-copanel][hidden]')) return;
+        if (!isCardSlideEligible(card)) return;
         var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
         if (seenP[pid] || S().validRows(pid, 1).length < 4) return;
         seenP[pid] = true;

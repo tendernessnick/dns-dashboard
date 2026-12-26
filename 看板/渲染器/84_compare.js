@@ -19,8 +19,11 @@
     peers: { label: '上市竞对五强营收', pids: ['P205', 'P201', 'P204', 'P203', 'P202'] }
   };
 
+  function isDark() {
+    return (typeof isDarkVisualMode === 'function') ? isDarkVisualMode(dash) : (dash.getAttribute('data-theme') === 'dark');
+  }
   function palette() {
-    var dark = dash.getAttribute('data-theme') === 'dark';
+    var dark = isDark();
     return dark
       ? ['#E8545C', '#F4F5F7', '#32C98A', '#60A5FA', '#F59E0B']
       : ['#A31D24', '#141517', '#0E7A56', '#2563EB', '#C26D13'];
@@ -172,14 +175,15 @@
   }
 
   function drawCompareCanvas(container, seriesList) {
-    var dark = dash.getAttribute('data-theme') === 'dark';
+    var dark = isDark();
+    var paper = (typeof isPrintPaperMode === 'function') ? isPrintPaperMode() : false;
     var cols = palette();
     var W = Math.max(320, container.clientWidth || 760);
     var H = W < 560 ? 270 : 340;
     var pl = 56, pr = (compareMode === 'raw' && seriesList.length === 2) ? 62 : 76, pt = 22, pb = 30;
     var gridCol = dark ? 'rgba(255,255,255,.075)' : '#EAE6DD';
-    var baseCol = dark ? 'rgba(255,255,255,.24)' : '#C4BFB3';
-    var mutedCol = dark ? '#8C92A0' : '#6C6A62';
+    var baseCol = dark ? 'rgba(255,255,255,.24)' : '#9C9689';
+    var mutedCol = dark ? '#8C92A0' : (paper ? '#52514B' : '#6C6A62');
     var surfCol = dark ? '#131418' : '#FFFFFF';
 
     var minT = Infinity, maxT = -Infinity;
@@ -222,18 +226,18 @@
     for (var g = 0; g <= 4; g++) {
       var vL = loL + (hiL - loL) * g / 4;
       var yy = YL(vL);
-      svg += '<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) + '" stroke="' + gridCol + '" stroke-width="1"/>';
-      svg += '<text x="' + (pl - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11.5">' + (compareMode === 'indexed' ? vL.toFixed(0) : fmtT(vL)) + '</text>';
+      svg += '<line class="cmp-grid-line" x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) + '" stroke="' + gridCol + '" stroke-width="1"/>';
+      svg += '<text class="cmp-axis-text" x="' + (pl - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11.5">' + (compareMode === 'indexed' ? vL.toFixed(0) : fmtT(vL)) + '</text>';
       if (dualRaw) {
         var vR = loR + (hiR - loR) * g / 4;
-        svg += '<text x="' + (W - pr + 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="start" fill="' + cols[1] + '" font-size="11.5">' + fmtT(vR) + '</text>';
+        svg += '<text class="cmp-axis-text cmp-axis-right" x="' + (W - pr + 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="start" fill="' + cols[1] + '" font-size="11.5">' + fmtT(vR) + '</text>';
       }
     }
     // 归一化模式下的 100 基准虚线
     if (compareMode === 'indexed' && loL < 100 && hiL > 100) {
       var y100 = YL(100);
-      svg += '<line x1="' + pl + '" y1="' + y100.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + y100.toFixed(1) + '" stroke="' + baseCol + '" stroke-dasharray="4 4" stroke-width="1.2"/>';
-      svg += '<text x="' + (W - pr - 6) + '" y="' + (y100 - 5).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11">基期 100</text>';
+      svg += '<line class="cmp-base-line" x1="' + pl + '" y1="' + y100.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + y100.toFixed(1) + '" stroke="' + baseCol + '" stroke-dasharray="4 4" stroke-width="1.2"/>';
+      svg += '<text class="cmp-axis-text" x="' + (W - pr - 6) + '" y="' + (y100 - 5).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11">基期 100</text>';
     }
 
     // 曲线绘制与右轴标签按真实纵坐标排序防交错
@@ -247,7 +251,13 @@
       svg += '<polyline fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + poly + '"/>';
       var lastP = s.pts[s.pts.length - 1];
       var lx = X(lastP.t), ly = yFn(compareMode === 'indexed' ? lastP.idx : lastP.raw);
-      svg += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.4" fill="' + surfCol + '" stroke="' + col + '" stroke-width="2"/>';
+      var retention = typeof inspectSeriesRetention === 'function' ? inspectSeriesRetention(s.pid, 1, s.pts.map(function (p) { return [p.date, p.raw]; })) : null;
+      if (retention && (retention.endpointRetained || retention.endpointStale)) {
+        svg += '<g class="cmp-retained-end"><title>' + S().esc(retention.noteText) + '</title>'
+          + '<circle class="retained-halo" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="7" stroke="' + col + '" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>'
+          + '<text class="cmp-ret-text" x="' + (lx - 9).toFixed(1) + '" y="' + (ly - 6).toFixed(1) + '" font-size="12" text-anchor="end" fill="' + col + '">' + S().esc(retention.badgeText) + '</text></g>';
+      }
+      svg += '<circle class="cmp-dot-ring" cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.4" fill="' + surfCol + '" stroke="' + col + '" stroke-width="2"/>';
       if (!dualRaw) {
         var endTxt;
         if (compareMode === 'indexed') {
@@ -265,8 +275,8 @@
       var tagY = Math.max(pt + 10, Math.min(H - pb - 8, tag.ly));
       if (tagY - prevTagY < 19) tagY = Math.min(H - pb - 8, prevTagY + 19);
       prevTagY = tagY;
-      svg += '<rect x="' + (W - pr + 6).toFixed(1) + '" y="' + (tagY - 9).toFixed(1) + '" width="' + (pr - 10) + '" height="18" rx="4" fill="' + tag.col + '"/>';
-      svg += '<text x="' + (W - pr + 6 + (pr - 10) / 2).toFixed(1) + '" y="' + (tagY + 4).toFixed(1) + '" text-anchor="middle" fill="' + (dark && tag.col === '#F4F5F7' ? '#08090B' : '#FFFFFF') + '" font-size="11.5" font-weight="600">' + S().esc(tag.txt) + '</text>';
+      svg += '<rect class="cmp-end-rect" x="' + (W - pr + 6).toFixed(1) + '" y="' + (tagY - 9).toFixed(1) + '" width="' + (pr - 10) + '" height="18" rx="4" fill="' + tag.col + '"/>';
+      svg += '<text class="cmp-end-text" x="' + (W - pr + 6 + (pr - 10) / 2).toFixed(1) + '" y="' + (tagY + 4).toFixed(1) + '" text-anchor="middle" fill="' + (dark && tag.col === '#F4F5F7' ? '#08090B' : '#FFFFFF') + '" font-size="11.5" font-weight="600">' + S().esc(tag.txt) + '</text>';
     });
 
     // 时间轴首/中/尾标注
@@ -274,7 +284,7 @@
       var dd = new Date(ts);
       var lbl = dd.getUTCFullYear() + '-' + ('0' + (dd.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + dd.getUTCDate()).slice(-2);
       var anc = ti === 0 ? 'start' : (ti === 2 ? 'end' : 'middle');
-      svg += '<text x="' + X(ts).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anc + '" fill="' + mutedCol + '" font-size="11.5">' + lbl + '</text>';
+      svg += '<text class="cmp-axis-text" x="' + X(ts).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anc + '" fill="' + mutedCol + '" font-size="11.5">' + lbl + '</text>';
     });
 
     svg += '<line class="cmp-guide" x1="0" y1="' + pt + '" x2="0" y2="' + (H - pb) + '" stroke="' + baseCol + '" stroke-dasharray="3 3" style="display:none"/>';
@@ -386,6 +396,10 @@
 
     var legendHtml = seriesList.map(function (s, idx) {
       var col = cols[idx % cols.length];
+      var freshInfo = typeof classifyFreshness === 'function' ? classifyFreshness(s.pid) : null;
+      var retWarn = (freshInfo && (freshInfo.isDegraded || freshInfo.level === 'unknown'))
+        ? '<span class="cmp-ret-flag" title="' + S().esc(freshInfo.tooltip || freshInfo.shortLabel) + '">⚠ ' + S().esc(freshInfo.shortLabel) + '</span>'
+        : '';
       var chgSpan = '';
       if (!s.nonComparable) {
         if (s.isPct && s.chgPp != null) {
@@ -401,6 +415,7 @@
       return '<span class="cmp-leg-chip"><i style="background:' + col + '"></i>'
         + '<b>' + S().esc(s.title) + '</b>'
         + chgSpan
+        + retWarn
         + '<button type="button" data-cmp-rm="' + S().esc(s.pid) + '" aria-label="移除">×</button></span>';
     }).join('');
 
@@ -543,6 +558,10 @@
     dash.appendChild(dialogEl);
 
     dash.addEventListener('dns:theme-change', function () {
+      if (dialogEl && dialogEl.open) renderStudioBody();
+      renderDock();
+    });
+    dash.addEventListener('dns:print-mode-change', function () {
       if (dialogEl && dialogEl.open) renderStudioBody();
       renderDock();
     });

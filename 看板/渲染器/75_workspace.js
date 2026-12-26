@@ -80,6 +80,7 @@
         }
         if (panel.hidden) return; // 缺失切换控件时不手改面板状态，也不聚焦隐藏内容。
       }
+      if (typeof window.DNSRevealCard === 'function') window.DNSRevealCard(card);
       // 先收起工具栏下拉再定位，保留关键词供再次聚焦或继续输入时检索。
       collapseResults();
       clearSelection();

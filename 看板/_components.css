@@ -535,6 +535,23 @@
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
 }
+#dns-dash .feed .fi span.lthumb.lnoimg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  font: 600 10px/1 var(--fn);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: horizontal;
+  overflow: hidden;
+  user-select: none;
+}
 #dns-dash .feed .fi .ptag {
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
@@ -1158,10 +1175,10 @@
 #dns-dash .br-hint { font-size: 12px; color: var(--ink-3); }
 #dns-dash .br-empty { font-size: 13px; line-height: 1.7; color: var(--ink-3); padding: 8px 0; }
 
-/* 和宏核心成本传导条 */
+/* 和宏核心成本传导条：按实际通过资格项数自适应铺排，避免固定 5 列留白 */
 #dns-dash .br-cost-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: 1px;
   background: var(--border-subtle);
   border: 1px solid var(--border-subtle);
@@ -1202,6 +1219,16 @@
 #dns-dash .br-cost-mid { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 #dns-dash .br-date { font: 400 11.5px/16px var(--fnmono); color: var(--ink-3); }
 #dns-dash .br-cost-spark { margin-top: 2px; }
+#dns-dash .br-cost-blocked-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px dashed var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 400 12px/1.6 var(--fn);
+}
+#dns-dash .br-cost-blocked-note b { color: var(--ink-1); font-weight: 600; }
 #dns-dash .studio-spark { display: block; max-width: 100%; height: auto; }
 
 /* 简报双栏：左异动雷达 + 右重点钉选/动态 */
@@ -1859,7 +1886,7 @@
 #dns-dash .pr-counter { font: 500 13px/20px var(--fnmono); color: var(--ink-3); }
 
 @media (max-width: 1100px) {
-  #dns-dash .br-cost-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #dns-dash .br-cost-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
   #dns-dash .br-split { grid-template-columns: minmax(0, 1fr); }
   #dns-dash .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1869,7 +1896,7 @@
   #dns-dash .studio-action-pill kbd { display: none; }
   #dns-dash .studio-action-pill { min-height: 36px; padding: 0 10px; font-size: 12px; }
   #dns-dash .br-block { padding: 16px 14px; }
-  #dns-dash .br-cost-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dns-dash .br-cost-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
   #dns-dash .br-mover-spark { display: none; }
   #dns-dash .peer-matrix-card { padding: 16px 14px 12px; }
   #dns-dash .pal-body { grid-template-columns: minmax(0, 1fr); height: 68dvh; }
@@ -1896,9 +1923,65 @@
   #dns-dash .studio-card-btn,
   #dns-dash .cmp-dock,
   #dns-dash .studio-dialog { display: none !important; }
-  #dns-dash .card.strip { background: #ffffff; color: #121315; border-color: #d0ccc0; }
-  #dns-dash .card.strip .sc .v { color: #121315; }
-  #dns-dash .planned-card { background-image: none; }
+  #dns-dash .card.strip,
+  #dns-dash[data-theme="dark"] .card.strip {
+    background: #ffffff !important;
+    color: #121315 !important;
+    border-color: #d0ccc0 !important;
+    border-top-color: #141517 !important;
+    box-shadow: none !important;
+  }
+  #dns-dash .card.strip .sc.hi,
+  #dns-dash[data-theme="dark"] .card.strip .sc.hi {
+    background: #f8f7f3 !important;
+    background-image: none !important;
+  }
+  #dns-dash .card.strip .sc .v,
+  #dns-dash[data-theme="dark"] .card.strip .sc .v { color: #121315 !important; }
+  #dns-dash .cco .mono,
+  #dns-dash[data-theme="dark"] .cco .mono {
+    background: #efece5 !important;
+    color: #121315 !important;
+    border: 1px solid #d0ccc0 !important;
+  }
+  #dns-dash .mtab.on,
+  #dns-dash[data-theme="dark"] .mtab.on {
+    background: #efece5 !important;
+    color: #121315 !important;
+    border-bottom-color: #a31d24 !important;
+  }
+  #dns-dash .chip.c-err,
+  #dns-dash .pchip.c-err,
+  #dns-dash[data-theme="dark"] .chip.c-err,
+  #dns-dash[data-theme="dark"] .pchip.c-err,
+  #dns-dash .ptable .ovd.ovd-err,
+  #dns-dash[data-theme="dark"] .ptable .ovd.ovd-err,
+  #dns-dash .snapshot-degraded-banner.is-err,
+  #dns-dash[data-theme="dark"] .snapshot-degraded-banner.is-err {
+    color: #a31d24 !important;
+    background: #f8ecec !important;
+    border-color: #e6c2c4 !important;
+  }
+  #dns-dash[data-theme="dark"] .chip.c-err .cdot { background: #a31d24 !important; }
+  #dns-dash .snapshot-degraded-banner,
+  #dns-dash[data-theme="dark"] .snapshot-degraded-banner {
+    color: #945610 !important;
+    background: #fdf5e8 !important;
+    border-color: #edd3ab !important;
+  }
+  #dns-dash .gal-media,
+  #dns-dash[data-theme="dark"] .gal-media { background: #ffffff !important; }
+  #dns-dash .studio-pill-btn.accent,
+  #dns-dash[data-theme="dark"] .studio-pill-btn.accent,
+  #dns-dash .pm-scope-tab.is-active,
+  #dns-dash[data-theme="dark"] .pm-scope-tab.is-active {
+    background: #f8f7f3 !important;
+    border-color: #121315 !important;
+    color: #121315 !important;
+  }
+  #dns-dash .planned-card,
+  #dns-dash[data-theme="dark"] .planned-card { background: #f8f7f3 !important; background-image: none !important; }
+  #dns-dash .share-rank-idx.share-rank-other { color: #6c6a62 !important; }
   #dns-dash .detail-dialog { box-shadow: none; }
   #dns-dash .content-pager .pager-arrow { display: none !important; }
   #dns-dash .feed.pager-items .fi,
@@ -2053,4 +2136,2266 @@
   color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.65;
+}
+
+/* ============================================================================
+   Wave 1 优秀看板调研升级样式层（沿用 v32/v33 Warm Stone #F4F2EC / Obsidian #08090B 变量）
+   设计规范引用：aesthetic-library [diagram-design] + [editorial-type-trio]
+   冗余编码原则：色相 + 线型（虚框/点线）+ 符号文字 + 45°斜纹（not_checked / retained / diagnostic）
+   ============================================================================ */
+
+/* --- FE-A6：角色专属一分钟导读带 #deptLens --- */
+#dns-dash .dept-lens {
+  margin: 0 0 18px;
+  border: 1px solid var(--border-default);
+  border-top: 2px solid var(--rule-heavy);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+#dns-dash[data-studio-mode="briefing"] .dept-lens { display: none; }
+#dns-dash .dept-lens-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr 1.05fr;
+  gap: 1px;
+  background: var(--border-subtle);
+}
+#dns-dash .dept-lens-col {
+  background: var(--bg-surface);
+  padding: 14px 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#dns-dash .dept-lens-kicker {
+  font: 600 11.5px/16px var(--fnmono);
+  letter-spacing: .03em;
+  color: var(--accent);
+}
+#dns-dash .dept-lens-lead {
+  margin: 0;
+  font: 500 13.5px/1.62 var(--fn);
+  color: var(--ink-1);
+}
+#dns-dash .dept-lens-clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font: 400 12px/18px var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .dept-lens-clocks b {
+  font-family: var(--fnnum);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+}
+#dns-dash .lens-fallback-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px dashed var(--border-strong);
+  font: 500 11px/16px var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .dept-lens-clock-note {
+  margin-top: auto;
+  font: 400 11.5px/1.5 var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .lens-anchor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#dns-dash .lens-anchor-item {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  transition: border-color 150ms, background 150ms;
+}
+#dns-dash .lens-anchor-item:not(.is-static):hover {
+  border-color: var(--accent-border);
+  background: var(--bg-subtle);
+}
+#dns-dash .lens-anchor-item.is-static { cursor: default; border-style: dashed; }
+#dns-dash .lens-anchor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 12.5px/18px var(--fn);
+}
+#dns-dash .lens-go,
+#dns-dash .lens-static-tag {
+  font: 500 11px/16px var(--fn);
+  color: var(--accent);
+  white-space: nowrap;
+}
+#dns-dash .lens-static-tag { color: var(--ink-3); }
+#dns-dash .lens-anchor-body {
+  font: 400 12px/1.5 var(--fn);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .lens-gap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dns-dash .lens-gap-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font: 500 11.5px/17px var(--fn);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .lens-gap-chip.is-retained {
+  border: 1px dashed #c88d32;
+  background: rgba(200, 141, 50, .10);
+  color: var(--warn);
+}
+#dns-dash .lens-gap-chip.is-unknown,
+#dns-dash .lens-gap-chip.is-frozen {
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+}
+#dns-dash .lens-gap-chip.is-clean {
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ok);
+}
+#dns-dash .dept-lens-boundary {
+  margin: 0;
+  font: 400 12px/1.58 var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .lens-prov-link {
+  appearance: none;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 600 12px/18px var(--fn);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* --- FE-B4：附录顶部 128 键 SLA 健康矩阵条 --- */
+#dns-dash .sla-health-matrix {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#dns-dash .sla-matrix-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+#dns-dash .sla-matrix-title-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+#dns-dash .sla-matrix-kicker { font: 600 11px/16px var(--fnmono); letter-spacing: .05em; color: var(--accent); }
+#dns-dash .sla-matrix-title { font: 600 13.5px/20px var(--fn); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+#dns-dash .sla-matrix-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 500 11.5px/18px var(--fnmono); color: var(--ink-3); }
+#dns-dash .sla-fallback-tag {
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px dashed var(--border-strong);
+  color: var(--ink-2);
+}
+#dns-dash .sla-wafer-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7px, 1fr));
+  gap: 2px;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+#dns-dash .sla-wafer {
+  display: block;
+  height: 8px;
+  border-radius: 1.5px;
+  background: var(--border-default);
+  pointer-events: none;
+}
+#dns-dash .sla-wafer.is-fresh { background: var(--ok); }
+#dns-dash .sla-wafer.is-stale,
+#dns-dash .sla-wafer.is-source_silent { background: var(--warn); }
+#dns-dash .sla-wafer.is-static,
+#dns-dash .sla-wafer.is-pending { background: #748499; }
+#dns-dash .sla-wafer.is-exempt { background: var(--border-strong); }
+/* 留值/未知/冻结中性灰斜纹格：不可点，不与正常绿格混淆 */
+#dns-dash .sla-wafer.is-neutral-locked {
+  background-color: var(--bg-subtle);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 2px, rgba(120, 120, 128, .42) 2px 4px);
+  outline: 1px solid var(--border-strong);
+  outline-offset: -1px;
+}
+#dns-dash .sla-wafer.is-offpage { opacity: .42; }
+#dns-dash .sla-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dns-dash .sla-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-2);
+  font: 500 12px/18px var(--fn);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+#dns-dash .sla-pill b { color: var(--ink-1); font-family: var(--fnnum); }
+#dns-dash .sla-pill small { color: var(--ink-3); font-size: 11px; }
+#dns-dash .sla-pill:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+#dns-dash .sla-pill.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#dns-dash .sla-pill.is-active b { color: var(--accent); }
+#dns-dash .sla-pill:disabled { opacity: .5; cursor: not-allowed; }
+#dns-dash .sla-addon-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+  font: 400 11.5px/18px var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .sla-addon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-subtle);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 5px, rgba(120, 120, 128, .08) 5px 6px);
+  color: var(--ink-2);
+  font: 500 11.5px/17px var(--fn);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+}
+#dns-dash .sla-addon-tag b { font-family: var(--fnnum); color: var(--ink-1); }
+
+/* --- FE-B6：规划预留紧凑可展开路线图面板 & 原位紧凑行 --- */
+#dns-dash .roadmap-overview-panel {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-surface);
+}
+#dns-dash .roadmap-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+#dns-dash .roadmap-overview-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+#dns-dash .roadmap-kicker { font: 600 11px/16px var(--fnmono); letter-spacing: .05em; color: var(--accent); }
+#dns-dash .roadmap-title { font: 600 13.5px/20px var(--fn); color: var(--ink-1); }
+#dns-dash .roadmap-expand-all {
+  appearance: none;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  font: 500 12px/18px var(--fn);
+  cursor: pointer;
+}
+#dns-dash .roadmap-expand-all:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+#dns-dash .roadmap-index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 7px;
+}
+#dns-dash .roadmap-jump-btn {
+  appearance: none;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: baseline;
+  cursor: pointer;
+}
+#dns-dash .roadmap-jump-btn:hover { border-color: var(--accent-border); background: var(--bg-subtle); }
+#dns-dash .roadmap-item-code { font: 600 11px/17px var(--fnmono); color: var(--accent); white-space: nowrap; }
+#dns-dash .roadmap-item-name { font: 500 12.5px/18px var(--fn); color: var(--ink-1); overflow-wrap: anywhere; }
+#dns-dash .roadmap-item-group { grid-column: 1 / -1; font: 400 11px/16px var(--fn); color: var(--ink-3); }
+
+/* 原位 .planned-card 默认紧凑收起长文，保留标题、规划芯片、展开按钮与可聚焦的详情按钮 */
+#dns-dash .planned-card {
+  padding: 12px 16px 10px;
+}
+#dns-dash .planned-card .card-top {
+  margin-bottom: 6px;
+  align-items: center;
+}
+#dns-dash .plan-code-tag {
+  font: 500 11px/18px var(--fnmono);
+  color: var(--ink-3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+#dns-dash .plan-toggle-btn {
+  appearance: none;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-2);
+  font: 500 11.5px/18px var(--fn);
+  cursor: pointer;
+}
+#dns-dash .plan-toggle-btn:hover { border-color: var(--border-strong); color: var(--ink-1); }
+#dns-dash .planned-card:not(.is-plan-open) .plan-purpose,
+#dns-dash .planned-card:not(.is-plan-open) .plan-content,
+#dns-dash .planned-card:not(.is-plan-open) .plan-fields,
+#dns-dash .planned-card:not(.is-plan-open) .plan-details,
+#dns-dash .planned-card:not(.is-plan-open) .plan-foot {
+  display: none;
+}
+#dns-dash .planned-card.is-plan-open {
+  padding: 18px 20px 14px;
+}
+#dns-dash .planned-card.is-plan-open .plan-purpose,
+#dns-dash .planned-card.is-plan-open .plan-content,
+#dns-dash .planned-card.is-plan-open .plan-details {
+  display: block;
+}
+#dns-dash .planned-card.is-plan-open .plan-fields,
+#dns-dash .planned-card.is-plan-open .plan-foot {
+  display: flex;
+}
+#dns-dash .planned-card:not(.is-plan-open) .card-action-row {
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+/* --- FE-A7：资讯/评测主题快筛胶囊（固定单行槽高，保持 04_pager 零高度漂移） --- */
+#dns-dash .theme-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  margin: 0 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+#dns-dash .theme-filter-bar::-webkit-scrollbar { display: none; }
+#dns-dash .theme-pill {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 500 11.5px/24px var(--fn);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#dns-dash .theme-pill:hover { border-color: var(--border-strong); color: var(--ink-1); }
+#dns-dash .theme-pill.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+#dns-dash .theme-pill-count {
+  font: 500 10.5px/16px var(--fnmono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .theme-pill.is-active .theme-pill-count { color: var(--accent); }
+
+/* --- FE-A7：hr.html 连续 5 张暂停招聘卡紧凑折叠状态带 --- */
+#dns-dash .hr-paused-band {
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  padding: 14px 16px;
+}
+#dns-dash .hr-paused-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+#dns-dash .hr-paused-copy { flex: 1 1 320px; min-width: 0; }
+#dns-dash .hr-paused-kicker { font: 600 11px/16px var(--fnmono); letter-spacing: .04em; color: var(--warn); }
+#dns-dash .hr-paused-summary { margin: 4px 0 0; font: 400 13px/1.6 var(--fn); color: var(--ink-2); }
+#dns-dash .hr-paused-toggle {
+  appearance: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  font: 500 12.5px/20px var(--fn);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#dns-dash .hr-paused-toggle:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+#dns-dash .hr-paused-band.is-collapsed .hr-paused-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+}
+#dns-dash .hr-paused-band.is-collapsed h3.grp { display: none; }
+#dns-dash .hr-paused-band.is-collapsed .row {
+  display: contents;
+}
+#dns-dash .hr-paused-band.is-collapsed .card {
+  grid-column: auto !important;
+  grid-row: auto !important;
+  padding: 12px 14px 10px;
+  margin: 0;
+  background: var(--bg-inset);
+}
+#dns-dash .hr-paused-band.is-collapsed .card[data-hr-company]::before {
+  content: attr(data-hr-company);
+  display: block;
+  font: 600 11px/16px var(--fnmono);
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+#dns-dash .hr-paused-band.is-collapsed .card .desc,
+#dns-dash .hr-paused-band.is-collapsed .card .foot {
+  display: none;
+}
+#dns-dash .hr-paused-band.is-collapsed .card .card-top { margin-bottom: 4px; }
+#dns-dash .hr-paused-band.is-collapsed .card .card-action-row { margin-top: 6px; padding-top: 6px; }
+
+/* --- FE-A2：Stephen Few 历史分位子弹轨 --- */
+#dns-dash .few-bullet-bar {
+  margin: 8px 0 4px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+}
+#dns-dash .few-bullet-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-bottom: 5px;
+}
+#dns-dash .few-bullet-label { font: 500 11px/15px var(--fn); color: var(--ink-3); }
+#dns-dash .few-bullet-stat {
+  font: 600 11px/15px var(--fnmono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .few-bullet-empty { font: 400 11px/16px var(--fn); color: var(--ink-3); }
+#dns-dash .few-bullet-track {
+  position: relative;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+#dns-dash .few-bullet-iqr {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25%;
+  width: 50%;
+  background: rgba(128, 128, 136, .18);
+}
+#dns-dash .few-bullet-median {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+#dns-dash .few-bullet-marker {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 11px;
+  margin-left: -2px;
+  border-radius: 1.5px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--bg-surface);
+}
+
+/* --- FE-B1：时序图事件与预告参考注脚条 --- */
+#dns-dash .chart-event-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+  font: 400 11px/16px var(--fn);
+}
+#dns-dash .chart-event-strip.is-above-chart {
+  margin: 4px 0 6px;
+  padding: 0 0 6px;
+  border-top: 0;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+#dns-dash .event-strip-kicker { color: var(--ink-3); font-weight: 500; }
+#dns-dash .event-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash a.event-ref-chip:hover { border-color: var(--accent-border); color: var(--accent); }
+#dns-dash .event-ref-chip.is-forecast {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+#dns-dash .ct-event-note {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* --- FE-A4：M033 / P49 份额 ±pp 胶囊 & 多季非归一化堆叠演变视图 --- */
+#dns-dash .share-meta-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#dns-dash .share-view-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+#dns-dash .share-mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 11.5px/20px var(--fn);
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#dns-dash .share-mode-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-1);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+#dns-dash .share-val-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#dns-dash .share-pp-pill {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  font: 500 11px/18px var(--fnmono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .share-pp-pill.is-up { color: var(--up); border-color: rgba(196, 37, 41, .22); }
+#dns-dash .share-pp-pill.is-down { color: var(--down); border-color: rgba(14, 122, 86, .22); }
+#dns-dash .share-stack-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+  font: 500 12px/18px var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .share-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+#dns-dash .share-legend-swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+#dns-dash .share-stacked-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#dns-dash .share-stack-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+}
+#dns-dash .share-stack-period {
+  font: 600 12px/18px var(--fnmono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .share-stack-bar-area {
+  position: relative;
+  height: 22px;
+}
+#dns-dash .share-stack-track {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+#dns-dash .share-stack-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--bg-surface);
+}
+#dns-dash .share-stack-seg-txt {
+  font: 600 10px/1 var(--fnmono);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
+}
+#dns-dash[data-theme="dark"] .share-stack-seg:nth-child(2) .share-stack-seg-txt {
+  color: #08090b;
+  text-shadow: none;
+}
+#dns-dash .share-ref-100 {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 0;
+  border-left: 1.5px dashed var(--accent);
+  pointer-events: none;
+}
+#dns-dash .share-stack-sum {
+  text-align: right;
+  font: 600 12px/18px var(--fnmono);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .share-stack-sum.is-unrounded { color: var(--accent); }
+
+/* --- FE-A5：Amazon TOP30 全样本价格带落点图 --- */
+#dns-dash .price-band-ribbon {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+#dns-dash .price-band-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+#dns-dash .top30-strip-wrap {
+  padding-top: 5px;
+  border-top: 1px dashed var(--border-subtle);
+}
+#dns-dash .top30-strip-svg {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+#dns-dash .top30-axis { stroke: var(--border-strong); stroke-width: 1; }
+#dns-dash .top30-iqr-box { fill: var(--ink-3); fill-opacity: .12; stroke: var(--border-default); stroke-width: .8; }
+#dns-dash .top30-median-line { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 2; }
+#dns-dash .top30-dot { fill: var(--ink-2); fill-opacity: .55; }
+#dns-dash .top30-dot.is-anker { fill: var(--accent); fill-opacity: 1; stroke: var(--bg-surface); stroke-width: .9; }
+#dns-dash .top30-strip-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font: 400 11px/16px var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .top30-leg-dots { display: inline-flex; align-items: center; gap: 5px; }
+#dns-dash .top30-leg-dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 4px; }
+#dns-dash .top30-leg-dots .dot-anker { background: var(--accent); margin-left: 0; }
+#dns-dash .top30-leg-dots .dot-peer { background: var(--ink-3); opacity: .65; }
+
+/* --- FE-B2：外盘折人民币分解 & 成本风险观察面板 #fxCostPanel --- */
+#dns-dash .fx-cost-panel {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-default);
+  border-top: 2.5px solid var(--rule-heavy);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#dns-dash .fx-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+#dns-dash .fx-panel-head h3 { margin: 3px 0 4px; font: 600 17px/24px var(--fn); color: var(--ink-1); }
+#dns-dash .fx-panel-head p { margin: 0; font: 400 12.5px/1.6 var(--fn); color: var(--ink-2); max-width: 78ch; }
+#dns-dash .pm-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#dns-dash .fx-nc-badge,
+#dns-dash .pm-nc-badge,
+#dns-dash .fx-diag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px dashed var(--warn);
+  background: rgba(200, 141, 50, .10);
+  color: var(--warn);
+  font: 600 11px/17px var(--fn);
+}
+#dns-dash .fx-diag-badge {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 4px, rgba(200, 141, 50, .12) 4px 6px);
+}
+#dns-dash .fx-zones-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+}
+#dns-dash .fx-zone {
+  padding: 13px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  min-width: 0;
+}
+#dns-dash .fx-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+#dns-dash .fx-zone-head strong { font: 600 13px/19px var(--fn); color: var(--ink-1); }
+#dns-dash .fx-zone-sub { font: 400 11.5px/16px var(--fn); color: var(--ink-3); }
+#dns-dash .fx-horizon-switch { display: inline-flex; gap: 4px; }
+#dns-dash .fx-convert-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+#dns-dash .fx-convert-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .fx-convert-nums > b { font: 600 17px/24px var(--fnnum); color: var(--ink-1); }
+#dns-dash .fx-eq-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  font: 600 11px/16px var(--fnmono);
+  color: var(--ink-2);
+}
+#dns-dash .fx-diff-note,
+#dns-dash .fx-window-meta { font: 400 11.5px/17px var(--fn); color: var(--ink-3); }
+#dns-dash .fx-decomp-bars { display: flex; flex-direction: column; gap: 7px; }
+#dns-dash .fx-decomp-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+#dns-dash .fx-decomp-lbl { color: var(--ink-2); }
+#dns-dash .fx-decomp-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+#dns-dash .fx-zero-line {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: var(--border-strong);
+}
+#dns-dash .fx-decomp-fill {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 2px;
+  background: var(--ink-2);
+}
+#dns-dash .fx-decomp-fill.is-pos { background: var(--up); }
+#dns-dash .fx-decomp-fill.is-neg { background: var(--down); }
+#dns-dash .fx-decomp-val { text-align: right; font: 600 12px/18px var(--fnmono); font-variant-numeric: tabular-nums; }
+#dns-dash .fx-common-row {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  font: 400 11.5px/17px var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .fx-common-chip {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .fx-vol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+}
+#dns-dash .fx-vol-card {
+  padding: 10px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#dns-dash .fx-vol-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#dns-dash .fx-vol-name { font: 600 12px/17px var(--fn); color: var(--ink-1); }
+#dns-dash .fx-vol-name small { font-family: var(--fnmono); color: var(--ink-3); }
+#dns-dash .fx-vol-val { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+#dns-dash .fx-vol-val b { font: 600 21px/25px var(--fnnum); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+#dns-dash .fx-vol-val b small { font-size: 12px; color: var(--ink-3); }
+#dns-dash .fx-vol-sub,
+#dns-dash .fx-vol-foot { font: 400 11px/16px var(--fnmono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+#dns-dash .fx-cov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#dns-dash .fx-cov-item {
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#dns-dash .fx-cov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; }
+#dns-dash .fx-cov-ratio { margin-left: auto; font: 500 11.5px/17px var(--fnmono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#dns-dash .fx-cov-bar { height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+#dns-dash .fx-cov-bar > span { display: block; height: 100%; background: #6f7c91; border-radius: 3px; }
+#dns-dash .fx-cov-meta,
+#dns-dash .fx-gap-msg { margin: 0; font: 400 11.5px/1.55 var(--fn); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* --- FE-B3：上市竞对五强系统对比面板 & 2D 四象限散点 --- */
+#dns-dash .pm-scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+#dns-dash .pm-scope-tab {
+  appearance: none;
+  min-height: 34px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 500 12.5px/20px var(--fn);
+  cursor: pointer;
+}
+#dns-dash .pm-scope-tab:hover { border-color: var(--border-strong); color: var(--ink-1); }
+#dns-dash .pm-scope-tab.is-active {
+  background: #121316;
+  border-color: #121316;
+  color: #ffffff;
+  font-weight: 600;
+}
+#dns-dash[data-theme="dark"] .pm-scope-tab.is-active {
+  background: #f4f5f7;
+  border-color: #f4f5f7;
+  color: #08090b;
+}
+#dns-dash .pm-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 6px;
+}
+#dns-dash .pm-subbar-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; font-size: 12.5px; }
+#dns-dash .pm-subbar-meta strong { color: var(--ink-1); }
+#dns-dash .pm-subbar-meta span { color: var(--ink-3); font-family: var(--fnmono); font-size: 11.5px; }
+#dns-dash .pm-basis-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+#dns-dash .pm-basis-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 11.5px/20px var(--fn);
+  padding: 3px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#dns-dash .pm-basis-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-1);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+#dns-dash .pm-boundary-note {
+  margin: 0 0 12px;
+  font: 400 12px/1.6 var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .pm-income-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.35fr);
+  gap: 14px;
+  align-items: start;
+}
+#dns-dash .pm-income-layout.is-compact { grid-template-columns: minmax(0, 1fr); }
+#dns-dash .pm-scatter-box {
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-inset);
+}
+#dns-dash .pm-scatter-svg { display: block; width: 100%; height: auto; }
+#dns-dash .pm-ev-btn {
+  appearance: none;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--accent);
+  font: 500 11px/17px var(--fn);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#dns-dash .pm-ev-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+#dns-dash .pm-amt-diff,
+#dns-dash .pm-sub-delta { font: 400 11.5px/16px var(--fnmono); color: var(--ink-3); }
+#dns-dash .pm-seg-anker-box {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  margin-bottom: 14px;
+}
+#dns-dash .pm-seg-box-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+#dns-dash .pm-seg-period { font: 600 11px/16px var(--fnmono); color: var(--accent); }
+#dns-dash .pm-seg-box-head h4 { margin: 2px 0 0; font: 600 14px/20px var(--fn); color: var(--ink-1); }
+#dns-dash .pm-seg-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+#dns-dash .pm-seg-kpis > div {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+#dns-dash .pm-seg-kpis span { width: 100%; font-size: 11.5px; color: var(--ink-3); }
+#dns-dash .pm-seg-kpis b { font: 600 16px/22px var(--fnnum); color: var(--ink-1); }
+#dns-dash .pm-seg-h1-title { font: 600 12.5px/19px var(--fn); color: var(--ink-2); margin-bottom: 10px; }
+#dns-dash .pm-seg-h1-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#dns-dash .pm-seg-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+}
+#dns-dash .pm-seg-card:hover { border-color: var(--border-strong); }
+#dns-dash .pm-seg-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; }
+#dns-dash .pm-seg-card-top small { font-family: var(--fnmono); color: var(--ink-3); }
+#dns-dash .pm-mix-line { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-2); }
+#dns-dash .pm-mix-line b { font-family: var(--fnmono); color: var(--ink-1); font-variant-numeric: tabular-nums; }
+#dns-dash .pm-mix-bar { height: 5px; border-radius: 2.5px; background: var(--bg-subtle); overflow: hidden; margin-top: 3px; }
+#dns-dash .pm-mix-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2.5px; }
+#dns-dash .pm-seg-card-foot { margin-top: auto; padding-top: 5px; border-top: 1px dashed var(--border-subtle); font: 400 11px/16px var(--fn); color: var(--ink-3); }
+
+/* 跨部门成本格与对比留值标签 */
+#dns-dash a.br-cost-cell.is-cross-dept-link {
+  text-decoration: none;
+  color: inherit;
+}
+#dns-dash .br-cross-hint {
+  display: block;
+  margin-top: 6px;
+  font: 500 11px/16px var(--fn);
+  color: var(--accent);
+}
+#dns-dash .br-pin-warn,
+#dns-dash .cmp-ret-flag,
+#dns-dash .pr-nc-tag {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px dashed var(--warn);
+  color: var(--warn);
+  font: 500 10.5px/15px var(--fn);
+}
+#dns-dash .pr-empty-gate,
+#dns-dash .pm-empty-gate {
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 500 14px/1.7 var(--fn);
+  text-align: center;
+}
+
+/* --- FE-B5：右侧详情抽屉精修（桌面收窄 540px / 宽表自适应 720px / 移动 ≤640px Bottom Sheet） --- */
+#dns-dash .detail-dialog {
+  width: min(540px, 100%);
+  transition: width 180ms var(--ease-out-strong);
+}
+#dns-dash .detail-dialog.has-wide-table {
+  width: min(720px, 100%);
+}
+#dns-dash .detail-analytics-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+#dns-dash .detail-analytics-item h4 {
+  margin: 0 0 6px;
+  font: 600 15.5px/1.45 var(--fn);
+  color: var(--ink-1);
+}
+
+@media (max-width: 1100px) {
+  #dns-dash .dept-lens-grid { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .fx-zones-grid { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .pm-income-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 768px) {
+  #dns-dash .fx-cov-grid,
+  #dns-dash .pm-seg-h1-grid { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .fx-decomp-row { grid-template-columns: 92px minmax(0, 1fr) 56px; }
+  #dns-dash .detail-dialog,
+  #dns-dash .detail-dialog.has-wide-table {
+    width: min(540px, 100%);
+  }
+}
+
+@media (max-width: 640px) {
+  @keyframes dnsSheetUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #dns-dash .detail-dialog,
+  #dns-dash .detail-dialog.has-wide-table {
+    margin: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: min(88dvh, 100dvh);
+    max-height: 100dvh;
+    border-left: 0;
+    border-top: 3px solid var(--accent);
+    border-radius: 14px 14px 0 0;
+  }
+  #dns-dash .detail-dialog[open] {
+    animation: dnsSheetUp 220ms var(--ease-out-strong) both;
+  }
+}
+
+@media print {
+  #dns-dash .dept-lens,
+  #dns-dash .dept-lens-col,
+  #dns-dash .fx-cost-panel,
+  #dns-dash .peer-matrix-card,
+  #dns-dash .sla-health-matrix {
+    break-inside: avoid;
+    background: #ffffff !important;
+    color: #121315 !important;
+    border-color: #999999 !important;
+    box-shadow: none !important;
+  }
+  #dns-dash .lens-anchor-item,
+  #dns-dash .br-cost-blocked-note,
+  #dns-dash .fx-zone,
+  #dns-dash .fx-vol-card,
+  #dns-dash .fx-cov-item,
+  #dns-dash .pm-seg-card,
+  #dns-dash .pm-table th,
+  #dns-dash .pm-table td,
+  #dns-dash .sla-table th,
+  #dns-dash .sla-table td {
+    background: #f8f7f3 !important;
+    color: #121315 !important;
+    border-color: #d0ccc0 !important;
+    box-shadow: none !important;
+  }
+  #dns-dash .fx-nc-badge,
+  #dns-dash .pm-nc-badge,
+  #dns-dash .fx-diag-badge,
+  #dns-dash .lens-gap-chip,
+  #dns-dash .sla-addon-tag {
+    color: #121315 !important;
+    border-color: #555555 !important;
+    border-style: dashed !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #dns-dash .sla-wafer-strip,
+  #dns-dash .few-bullet-track,
+  #dns-dash svg.terminal-plot,
+  #dns-dash svg.pm-scatter-svg,
+  #dns-dash svg.cmp-svg,
+  #dns-dash .share-stacked-view,
+  #dns-dash .top30-strip-svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* BUG-W2-03 双保险②：无 JS 事件触发时亦保证禁用控件、全部 SVG 文本/徽标与参考线高对比纸面输出 */
+  #dns-dash .sla-pill:disabled,
+  #dns-dash[data-theme="dark"] .sla-pill:disabled {
+    opacity: 1 !important;
+    color: #52514b !important;
+    border-color: #9e9b92 !important;
+    background: #f8f7f3 !important;
+  }
+  #dns-dash .sla-pill:disabled b,
+  #dns-dash[data-theme="dark"] .sla-pill:disabled b { color: #2b2c30 !important; }
+  #dns-dash .sla-pill:disabled small,
+  #dns-dash[data-theme="dark"] .sla-pill:disabled small { color: #52514b !important; }
+  #dns-dash .cmp-seg button:disabled,
+  #dns-dash[data-theme="dark"] .cmp-seg button:disabled {
+    opacity: 1 !important;
+    color: #52514b !important;
+    border-color: #9e9b92 !important;
+    background: #f8f7f3 !important;
+  }
+  #dns-dash svg text,
+  #dns-dash[data-theme="dark"] svg text { opacity: 1 !important; }
+  /* 15_chart.js 折线图：纸面底色、轴标、阈值标、事件号、留值斜纹牌及末值徽标 */
+  #dns-dash svg.terminal-plot text,
+  #dns-dash[data-theme="dark"] svg.terminal-plot text,
+  #dns-dash svg.terminal-plot .plot-unit,
+  #dns-dash svg.terminal-plot .plot-meta,
+  #dns-dash svg.terminal-plot .plot-date,
+  #dns-dash svg.terminal-plot .mmlabel,
+  #dns-dash svg.terminal-plot .rule-label,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .plot-unit,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .plot-meta,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .plot-date,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .mmlabel,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .rule-label {
+    fill: #52514b !important;
+    opacity: 1 !important;
+  }
+  #dns-dash svg.terminal-plot .grid,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .grid { stroke: #ece9e1 !important; }
+  #dns-dash svg.terminal-plot .baseline,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .baseline { stroke: #b8b3a7 !important; }
+  #dns-dash svg.terminal-plot .semantic-rule,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .semantic-rule { stroke: #635f56 !important; }
+  #dns-dash svg.terminal-plot .rule-mask,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .rule-mask {
+    fill: #ffffff !important;
+    fill-opacity: .96 !important;
+    stroke: #d0ccc0 !important;
+  }
+  #dns-dash svg.terminal-plot .event-pin-line,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .event-pin-line {
+    stroke: #3d5270 !important;
+    stroke-opacity: .85 !important;
+  }
+  #dns-dash svg.terminal-plot .event-pin-mark circle,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .event-pin-mark circle {
+    fill: #ffffff !important;
+    stroke: #3d5270 !important;
+  }
+  #dns-dash svg.terminal-plot .event-pin-mark text,
+  #dns-dash svg.terminal-plot .event-pin-num,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .event-pin-mark text,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .event-pin-num {
+    fill: #3d5270 !important;
+  }
+  #dns-dash svg.terminal-plot .retained-halo,
+  #dns-dash svg.terminal-plot .retained-mid-point,
+  #dns-dash svg.terminal-plot .last-point.is-retained,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .retained-halo,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .retained-mid-point,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .last-point.is-retained {
+    stroke: #8c4d08 !important;
+  }
+  #dns-dash svg.terminal-plot .retained-mid-point,
+  #dns-dash svg.terminal-plot .last-point.is-retained,
+  #dns-dash svg.terminal-plot .minmax,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .retained-mid-point,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .last-point.is-retained,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .minmax {
+    fill: #ffffff !important;
+  }
+  #dns-dash svg.terminal-plot pattern rect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot pattern rect { fill: #fdf5e8 !important; }
+  #dns-dash svg.terminal-plot pattern line,
+  #dns-dash[data-theme="dark"] svg.terminal-plot pattern line {
+    stroke: #945610 !important;
+    stroke-opacity: .22 !important;
+  }
+  #dns-dash svg.terminal-plot .is-retained-meta,
+  #dns-dash svg.terminal-plot .is-retained-date,
+  #dns-dash svg.terminal-plot.is-retained-plot .plot-meta,
+  #dns-dash svg.terminal-plot.is-retained-plot .plot-date:last-of-type,
+  #dns-dash svg.terminal-plot .is-retained-chip .chiptext,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .is-retained-meta,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .is-retained-date,
+  #dns-dash[data-theme="dark"] svg.terminal-plot.is-retained-plot .plot-meta,
+  #dns-dash[data-theme="dark"] svg.terminal-plot.is-retained-plot .plot-date:last-of-type,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .is-retained-chip .chiptext {
+    fill: #8c4d08 !important;
+  }
+  #dns-dash svg.terminal-plot .is-retained-chip .chiprect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .is-retained-chip .chiprect {
+    stroke: #8c4d08 !important;
+  }
+  #dns-dash svg.terminal-plot .chip-a[data-series-tone="up"] .chiprect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .chip-a[data-series-tone="up"] .chiprect {
+    fill: #a81c20 !important;
+  }
+  #dns-dash svg.terminal-plot .chip-a[data-series-tone="down"] .chiprect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .chip-a[data-series-tone="down"] .chiprect {
+    fill: #0b6647 !important;
+  }
+  #dns-dash svg.terminal-plot .chip-a[data-series-tone="base"] .chiprect,
+  #dns-dash svg.terminal-plot .chip-a:not(.is-retained-chip):not([data-series-tone]) .chiprect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .chip-a[data-series-tone="base"] .chiprect,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .chip-a:not(.is-retained-chip):not([data-series-tone]) .chiprect {
+    fill: #232428 !important;
+  }
+  #dns-dash svg.terminal-plot .chip-a:not(.is-retained-chip) .chiptext,
+  #dns-dash[data-theme="dark"] svg.terminal-plot .chip-a:not(.is-retained-chip) .chiptext {
+    fill: #ffffff !important;
+  }
+  /* 82_briefing.js 五强散点图：四象限中位线、坐标文字与公司标注 */
+  #dns-dash svg.pm-scatter-svg .pm-sc-grid,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-sc-grid { stroke: #e5e1d7 !important; }
+  #dns-dash svg.pm-scatter-svg .pm-sc-axis,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-sc-axis { stroke: #9c9689 !important; }
+  #dns-dash svg.pm-scatter-svg .pm-quad-line,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-quad-line { stroke: #7d480b !important; }
+  #dns-dash svg.pm-scatter-svg text,
+  #dns-dash svg.pm-scatter-svg .pm-sc-muted,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg text,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-sc-muted {
+    fill: #57554e !important;
+    opacity: 1 !important;
+  }
+  #dns-dash svg.pm-scatter-svg .pm-sc-med,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-sc-med {
+    fill: #7d480b !important;
+    opacity: 1 !important;
+  }
+  #dns-dash svg.pm-scatter-svg .pm-sc-ink,
+  #dns-dash svg.pm-scatter-svg .pm-scatter-pt text,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-sc-ink,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-scatter-pt text {
+    fill: #16171a !important;
+    opacity: 1 !important;
+  }
+  #dns-dash svg.pm-scatter-svg .pm-scatter-pt circle,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-scatter-pt circle {
+    stroke: #ffffff !important;
+  }
+  #dns-dash svg.pm-scatter-svg .pm-scatter-pt circle:not(.is-anker),
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-scatter-pt circle:not(.is-anker) {
+    fill: #334e68 !important;
+  }
+  #dns-dash svg.pm-scatter-svg .pm-scatter-pt circle.is-anker,
+  #dns-dash[data-theme="dark"] svg.pm-scatter-svg .pm-scatter-pt circle.is-anker {
+    fill: #a31d24 !important;
+  }
+  /* 20_share.js 堆叠横条：暗色重绘为纸面色板时反转第 2 段文字，其他段浅底用深字 */
+  #dns-dash[data-theme="dark"][data-print-paper="true"] .share-stack-seg:nth-child(2) .share-stack-seg-txt {
+    color: #ffffff !important;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .35) !important;
+  }
+  #dns-dash:not([data-theme="dark"]) .share-stack-seg.is-other-seg .share-stack-seg-txt,
+  #dns-dash[data-theme="dark"][data-print-paper="true"] .share-stack-seg.is-other-seg .share-stack-seg-txt {
+    color: #121315 !important;
+    text-shadow: none !important;
+  }
+  /* 84_compare.js 对比图：兜底高对比纸面规则 */
+  #dns-dash svg.cmp-svg .cmp-grid-line,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-grid-line { stroke: #eae6dd !important; }
+  #dns-dash svg.cmp-svg .cmp-base-line,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-base-line { stroke: #9c9689 !important; }
+  #dns-dash svg.cmp-svg .cmp-axis-text,
+  #dns-dash svg.cmp-svg .cmp-ret-text,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-axis-text,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-ret-text { fill: #52514b !important; }
+  #dns-dash svg.cmp-svg .cmp-end-rect,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-end-rect { fill: #232428 !important; }
+  #dns-dash svg.cmp-svg .cmp-end-text,
+  #dns-dash[data-theme="dark"] svg.cmp-svg .cmp-end-text { fill: #ffffff !important; }
+  #dns-dash .theme-filter-bar,
+  #dns-dash .plan-toggle-btn,
+  #dns-dash .roadmap-expand-all,
+  #dns-dash .hr-paused-toggle,
+  #dns-dash .pm-ev-btn {
+    display: none !important;
+  }
+  #dns-dash .planned-card:not(.is-plan-open) .plan-purpose {
+    display: block !important;
+  }
+}
+
+/* ==================== Wave 5-F：可扩展专题模块卡型（topic）双皮肤编辑风 ==================== */
+#dns-dash .card.topic-card {
+  border-top: 2.5px solid var(--rule-heavy);
+  background: var(--bg-surface);
+  gap: 12px;
+  min-width: 0;
+  overflow: visible;
+}
+#dns-dash .topic-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 0;
+}
+#dns-dash .topic-card-top .t {
+  font: 600 17px/24px var(--fn);
+  color: var(--ink-1);
+  letter-spacing: -.01em;
+}
+#dns-dash .topic-card-top .card-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+#dns-dash .topic-code-tag,
+#dns-dash .topic-cutoff-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--ink-3);
+  font: 500 11px/16px var(--fnmono);
+  white-space: nowrap;
+}
+#dns-dash .chip.c-topic {
+  margin-left: 0;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+  font: 600 11px/20px var(--fn);
+  white-space: nowrap;
+}
+#dns-dash[data-theme="dark"] .chip.c-topic {
+  border-color: rgba(50, 201, 138, .35);
+  background: rgba(50, 201, 138, .12);
+  color: #5ee3a8;
+}
+#dns-dash .topic-card .topic-purpose.desc {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  font: 400 13px/1.65 var(--fn);
+  color: var(--ink-2);
+  max-width: 92ch;
+}
+#dns-dash .topic-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* 空态占位 */
+#dns-dash .topic-empty {
+  padding: 18px 16px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#dns-dash .topic-empty-tag {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--warn-border);
+  background: var(--warnbg);
+  color: var(--warn);
+  font: 600 11px/17px var(--fn);
+}
+#dns-dash[data-theme="dark"] .topic-empty-tag {
+  border-color: rgba(227, 169, 75, .42);
+  background: rgba(227, 169, 75, .14);
+  color: #f0be6a;
+}
+#dns-dash .topic-empty p {
+  margin: 0;
+  font: 400 12.5px/1.6 var(--fn);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* 快筛胶囊与热词云 */
+#dns-dash .topic-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#dns-dash .topic-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+#dns-dash .topic-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dns-dash .topic-pill,
+#dns-dash .topic-cloud-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 500 12px/18px var(--fn);
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+#dns-dash .topic-cloud-pill {
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+#dns-dash .topic-pill b,
+#dns-dash .topic-cloud-pill small {
+  font: 600 11px/1 var(--fnmono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .topic-pill:hover,
+#dns-dash .topic-cloud-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-1);
+}
+#dns-dash .topic-pill.is-active,
+#dns-dash .topic-cloud-pill.is-active {
+  background: #141517;
+  border-color: #141517;
+  color: #ffffff;
+  font-weight: 600;
+}
+#dns-dash .topic-pill.is-active b,
+#dns-dash .topic-cloud-pill.is-active small {
+  color: rgba(255, 255, 255, .78);
+}
+#dns-dash[data-theme="dark"] .topic-pill.is-active,
+#dns-dash[data-theme="dark"] .topic-cloud-pill.is-active {
+  background: #f4f5f7;
+  border-color: #f4f5f7;
+  color: #08090b;
+}
+#dns-dash[data-theme="dark"] .topic-pill.is-active b,
+#dns-dash[data-theme="dark"] .topic-cloud-pill.is-active small {
+  color: rgba(8, 9, 11, .72);
+}
+#dns-dash .topic-cloud-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dns-dash .topic-filter-count {
+  font: 500 11.5px/18px var(--fnmono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#dns-dash .topic-pill:focus-visible,
+#dns-dash .topic-cloud-pill:focus-visible,
+#dns-dash .topic-jump-btn:focus-visible,
+#dns-dash .topic-basis-card:focus-visible,
+#dns-dash .topic-reset-btn:focus-visible,
+#dns-dash .topic-source-link:focus-visible,
+#dns-dash .topic-table-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#dns-dash .topic-no-match {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 400 12.5px/1.6 var(--fn);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+#dns-dash .topic-reset-btn {
+  appearance: none;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-1);
+  font: 500 12px/18px var(--fn);
+  cursor: pointer;
+}
+
+/* 通用标签与核验徽标 */
+#dns-dash .topic-date {
+  font: 500 11.5px/16px var(--fnmono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+#dns-dash .topic-cat-tag,
+#dns-dash .topic-scenario-tag,
+#dns-dash .topic-mini-tag,
+#dns-dash .topic-entity-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font: 500 11px/16px var(--fn);
+}
+#dns-dash .topic-verify {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 600 10.5px/15px var(--fn);
+  white-space: nowrap;
+}
+#dns-dash .topic-verify.is-official {
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+#dns-dash .topic-verify.is-public {
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--ink-2);
+}
+#dns-dash .topic-verify.is-unverified {
+  border: 1px dashed var(--warn);
+  background: var(--warnbg);
+  color: var(--warn);
+}
+#dns-dash[data-theme="dark"] .topic-verify.is-official {
+  border-color: rgba(50, 201, 138, .35);
+  background: rgba(50, 201, 138, .12);
+  color: #5ee3a8;
+}
+#dns-dash[data-theme="dark"] .topic-verify.is-unverified {
+  border-color: rgba(227, 169, 75, .5);
+  background: rgba(227, 169, 75, .14);
+  color: #f0be6a;
+}
+#dns-dash .topic-item-title {
+  margin: 0;
+  font: 600 14px/1.45 var(--fn);
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+#dns-dash .topic-item-body,
+#dns-dash .topic-item-follow,
+#dns-dash .topic-item-meta,
+#dns-dash .topic-item-hypo {
+  margin: 0;
+  font: 400 12.5px/1.6 var(--fn);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+#dns-dash .topic-item-follow b,
+#dns-dash .topic-item-body b,
+#dns-dash .topic-item-meta b,
+#dns-dash .topic-item-hypo b {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+#dns-dash .topic-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+#dns-dash .topic-source-link,
+#dns-dash .topic-table-link {
+  color: var(--accent);
+  font: 500 11.5px/17px var(--fn);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+#dns-dash .topic-source-link:hover,
+#dns-dash .topic-table-link:hover {
+  border-bottom-color: var(--accent);
+}
+#dns-dash .topic-source-plain {
+  font: 400 11.5px/17px var(--fn);
+  color: var(--ink-3);
+}
+
+/* 模板 1：events_timeline（M110） */
+#dns-dash .topic-event-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#dns-dash .topic-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font: 600 12.5px/18px var(--fn);
+  color: var(--ink-1);
+}
+#dns-dash .topic-group-head small {
+  font: 500 11px/16px var(--fnmono);
+  color: var(--ink-3);
+}
+#dns-dash .topic-group-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  flex: none;
+}
+#dns-dash .topic-group-head.is-fact .topic-group-dot { background: var(--ok); }
+#dns-dash .topic-group-head.is-preview .topic-group-dot { background: var(--accent); }
+#dns-dash .topic-group-head.is-pending .topic-group-dot { background: var(--warn); }
+#dns-dash .topic-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#dns-dash .topic-event-item {
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+#dns-dash .topic-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+/* 模板 2：embed_peer_matrix（M111） */
+#dns-dash .topic-peer-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#dns-dash .topic-peer-summary {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#dns-dash .topic-peer-period {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#dns-dash .topic-meta-k {
+  font: 600 10.5px/15px var(--fnmono);
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+#dns-dash .topic-peer-period strong {
+  font: 600 13.5px/20px var(--fn);
+  color: var(--ink-1);
+}
+#dns-dash .topic-entity-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dns-dash .topic-sub-note {
+  margin: 0;
+  font: 400 12px/1.6 var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .topic-highlight-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 400 12.5px/1.55 var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .topic-highlight-list b { color: var(--ink-1); margin-right: 4px; }
+#dns-dash .topic-highlight-list small { margin-left: 6px; font-family: var(--fnmono); color: var(--ink-3); }
+#dns-dash .topic-peer-bases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#dns-dash .topic-basis-card {
+  appearance: none;
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color .14s ease, transform .14s ease;
+  min-width: 0;
+}
+#dns-dash .topic-basis-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+#dns-dash .topic-basis-kicker {
+  font: 600 12.5px/18px var(--fn);
+  color: var(--ink-1);
+}
+#dns-dash .topic-basis-desc {
+  font: 400 11.5px/1.5 var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .topic-basis-go {
+  margin-top: auto;
+  padding-top: 3px;
+  font: 500 11px/16px var(--fn);
+  color: var(--accent);
+}
+#dns-dash .topic-link-cta-row,
+#dns-dash .topic-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#dns-dash .topic-jump-btn {
+  appearance: none;
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid #141517;
+  background: #141517;
+  color: #ffffff;
+  font: 600 12px/18px var(--fn);
+  cursor: pointer;
+  transition: opacity .14s ease, border-color .14s ease, background .14s ease;
+}
+#dns-dash .topic-jump-btn:hover { opacity: .88; }
+#dns-dash .topic-jump-btn.is-secondary {
+  border-color: var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+  font-weight: 500;
+}
+#dns-dash .topic-jump-btn.is-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+#dns-dash[data-theme="dark"] .topic-jump-btn {
+  border-color: #f4f5f7;
+  background: #f4f5f7;
+  color: #08090b;
+}
+#dns-dash[data-theme="dark"] .topic-jump-btn.is-secondary {
+  border-color: var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-1);
+}
+
+/* 模板 3：cost_pressure（M112） */
+#dns-dash .topic-cost-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.55fr);
+  gap: 14px;
+  align-items: start;
+}
+#dns-dash .topic-cost-side {
+  padding: 13px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+#dns-dash .topic-ref-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px dashed var(--warn);
+  background: var(--warnbg);
+  color: var(--warn);
+  font: 600 11px/17px var(--fn);
+}
+#dns-dash[data-theme="dark"] .topic-ref-badge {
+  border-color: rgba(227, 169, 75, .5);
+  background: rgba(227, 169, 75, .14);
+  color: #f0be6a;
+}
+#dns-dash .topic-side-title {
+  margin: 0;
+  font: 600 14px/20px var(--fn);
+  color: var(--ink-1);
+}
+#dns-dash .topic-side-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 12.5px/1.6 var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .topic-side-list b { color: var(--ink-1); }
+#dns-dash .topic-cost-table-side { min-width: 0; }
+#dns-dash .topic-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+#dns-dash .topic-table-head strong { font: 600 13.5px/20px var(--fn); color: var(--ink-1); }
+#dns-dash .topic-table-head small { font: 400 11.5px/16px var(--fnmono); color: var(--ink-3); }
+#dns-dash .topic-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+#dns-dash .topic-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font: 400 12.5px/1.5 var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .topic-table th {
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 600 11.5px/16px var(--fn);
+  white-space: nowrap;
+}
+#dns-dash .topic-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+#dns-dash .topic-table tr:last-child td { border-bottom: 0; }
+#dns-dash .topic-table td strong { color: var(--ink-1); display: block; font-weight: 600; }
+#dns-dash .topic-cell-sub { display: block; color: var(--ink-3); font-size: 11px; margin-top: 2px; }
+#dns-dash .topic-num { font-family: var(--fnnum); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#dns-dash .topic-num b { color: var(--ink-1); font-size: 13.5px; }
+#dns-dash .topic-num small { color: var(--ink-3); font-size: 11px; }
+#dns-dash .topic-date-cell { font: 500 11.5px/17px var(--fnmono); color: var(--ink-3); white-space: nowrap; }
+#dns-dash .topic-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: 600 11.5px/17px var(--fnmono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#dns-dash .topic-delta.is-up { color: var(--up); background: var(--upbg); }
+#dns-dash .topic-delta.is-down { color: var(--down); background: var(--downbg); }
+#dns-dash .topic-delta.is-flat { color: var(--ink-3); background: var(--bg-subtle); }
+#dns-dash .topic-base-note {
+  display: block;
+  margin-top: 2px;
+  font: 400 10.5px/15px var(--fnmono);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+#dns-dash .topic-src-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+/* 模板 4：theme_matrix（M116） */
+#dns-dash .topic-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+#dns-dash .topic-theme-card {
+  padding: 13px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+#dns-dash .topic-theme-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+#dns-dash .topic-scenario-tag {
+  background: var(--bg-surface);
+  color: var(--ink-1);
+}
+#dns-dash .topic-mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#dns-dash .topic-mini-tag {
+  background: var(--bg-surface);
+  color: var(--ink-3);
+  font-size: 10.5px;
+}
+#dns-dash .topic-theme-foot {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#dns-dash .topic-anon-badge {
+  font: 500 10.5px/15px var(--fnmono);
+  color: var(--ink-3);
+}
+
+/* 模板 5：standards_tracker（M117） */
+#dns-dash .topic-std-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#dns-dash .topic-std-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+#dns-dash .topic-std-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+#dns-dash .topic-std-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -10px;
+  width: 1.5px;
+  background: var(--border-default);
+}
+#dns-dash .topic-std-item:last-child .topic-std-rail::before { bottom: 50%; }
+#dns-dash .topic-std-node {
+  position: relative;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--ink-3);
+}
+#dns-dash .topic-std-item.is-active .topic-std-node { border-color: var(--ok); background: var(--ok); }
+#dns-dash .topic-std-item.is-published .topic-std-node { border-color: var(--ink-1); }
+#dns-dash .topic-std-item.is-draft .topic-std-node { border-color: var(--warn); background: var(--warnbg); }
+#dns-dash .topic-std-item.is-vendor .topic-std-node { border-color: var(--ink-3); border-style: dashed; }
+#dns-dash .topic-std-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+#dns-dash .topic-std-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+#dns-dash .topic-std-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: 600 11px/17px var(--fn);
+  white-space: nowrap;
+}
+#dns-dash .topic-std-status.is-active {
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+#dns-dash .topic-std-status.is-published {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-1);
+}
+#dns-dash .topic-std-status.is-draft {
+  border: 1px dashed var(--warn);
+  background: var(--warnbg);
+  color: var(--warn);
+}
+#dns-dash .topic-std-status.is-vendor {
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-3);
+}
+#dns-dash[data-theme="dark"] .topic-std-status.is-active {
+  border-color: rgba(50, 201, 138, .35);
+  background: rgba(50, 201, 138, .12);
+  color: #5ee3a8;
+}
+#dns-dash[data-theme="dark"] .topic-std-status.is-draft {
+  border-color: rgba(227, 169, 75, .5);
+  background: rgba(227, 169, 75, .14);
+  color: #f0be6a;
+}
+#dns-dash .topic-issuer {
+  font: 500 11.5px/16px var(--fn);
+  color: var(--ink-2);
+}
+#dns-dash .topic-std-foot {
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+#dns-dash .topic-rel-cats {
+  font: 400 11.5px/16px var(--fn);
+  color: var(--ink-3);
+}
+
+/* 边界折叠区与页脚 */
+#dns-dash .topic-boundary {
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 8px;
+  font: 400 12px/1.6 var(--fn);
+  color: var(--ink-3);
+}
+#dns-dash .topic-boundary summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 500;
+  list-style-position: inside;
+}
+#dns-dash .topic-boundary p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+#dns-dash .topic-boundary b { color: var(--ink-1); }
+#dns-dash .topic-gaps { margin-top: 6px; }
+#dns-dash .topic-gaps ul { margin: 4px 0 0; padding-left: 18px; }
+#dns-dash .topic-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+#dns-dash .topic-foot-meta {
+  font: 400 11px/16px var(--fnmono);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+/* 响应式（1100 / 768 / 480 / 390 / 320 零横溢） */
+@media screen and (min-width: 1101px) {
+  #dns-dash .card.topic-card {
+    align-self: start;
+  }
+  #dns-dash .topic-event-groups {
+    max-height: 620px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 6px 2px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  #dns-dash .topic-event-groups::-webkit-scrollbar {
+    width: 6px;
+  }
+  #dns-dash .topic-event-groups::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+}
+@media (max-width: 1100px) {
+  #dns-dash .topic-cost-layout { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .topic-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  #dns-dash .topic-peer-bases { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .topic-theme-grid { grid-template-columns: minmax(0, 1fr); }
+  #dns-dash .topic-card-top .card-tools { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  #dns-dash .card.topic-card { padding: 14px 12px 11px; }
+  #dns-dash .topic-pill,
+  #dns-dash .topic-jump-btn { font-size: 11.5px; padding: 5px 10px; }
+  #dns-dash .topic-std-item { grid-template-columns: 12px minmax(0, 1fr); gap: 8px; }
+  #dns-dash .topic-table-wrap { border-radius: 6px; }
 }

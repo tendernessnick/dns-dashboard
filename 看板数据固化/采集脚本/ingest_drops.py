@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""P0 whole-batch import. Recruitment/Sorftime are frozen, including --force.
+"""P0 whole-batch import. Sorftime is frozen, including --force.
 
 Preview and commit share a pure validator. Original files are never moved/deleted.
 Importing this module does not read business files, create directories or connect.
@@ -20,7 +20,8 @@ for _folder in (HERE, PROJECT_ROOT):
     if str(_folder) not in sys.path:
         sys.path.insert(0, str(_folder))
 from _data_contract import index_csv_datasets, normalize_pid
-from _ingest_validation import ANNUAL_COLUMNS, FROZEN_KINDS
+from _ingest_validation import (ANNUAL_COLUMNS, FROZEN_KINDS, RECRUITMENT_KINDS,
+                                RECRUITMENT_COLUMNS, RECRUITMENT_TARGETS)
 from _import_transaction import prepare_batch, commit_batch, ImportTransactionError
 
 
@@ -74,6 +75,23 @@ def _read_tabular_rows(path):
     raise ImportTransactionError('unsupported_source_format')
 
 
+def _parse_recruitment(path, date_override=None):
+    path = Path(path)
+    if path.suffix.lower() != '.csv' or date_override is not None:
+        raise ImportTransactionError('recruitment_requires_dated_csv')
+    rows = _read_tabular_rows(path)
+    if not rows or list(rows[0]) != RECRUITMENT_COLUMNS:
+        raise ImportTransactionError('source_header_mismatch')
+    records = []
+    for index, values in enumerate(rows, 2):
+        target = RECRUITMENT_TARGETS.get(values['公司'])
+        if not target:
+            raise ImportTransactionError('recruitment_company_unknown')
+        records.append({'pid': target[0], 'values': values, 'columns': list(RECRUITMENT_COLUMNS),
+                        'source_columns': list(values), 'source': {'file': str(path.resolve()), 'row': index}})
+    return records
+
+
 def _parse_annual(path, date_override=None):
     import _annual_report_customers as arc
     path = Path(path)
@@ -106,6 +124,7 @@ def _existing_and_targets(root, records):
     csv_dir = Path(root) / '看板数据固化' / 'CSV数据'
     indexed = index_csv_datasets(csv_dir.glob('*.csv')) if csv_dir.exists() else {}
     tables, targets = {}, {}
+    jobs = {pid: (mid, name) for name, (pid, mid) in RECRUITMENT_TARGETS.items()}
     for pid in {normalize_pid(row['pid']) for row in records}:
         if pid in indexed:
             path = Path(indexed[pid])
@@ -119,6 +138,9 @@ def _existing_and_targets(root, records):
             if not columns or any(None in row or any(v is None for v in row.values()) for row in rows):
                 raise ImportTransactionError('existing_header_mismatch')
             tables[pid] = {'columns': columns, 'rows': rows, 'sha256': hashlib.sha256(raw).hexdigest()}
+        elif pid in jobs:
+            mid, company = jobs[pid]
+            path = csv_dir / f'{mid}-竞对同业-{pid}-{company}招聘职位量监测.csv'
         else:
             number = int(pid[1:])
             if number not in arc.PEER_CUSTOMER_MAP:
@@ -131,11 +153,16 @@ def _existing_and_targets(root, records):
 def _preflight(files, kind, *, as_of, project_root, date_override=None):
     kind = str(kind).strip().lower()
     _frozen(kind)
-    if kind not in ('pdf', 'annual', 'annual_pdf'):
+    if kind in RECRUITMENT_KINDS:
+        kind = 'recruitment'
+    if kind not in ('pdf', 'annual', 'annual_pdf', 'recruitment', 'mixed'):
         raise ImportTransactionError('unsupported_import_kind')
     records = []
     for path in files:
-        records.extend(_parse_annual(path, date_override))
+        if kind == 'mixed' and path.parent.name not in ('同业招聘', '年报PDF'):
+            raise ImportTransactionError('unknown_import_lane')
+        recruitment = kind == 'recruitment' or (kind == 'mixed' and path.parent.name == '同业招聘')
+        records.extend((_parse_recruitment if recruitment else _parse_annual)(path, date_override))
     registry, registry_path = _load_registry(project_root)
     tables, targets = _existing_and_targets(project_root, records)
     for record in records:
@@ -191,8 +218,9 @@ def import_files(files, kind, *, dry_run=False, date_override=None, as_of=None,
         return _blocked(getattr(exc, 'code', 'import_' + type(exc).__name__), processed=len(files))
 
 
-def ingest_recruitment_file(path, date_override=None, dry_run=False):
-    raise ImportTransactionError('onboarding_not_approved')
+def ingest_recruitment_file(path, date_override=None, dry_run=False, *, as_of=None, project_root=None):
+    return import_files([path], 'recruitment', date_override=date_override, dry_run=dry_run,
+                        as_of=as_of, project_root=project_root)
 
 
 def ingest_sorftime_file(path, date_override=None, dry_run=False):
@@ -205,8 +233,8 @@ def ingest_annual_pdf_file(path, dry_run=False, *, as_of=None, project_root=None
 
 def scan_and_ingest(drop_root=None, dry_run=False, *, as_of=None, project_root=None, force=False):
     """One scan is one batch; a frozen file rejects the entire batch unchanged."""
-    root = Path(drop_root or DROP_ROOT)
-    lanes = [('同业招聘', ('.xlsx', '.xlsm', '.csv'), 'recruitment'),
+    root = Path(drop_root or (Path(project_root or PROJECT_ROOT) / '看板数据固化' / '人工投递箱'))
+    lanes = [('同业招聘', ('.csv',), 'recruitment'),
              ('Sorftime电商大盘', ('.xlsx', '.xlsm', '.csv'), 'sorftime'),
              ('年报PDF', ('.pdf',), 'pdf')]
     selected = []
@@ -220,16 +248,18 @@ def scan_and_ingest(drop_root=None, dry_run=False, *, as_of=None, project_root=N
                 selected.append((path, kind))
     if any(kind in FROZEN_KINDS for _, kind in selected):
         return _blocked('onboarding_not_approved', processed=len(selected))
-    return import_files([path for path, _ in selected], 'pdf', dry_run=dry_run,
+    kinds = {kind for _, kind in selected}
+    kind = 'mixed' if len(kinds) > 1 else next(iter(kinds), 'pdf')
+    return import_files([path for path, _ in selected], kind, dry_run=dry_run,
                         as_of=as_of, project_root=project_root, force=force)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='受控批次导入；招聘/Sorftime保持冻结')
+    parser = argparse.ArgumentParser(description='受控批次导入；招聘仅接收标准CSV，Sorftime保持冻结')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--commit', action='store_true')
     parser.add_argument('--import-file', action='append')
-    parser.add_argument('--kind', choices=('recruitment', 'sorftime', 'pdf'))
+    parser.add_argument('--kind', choices=('recruitment', '招聘', '同业招聘', 'sorftime', 'pdf'))
     parser.add_argument('--date')
     parser.add_argument('--as-of')
     parser.add_argument('--project-root')

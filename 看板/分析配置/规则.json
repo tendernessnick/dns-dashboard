@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "rule_id": "ref.P1",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P1",
+      "field": "数值",
+      "unit": "点",
+      "op": "reference",
+      "threshold": 50,
+      "label": "PMI 50 点：扩张与收缩分界",
+      "evidence_refs": [
+        "E.ref.P1"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P2",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P2",
+      "field": "同比%",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "美国 CPI 同比零线",
+      "evidence_refs": [
+        "E.ref.P2"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P5",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P5",
+      "field": "同比%",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "中国 CPI 同比零线",
+      "evidence_refs": [
+        "E.ref.P5"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P6",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P6",
+      "field": "同比%",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "中国 PPI 同比零线",
+      "evidence_refs": [
+        "E.ref.P6"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P10",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P10",
+      "field": "同比%",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "欧元区零售量同比零线",
+      "evidence_refs": [
+        "E.ref.P10"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P13",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P13",
+      "field": "数值",
+      "unit": "点",
+      "op": "reference",
+      "threshold": 0,
+      "label": "欧元区消费者信心零线",
+      "evidence_refs": [
+        "E.ref.P13"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P38",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P38",
+      "field": "数值",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "航空货运需求同比零线",
+      "evidence_refs": [
+        "E.ref.P38"
+      ],
+      "enabled": true
+    },
+    {
+      "rule_id": "ref.P71",
+      "revision": 1,
+      "kind": "reference_line",
+      "target": "P71",
+      "field": "通讯器材类同比%",
+      "unit": "%",
+      "op": "reference",
+      "threshold": 0,
+      "label": "通讯零售同比零线",
+      "evidence_refs": [
+        "E.ref.P71"
+      ],
+      "enabled": true
+    }
+  ]
+}

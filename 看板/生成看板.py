@@ -23,6 +23,7 @@ import sys
 import re
 import hashlib
 from html import escape
+from urllib.parse import urlsplit
 from 页面配置 import load_pages
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -33,7 +34,11 @@ REN_DIR = os.path.join(BASE, '渲染器')
 CSS = os.path.join(BASE, '_style.css')
 
 # ============ 读入 ============
-skeleton = open(SKEL, encoding='utf-8').read()
+skeleton = re.sub(
+    r'target="_blank"\s+rel="noopener"',
+    'target="_blank" rel="noopener noreferrer"',
+    open(SKEL, encoding='utf-8').read(),
+)
 # 公司提供的原始透明PNG随页面内嵌，普通版和离线版均不额外请求品牌资源。
 with open(os.path.join(BASE, '品牌', 'dns-logo.png'), 'rb') as logo_file:
     BRAND_LOGO = 'data:image/png;base64,' + base64.b64encode(logo_file.read()).decode('ascii')
@@ -76,7 +81,98 @@ for fp in sorted(glob.glob(os.path.join(MOD_DIR, '*.json'))):
         raise SystemExit(f'卡片ID重复：{cid}（{fp}）')
     CARDS[cid] = cfg
 
-TYPES = {'kpi', 'desc', 'list', 'strip', 'share', 'ring', 'hlines', 'multi', 'cco', 'review', 'planned', 'market'}
+TYPES = {'kpi', 'desc', 'list', 'strip', 'share', 'ring', 'hlines', 'multi', 'cco', 'review', 'planned', 'market', 'topic'}
+TOPIC_MODES = {'events_timeline', 'embed_peer_matrix', 'cost_pressure', 'theme_matrix', 'standards_tracker'}
+TOPIC_CONFIG_PATH = os.path.join(BASE, '分析配置', '专题模块.json')
+FROZEN_TOPIC_PIDS = {'P83', 'P266', 'P267', 'P268', 'P269'} | {f'P{i}' for i in range(275, 286)}
+_FROZEN_PID_RE = re.compile(r'(?<![A-Za-z0-9])P(?:83|26[6-9]|27[5-9]|28[0-5])(?![0-9])', re.I)
+_TOPIC_BINDING_KEYS = {'资讯键', '榜单', '榜单统计', '图表组', '多品类', '份额图', '环形',
+                       '横排', '指标条', '指标行', '动态日历', '数值占位'}
+_TOPIC_PID_KEYS = {'主数据', '关联数据', 'p_key', 'pid', 'pids', '参考词条', '关联词条', 'source_pids', 'linked_pids'}
+_TOPIC_EVENT_STATUSES = ('已确认事实', '预告', '待核实')
+_TOPIC_STD_STATUSES = ('正式生效', '已发布标准', '公开征求意见', '厂商宣传')
+
+
+def safe_http_url(url):
+    """仅放行合法 http/https 外链，拒绝 javascript:/data:/file: 等协议及空白注入。"""
+    text = str(url or '').strip()
+    if not text or re.search(r'[\s<>"\'`\x00-\x1f]', text):
+        return ''
+    try:
+        parsed = urlsplit(text)
+    except ValueError:
+        return ''
+    if parsed.scheme.lower() not in ('http', 'https') or not parsed.netloc:
+        return ''
+    return text
+
+
+def _check_topic_forbidden(value, context, check_all_strings=True):
+    """硬拒绑定冻结 P 号与伪造 verification_status: pass。"""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            key_str = str(k).strip()
+            key_low = key_str.lower()
+            if key_low in ('verification_status', '核验状态') and str(v or '').strip().lower() == 'pass':
+                raise ValueError(f'{context} 禁止伪造 verification_status: pass')
+            if key_str in _TOPIC_PID_KEYS or key_low in _TOPIC_PID_KEYS:
+                _check_topic_forbidden(v, f'{context}.{key_str}', check_all_strings=True)
+            else:
+                _check_topic_forbidden(v, f'{context}.{key_str}', check_all_strings=check_all_strings)
+    elif isinstance(value, list):
+        for idx, item in enumerate(value):
+            _check_topic_forbidden(item, f'{context}[{idx}]', check_all_strings=check_all_strings)
+    elif isinstance(value, str) and check_all_strings:
+        match = _FROZEN_PID_RE.search(value)
+        if match:
+            raise ValueError(f'{context} 禁止引用冻结词条 {match.group(0).upper()}')
+
+
+def load_topic_configs(path=None):
+    """安全读取 看板/分析配置/专题模块.json；文件缺失或暂无键时优雅降级为空字典。"""
+    target = path or TOPIC_CONFIG_PATH
+    if not os.path.isfile(target):
+        return {}
+    try:
+        raw = json.load(open(target, encoding='utf-8'))
+    except Exception as e:
+        raise SystemExit(f'专题模块配置解析失败: {os.path.basename(target)}: {e}')
+    if not isinstance(raw, dict):
+        raise ValueError('专题模块.json 顶层须为对象')
+    topics = raw.get('topics') if isinstance(raw.get('topics'), dict) else raw
+    out = {}
+    for key, payload in topics.items():
+        if key in ('schema_version', 'version', 'updated_at', 'cutoff_date', 'notes'):
+            continue
+        if isinstance(payload, dict):
+            _check_topic_forbidden(payload, f'专题模块.json[{key}]', check_all_strings=False)
+            out[str(key)] = payload
+    return out
+
+
+def validate_topic(cfg):
+    """校验可扩展专题卡（topic）：必填契约、模式白名单、零 P 号硬绑定、零冻结源与零伪造 pass。"""
+    cid = cfg.get('ID', '')
+    if not isinstance(cfg.get('卡名'), str) or not cfg['卡名'].strip():
+        raise ValueError(f'{cid}专题模块缺少卡名')
+    if cfg.get('专题模式') not in TOPIC_MODES:
+        raise ValueError(f'{cid}专题模式无效：{cfg.get("专题模式")!r}（允许：{sorted(TOPIC_MODES)}）')
+    for key in ('状态文案', '来源说明', '使用边界'):
+        if not isinstance(cfg.get(key), str) or not cfg[key].strip():
+            raise ValueError(f'{cid}专题模块缺少{key}')
+    number = cfg.get('预留编号', '')
+    if number and (not isinstance(number, str) or not re.fullmatch(r'P[1-9]\d*', number)):
+        raise ValueError(f'{cid}预留编号格式无效：{number!r}')
+    if number and number in FROZEN_TOPIC_PIDS:
+        raise ValueError(f'{cid}禁止占用冻结预留编号：{number}')
+    if cid in CATALOG.cards and CATALOG.cards[cid].get('旧预留编号') != number:
+        raise ValueError(f'{cid}预留编号与模块登记不一致')
+    if cfg.get('主数据') or cfg.get('关联数据'):
+        raise ValueError(f'{cid}专题模块不能绑定数据P号（主数据/关联数据须留空）')
+    bad_bindings = _TOPIC_BINDING_KEYS.intersection(cfg)
+    if bad_bindings:
+        raise ValueError(f'{cid}专题模块不能包含传统数据绑定字段：{sorted(bad_bindings)}')
+    _check_topic_forbidden(cfg, cid, check_all_strings=True)
 
 
 def validate_planned(config):
@@ -126,12 +222,19 @@ def validate_market(config):
         raise ValueError(f'{cid}电商大盘卡主数据/关联数据须与页面P号逐一对应')
 
 
+TOPIC_DATA_MAP = load_topic_configs()
 planned_numbers = set()
 for cid, cfg in CARDS.items():
     if cfg['类型'] not in TYPES:
         raise SystemExit(f'{cid}：未知卡型 {cfg["类型"]}（允许：{sorted(TYPES)}）')
     if cfg['类型'] == 'planned':
         validate_planned(cfg)
+        if cfg.get('预留编号') in planned_numbers:
+            raise ValueError(f'预留编号重复：{cfg["预留编号"]}')
+        if cfg.get('预留编号'):
+            planned_numbers.add(cfg['预留编号'])
+    elif cfg['类型'] == 'topic':
+        validate_topic(cfg)
         if cfg.get('预留编号') in planned_numbers:
             raise ValueError(f'预留编号重复：{cfg["预留编号"]}')
         if cfg.get('预留编号'):
@@ -186,9 +289,16 @@ def b_foot(c):
             url = PROV_URLS.get(c.get('主数据'), url)
             if not url:
                 tag = 'span'
+        rel_val = str(it.get('rel') or '').strip()
+        if it.get('target') == '_blank':
+            rel_tokens = rel_val.split()
+            for req in ('noopener', 'noreferrer'):
+                if req not in rel_tokens:
+                    rel_tokens.append(req)
+            rel_val = ' '.join(rel_tokens)
         a = f' href="{atattr(url)}"' if url else ''
         a += f' target="{it["target"]}"' if it.get('target') else ''
-        a += f' rel="{it["rel"]}"' if it.get('rel') else ''
+        a += f' rel="{atattr(rel_val)}"' if rel_val else ''
         a += st(it.get('style'))
         parts.append(f'<{tag}{a}>{it["文本"]}</{tag}>')
     return f'<div class="foot">{"".join(parts)}</div>'
@@ -253,7 +363,7 @@ def b_chips(c):
     links = c.get('链接组')
     if not links:
         return ''
-    parts = [f'<a href="{atattr(l["链接"])}" target="_blank" rel="noopener" data-k="{Pn(l["P"])}">{l["文本"]}</a>'
+    parts = [f'<a href="{atattr(l["链接"])}" target="_blank" rel="noopener noreferrer" data-k="{Pn(l["P"])}">{l["文本"]}</a>'
              for l in links]
     return f'<div class="chips">{"".join(parts)}</div>'
 
@@ -270,7 +380,7 @@ def b_btn(c):
     if not b or not b.get('链接'):
         return ''
     url = PROV_URLS.get(c["主数据"]) if c["类型"] == "cco" else b["链接"]
-    return f'<a class="btn-ext" href="{atattr(url)}" target="_blank" rel="noopener">{b["文本"]}</a>'
+    return f'<a class="btn-ext" href="{atattr(url)}" target="_blank" rel="noopener noreferrer">{b["文本"]}</a>'
 
 
 def b_feed(c):
@@ -378,8 +488,12 @@ def b_cco(c):
 def b_planned(c):
     plan = c['规划对象']
     fields = ''.join('<span>' + escape(value) + '</span>' for value in plan['展示字段'])
+    reserved = c.get('预留编号') or ''
+    code_meta = escape(c['模块编号'] + (' · ' + reserved if reserved else ''))
     return ('<div class="card-top"><span class="t">' + escape(c['卡名']) + '</span>'
-            '<span class="chip c-planned">规划中</span></div>'
+            '<div class="card-tools"><span class="plan-code-tag">' + code_meta + '</span>'
+            '<span class="chip c-planned">规划中</span>'
+            '<button type="button" class="plan-toggle-btn" aria-expanded="false">展开说明</button></div></div>'
             '<p class="plan-purpose">' + escape(plan['用途']) + '</p>'
             '<p class="plan-content">' + escape(plan['计划内容']) + '</p>'
             '<div class="plan-fields" aria-label="计划展示字段">' + fields + '</div>'
@@ -411,6 +525,501 @@ def b_market(c):
             + b_foot(c))
 
 
+def _topic_link(url, label, cls='topic-source-link'):
+    href = safe_http_url(url)
+    if not href:
+        return ''
+    return (f'<a class="{atattr(cls)}" href="{atattr(href)}" target="_blank" '
+            f'rel="noopener noreferrer">{escape(label)} <span aria-hidden="true">↗</span></a>')
+
+
+def _topic_verify_chip(status):
+    st_low = str(status or '').strip().lower()
+    if st_low == 'pass':
+        raise ValueError('专题条目禁止出现伪造的 verification_status: pass')
+    if st_low == 'verified_official':
+        return '<span class="topic-verify is-official">官方来源</span>'
+    if st_low == 'verified_public':
+        return '<span class="topic-verify is-public">公开来源</span>'
+    if st_low == 'unverified':
+        return '<span class="topic-verify is-unverified">待核实</span>'
+    return ''
+
+
+def _topic_empty_block(cid, message=None):
+    msg = message or f'尚未在 看板/分析配置/专题模块.json 中写入本专题（{cid}）的核验条目；当前仅展示模块结构、联动入口与使用边界，不填充示例数据。'
+    return (f'<div class="topic-empty" role="status">'
+            f'<span class="topic-empty-tag">等待数据写入</span>'
+            f'<p>{escape(msg)}</p></div>')
+
+
+def _topic_fmt_num(value):
+    if value is None or value == '' or str(value).lower() == 'not_found':
+        return '暂未查得'
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if abs(value) >= 1000:
+            return f'{value:,.2f}' if not float(value).is_integer() else f'{int(value):,}'
+        if abs(value) >= 10:
+            return f'{value:,.2f}'
+        return f'{value:,.4f}'.rstrip('0').rstrip('.')
+    return str(value)
+
+
+def _topic_event_status(item, cutoff=''):
+    explicit = str(item.get('status') or '').strip()
+    if explicit in _TOPIC_EVENT_STATUSES:
+        return explicit
+    v_low = str(item.get('verification_status') or '').strip().lower()
+    if v_low == 'unverified':
+        return '待核实'
+    eff = str(item.get('effective_date') or '').strip()
+    dt = str(item.get('date') or '').strip()
+    if cutoff and eff and eff > cutoff:
+        return '预告'
+    if cutoff and dt and dt > cutoff:
+        return '预告'
+    if v_low in ('verified_official', 'verified_public'):
+        return '已确认事实'
+    return '待核实'
+
+
+def _topic_std_status(item):
+    for key in ('status', 'rule_maturity'):
+        val = str(item.get(key) or '').strip()
+        if val in _TOPIC_STD_STATUSES:
+            return val
+    return '已发布标准'
+
+
+def _render_events_timeline(cid, data):
+    items = data.get('items') or data.get('events') or []
+    if not isinstance(items, list) or not items:
+        return _topic_empty_block(cid)
+    cutoff = str(data.get('cutoff_date') or '').strip()
+    grouped = {st: [] for st in _TOPIC_EVENT_STATUSES}
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        _check_topic_forbidden(raw, f'{cid}.events', check_all_strings=False)
+        st = _topic_event_status(raw, cutoff)
+        grouped[st].append(raw)
+    total = sum(len(v) for v in grouped.values())
+    if not total:
+        return _topic_empty_block(cid)
+    chips = [f'<button type="button" class="topic-pill is-active" data-topic-filter="all" data-filter-group="status" aria-pressed="true">全部 <b>{total}</b></button>']
+    for st in _TOPIC_EVENT_STATUSES:
+        cnt = len(grouped[st])
+        if cnt:
+            chips.append(
+                f'<button type="button" class="topic-pill" data-topic-filter="{atattr(st)}" data-filter-group="status" aria-pressed="false">{escape(st)} <b>{cnt}</b></button>'
+            )
+    filter_bar = (f'<div class="topic-filter-bar" role="group" aria-label="按确认状态筛选">'
+                  f'<div class="topic-pill-group">{"".join(chips)}</div>'
+                  f'<span class="topic-filter-count" aria-live="polite">显示 {total} / {total} 项</span></div>')
+    status_cls = {'已确认事实': 'is-fact', '预告': 'is-preview', '待核实': 'is-pending'}
+    groups_html = []
+    for st in _TOPIC_EVENT_STATUSES:
+        rows = grouped[st]
+        if not rows:
+            continue
+        item_html = []
+        for it in rows:
+            dt = str(it.get('date') or it.get('event_date') or '').strip()
+            eff = str(it.get('effective_date') or '').strip()
+            date_txt = dt or eff or '日期待补'
+            if eff and dt and eff != dt:
+                date_txt = f'{dt} · 节点 {eff}'
+            cat = str(it.get('category') or '').strip()
+            title = str(it.get('title') or '未命名事件').strip()
+            summary = str(it.get('summary') or '').strip()
+            follow = str(it.get('follow_up') or it.get('local_delta_status') or '').strip()
+            src_name = str(it.get('source_name') or '查看来源').strip()
+            links = ''.join(filter(None, [
+                _topic_link(it.get('source_url'), src_name),
+                _topic_link(it.get('secondary_url'), '补充出处'),
+            ]))
+            if not links and src_name and src_name != '查看来源':
+                links = f'<span class="topic-source-plain">{escape(src_name)}</span>'
+            item_html.append(
+                f'<article class="topic-event-item" data-status="{atattr(st)}">'
+                f'<div class="topic-event-meta">'
+                f'<span class="topic-date">{escape(date_txt)}</span>'
+                + (f'<span class="topic-cat-tag">{escape(cat)}</span>' if cat else '')
+                + _topic_verify_chip(it.get('verification_status'))
+                + '</div>'
+                f'<h4 class="topic-item-title">{escape(title)}</h4>'
+                + (f'<p class="topic-item-body">{escape(summary)}</p>' if summary else '')
+                + (f'<p class="topic-item-follow"><b>跟进/增量：</b>{escape(follow)}</p>' if follow else '')
+                + (f'<div class="topic-item-links">{links}</div>' if links else '')
+                + '</article>'
+            )
+        groups_html.append(
+            f'<div class="topic-event-group" data-topic-status-group="{atattr(st)}">'
+            f'<div class="topic-group-head {status_cls[st]}"><span class="topic-group-dot" aria-hidden="true"></span>'
+            f'<strong>{escape(st)}</strong><small>{len(rows)} 条</small></div>'
+            f'<div class="topic-event-list">{"".join(item_html)}</div></div>'
+        )
+    no_match = '<p class="topic-no-match" hidden>当前筛选条件下无匹配事件。</p>'
+    return filter_bar + f'<div class="topic-event-groups">{"".join(groups_html)}</div>' + no_match
+
+
+def _render_embed_peer_matrix(cid, data):
+    period_summary = str(data.get('period_summary') or '2026Q3 累计业绩 / 2025 年报周转与 CR5 / 2026H1 主营构成（分栏隔离）').strip()
+    entities = data.get('entity_order') or [
+        '安克创新 300866', '奥海科技 002993', '佳禾智能 300793', '海能实业 300787', '绿联科技 301606'
+    ]
+    bases = data.get('time_bases') or [
+        {'key': 'ytd', 'label': '累计 ytd', 'desc': '同报告期末累计营收与归母净利，跨零不排增速'},
+        {'key': 'quarter', 'label': '单季 quarter', 'desc': '同财年相邻累计差分还原单季规模与同比'},
+        {'key': 'ttm', 'label': '近四季 ttm', 'desc': '上年全年 + 本期累计 − 上年同期累计'}
+    ]
+    highlights = data.get('highlights') or data.get('notes') or []
+    ent_chips = ''.join(f'<span class="topic-entity-chip">{escape(str(e))}</span>' for e in entities if str(e).strip())
+    basis_cards = ''.join(
+        f'<button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="{atattr(str(b.get("key") or "ytd"))}">'
+        f'<span class="topic-basis-kicker">{escape(str(b.get("label") or ""))}</span>'
+        f'<span class="topic-basis-desc">{escape(str(b.get("desc") or ""))}</span>'
+        f'<span class="topic-basis-go">切换并聚焦 ↑</span></button>'
+        for b in bases if isinstance(b, dict)
+    )
+    hl_html = ''
+    if isinstance(highlights, list) and highlights:
+        rows = []
+        for h in highlights:
+            if not isinstance(h, dict):
+                continue
+            _check_topic_forbidden(h, f'{cid}.highlights', check_all_strings=False)
+            rows.append(
+                f'<li><b>{escape(str(h.get("title") or ""))}</b>'
+                f'<span>{escape(str(h.get("detail") or h.get("text") or ""))}</span>'
+                + (f'<small>{escape(str(h.get("period") or ""))}</small>' if h.get('period') else '')
+                + '</li>'
+            )
+        if rows:
+            hl_html = f'<ul class="topic-highlight-list">{"".join(rows)}</ul>'
+    elif not data:
+        hl_html = '<p class="topic-sub-note">尚未写入额外摘要评注；本卡直接复用上方五强同口径矩阵，不重复构建双份 DOM 或假数据。</p>'
+
+    return (
+        '<div class="topic-peer-shell">'
+        f'<div class="topic-peer-summary">'
+        f'<div class="topic-peer-period"><span class="topic-meta-k">同报告期口径</span><strong>{escape(period_summary)}</strong></div>'
+        f'<div class="topic-entity-strip" aria-label="五强固定顺序">{ent_chips}</div>'
+        f'{hl_html}'
+        '</div>'
+        '<div class="topic-peer-bases" aria-label="三套时间基础快捷联动">'
+        f'{basis_cards}'
+        '</div>'
+        '<div class="topic-link-cta-row">'
+        '<button type="button" class="topic-jump-btn" data-topic-jump="peerMatrix">聚焦上方五强同口径矩阵 ↑</button>'
+        '<button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="annual">跳至 2025 年报周转与 CR5 ↑</button>'
+        '<button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="segment">跳至 2026H1 主营构成 ↑</button>'
+        '</div></div>'
+    )
+
+
+def _render_cost_pressure(cid, data):
+    snap_badge = str(data.get('snapshot_label') or '外部最新参考 · 独立于 12-18 受控快照').strip()
+    rows = data.get('rows') or []
+    notes = data.get('transmission_notes') or data.get('diagnostics') or []
+    note_items = []
+    if isinstance(notes, list):
+        for n in notes:
+            if isinstance(n, dict):
+                note_items.append(f'<li><b>{escape(str(n.get("title") or "观察"))}</b>：{escape(str(n.get("text") or n.get("detail") or ""))}</li>')
+            elif isinstance(n, str) and n.strip():
+                note_items.append(f'<li>{escape(n.strip())}</li>')
+    if not note_items:
+        note_items = [
+            '<li><b>联动诊断</b>：外盘伦铜折人民币分解、20d/60d 收益波动比与四张期现表历史覆盖率，请直达上方受控诊断面板核对。</li>',
+            '<li><b>边界声明</b>：公开商品/汇率参考值仅用于行业背景对比，不篡改 12-18 CSV 原件，也不等同公司采购成本或毛利测算。</li>'
+        ]
+    side_html = (
+        '<aside class="topic-cost-side">'
+        f'<span class="topic-ref-badge">{escape(snap_badge)}</span>'
+        '<h4 class="topic-side-title">外盘折算 / 波动比 / 期现覆盖联动</h4>'
+        f'<ul class="topic-side-list">{"".join(note_items)}</ul>'
+        '<div class="topic-side-actions">'
+        '<button type="button" class="topic-jump-btn" data-topic-jump="fxCostPanel">聚焦上方外盘折算与期现诊断 ↑</button>'
+        '<button type="button" class="topic-jump-btn is-secondary" data-topic-jump="fxCostPanel" data-fx-horizon="7d">切换 7 日历日对照 ↑</button>'
+        '</div></aside>'
+    )
+    if not isinstance(rows, list) or not rows:
+        table_html = f'<div class="topic-cost-table-side">{_topic_empty_block(cid)}</div>'
+    else:
+        trs = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            _check_topic_forbidden(row, f'{cid}.rows', check_all_strings=False)
+            name = str(row.get('name') or '未命名品种').strip()
+            qtype = str(row.get('quote_type') or '').strip()
+            latest_val = _topic_fmt_num(row.get('latest_value'))
+            unit = str(row.get('unit') or '').strip()
+            latest_dt = str(row.get('latest_date') or '—').strip()
+            base_dt = str(row.get('baseline_1218_date') or '12-18').strip()
+            base_val = row.get('baseline_1218_value')
+            diff_pct = row.get('diff_pct')
+            if isinstance(diff_pct, (int, float)) and not isinstance(diff_pct, bool):
+                d_cls = 'is-up' if diff_pct > 0 else ('is-down' if diff_pct < 0 else 'is-flat')
+                arrow = '▲ ' if diff_pct > 0 else ('▼ ' if diff_pct < 0 else '— ')
+                diff_html = f'<span class="topic-delta {d_cls}">{arrow}{diff_pct:+.2f}%</span>'
+                if base_val is not None:
+                    diff_html += f'<small class="topic-base-note">基准 {_topic_fmt_num(base_val)}（{escape(base_dt)}）</small>'
+            else:
+                diff_html = '<span class="topic-delta is-flat">无同口径基准</span>'
+            src_name = str(row.get('source_name') or '公开来源').strip()
+            src_link = _topic_link(row.get('source_url'), src_name, cls='topic-table-link')
+            src_cell = src_link if src_link else f'<span class="topic-source-plain">{escape(src_name)}</span>'
+            trs.append(
+                '<tr>'
+                f'<td><strong>{escape(name)}</strong>' + (f'<small class="topic-cell-sub">{escape(qtype)}</small>' if qtype else '') + '</td>'
+                f'<td class="topic-num"><b>{escape(latest_val)}</b>' + (f' <small>{escape(unit)}</small>' if unit and latest_val != '暂未查得' else '') + '</td>'
+                f'<td class="topic-date-cell">{escape(latest_dt)}</td>'
+                f'<td>{diff_html}</td>'
+                f'<td class="topic-src-cell">{_topic_verify_chip(row.get("verification_status"))}{src_cell}</td>'
+                '</tr>'
+            )
+        if not trs:
+            table_html = f'<div class="topic-cost-table-side">{_topic_empty_block(cid)}</div>'
+        else:
+            table_html = (
+                '<div class="topic-cost-table-side">'
+                '<div class="topic-table-head"><strong>最新公开商品与汇率参考对照表</strong>'
+                f'<small>共 {len(trs)} 项 · 与 12-18 受控快照严格隔离</small></div>'
+                '<div class="topic-table-wrap" tabindex="0" role="region" aria-label="最新公开商品与汇率参考对照表">'
+                '<table class="topic-table"><thead><tr>'
+                '<th>品种 / 报价类型</th><th>最新参考值</th><th>报价日</th><th>较 12-18 快照</th><th>核验与公开来源</th>'
+                f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div></div>'
+            )
+    return f'<div class="topic-cost-layout">{side_html}{table_html}</div>'
+
+
+def _render_theme_matrix(cid, data):
+    items = data.get('items') or data.get('themes') or []
+    if not isinstance(items, list) or not items:
+        return _topic_empty_block(cid)
+    clean_items = []
+    categories = []
+    keyword_counts = {}
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        _check_topic_forbidden(raw, f'{cid}.items', check_all_strings=False)
+        cat = str(raw.get('category') or '通用').strip()
+        if cat not in categories:
+            categories.append(cat)
+        tags = raw.get('tags') or []
+        if isinstance(tags, str):
+            tags = [t.strip() for t in re.split(r'[,，/、\s]+', tags) if t.strip()]
+        tags = [str(t).strip() for t in tags if str(t).strip()]
+        for t in tags:
+            keyword_counts[t] = keyword_counts.get(t, 0) + 1
+        clean_items.append((raw, cat, tags))
+    if not clean_items:
+        return _topic_empty_block(cid)
+
+    cloud_raw = data.get('keywords') or data.get('tags') or []
+    cloud = []
+    if isinstance(cloud_raw, list) and cloud_raw:
+        for entry in cloud_raw:
+            if isinstance(entry, dict) and str(entry.get('label') or '').strip():
+                lbl = str(entry['label']).strip()
+                cloud.append((lbl, entry.get('count', keyword_counts.get(lbl, ''))))
+            elif isinstance(entry, str) and entry.strip():
+                lbl = entry.strip()
+                cloud.append((lbl, keyword_counts.get(lbl, '')))
+    else:
+        cloud = sorted(keyword_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:12]
+
+    total = len(clean_items)
+    cat_pills = [f'<button type="button" class="topic-pill is-active" data-topic-filter="all" data-filter-group="category" aria-pressed="true">全部品类 <b>{total}</b></button>']
+    for cat in categories:
+        cnt = sum(1 for _, c_val, _ in clean_items if c_val == cat)
+        cat_pills.append(
+            f'<button type="button" class="topic-pill" data-topic-filter="{atattr(cat)}" data-filter-group="category" aria-pressed="false">{escape(cat)} <b>{cnt}</b></button>'
+        )
+    kw_bar = ''
+    if cloud:
+        kw_pills = ['<button type="button" class="topic-cloud-pill is-active" data-topic-filter="all" data-filter-group="keyword" aria-pressed="true">全部热词</button>']
+        for lbl, cnt in cloud:
+            cnt_html = f' <small>{escape(str(cnt))}</small>' if cnt not in ('', None) else ''
+            kw_pills.append(
+                f'<button type="button" class="topic-cloud-pill" data-topic-filter="{atattr(lbl)}" data-filter-group="keyword" aria-pressed="false">#{escape(lbl)}{cnt_html}</button>'
+            )
+        kw_bar = f'<div class="topic-cloud-row" role="group" aria-label="按场景热词快筛">{"".join(kw_pills)}</div>'
+
+    filter_bar = (
+        '<div class="topic-filter-stack">'
+        f'<div class="topic-filter-bar" role="group" aria-label="按品类筛选">'
+        f'<div class="topic-pill-group">{"".join(cat_pills)}</div>'
+        f'<span class="topic-filter-count" aria-live="polite">显示 {total} / {total} 项</span></div>'
+        f'{kw_bar}</div>'
+    )
+    cards_html = []
+    for it, cat, tags in clean_items:
+        scenario = str(it.get('scenario') or '').strip()
+        title = str(it.get('pain_point') or it.get('title') or '未命名体验问题').strip()
+        evidence = str(it.get('evidence') or it.get('summary') or '').strip()
+        sample = str(it.get('sample_scope') or '未注明样本范围').strip()
+        hypo = str(it.get('hypothesis') or '').strip()
+        src_name = str(it.get('source_name') or '查看公开出处').strip()
+        src_link = _topic_link(it.get('source_url'), src_name)
+        tag_chips = ''.join(f'<span class="topic-mini-tag">{escape(t)}</span>' for t in tags[:5])
+        cards_html.append(
+            f'<article class="topic-theme-card" data-category="{atattr(cat)}" data-keywords="{atattr("|".join(tags))}">'
+            '<div class="topic-theme-top">'
+            f'<span class="topic-cat-tag">{escape(cat)}</span>'
+            + (f'<span class="topic-scenario-tag">{escape(scenario)}</span>' if scenario else '')
+            + _topic_verify_chip(it.get('verification_status'))
+            + '</div>'
+            f'<h4 class="topic-item-title">{escape(title)}</h4>'
+            + (f'<p class="topic-item-body"><b>公开证据：</b>{escape(evidence)}</p>' if evidence else '')
+            + f'<p class="topic-item-meta"><b>样本范围：</b>{escape(sample)}</p>'
+            + (f'<p class="topic-item-hypo"><b>待验证假设：</b>{escape(hypo)}</p>' if hypo else '')
+            + (f'<div class="topic-mini-tags">{tag_chips}</div>' if tag_chips else '')
+            + '<div class="topic-theme-foot"><span class="topic-anon-badge">匿名归纳 · 非发生率</span>' + src_link + '</div>'
+            '</article>'
+        )
+    no_match = '<div class="topic-no-match" hidden>当前品类与热词组合无匹配主题。<button type="button" class="topic-reset-btn" data-topic-reset="1">重置筛选</button></div>'
+    return filter_bar + f'<div class="topic-theme-grid">{"".join(cards_html)}</div>' + no_match
+
+
+def _render_standards_tracker(cid, data):
+    items = data.get('items') or data.get('standards') or []
+    if not isinstance(items, list) or not items:
+        return _topic_empty_block(cid)
+    clean_items = []
+    counts = {st: 0 for st in _TOPIC_STD_STATUSES}
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        _check_topic_forbidden(raw, f'{cid}.standards', check_all_strings=False)
+        st = _topic_std_status(raw)
+        counts[st] = counts.get(st, 0) + 1
+        clean_items.append((raw, st))
+    total = len(clean_items)
+    if not total:
+        return _topic_empty_block(cid)
+
+    status_cls = {
+        '正式生效': 'is-active',
+        '已发布标准': 'is-published',
+        '公开征求意见': 'is-draft',
+        '厂商宣传': 'is-vendor',
+    }
+    pills = [f'<button type="button" class="topic-pill is-active" data-topic-filter="all" data-filter-group="status" aria-pressed="true">全部状态 <b>{total}</b></button>']
+    for st in _TOPIC_STD_STATUSES:
+        if counts.get(st):
+            pills.append(
+                f'<button type="button" class="topic-pill" data-topic-filter="{atattr(st)}" data-filter-group="status" aria-pressed="false">{escape(st)} <b>{counts[st]}</b></button>'
+            )
+    filter_bar = (
+        f'<div class="topic-filter-bar" role="group" aria-label="按生效状态筛选">'
+        f'<div class="topic-pill-group">{"".join(pills)}</div>'
+        f'<span class="topic-filter-count" aria-live="polite">显示 {total} / {total} 项</span></div>'
+    )
+    rows = []
+    for it, st in clean_items:
+        title = str(it.get('standard') or it.get('title') or '未命名标准').strip()
+        domain = str(it.get('domain') or it.get('category') or '').strip()
+        issuer = str(it.get('issuer') or it.get('organization') or '').strip()
+        rel_dt = str(it.get('release_date') or '').strip()
+        eff_dt = str(it.get('effective_date') or '').strip()
+        cats = it.get('related_categories') or []
+        if isinstance(cats, list):
+            cats_txt = ' / '.join(str(x).strip() for x in cats if str(x).strip())
+        else:
+            cats_txt = str(cats).strip()
+        summary = str(it.get('summary') or '').strip()
+        links = ''.join(filter(None, [
+            _topic_link(it.get('source_url'), str(it.get('source_name') or '标准/公告原文')),
+            _topic_link(it.get('secondary_url'), '补充目录/链接'),
+        ]))
+        date_parts = []
+        if rel_dt:
+            date_parts.append(f'发布 {rel_dt}')
+        if eff_dt:
+            date_parts.append(f'节点/生效 {eff_dt}')
+        rows.append(
+            f'<article class="topic-std-item {status_cls[st]}" data-status="{atattr(st)}">'
+            '<div class="topic-std-rail" aria-hidden="true"><span class="topic-std-node"></span></div>'
+            '<div class="topic-std-card">'
+            '<div class="topic-std-top">'
+            f'<span class="topic-std-status {status_cls[st]}">{escape(st)}</span>'
+            + (f'<span class="topic-cat-tag">{escape(domain)}</span>' if domain else '')
+            + (f'<span class="topic-issuer">{escape(issuer)}</span>' if issuer else '')
+            + _topic_verify_chip(it.get('verification_status'))
+            + (f'<span class="topic-date">{" · ".join(escape(p) for p in date_parts)}</span>' if date_parts else '')
+            + '</div>'
+            f'<h4 class="topic-item-title">{escape(title)}</h4>'
+            + (f'<p class="topic-item-body">{escape(summary)}</p>' if summary else '')
+            + '<div class="topic-std-foot">'
+            + (f'<span class="topic-rel-cats">关联品类：{escape(cats_txt)}</span>' if cats_txt else '<span></span>')
+            + (f'<div class="topic-item-links">{links}</div>' if links else '')
+            + '</div></div></article>'
+        )
+    no_match = '<p class="topic-no-match" hidden>当前生效状态下无匹配条目。</p>'
+    return filter_bar + f'<div class="topic-std-timeline">{"".join(rows)}</div>' + no_match
+
+
+def b_topic(c, topic_data=None):
+    """Wave 5-F 可扩展专题模块服务端静态渲染（断网离线与关 JS 均完整可读）。"""
+    cid = c['ID']
+    mode = c['专题模式']
+    data = topic_data if isinstance(topic_data, dict) else {}
+    _check_topic_forbidden(data, f'{cid}.topic_data', check_all_strings=False)
+
+    reserved = c.get('预留编号') or ''
+    code_meta = escape(c['模块编号'] + (' · ' + reserved if reserved else ''))
+    cutoff = str(data.get('cutoff_date') or data.get('updated_at') or '').strip()
+    purpose = str(data.get('summary') or c.get('用途') or c.get('说明') or '').strip()
+    source_note = str(data.get('source_note') or c.get('来源说明') or '').strip()
+    boundary = str(data.get('usage_boundary') or c.get('使用边界') or '').strip()
+    data_gaps = data.get('data_gaps') if isinstance(data.get('data_gaps'), list) else []
+
+    if mode == 'events_timeline':
+        body_html = _render_events_timeline(cid, data)
+    elif mode == 'embed_peer_matrix':
+        body_html = _render_embed_peer_matrix(cid, data)
+    elif mode == 'cost_pressure':
+        body_html = _render_cost_pressure(cid, data)
+    elif mode == 'theme_matrix':
+        body_html = _render_theme_matrix(cid, data)
+    elif mode == 'standards_tracker':
+        body_html = _render_standards_tracker(cid, data)
+    else:
+        raise ValueError(f'{cid} 未知专题模式：{mode!r}')
+
+    gap_html = ''
+    if data_gaps:
+        gap_lis = ''.join(f'<li>{escape(str(g))}</li>' for g in data_gaps if str(g).strip())
+        if gap_lis:
+            gap_html = f'<div class="topic-gaps"><b>已知缺口：</b><ul>{gap_lis}</ul></div>'
+
+    return (
+        '<div class="card-top topic-card-top">'
+        f'<span class="t">{escape(c["卡名"])}</span>'
+        '<div class="card-tools">'
+        f'<span class="topic-code-tag">{code_meta}</span>'
+        + (f'<span class="topic-cutoff-tag">截至 {escape(cutoff)}</span>' if cutoff else '')
+        + f'<span class="chip c-topic">{escape(c["状态文案"])}</span>'
+        '</div></div>'
+        + (f'<p class="topic-purpose desc">{escape(purpose)}</p>' if purpose else '')
+        + f'<div class="topic-body">{body_html}</div>'
+        + '<details class="topic-boundary"><summary>来源说明与使用边界</summary>'
+        + f'<p><b>来源说明：</b>{escape(source_note)}</p>'
+        + f'<p><b>使用边界：</b>{escape(boundary)}</p>'
+        + gap_html
+        + '</details>'
+        + '<div class="foot topic-foot">'
+        + f'<span class="topic-foot-meta">{escape(c["模块编号"])} · 专题配置：看板/分析配置/专题模块.json</span>'
+        + '<button type="button" class="detail-open" data-detail-module="'
+        + atattr(cid) + '">查看专题详情与边界<span aria-hidden="true">↗</span></button>'
+        + '</div>'
+    )
+
+
 def card_html(c, slot=None):
     t = c['类型']
     if t == 'cco':
@@ -420,6 +1029,8 @@ def card_html(c, slot=None):
         cls.append('planned-card')
     elif t == 'market':
         cls.append('market-card')
+    elif t == 'topic':
+        cls.extend(['topic-card', 'topic-mode-' + c['专题模式']])
     dk = ' '.join(Pn(p) for p in [c['主数据']] + (c.get('关联数据') or []) if p)
     css = ';'.join(p for p in [(c.get('卡片样式') or '').rstrip(';'), slot or ''] if p)
     attrs = (st(css)
@@ -431,9 +1042,13 @@ def card_html(c, slot=None):
              + (' data-change="none"' if c.get('显示前值变化') is False else '')
              + (' data-trend="none"' if c.get('显示趋势') is False else '')
              + (' data-module-status="planned" data-planned-id="' + atattr(c.get('预留编号', '')) + '"' if t == 'planned' else '')
+             + (' data-module-status="built" data-planned-id="' + atattr(c.get('预留编号', '')) + '" data-topic-mode="' + atattr(c['专题模式']) + '"' if t == 'topic' else '')
              + (f' data-news="{atattr(c["资讯键"])}"' if c.get('资讯键') else ''))
     if t == 'planned':
         inner = b_planned(c)
+    elif t == 'topic':
+        payload = TOPIC_DATA_MAP.get(c['ID']) or TOPIC_DATA_MAP.get(c['模块编号']) or {}
+        inner = b_topic(c, payload)
     elif t == 'market':
         inner = b_market(c)
     elif t == 'strip':
@@ -458,9 +1073,9 @@ def card_html(c, slot=None):
         inner = b_top(c) + b_ring(c) + b_foot(c)
     else:
         raise SystemExit(f'{c["ID"]}：无法渲染的卡型 {t}')
-    if c.get('使用提示') and t != 'planned':
+    if c.get('使用提示') and t != 'planned' and t != 'topic':
         inner += '<p class="research-note">' + escape(c['使用提示']) + '</p>'
-    if t != 'planned' and t != 'review' and not c.get('资讯键'):
+    if t != 'planned' and t != 'review' and t != 'topic' and not c.get('资讯键'):
         label = ('查看产品与拆解' if t == 'review' else '查看榜单样本' if c.get('榜单')
                  else '查看趋势与数据' if (c.get('图表组') or c.get('多品类') or t in {'share', 'ring', 'strip'})
                  else '查看资讯与来源' if c.get('资讯键') else '查看说明与来源')
@@ -651,7 +1266,7 @@ for record in REGISTRY:
 
 def module_pids(config):
     """数据键来自原模块嵌套配置及资讯键映射，不能把模块编号误当数据P号。"""
-    if config.get('类型') == 'planned':
+    if config.get('类型') in ('planned', 'topic'):
         return set()
     found = set()
     def visit(value):
@@ -672,7 +1287,12 @@ def module_pids(config):
 
 
 CARD_PIDS = {cid: module_pids(c) for cid, c in CARDS.items()}
-CATALOG.check_cards(CARDS, CARD_PIDS, registered_pids)
+# topic 升格卡沿用模块登记中的历史规划位作追溯，不改写只读映射表。
+_CATALOG_CARDS_VIEW = {
+    cid: (dict(cfg, 类型='planned') if cfg.get('类型') == 'topic' else cfg)
+    for cid, cfg in CARDS.items()
+}
+CATALOG.check_cards(_CATALOG_CARDS_VIEW, CARD_PIDS, registered_pids)
 
 
 def source_attrs(config):
@@ -690,7 +1310,8 @@ def read_layout(page):
         layout = list(reader)
     seen_cards, seen_sections = set(), set()
     fixed_ids = {'dns-dash', 'appendix', 'dnav', 'provbtn', 'asof', 'toTop', 'themeToggle',
-                 'workspaceOverview', 'moduleSearch', 'moduleSearchResults', 'clearModuleSearch',
+                 'workspaceOverview', 'deptLens', 'slaHealthMatrix', 'fxCostPanel',
+                 'moduleSearch', 'moduleSearchResults', 'clearModuleSearch',
                  'readingSize', 'moduleDetail', 'detailTitle',
                  'pfCat', 'pfStatus', 'pfQ', 'provRows', 'provToggle', 'provSum', 'pfCount'}
     for row in layout:

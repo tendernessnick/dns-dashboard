@@ -21,7 +21,6 @@ from _data_contract import summarize_verification, verification_result, verifica
 import datetime as _dt
 
 VERIFY_DIR = os.path.join(os.path.dirname(common.CSV_DIR), '验证')
-os.makedirs(VERIFY_DIR, exist_ok=True)
 CSV = os.path.join(VERIFY_DIR, '交叉验证-行情双源对照.csv')
 STATE = os.path.join(common.BASE, '核验状态.json')
 COLUMNS = ['验证日期', '指标', '来源A', '值A', '来源B', '值B', '差异', '差异%', '结论']
@@ -43,6 +42,7 @@ def upsert_rows(rows):
         old = [o for o in old if (o.get('验证日期'), o.get('指标')) != key]
         old.append(r)
     old.sort(key=lambda o: (o.get('验证日期', ''), o.get('指标', '')))
+    os.makedirs(os.path.dirname(os.path.abspath(CSV)), exist_ok=True)
     common.write_csv_atomic(CSV, COLUMNS, old)
 
 

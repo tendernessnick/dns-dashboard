@@ -117,7 +117,9 @@ class ModuleCatalogTests(unittest.TestCase):
         sources = {r['P号']: r for r in rows(DATA / '溯源表.csv')}
         for no in ['M062','M070','M078','M086','M094']:
             pid, = catalog().targets(no)
-            self.assertIn(pid, FROZEN_PIDS)
+            self.assertNotIn(pid, FROZEN_PIDS)
             self.assertFalse(sources[pid]['来源URL'])
             self.assertFalse(reg[pid]['采集器'])
-            self.assertFalse(list((DATA / 'CSV数据').glob('*-' + pid + '-*.csv')))
+            self.assertEqual(len(list((DATA / 'CSV数据').glob('*-' + pid + '-*.csv'))),
+                             1 if pid in {'P83', 'P266', 'P269'} else 0)
+        self.assertEqual(set(FROZEN_PIDS), {f'P{i}' for i in range(275, 286)})

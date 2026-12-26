@@ -146,7 +146,7 @@ async function assertRetainedAndRestricted(scope, page, label) {
     text.includes(p72.raw.retained_from_build_id)), label + ':P72 详情必须包含存疑与留值来源版本');
   await page.keyboard.press('Escape');
   await scope.waitForFunction(() => !document.getElementById('moduleDetail').open);
-  await scope.locator('[data-open-degraded]').click();
+  await scope.locator('.snapshot-degraded-banner [data-open-degraded]').click();
   const appendix = await scope.locator('#prov-P72 .pfresh').innerText();
   assert.match(appendix, /数值存疑.*保留旧值/);
   await scope.locator('#provbtn').click();

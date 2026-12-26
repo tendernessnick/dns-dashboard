@@ -74,7 +74,7 @@
       return;
     }
 
-    var dark = dash.getAttribute('data-theme') === 'dark';
+    var dark = (typeof isDarkVisualMode === 'function') ? isDarkVisualMode(dash) : (dash.getAttribute('data-theme') === 'dark');
     var card = item.card;
     var pid = item.pid;
     var prov = pid ? S().provOf(pid) : null;
@@ -148,6 +148,7 @@
     var dBtn = host.querySelector('[data-pal-detail]');
     if (dBtn) dBtn.addEventListener('click', function () {
       dialogEl.close();
+      if (typeof window.DNSRevealCard === 'function') window.DNSRevealCard(card);
       var opener = card.querySelector('button[data-detail-module], button[data-detail-pid]');
       if (opener) opener.click();
     });

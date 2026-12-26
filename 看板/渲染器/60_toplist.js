@@ -7,6 +7,17 @@
     var text=decoded(value).trim();if(!/^https?:\/\//i.test(text))return '';
     try{var url=new URL(text);return url.protocol==='http:'||url.protocol==='https:'?url.href:''}catch(_){return ''}
   }
+  function isOfflineMode(){
+    var proto=window.location&&window.location.protocol;
+    var offline=typeof navigator!=='undefined'&&navigator.onLine===false;
+    // 单文件路由通过 iframe.srcdoc 载入部门页，子文档协议为 about:。
+    return proto==='file:'||offline||window.location.href==='about:srcdoc';
+  }
+  function thumbPlaceholder(label){
+    var ph=node('span','lthumb lnoimg',label||'离线');
+    ph.setAttribute('aria-hidden','true');
+    return ph;
+  }
   root.querySelectorAll('[data-toplist]').forEach(function(el){
     var tp=(typeof TOPS!=='undefined')&&TOPS[el.getAttribute('data-toplist')];
     if(!tp||!Array.isArray(tp.items)||!tp.items.length){
@@ -22,8 +33,15 @@
       link.appendChild(node('i','rk'+(rank!=null&&rank<=3?' r'+rank:''),rank==null?'—':rank));
       var title=decoded(it.title),img=remoteImage(it.img);
       if(img){
-        var image=node('img','lthumb');image.src=img;image.alt='';image.loading='lazy';image.decoding='async';
-        image.addEventListener('error',function(){image.remove()},{once:true});link.appendChild(image);
+        if(isOfflineMode()){
+          link.appendChild(thumbPlaceholder('离线'));
+        }else{
+          var image=node('img','lthumb');image.src=img;image.alt='';image.loading='lazy';image.decoding='async';
+          image.addEventListener('error',function(){
+            if(image.parentNode)image.replaceWith(thumbPlaceholder('无图'));
+          },{once:true});
+          link.appendChild(image);
+        }
       }
       var info=node('span','top-product-info'),name=node('span','top-product-title',title||'商品标题未提供');
       name.title=title;info.appendChild(name);

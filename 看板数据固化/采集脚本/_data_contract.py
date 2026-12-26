@@ -7,8 +7,8 @@ import re
 
 BEIJING = dt.timezone(dt.timedelta(hours=8))
 DEFAULT_SLA = {'每日': 7, '每周': 16, '每月': 55, '每季': 125, '半年度': 220, '每年': 420}
-PAUSED_PIDS = frozenset({'P83', 'P266', 'P267', 'P268', 'P269'})
-FROZEN_PIDS = PAUSED_PIDS | frozenset('P' + str(i) for i in range(275, 286))
+PAUSED_PIDS = frozenset()
+FROZEN_PIDS = frozenset('P' + str(i) for i in range(275, 286))
 FRESHNESS_STATUSES = frozenset(('fresh', 'stale', 'static', 'pending', 'source_silent', 'exempt', 'unknown'))
 
 

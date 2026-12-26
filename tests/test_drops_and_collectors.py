@@ -2,7 +2,7 @@
 """C档新增能力回归测试（全离线，只写临时目录，不碰真实生产CSV）：
 1) collect_M123_P34_LDR6028 JSON-LD / __NEXT_DATA__ / 正则兜底解析与空壳礼貌重试
 2) _annual_report_customers 多版式年报前五大客户提取（元/万元/表格合计）
-3) ingest_drops P0 冻结契约：招聘(P83/P266-P269)与Sorftime(P275-P285)整批硬拒
+3) ingest_drops：招聘坏表整批拒绝；Sorftime(P275-P285)保持冻结整批硬拒
    onboarding_not_approved（force 不可绕过、零目标写入、原件保留、全批拒绝事务）
 """
 import csv
@@ -116,18 +116,18 @@ class DropBoxIngestionTests(unittest.TestCase):
         self.assertFalse((self.drop_dir / '已入库').exists())
         self.assertFalse((self.drop_dir / '处理失败').exists())
 
-    def test_recruitment_drops_hard_rejected_with_originals_kept(self):
-        # P0 契约：招聘（P83/P266-P269）硬拒；好表与坏表同批整批拒绝，原件均保留
+    def test_recruitment_bad_batch_rejected_with_originals_kept(self):
+        # 招聘已获准；有效九列表与坏表混批仍整体拒绝，原件均保留。
         good = self.drop_dir / '同业招聘' / '2026-11-30_同业招聘汇总.csv'
         good.write_text(
-            '数据日期,公司,在招职位数,研发技术岗数,起薪均值K,顶薪均值K,高薪岗占比%,备注\n'
-            '2026-11-30,绿联科技,30,22,21.4,33.9,86.7,技术岗为主\n',
+            '数据日期,公司,在招职位数,研发技术岗数,起薪均值K,顶薪均值K,高薪岗占比%,数据来源,备注\n'
+            '2026-11-30,绿联科技,30,22,21.4,33.9,86.7,fictional,虚构技术样本\n',
             encoding='utf-8-sig',
         )
         bad = self.drop_dir / '同业招聘' / '未知公司_坏表.csv'
         bad.write_text('列A,列B\n1,2\n', encoding='utf-8-sig')
         res = ing.scan_and_ingest(drop_root=self.drop_dir, force=True)
-        self.assertEqual(res['error_code'], 'onboarding_not_approved')
+        self.assertEqual(res['error_code'], 'source_header_mismatch')
         self.assertEqual((res['ok'], res['failed']), (0, 2))
         self.assertEqual(res['exit_code'], 2)
         self.assertEqual(res['counts']['committed_rows'], 0)

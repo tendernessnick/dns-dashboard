@@ -128,9 +128,9 @@ def prepare_batch(*, records, kind, registry, existing_tables, targets,
         # Schema is a trusted registry setting, never taken from source content.
         schema = reg[pid].get('ingest_schema') or {}
         columns = list(schema.get('columns') or [])
-        if not columns and kind in ('pdf', 'annual_pdf', 'annual'):
-            from _ingest_validation import ANNUAL_COLUMNS
-            columns = list(ANNUAL_COLUMNS)
+        from _ingest_validation import RECRUITMENT_KINDS, _schema
+        if kind in RECRUITMENT_KINDS or kind == 'mixed' or (not columns and kind in ('pdf', 'annual_pdf', 'annual')):
+            columns = list(_schema(reg[pid], kind)['columns'])
         if not columns:
             raise ImportTransactionError('schema_not_configured')
         previous_rows = copy.deepcopy(prior.get('rows') or [])

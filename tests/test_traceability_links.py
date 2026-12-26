@@ -50,10 +50,14 @@ class TraceabilityLinksTests(unittest.TestCase):
             with self.subTest(pid=n):
                 row = self.sources[n]
                 self.assertEqual(row['来源URL'], '')
-                self.assertNotEqual(row['状态'], '成功')
-                if n < 275:
+                if n in (83, 266, 269):
+                    self.assertEqual(row['状态'], '成功')
+                    self.assertEqual(row['来源'], 'BOSS直聘')
+                elif n < 275:
+                    self.assertNotEqual(row['状态'], '成功')
                     self.assertEqual(row['来源'], '')
                 else:
+                    self.assertNotEqual(row['状态'], '成功')
                     self.assertIn('人工', row['定位说明'])
     def test_annual_reports_link_to_the_matching_issuer_and_page(self):
         companies = {80: '安克创新', 251: '奥海科技', 252: '佳禾智能', 253: '海能实业', 254: '绿联科技'}

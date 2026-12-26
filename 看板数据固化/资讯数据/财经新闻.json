@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-18T04:29:55+00:00",
- "source": "CNBC US Top News",
+ "updated": "2026-12-26T07:43:49+00:00",
+ "source": "CNBC Economy",
  "items": [
   {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
-   "title_zh": "日本加息至31年来新高，核心通胀率飙升至一年来最高水平",
+   "date": "12-24",
+   "iso": "2026-12-24",
+   "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
+   "title_zh": "从KOSPI热潮到K-流行AI：科技如何重塑2026的韩国",
    "title_translation": {
-    "title_zh": "日本加息至31年来新高，核心通胀率飙升至一年来最高水平",
+    "title_zh": "从KOSPI热潮到K-流行AI：科技如何重塑2026的韩国",
     "status": "translated",
     "issues": [],
     "provider": "mymemory",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "61806de5fa843f6a88811c3e653815bb8378bbd7032326af7e854943fbc1da2b",
+    "source_hash": "8c12ea0e60bb09fef16d6920b709b43e42eb4be0d61845aade9b1baf027cb28e",
     "fallback": "",
     "quality_passed": true,
     "fact_verified": false,
@@ -26,20 +26,20 @@
      }
     ]
    },
-   "url": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html"
+   "url": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html"
   },
   {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Micron's beat-and-raise wasn't enough. What's hitting the stock and how we feel about it",
-   "title_zh": "美光的业绩超预期且上调指引还不够。是什么因素影响了股价，以及我们的看法",
+   "date": "12-23",
+   "iso": "2026-12-23",
+   "title": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
+   "title_zh": "美联储的首选指标显示，核心通胀加速至三年来的高点",
    "title_translation": {
-    "title_zh": "美光的业绩超预期且上调指引还不够。是什么因素影响了股价，以及我们的看法",
+    "title_zh": "美联储的首选指标显示，核心通胀加速至三年来的高点",
     "status": "translated",
     "issues": [],
     "provider": "mymemory",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "995d22643ce83be2f128e95f0960a660aad49686946707d1b39705d6e8048de9",
+    "source_hash": "ab3838174dcf64b4f73b3b12a4a32bd884d3b9ff9901f739c743f2fc10363b96",
     "fallback": "",
     "quality_passed": true,
     "fact_verified": false,
@@ -52,20 +52,20 @@
      }
     ]
    },
-   "url": "https://www.cnbc.com/investingclub/2026/12/17/micron-earnings-q1-2027-stock-reaction.html"
+   "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html"
   },
   {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates",
-   "title_zh": "Nasdaq-100期货价格下滑，受美光财报发布后股价暴跌的拖累：实时更新",
+   "date": "12-23",
+   "iso": "2026-12-23",
+   "title": "Japan’s megabanks are betting billions on India’s credit boom",
+   "title_zh": "日本的巨型银行正在押注数十亿美元于印度的信贷繁荣",
    "title_translation": {
-    "title_zh": "Nasdaq-100期货价格下滑，受美光财报发布后股价暴跌的拖累：实时更新",
+    "title_zh": "日本的巨型银行正在押注数十亿美元于印度的信贷繁荣",
     "status": "translated",
     "issues": [],
     "provider": "mymemory",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "daa74d8458c1cb3c30f31c65af28a09b07180c3407a8ebbb37a522dbbf284415",
+    "source_hash": "e91d6a5e119487c1026457bf1955c117c6e826139edc7e5569356c9891053e57",
     "fallback": "",
     "quality_passed": true,
     "fact_verified": false,
@@ -78,20 +78,20 @@
      }
     ]
    },
-   "url": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html"
+   "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html"
   },
   {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Friday's big stock stories: What’s likely to move the market in the next trading session",
-   "title_zh": "周五股市大新闻：哪些因素可能在下一交易日影响市场走势",
+   "date": "12-22",
+   "iso": "2026-12-22",
+   "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
+   "title_zh": "中国创纪录的低债券收益率正引发人们对日本式停滞的担忧",
    "title_translation": {
-    "title_zh": "周五股市大新闻：哪些因素可能在下一交易日影响市场走势",
+    "title_zh": "中国创纪录的低债券收益率正引发人们对日本式停滞的担忧",
     "status": "translated",
     "issues": [],
     "provider": "mymemory",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "53682bb018d67556fe27a5cabe41504b38ecf4bf736b122db8360061046ed438",
+    "source_hash": "254d76c224e7f5baae8e4f6648a15363a9a6933d423f7e6f4bdd6e54121f5f36",
     "fallback": "",
     "quality_passed": true,
     "fact_verified": false,
@@ -104,111 +104,7 @@
      }
     ]
    },
-   "url": "https://www.cnbc.com/2026/12/17/fridays-big-stock-stories-whats-likely-to-move-the-market.html"
-  },
-  {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Elon Musk, SpaceXSI sued over Maryland man’s gambling addiction, suicide",
-   "title_zh": "埃隆·马斯克、SpaceX 因马里兰州男子赌博成瘾、自杀而被起诉",
-   "title_translation": {
-    "title_zh": "埃隆·马斯克、SpaceX 因马里兰州男子赌博成瘾、自杀而被起诉",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "2b2aace11ee5847fd6266e9764e1443968eed771efa1afea6831705c5ca76c1a",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
-   },
-   "url": "https://www.cnbc.com/2026/12/17/musk-spacexsi-gambling-suicide-lawsuit.html"
-  },
-  {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
-   "title_zh": "美光公司（Micron）的盈利超出预期，营收增长超过四倍。但股价仍下跌。",
-   "title_translation": {
-    "title_zh": "美光公司（Micron）的盈利超出预期，营收增长超过四倍。但股价仍下跌。",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "5b5a26de4b3333b8ce1f781c22f6d627c97e1b17ad6d63aa3c73a95ac4a17364",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
-   },
-   "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html"
-  },
-  {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Jim Cramer says Wall Street’s worst fears didn’t materialize — and stocks soared",
-   "title_zh": "Jim Cramer 表示，华尔街最担心的事并未发生——股价飙升",
-   "title_translation": {
-    "title_zh": "Jim Cramer 表示，华尔街最担心的事并未发生——股价飙升",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "61b06ffc59b351dcb16ef3d13d6eb7efd452f518c06b560abd33d143740fd570",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
-   },
-   "url": "https://www.cnbc.com/2026/12/17/cramer-wall-streets-worst-fears-didnt-appear-and-stocks-soared.html"
-  },
-  {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "FDA approves Novo's next-generation obesity injection, Glemway",
-   "title_zh": "FDA批准诺和诺德的下一代肥胖症注射药物Glemway",
-   "title_translation": {
-    "title_zh": "FDA批准诺和诺德的下一代肥胖症注射药物Glemway",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "b8b12712b197cfe024eaa1d7b1def8741df9ace9d76f9227df89772bbce05acc",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
-   },
-   "url": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html"
+   "url": "https://www.cnbc.com/2026/12/22/china-bonds-record-low-stagnation-japan.html"
   }
  ]
 }

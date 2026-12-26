@@ -3,8 +3,12 @@
 (function(){
   var C=188.5;
   function ringPalette(){
+    var paper=(typeof isPrintPaperMode==='function')?isPrintPaperMode():false;
+    if(paper){
+      return{primary:'#A31D24',secondary:'#494844'};
+    }
     var cs=getComputedStyle(root);
-    var dark=root.getAttribute('data-theme')==='dark';
+    var dark=(typeof isDarkVisualMode==='function')?isDarkVisualMode(root):(root.getAttribute('data-theme')==='dark');
     return{
       primary:(cs.getPropertyValue('--accent')||'#A31D24').trim(),
       secondary:dark?'#8C92A0':'#494844'
@@ -64,4 +68,5 @@
   }
   renderRings();
   root.addEventListener('dns:theme-change',renderRings);
+  root.addEventListener('dns:print-mode-change',renderRings);
 })();

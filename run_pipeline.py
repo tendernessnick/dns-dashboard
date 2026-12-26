@@ -53,19 +53,37 @@ def _load(path, name):
 
 
 def _data_js(path):
+    text = Path(path).read_text(encoding='utf-8')
     def reject_constant(_):
-        raise PipelineFailure('nonfinite_json_constant')
-    text, decoder, result = Path(path).read_text(encoding='utf-8'), json.JSONDecoder(parse_constant=reject_constant), {}
+        raise PipelineFailure('analytics_contract_failed' if '"_analytics"' in text else 'nonfinite_json_constant')
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise PipelineFailure('analytics_contract_failed' if '"_analytics"' in text else 'duplicate_json_key')
+        return obj
+    decoder = json.JSONDecoder(parse_constant=reject_constant, object_pairs_hook=unique_object)
+    result, cursor = {}, 0
     for key, pattern in [('DDATA', r'\bconst\s+DDATA\s*='), ('NEWS', r'\bDDATA\._news\s*='),
                          ('TOPS', r'\bvar\s+TOPS\s*='), ('REVIEWS', r'\bvar\s+REVIEWS\s*='), ('CAL', r'\bvar\s+CAL\s*=')]:
-        m = re.search(pattern, text)
+        m = re.compile(pattern).search(text, cursor)
         if not m:
             raise PipelineFailure('data_js_declaration_missing', key)
-        tail = text[m.end():].lstrip()
-        value, end = decoder.raw_decode(tail)
-        if not isinstance(value, dict) or not tail[end:].lstrip().startswith(';'):
+        # 只检查声明之间的代码，避免正文里同名示例被误当作赋值或新声明。
+        gap = text[cursor:m.start()]
+        if ('_analytics' in gap or ('_analytics' in result.get('DDATA', {}) and gap.strip())):
+            raise PipelineFailure('analytics_contract_failed')
+        start = re.compile(r'\s*').match(text, m.end()).end()
+        try:
+            value, end = decoder.raw_decode(text, start)
+        except (ValueError, RecursionError):
+            raise PipelineFailure('analytics_contract_failed' if '"_analytics"' in text
+                                  else 'invalid_data_js_json') from None
+        terminator = re.compile(r'\s*;').match(text, end)
+        if not isinstance(value, dict) or not terminator:
             raise PipelineFailure('invalid_data_js_json', key)
-        result[key] = value
+        result[key], cursor = value, terminator.end()
+    if '_analytics' in text[cursor:] or ('_analytics' in result['DDATA'] and text[cursor:].strip()):
+        raise PipelineFailure('analytics_contract_failed')
     return result
 
 
@@ -148,6 +166,9 @@ def quality_reasons(payload, registry_rows, *, collection_state=None):
         codes, flags = [], item.get('degraded_reasons') or []
         if item.get('freshness_status') == 'stale' or 'collection_stale' in flags:
             codes.append('data_stale')
+        # 观测期尚未结束时，沿用上次受控输入。以发布日期计时的预测序列不适用。
+        if 'future_period_date' in flags:
+            codes.append('future_period_date')
         if item.get('collect_status') == 'failed':
             codes.append('collection_failed')
         if item.get('verification_status') in ('deviation', 'fetch_failed', 'pending_alignment', 'expired'):
@@ -240,7 +261,12 @@ def _arguments(argv):
     p.add_argument('--release'); p.add_argument('--to'); p.add_argument('--date')
     p.add_argument('--dry-run', action='store_true'); p.add_argument('--commit', action='store_true')
     p.add_argument('--import-file'); p.add_argument('--kind', choices=('recruitment', 'sorftime', 'pdf', 'annual_pdf'))
-    return p.parse_intermixed_args(args)
+    p.add_argument('--candidate-only', action='store_true',
+                   help='仅用于 build。完成对账、暂存及清单校验，保留当前入口，不激活候选')
+    parsed = p.parse_intermixed_args(args)
+    if parsed.candidate_only and parsed.command not in ('build', 'plan'):
+        p.error('--candidate-only requires build')
+    return parsed
 
 
 def _copy_input(source, target):
@@ -445,6 +471,8 @@ def _step_or_fail(step, allow_degraded=False):
 
 def _report_text(r):
     label = {'pass': '通过', 'degraded': '降级发布', 'blocked': '阻断/未发布'}[r['gate_level']]
+    if r.get('candidate_only'):
+        label = {'pass': '本地候选', 'degraded': '本地候选·降级', 'blocked': '候选阻断'}[r['gate_level']]
     first = (f'[{label}] gate_level={r["gate_level"]} | exit_code={r["exit_code"]} | build_id={r["build_id"]}'
              f' | active_build_id={r.get("active_build_id") or "none"} | reason_count={len(r["degraded_reasons"])}'
              f' | activation={r["activation"]} | scope=local')
@@ -456,8 +484,34 @@ def write_health_report(result, *, root=None, report_path=None):
     folder = root / '._pipeline' / 'runs' / result['build_id']
     runtime.atomic_write_json(folder / 'result.json', result)
     runtime.atomic_write_text(folder / 'report.md', text)
-    runtime.atomic_write_text(report_path or root / '看板数据固化' / '_最新运行报告.md', text)
+    if report_path or not result.get('candidate_only'):
+        runtime.atomic_write_text(report_path or root / '看板数据固化' / '_最新运行报告.md', text)
     return text.splitlines()[0]
+
+
+def _validate_candidate_analytics(board, data, registry, context, *, required=False):
+    """仅校验本轮最终有效输入。历史发行包的 check / rollback 不依赖当前源码配置。"""
+    config_dir = board / '分析配置'
+    if not required and '_analytics' not in data and not config_dir.exists():
+        return
+    try:
+        governance = _load(board / '分析治理.py', '_candidate_governance')
+        analytics = data.get('_analytics')
+        fresh, snap = data.get('_freshness'), data.get('_snapshot')
+        verdict = governance.validate_analytics(analytics, ddata=data, registry=registry,
+                                                freshness=fresh, snapshot=snap)
+        if not verdict['ok']:
+            raise PipelineFailure('analytics_contract_failed')
+        if config_dir.exists():
+            config = governance.load_analytics_config(config_dir)
+            governance.validate_config_bindings(analytics, config)
+        retained = {pid for pid, row in fresh.items() if row.get('retained_previous') is True}
+        plan = context.get('retained_plan') or {}
+        if retained != set(plan) or any(fresh[p].get('retained_from_build_id') != plan[p].get('retained_from_build_id')
+                                        for p in retained):
+            raise PipelineFailure('analytics_contract_failed')
+    except (OSError, ImportError, SyntaxError, AttributeError, KeyError, TypeError, ValueError, RecursionError):
+        raise PipelineFailure('analytics_contract_failed') from None
 
 
 def _execute_build(args, root, py, lease, context, result, runner):
@@ -501,8 +555,10 @@ def _execute_build(args, root, py, lease, context, result, runner):
                '--data-dir', str(effective), '--output', str(board / 'data.js'), '--media-dir', str(board / '媒体')]
         step = runner('生成数据', cmd, cwd=board, timeout=300)
         result['steps'].append(step); _step_or_fail(step)
-    data_step()
-    rows, payload = _csv(effective / '词条注册表.csv')[1], _data_js(board / 'data.js')
+        # 每次子进程完成都重读本轮结果，禁止复用留值前的分析对象。
+        return _data_js(board / 'data.js')
+    rows, payload = _csv(effective / '词条注册表.csv')[1], data_step()
+    analytics_required = (board / '分析配置').exists() or '_analytics' in payload['DDATA']
     reasons, warnings = quality_reasons(payload, rows, collection_state=state)
     if collection_partial:
         reasons.append(_reason('collection_stage_partial', scopes=['collection']))
@@ -512,7 +568,8 @@ def _execute_build(args, root, py, lease, context, result, runner):
                                                        '._pipeline/baselines/' + context['previous_build_id'] + '/input.sha256.json')
     _sync_retained_plan(result, context)
     if reasons or context.get('retained_plan'):
-        context['gate_level'] = 'degraded'; data_step(); payload = _data_js(board / 'data.js')
+        context['gate_level'] = 'degraded'
+        payload = data_step()
         final_reasons, final_warnings = quality_reasons(payload, rows, collection_state=state)
         unique = {}
         for item in reasons + final_reasons:
@@ -529,6 +586,8 @@ def _execute_build(args, root, py, lease, context, result, runner):
         reasons = list(unique.values())
         result['degraded_reasons'] = reasons
         result['warnings'] = result['warnings'] + [w for w in final_warnings if w not in result['warnings']]
+    _validate_candidate_analytics(board, payload['DDATA'], registered_pids, context, required=analytics_required)
+    data_digest = runtime.sha256_file(board / 'data.js')
     for label, cmd in [('生成看板', [py, '-B', '-X', 'utf8', str(board / '生成看板.py')]),
                        ('打包单文件', [py, '-B', '-X', 'utf8', str(board / '打包单文件.py'), '--base-dir', str(board), '--build-context', str(ctx_path)])]:
         step = runner(label, cmd, cwd=board, timeout=300)
@@ -557,11 +616,18 @@ def _execute_build(args, root, py, lease, context, result, runner):
     gate = 'degraded' if reasons or snapshot.get('gate_level') == 'degraded' else 'pass'
     staging = root / '._pipeline' / 'staging' / context['build_id']
     release.stage_release(board, staging, pages)
+    if runtime.sha256_file(staging / 'data.js') != data_digest:
+        raise PipelineFailure('analytics_contract_failed' if analytics_required else 'candidate_data_changed')
     release.create_manifest(staging, snapshot, reasons, gate); release.validate_release(staging, pages)
     baseline = root / '._pipeline' / 'baselines' / context['build_id']
     _copy_input(effective, baseline / 'input')
     runtime.atomic_write_json(baseline / 'input.sha256.json', _tree_hashes(baseline / 'input'))
     runtime.atomic_write_json(baseline / 'retained_plan.json', context.get('retained_plan') or {})
+    if args.candidate_only:
+        # 正式对账与发布校验已经完成。外部验收前不移动候选、不写入口或激活日志。
+        result.update(gate_level=gate, exit_code=1 if gate == 'degraded' else 0,
+                      activation='staged_only', candidate_dir=str(staging))
+        return
     activated = release.activate_release(root, staging, context['build_id'])
     result.update(gate_level=gate, exit_code=1 if gate == 'degraded' else 0, activation=activated['activation'],
                   active_build_id=context['build_id'], activation_journal=activated['journal'])
@@ -585,6 +651,8 @@ def main(argv=None, *, project_root=None, step_runner=None):
         plan = {'command': 'plan', 'mode': args.mode, 'pids': args.pids, 'business_ingest': 'disabled',
                 'stages': ['collect', 'snapshot', 'build', 'reconcile', 'gate', 'activate'],
                 'network_executed': False, 'files_written': False}
+        if args.candidate_only:
+            plan.update(candidate_only=True, stages=['snapshot', 'build', 'reconcile', 'gate', 'stage'])
         if args.pids:
             scripts = root / '看板数据固化' / '采集脚本'
             try:
@@ -622,6 +690,8 @@ def main(argv=None, *, project_root=None, step_runner=None):
     context = {'build_id': bid, 'generated_at': now.isoformat(), 'as_of': now.astimezone(BEIJING).date().isoformat(), 'retained_plan': {}}
     result = dict(deepcopy(context), command=args.command, gate_level='blocked', exit_code=2, active_build_id=None,
                   activation='not_started', degraded_reasons=[], warnings=[], steps=[])
+    if args.candidate_only:
+        result['candidate_only'] = True
     lease_cm, locked = None, False
     try:
         py = resolve_python(args.python, root=root)

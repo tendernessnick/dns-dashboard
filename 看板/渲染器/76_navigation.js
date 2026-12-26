@@ -70,10 +70,13 @@
       link.setAttribute('aria-label', fullName);
       link.title = fullName;
       link.addEventListener('click', function (event) {
-        if (desktop.matches || event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (event.defaultPrevented || event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        var target = document.getElementById(link.getAttribute('href').slice(1));
+        var card = target && target.closest('.card[data-mid]');
+        if (card && typeof window.DNSRevealCard === 'function') window.DNSRevealCard(card);
+        if (desktop.matches) return;
         closeMobile(false);
         // 收起后仍保留原生锚点/历史行为，将键盘焦点交给被定位板块。
-        var target = document.getElementById(link.getAttribute('href').slice(1));
         if (!target) return;
         window.requestAnimationFrame(function () {
           var temporary = !target.hasAttribute('tabindex');

@@ -64,8 +64,61 @@
     }
   }
 
+  var lastPrintPaper = null;
+  function redrawPrintSensitiveWidgets() {
+    if (typeof charts !== 'undefined' && typeof drawChart === 'function') {
+      charts.forEach(function (el) {
+        var p = el.closest('[data-copanel]');
+        if ((!p || !p.hidden) && el.clientWidth > 0) drawChart(el, true);
+      });
+    }
+    if (typeof shareEls !== 'undefined' && typeof drawShare === 'function') {
+      shareEls.forEach(function (el) {
+        var p = el.closest('[data-copanel]');
+        if ((!p || !p.hidden) && el.clientWidth > 0) drawShare(el);
+      });
+    }
+  }
+  function syncPrintPaper(active, skipRedraw) {
+    var next = !!active;
+    window.__dnsPrintPaper = next;
+    if (next) dash.setAttribute('data-print-paper', 'true');
+    else dash.removeAttribute('data-print-paper');
+    if (lastPrintPaper === next) return;
+    lastPrintPaper = next;
+    if (skipRedraw) return;
+    // 使用独立打印事件，避免触发 09_craft 的主题切换提示胶囊。
+    dash.dispatchEvent(new CustomEvent('dns:print-mode-change', { detail: { print: next } }));
+    redrawPrintSensitiveWidgets();
+  }
+  function detectPrintMedia() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('print').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
   var current = loadTheme();
   applyTheme(current, false);
+  syncPrintPaper(detectPrintMedia(), true);
+
+  try {
+    var printMql = window.matchMedia && window.matchMedia('print');
+    if (printMql) {
+      var onPrintMql = function (ev) {
+        syncPrintPaper(!!(ev ? ev.matches : printMql.matches), false);
+      };
+      if (typeof printMql.addEventListener === 'function') printMql.addEventListener('change', onPrintMql);
+      else if (typeof printMql.addListener === 'function') printMql.addListener(onPrintMql);
+    }
+  } catch (e) {}
+  window.addEventListener('beforeprint', function () {
+    syncPrintPaper(true, false);
+  });
+  window.addEventListener('afterprint', function () {
+    syncPrintPaper(detectPrintMedia(), false);
+  });
 
   function bindToggle() {
     var btn = document.getElementById('themeToggle');

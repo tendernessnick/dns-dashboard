@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-26T12:40:00+08:00",
+  "collector": "秘书（Edge 已登录会话只读采集 · cua-driver）",
+  "privacy_and_scope": "仅保存公司级公开岗位范围/区间及匿名消费痛点主题；零个人姓名/招聘者昵称/社媒账号名；不解除 P83/P266-P269 冻结。",
+  "statista": {
+    "url": "https://www.statista.com/homepage",
+    "login_status": "not_logged_in（页头显示 Log in / Contact sales）",
+    "search_attempt": "https://www.statista.com/search/?q=power+bank+market -> HTTP 404 Page not found",
+    "captured_metrics": [],
+    "note": "未登录且搜索路径返回 404，未抓取付费数据，零编造。"
+  },
+  "xiaohongshu_m116_themes": {
+    "target_module": "M116_公开用户场景与体验问题",
+    "reserved_pid": "P261",
+    "source_platform": "小红书网页版（已登录只读检索）",
+    "queries": [
+      "充电宝 痛点",
+      "氮化镓充电器 发热 吐槽",
+      "磁吸充电宝 避坑"
+    ],
+    "search_hot_filter_tags": [
+      "真实测评",
+      "高性价比",
+      "3c认证",
+      "罗马仕",
+      "倍思",
+      "安卓",
+      "平价"
+    ],
+    "themes": [
+      {
+        "theme_id": "XHS-T01",
+        "scenario": "桌面/差旅多口快充",
+        "category": "氮化镓充电器",
+        "issue_theme": "高负载发热与温升安全焦虑",
+        "evidence_summary": "多条公开笔记聚焦快充发热痛点，如“热到融化”“发热是否通病”“烫得不敢碰，先摸三处”（讨论时间跨 2025-06 至 2026-10）。",
+        "sample_scope": "小红书关键词“氮化镓充电器 发热 吐槽”首屏公开笔记摘要（已去个人账号）",
+        "validation_hypothesis": "核查温升曲线、外壳材质导热设计与 65W-140W 持续满载降功率策略。"
+      },
+      {
+        "theme_id": "XHS-T02",
+        "scenario": "日常通勤与出差续航",
+        "category": "充电宝 / 移动电源",
+        "issue_theme": "电芯耐用性与电池健康衰减担忧",
+        "evidence_summary": "出现“充电宝年抛/一年半改三回”“iPhone 用两次充电宝电池健康掉 2%”等公开反馈（发布日期 2026-12-16、12-17）。",
+        "sample_scope": "小红书关键词“充电宝 痛点”“磁吸充电宝 避坑”首屏公开笔记摘要（已去个人账号）",
+        "validation_hypothesis": "区分个体体验差异与协议握手/发热问题，补充循环寿命与温控实测对照。"
+      },
+      {
+        "theme_id": "XHS-T03",
+        "scenario": "手机磁吸边充边用",
+        "category": "磁吸无线充电宝",
+        "issue_theme": "品控一致性、灯显失准、自放电与吸力稳定性",
+        "evidence_summary": "有用户反馈灯条显示满电实际无电、放置数小时掉电、连续申请换货三次、80% 充电上限仍充到 100%，以及磁吸“吸不稳”。",
+        "sample_scope": "小红书关键词“磁吸充电宝 避坑”首屏公开笔记与封面摘要（已去个人账号）",
+        "validation_hypothesis": "重点验证电量计校准精度、低静态电流管理、磁体阵列吸力与异物/温控策略。"
+      },
+      {
+        "theme_id": "XHS-T04",
+        "scenario": "行前选购与安检携带",
+        "category": "充电宝 / 磁吸无线充",
+        "issue_theme": "3C 认证标识与真实性核验前置",
+        "evidence_summary": "平台搜索结果页顶部筛选词自动前置“3c认证”“真实测评”，显示合规标识已成为核心决策门槛之一。",
+        "sample_scope": "小红书“磁吸充电宝 避坑”搜索筛选词条（2026-12-26 实时截屏）",
+        "validation_hypothesis": "对比主流竞品机身 3C 标识清晰度、登机合规提示及公开召回/认证查询入口。"
+      },
+      {
+        "theme_id": "XHS-T05",
+        "scenario": "日常随身携带",
+        "category": "充电宝 / 便携快充",
+        "issue_theme": "便携体积与实用性的预期落差",
+        "evidence_summary": "公开讨论出现“方便没多方便，鸡肋是真鸡肋”评价（2026-12-06），反映厚重/贴合不佳/功率不足会削弱购买意愿。",
+        "sample_scope": "小红书关键词“充电宝 痛点”首屏公开笔记摘要（已去个人账号）",
+        "validation_hypothesis": "拆解竞品厚度、重量、支架与自带线方案，验证不同容量段的真实携带场景。"
+      }
+    ],
+    "boundary": "仅反映公开平台首屏定性匿名主题，发声频率不代表整体用户问题发生率；严禁作为销量或市场份额结论，不含任何个人身份信息。"
+  },
+  "boss_zhipin_m118_m119_draft": {
+    "target_modules": [
+      "M118_同行岗位与技能需求",
+      "M119_公开岗位薪酬与任职要求"
+    ],
+    "frozen_note": "严格保持原 P83/P266-P269 冻结状态未动；本节点仅作 2026-12-26 人工 Edge 快照研究草稿，待用户确认后再决定是否接入人力页。",
+    "salary_extraction_method": "BOSS直聘 DOM 存在字体混淆（显示为 '- K· 薪'），全部薪资区间均由高分辨率截屏人工/视觉读出核对。",
+    "companies": [
+      {
+        "name": "安克创新",
+        "city_query": "深圳",
+        "company_card_meta": "1000-9999人 · 智能硬件（卡片显示 54 在招职位 · 6 位BOSS，仅代表该检索词聚合页当前返回）",
+        "sample_roles": [
+          { "role": "产品战略运营", "salary": "20-40K·16薪", "exp": "1-3年", "edu": "本科", "district": "深圳", "skills_tag": "战略规划/PIRC/ISOR/储能BG/BI看板" },
+          { "role": "产品战略运营（充电）", "salary": "未在首屏详情展开", "exp": "见原页", "edu": "见原页", "district": "深圳", "skills_tag": "充电业务战略运营" },
+          { "role": "知识图谱专家", "salary": "35-55K·16薪", "exp": "5-10年", "edu": "本科", "district": "深圳", "skills_tag": "AI/知识图谱" },
+          { "role": "嵌入式软件工程师", "salary": "20-40K", "exp": "1-3年", "edu": "本科", "district": "宝安区·西乡", "skills_tag": "嵌入式软件" },
+          { "role": "电源工程师", "salary": "15-30K", "exp": "1-3年", "edu": "本科", "district": "宝安区·西乡", "skills_tag": "电源研发" },
+          { "role": "Golang高级开发工程师", "salary": "20-35K·16薪", "exp": "见原页", "edu": "见原页", "district": "深圳", "skills_tag": "后端开发" },
+          { "role": "海外KOL运营", "salary": "10-12K", "exp": "经验不限", "edu": "大专", "district": "深圳", "skills_tag": "海外社媒/KOL" },
+          { "role": "财务专员", "salary": "11-15K·14薪", "exp": "3-5年", "edu": "本科", "district": "龙华区·民治", "skills_tag": "财务" },
+          { "role": "总账会计", "salary": "10-15K", "exp": "5-10年", "edu": "本科", "district": "龙华区·民治", "skills_tag": "会计" }
+        ]
+      },
+      {
+        "name": "奥海科技",
+        "city_query": "深圳",
+        "company_card_meta": "已上市 · 1000-9999人 · 智能硬件（卡片显示 164 在招职位 · 21 位BOSS）",
+        "sample_roles": [
+          { "role": "高级电子工程师(SST)", "salary": "30-60K·13薪", "exp": "3-5年", "edu": "本科", "district": "深圳", "skills_tag": "固态变压器/电力电子研发" },
+          { "role": "采购总监", "salary": "40-50K", "exp": "5-10年", "edu": "本科", "district": "龙华区·坂田", "skills_tag": "供应链采购管理" },
+          { "role": "国内电商充电运营总监", "salary": "30-50K", "exp": "5-10年", "edu": "本科", "district": "龙华区·坂田", "skills_tag": "国内电商/充电品牌运营" },
+          { "role": "跨境电商运营经理/主管", "salary": "28-35K·13薪", "exp": "见原页", "edu": "见原页", "district": "深圳", "skills_tag": "跨境电商" },
+          { "role": "结构工程师（移动电源）", "salary": "23-35K·13薪", "exp": "5-10年", "edu": "大专", "district": "龙华区·坂田", "skills_tag": "移动电源结构设计" },
+          { "role": "新媒体运营负责人", "salary": "18-25K·13薪", "exp": "5-10年", "edu": "本科", "district": "龙华区·坂田", "skills_tag": "品牌/内容运营" },
+          { "role": "欧洲站亚马逊运营", "salary": "10-13K", "exp": "3-5年", "edu": "大专", "district": "龙华区·坂田", "skills_tag": "Amazon欧洲站" },
+          { "role": "带货主播（充电宝/U盘类）", "salary": "8-11K", "exp": "1-3年", "edu": "学历不限", "district": "深圳", "skills_tag": "移速MOVESPEED直播电商" }
+        ]
+      },
+      {
+        "name": "绿联科技",
+        "city_query": "深圳",
+        "company_card_meta": "已上市 · 1000-9999人 · 智能硬件（卡片显示 635 在招职位 · 44 位BOSS）",
+        "sample_roles": [
+          { "role": "AI推理工程化负责人", "salary": "80-100K·15薪", "exp": "10年以上", "edu": "硕士", "district": "深圳", "skills_tag": "AI推理工程化/NAS或智能硬件AI化" },
+          { "role": "Java电商后端开发", "salary": "20-30K·14薪", "exp": "见原页", "edu": "见原页", "district": "深圳", "skills_tag": "电商后端" },
+          { "role": "海外销售（Base深圳）", "salary": "15-25K·14薪", "exp": "1-3年", "edu": "本科", "district": "龙华区·大浪", "skills_tag": "海外渠道拓展" },
+          { "role": "行政采购主管", "salary": "12-16K·15薪", "exp": "3-5年", "edu": "本科", "district": "深圳", "skills_tag": "采购" },
+          { "role": "英语客服（欧洲市场，包吃住）", "salary": "10-15K·13薪", "exp": "3-5年", "edu": "本科", "district": "龙华区·大浪", "skills_tag": "欧洲售后/ERP/海外仓" },
+          { "role": "销售订单专员", "salary": "9-14K·14薪", "exp": "1-3年", "edu": "本科", "district": "龙华区·民治", "skills_tag": "订单履约" },
+          { "role": "业务跟单（偏文职）", "salary": "7-9K·13薪", "exp": "1-3年", "edu": "本科", "district": "龙华区·大浪", "skills_tag": "跟单" },
+          { "role": "专利实习生", "salary": "200-220元/天", "exp": "5天/周", "edu": "本科", "district": "龙华区·民治", "skills_tag": "知识产权" },
+          { "role": "土耳其语翻译实习生", "salary": "200-210元/天", "exp": "5天/周", "edu": "本科", "district": "龙华区·大浪", "skills_tag": "小语种/区域出海" }
+        ]
+      },
+      {
+        "name": "佳禾智能",
+        "city_query": "深圳（跨地混出）",
+        "company_card_meta": "注意：检索首卡误匹配同名“佳禾（未融资 100-499人）”，严禁直接引用该首卡在招数！列表实见佳禾智能/佳禾智能科技岗位。",
+        "sample_roles": [
+          { "role": "耳机-结构设计高工", "salary": "20-30K", "exp": "5-10年", "edu": "大专", "district": "东莞大朗镇/松山湖", "skills_tag": "电声结构设计" },
+          { "role": "TE工程师", "salary": "7-8K", "exp": "1-3年", "edu": "大专", "district": "江西萍乡", "skills_tag": "产线测试工程" },
+          { "role": "外贸业务员", "salary": "7-10K", "exp": "3-5年", "edu": "本科", "district": "宁波海曙", "skills_tag": "外贸" }
+        ]
+      },
+      {
+        "name": "海能实业",
+        "city_query": "深圳",
+        "company_card_meta": "语义检索仅命中“吉安安福县海能实业(江西)有限公司”卡片（截屏核查受读取权限阻断，未纳入薪资数）。",
+        "sample_roles": []
+      }
+    ],
+    "boundary": "1) 招聘平台挂牌岗位数含历史/重复/跨子公司挂单，不等于净增编制或真实到岗；2) 薪资为挂牌区间且各家薪数（13-16薪）不同，未折算年包前不作精确均值对比；3) 佳禾智能与海能实业存在同名/异地主体混入，需人工校验企业ID后再做正式统计；4) 未解除原 P83/P266-P269 自动化冻结。"
+  }
+}

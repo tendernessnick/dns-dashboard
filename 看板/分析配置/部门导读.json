@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "dept_lens": {
+    "strategy": [
+      {
+        "slot_id": "strategy.market",
+        "label": "美国制造业景气",
+        "metric_ids": [
+          "A01.P1.gap",
+          "A01.P1.H60"
+        ],
+        "target_mid": "M002_美国制造业PMIISM",
+        "empty_text": "缺当期 PMI 或历史样本。",
+        "priority": 10,
+        "max_items": 2,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "strategy.copper",
+        "label": "伦铜收盘位置",
+        "metric_ids": [
+          "A06.P26.H252",
+          "A09.P26.ratio"
+        ],
+        "target_mid": "M019_伦铜CFD",
+        "empty_text": "收盘记录不足或来源状态待复核。",
+        "priority": 20,
+        "max_items": 2,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "strategy.fx",
+        "label": "外盘折算参考",
+        "metric_ids": [
+          "A08.return20"
+        ],
+        "target_mid": "M018_汇率横条",
+        "empty_text": "缺少共同报价日或汇率依据。",
+        "priority": 30,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "strategy.peers",
+        "label": "同行累计财务中位数",
+        "metric_ids": [
+          "A15.median",
+          "A16.median"
+        ],
+        "target_mid": "M055_累计营收",
+        "empty_text": "五家同一累计期尚未齐备。",
+        "priority": 40,
+        "max_items": 2,
+        "fallback": "empty_text"
+      }
+    ],
+    "marketing": [
+      {
+        "slot_id": "marketing.cable",
+        "label": "美国站线材价格区间",
+        "metric_ids": [
+          "A13.P66.q1",
+          "A13.P66.q3"
+        ],
+        "target_mid": "M047_Amazon线材榜",
+        "empty_text": "价格或席位不足，查阅原榜覆盖。",
+        "priority": 10,
+        "max_items": 2,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "marketing.adapter",
+        "label": "美国站充电配件价格区间",
+        "metric_ids": [
+          "A13.P68.q1",
+          "A13.P68.q3"
+        ],
+        "target_mid": "M048_Amazon手机充电配件榜",
+        "empty_text": "价格或席位不足，查阅原榜覆盖。",
+        "priority": 20,
+        "max_items": 2,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "marketing.notice",
+        "label": "近七日公告线索",
+        "metric_ids": [
+          "A22.count"
+        ],
+        "target_mid": "M058_季度报年报巨潮",
+        "empty_text": "本期未收录可核查的公告，不能推断没有事件。",
+        "priority": 30,
+        "max_items": 1,
+        "fallback": "empty_text"
+      }
+    ],
+    "design": [
+      {
+        "slot_id": "design.teardown",
+        "label": "产品拆解",
+        "metric_ids": [],
+        "target_mid": "M101_充电头网拆解报告",
+        "empty_text": "按原文日期查阅拆解与材料信息，暂无统一设计特征统计。",
+        "priority": 10,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "design.experience",
+        "label": "公开体验",
+        "metric_ids": [],
+        "target_mid": "M102_我爱音频网评测",
+        "empty_text": "查阅公开评测，样本覆盖不足以推断总体满意度。",
+        "priority": 20,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "design.qi",
+        "label": "认证结构",
+        "metric_ids": [
+          "A12.qi22.share"
+        ],
+        "target_mid": "M041_Qi2磁吸认证占比",
+        "empty_text": "缺同日子集或分母，不能估算认证占比。",
+        "priority": 30,
+        "max_items": 1,
+        "fallback": "empty_text"
+      }
+    ],
+    "product": [
+      {
+        "slot_id": "product.shipment",
+        "label": "终端出货方向",
+        "metric_ids": [
+          "A10.share"
+        ],
+        "target_mid": "M034_全球手机出货量",
+        "empty_text": "三类终端的同季同比未齐。",
+        "priority": 10,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "product.cert",
+        "label": "无线充认证",
+        "metric_ids": [
+          "A12.qi2.share",
+          "A12.qi22.change"
+        ],
+        "target_mid": "M041_Qi2磁吸认证占比",
+        "empty_text": "缺同口径认证快照。",
+        "priority": 20,
+        "max_items": 2,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "product.new",
+        "label": "产品发布记录",
+        "metric_ids": [],
+        "target_mid": "M032_手机厂家新品发布近7天",
+        "empty_text": "按原文核对发布时间，暂不统计本周新品数。",
+        "priority": 30,
+        "max_items": 1,
+        "fallback": "empty_text"
+      }
+    ],
+    "hr": [
+      {
+        "slot_id": "hr.ann",
+        "label": "安克公开业务线索",
+        "metric_ids": [
+          "A22.P81.count"
+        ],
+        "target_mid": "M061_产能扩产募投公告",
+        "empty_text": "近七日未收录对应公告，不能据此推断用工变化。",
+        "priority": 10,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "hr.business",
+        "label": "公开投关资料",
+        "metric_ids": [],
+        "target_mid": "M059_投资者问答与公告线索",
+        "empty_text": "只作业务背景参考，不推断岗位或招聘规模。",
+        "priority": 20,
+        "max_items": 1,
+        "fallback": "empty_text"
+      },
+      {
+        "slot_id": "hr.pause",
+        "label": "岗位信息",
+        "metric_ids": [],
+        "target_mid": null,
+        "empty_text": "三家公司有深圳检索挂牌数，佳禾待核实，海能待补采。",
+        "priority": 30,
+        "max_items": 1,
+        "fallback": "empty_text"
+      }
+    ]
+  }
+}

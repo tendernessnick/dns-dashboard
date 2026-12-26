@@ -11,6 +11,8 @@ import datetime as dt
 import glob
 import html as _htmlmod
 import importlib
+import importlib.util
+from importlib.machinery import SourceFileLoader
 import json
 import math
 import os
@@ -68,6 +70,77 @@ def _load_helpers():
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     return (Image, importlib.import_module('_data_contract'), importlib.import_module('_news_translation'))
+
+
+def _analysis_available(base):
+    # 仅兼容确实缺少扩展的旧工作区。链接、权限错误和残缺配置由加载器报错。
+    try:
+        (Path(base) / '分析配置').lstat()
+        (SOURCE_BASE / '分析治理.py').lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def _analysis_inputs(base, governance=None):
+    """治理模块统一加载四份配置；生成器仅解析本工作区的页面、布局与模块。"""
+    base = Path(base).resolve()
+    if governance is None:
+        governance = _analysis_module('分析治理')
+    # 保留末级路径，供统一加载器识别符号链接和目录联接。
+    config = governance.load_analytics_config(base / '分析配置')
+
+    def local(parent, name):
+        path = (parent / name).resolve()
+        if path.parent != parent or not path.is_relative_to(base):
+            raise ValueError('analytics_path_outside_workspace')
+        return path
+
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError('duplicate_analytics_key')
+        return obj
+
+    def read(path):
+        with path.open(encoding='utf-8-sig') as source:
+            return json.load(source, object_pairs_hook=unique)
+
+    pages = read(local(base, '页面.json'))['页面']
+    layouts, modules = {}, {}
+    folder = local(base, '模块')
+    for page in pages:
+        layout = local(base, page['布局'])
+        if layout.suffix != '.csv':
+            raise ValueError('invalid_analytics_layout')
+        rows = layouts[page['ID']] = _read_csv(layout)[1]
+        for row in rows:
+            ref = row['引用']
+            if row['类型'] == 'C' and ref not in modules:
+                module = read(local(folder, ref + '.json'))
+                if module.get('ID') != ref:
+                    raise ValueError('analytics_module_mismatch: ' + ref)
+                modules[ref] = module
+    cases = {m['id'].split('.')[0] for m in config['metrics']}
+    if not {f'A{i:02}' for i in range(1, 28)} <= cases or not pages:
+        raise ValueError('incomplete_analytics_config')
+    return dict(config=config, pages=pages, layouts=layouts, modules=modules)
+
+
+class _ReadOnlySource(SourceFileLoader):
+    def get_code(self, fullname):
+        return self.source_to_code(self.get_data(self.path), self.path)
+
+
+def _analysis_module(name):
+    # 只从生成器的源码目录装载，不执行输入目录或其他工作区中的同名代码。
+    path = SOURCE_BASE / (name + '.py')
+    if path.is_symlink() or path.resolve().parent != SOURCE_BASE:
+        raise ValueError('analytics_module_outside_workspace')
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    _ReadOnlySource(spec.name, spec.origin).exec_module(module)
+    return module
 
 
 class _Builder:
@@ -399,7 +472,7 @@ class _Builder:
                 verify[pid] = {'s': 'sus', 'd': self.ctx['as_of'][5:10], 't': '数值存疑', 'x': '数值存疑，待独立核验'}
         return result, feedfresh, verify
 
-    def build(self, media_stage):
+    def build(self, media_stage, *, enable_analytics=None):
         data = self.load_data()
         bind, win, meta = self.metadata()
         news = self.news()
@@ -431,6 +504,13 @@ class _Builder:
         snapshot = self.contract.build_snapshot(self.ctx, counts, freshness, self.reg_rows, data_as_of=asof)
         data.update(_bind=bind, _win=win, _meta=meta, _records=self.source_records(data), _pending=pending, _asof=asof,
                     _verify=verify, _feedfresh=feedfresh, _snapshot=snapshot, _freshness=freshness)
+        if enable_analytics or _analysis_available(self.BASE):
+            governance = _analysis_module('分析治理')
+            inputs = _analysis_inputs(self.BASE, governance)
+            data['_analytics'] = _analysis_module('衍生分析').build_analytics(
+                tables=self.tables, series={p: data[p] for p in self.tables if p in data},
+                registry=self.registry, freshness=freshness, snapshot=snapshot, tops=tops,
+                governance=governance, **inputs)
         return {'DDATA': data, 'NEWS': news, 'TOPS': tops, 'REVIEWS': reviews, 'CAL': calendars}
 
     def display_news_item(self, item, source=None):
@@ -600,8 +680,11 @@ class _Builder:
 
 
 def render_data_js(payload):
+    # v1 的五段 JSON 一并压紧；去掉扩展后仍用原分隔符，旧包可逐字节复现。
+    separators = (',', ':') if '_analytics' in payload['DDATA'] else None
+
     def js(value):
-        return json.dumps(value, ensure_ascii=False, allow_nan=False).replace('</', '<\\/')
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=separators).replace('</', '<\\/')
     return ('// 由 生成数据.py 自动生成，勿手改。\n'
             'var ACCENT={m1:"#0065B0",m2:"#B45309",m3:"#0F766E",m4:"#6D28D9",m5:"#BE123C"};\n'
             'const DDATA=' + js(payload['DDATA']) + ';\n'
@@ -641,12 +724,14 @@ def _write_artifacts(output, media, stage, text):
 
 
 def build_data(*, base_dir=None, data_dir=None, output_path=None, media_dir=None,
-               build_context=None, write=True):
+               build_context=None, write=True, enable_analytics=None):
     """Return {DDATA, NEWS, TOPS, REVIEWS, CAL}. write=False creates no files.
 
     build_context accepts a dict, JSON string or JSON file path; otherwise reads
     DNS_BUILD_CONTEXT. Pipeline-supplied retained input must already be materialized.
     output defaults to base_dir/data.js, media defaults to output.parent/媒体.
+    Auto-detect v1 from base_dir/分析配置 and the local 分析治理.py. Missing either
+    preserves the legacy payload; enable_analytics=True explicitly requires both.
     """
     image, contract, translation = _load_helpers()
     context = build_context if build_context is not None else os.environ.get('DNS_BUILD_CONTEXT')
@@ -670,7 +755,7 @@ def build_data(*, base_dir=None, data_dir=None, output_path=None, media_dir=None
             if not output.parent.is_dir() or not media.parent.is_dir():
                 raise ValueError('output_parent_must_exist')
             stage = Path(tempfile.mkdtemp(prefix='.媒体_stage_', dir=media.parent))
-        payload = builder.build(str(stage) if stage else None)
+        payload = builder.build(str(stage) if stage else None, enable_analytics=enable_analytics)
         text = render_data_js(payload)  # Validate full JSON before touching released media.
         if write:
             _write_artifacts(output, media, stage, text)

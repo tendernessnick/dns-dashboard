@@ -1,5 +1,26 @@
 {
- "updated": "2026-12-05T13:13:47+00:00",
+ "updated": "2026-12-26T07:45:03+00:00",
  "source": "充电头网（非上市品牌关键词）",
- "items": []
+ "items": [
+  {
+   "date": "12-25",
+   "iso": "2026-12-25",
+   "title": "一图看懂闪极三款全极耳21700电芯充电宝",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "e95381315bcad0e0c26670d0b6c95c2d9c762048353c73dfc2c3a4d27875791e",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1798191770392.html"
+  }
+ ]
 }

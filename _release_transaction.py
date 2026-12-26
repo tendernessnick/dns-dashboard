@@ -138,11 +138,21 @@ def prepare_workspace(root, build_id):
     work = root / '._pipeline' / 'work' / _build_id(build_id)
     work.mkdir(parents=True, exist_ok=False)
     board = root / '看板'
+    # 分析治理.py、衍生分析.py 与生成器一起复制。仅复制四份分析配置与专题数据，不带研究稿。
+    analytics_files = {'指标.json', '规则.json', '事件与主题.json', '部门导读.json', '专题模块.json'}
+
     def board_source(rel):
+        if rel.parts[0] == '分析配置':
+            return len(rel.parts) == 2 and rel.name in analytics_files
+        if len(rel.parts) > 1 and rel.parts[0] not in {'品牌', '模块', '渲染器'}:
+            return False
         return (rel.as_posix() == '看板骨架.html' or
                 rel.suffix.lower() in {'.py', '.js', '.css', '.json', '.csv', '.png', '.jpg', '.svg', '.webp'}
-                and rel.name != 'data.js')
+                and rel.name.casefold() != 'data.js')
     _copy_tree(board, work / '看板', board_source)
+    # 空目录也代表已启用，不能因缺配置而悄然切回旧版。
+    if (board / '分析配置').is_dir():
+        (work / '看板' / '分析配置').mkdir(parents=True, exist_ok=True)
     data = root / '看板数据固化'
     allowed_dirs = {'CSV数据', '资讯数据', '图文数据', '源文件', '采集脚本'}
     def data_source(rel):

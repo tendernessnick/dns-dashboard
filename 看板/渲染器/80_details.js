@@ -89,6 +89,7 @@
       var columns = data.cols || [], full = columns.length === rows[0].length;
       var names = full ? columns.slice() : ['数据日期'].concat(columns);
       while (names.length < Math.max.apply(null, rows.map(function (row) { return row.length; }))) names.push('列' + (names.length + 1));
+      if (names.length >= 6) dialog.classList.add('has-wide-table');
       var cap = node('caption'), head = node('thead'), tr = node('tr'), tbody = node('tbody');
       names.forEach(function (name) { var th = node('th', '', name); th.scope = 'col'; tr.appendChild(th); }); head.appendChild(tr);
       table.append(cap, head, tbody); var wrap = node('div', 'detail-table-wrap'); wrap.tabIndex = 0;
@@ -235,6 +236,156 @@
         group.appendChild(item);
       });
     }
+    function formatMetricValue(m) {
+      if (!m || m.value === null || typeof m.value !== 'number' || !Number.isFinite(m.value)) return '缺数 / 未通过门禁';
+      var u = m.unit || '';
+      var v = m.value;
+      var dec = (u === '席' || u === '个' || u === '天' && Number.isInteger(v)) ? 0 : (Math.abs(v) >= 1000 ? 2 : 2);
+      var numTxt = typeof fmtN === 'function' ? fmtN(v, dec) : v.toFixed(dec);
+      var signed = (u === 'pp' || u === 'bp' || /同比|变化|差|return|price|fx|interaction|difference/.test(m.id)) && v > 0 ? ('+' + numTxt) : numTxt;
+      return signed + ' ' + u;
+    }
+
+    function qualityBadgeText(flag, diag) {
+      if (diag || flag === 'diagnostic') return '仅历史覆盖诊断';
+      if (flag === 'pass') return '输入已过双源核验';
+      if (flag === 'not_checked') return '源序列未做双源核验（只读描述）';
+      if (flag === 'insufficient') return '样本不足';
+      return '门禁隔离';
+    }
+
+    function renderCardAnalyticsSummary(pids) {
+      if (!pids || !pids.length || typeof window === 'undefined' || !window.DNSAnalytics || !DNSAnalytics.isAvailable()) return;
+      var blocks = [];
+      pids.forEach(function (p) {
+        var pct = DNSAnalytics.getPercentile(p);
+        if (pct && pct.h && typeof pct.h.value === 'number') {
+          var zTxt = pct.z && typeof pct.z.value === 'number' ? (' · Z ' + (pct.z.value >= 0 ? '+' : '') + pct.z.value.toFixed(2) + 'σ') : '';
+          var cp = pct.h.compare_period;
+          blocks.push({
+            heading: pct.h.label + '（' + pct.h.id + '）',
+            line1: '当期合格观测截至 ' + (pct.h.as_of || '—') + ' · H = ' + pct.h.value.toFixed(2) + '%' + zTxt + ' · n = ' + pct.h.sample_n,
+            line2: (cp ? ('历史窗口：' + cp.start + ' 至 ' + cp.end + '（' + cp.basis + '） · ') : '') + '公式：' + pct.h.formula_version + ' · ' + qualityBadgeText(pct.h.quality_flag, pct.h.is_diagnostic_only),
+            notes: pct.h.limitations || []
+          });
+        }
+      });
+      if (!blocks.length) return;
+      var group = section('衍生分析只读摘要');
+      blocks.forEach(function (b) {
+        var item = node('article', 'detail-analytics-item');
+        item.appendChild(node('h4', '', b.heading));
+        paragraph(item, b.line1, 'detail-meta');
+        paragraph(item, b.line2, 'detail-meta');
+        b.notes.forEach(function (nt) { paragraph(item, nt); });
+        group.appendChild(item);
+      });
+    }
+
+    // Wave 1 · FIX-FE & FE-B5：独立 data-analytics-ref 只读证据模态（不伪造本页 data-mid / PROV / data-detail-table）
+    function resolveAnalyticsMetrics(refSpec) {
+      if (typeof window === 'undefined' || !window.DNSAnalytics || !DNSAnalytics.isAvailable()) return [];
+      var raw = String(refSpec || '').trim();
+      if (!raw) return [];
+      var out = [], seen = Object.create(null);
+      function pushMetric(id) {
+        if (!id || seen[id]) return;
+        var m = DNSAnalytics.getMetric(id);
+        if (!m) return;
+        if (m.value !== null && !DNSAnalytics.validateEvidenceRefs(m)) return;
+        seen[id] = true;
+        out.push(m);
+      }
+      if (/^pid:P\d+$/i.test(raw)) {
+        var targetPid = pid(raw.slice(4));
+        var allMetrics = (typeof DDATA !== 'undefined' && DDATA && DDATA._analytics && DDATA._analytics.metrics) || {};
+        Object.keys(allMetrics).forEach(function (k) {
+          var cand = allMetrics[k];
+          if (cand && Array.isArray(cand.pids) && cand.pids.indexOf(targetPid) >= 0) {
+            pushMetric(k);
+          }
+        });
+        return out.slice(0, 8);
+      }
+      raw.split(/[\s,]+/).filter(Boolean).forEach(pushMetric);
+      return out;
+    }
+
+    function openAnalyticsDetail(trigger) {
+      var refSpec = trigger.getAttribute('data-analytics-ref');
+      var metrics = resolveAnalyticsMetrics(refSpec);
+      if (!metrics.length) return;
+      var customTitle = trigger.getAttribute('data-analytics-title') || (metrics[0].label + ' · 只读证据摘要');
+      dialog.classList.remove('has-wide-table');
+      title.dataset.number = '只读分析';
+      opener = trigger; activeCard = null; generation++; drawJobs = []; body.replaceChildren();
+      title.textContent = customTitle;
+
+      var summarySec = section('衍生指标与口径边界', 'detail-analytics-summary');
+      var evidenceMap = Object.create(null), evidenceOrder = [], involvedPids = [];
+
+      metrics.forEach(function (m) {
+        var item = node('article', 'detail-analytics-item');
+        var topLine = m.label + '：' + formatMetricValue(m);
+        item.appendChild(node('h4', '', topLine));
+        var cp = m.compare_period;
+        var metaParts = [
+          '指标ID：' + m.id,
+          m.as_of ? ('观测截至：' + m.as_of) : '观测截至：无合格期',
+          cp ? ('比较区间：' + cp.start + ' 至 ' + cp.end + '（' + cp.basis + '）') : '',
+          '样本量 n = ' + m.sample_n,
+          '算法版本：' + m.formula_version,
+          '状态：' + qualityBadgeText(m.quality_flag, m.is_diagnostic_only)
+        ].filter(Boolean);
+        paragraph(item, metaParts.join(' · '), m.is_diagnostic_only || m.quality_flag !== 'pass' ? 'detail-meta detail-degraded' : 'detail-meta');
+        if (Array.isArray(m.limitations) && m.limitations.length) {
+          paragraph(item, '解释边界：' + m.limitations.join('；'));
+        }
+        if (Array.isArray(m.data_gaps) && m.data_gaps.length) {
+          paragraph(item, '缺口说明：' + m.data_gaps.join('；'), 'detail-meta detail-degraded');
+        }
+        (m.pids || []).forEach(function (p) { if (involvedPids.indexOf(p) < 0) involvedPids.push(p); });
+        (m.evidence_refs || []).forEach(function (ref) {
+          if (evidenceMap[ref]) return;
+          var ev = DNSAnalytics.getEvidence(ref);
+          if (ev) { evidenceMap[ref] = ev; evidenceOrder.push(ref); }
+        });
+        summarySec.appendChild(item);
+      });
+
+      if (evidenceOrder.length) {
+        var evSec = section('同版取证索引（Evidence Index）', 'detail-analytics-evidence');
+        evidenceOrder.forEach(function (ref) {
+          var ev = evidenceMap[ref];
+          var evNode = node('article', 'detail-source-item');
+          evNode.appendChild(node('h4', '', ref + ' · 源词条 ' + ev.pid));
+          paragraph(evNode, '取证字段：' + ev.fields.join('、') + ' · 观测范围：' + ev.from + ' 至 ' + ev.to, 'detail-meta');
+          paragraph(evNode, '筛选器：' + ev.selector + ' · 同版构建号：' + ev.build_id, 'detail-meta');
+          var fresh = typeof classifyFreshness === 'function' ? classifyFreshness(ev.pid) : null;
+          if (fresh) {
+            paragraph(evNode, '源词条时效：' + fresh.shortLabel + ' · ' + fresh.clocksText, fresh.isDegraded ? 'detail-meta detail-degraded' : 'detail-meta');
+          }
+          if (ev.source_url) link(evNode, '打开公开原始出处 ↗', ev.source_url);
+          evSec.appendChild(evNode);
+        });
+      }
+
+      // 若当前部门页未挂载对应源模块，提供真实跨部门入口（不伪造本页卡片）
+      var missingOnPage = involvedPids.some(function (p) { return !byPid(p); });
+      var currentPageId = (typeof PAGE_INFO !== 'undefined' && PAGE_INFO && PAGE_INFO.id) ? PAGE_INFO.id : '';
+      if (missingOnPage && currentPageId !== 'strategy') {
+        var navSec = section('原始模块完整数据与溯源');
+        paragraph(navSec, '当前部门视角未直接挂载该源词条的原始模块卡片。可前往战略主看板核对完整历史表格与全量溯源登记：');
+        var jumpLink = node('a', 'detail-source-link detail-dept-jump', '前往「战略看板」查看原始模块 ↗');
+        jumpLink.href = 'index.html';
+        jumpLink.setAttribute('data-dashboard-page', 'strategy');
+        jumpLink.addEventListener('click', function () { if (dialog.open) dialog.close(); });
+        navSec.appendChild(jumpLink);
+      }
+
+      if (!dialog.open) dialog.showModal();
+      body.scrollTop = 0; close.focus();
+    }
     function renderDescription(card) {
       if (!card) return;
       var texts = ['.sub', '.desc', '.cd', '.research-note', '.usage-note', '.usage-hint', '.data-note'].map(function (selector) { return textFrom(card, selector); }).filter(Boolean);
@@ -248,6 +399,7 @@
       var top = pid(trigger.getAttribute('data-detail-top')), requested = pid(trigger.getAttribute('data-detail-pid'));
       var card = wanted ? cards().find(function (item) { return item.getAttribute('data-mid') === wanted; }) : byPid(review || top || requested);
       if (!card) return; // P号入口必须命中本页真实依赖，不从模块数字或任意字符串捏造详情。
+      dialog.classList.remove('has-wide-table');
       title.dataset.number = card.dataset.moduleNumber || '';
       opener = trigger; activeCard = card; generation++; drawJobs = []; body.replaceChildren(); title.textContent = caption(card);
       if (card && card.getAttribute('data-module-status') === 'planned') renderPlan(card);
@@ -268,6 +420,7 @@
           }
           pids.forEach(function (p) { renderTop(p, state.tops[p]); renderReviews(p, state.reviews[p], null); renderSeries(card, p, state.data[p], state); });
           if (!requested) renderNews(card, state);
+          renderCardAnalyticsSummary(pids);
         }
         renderSources(pids, state, card);
         if (!body.childElementCount) paragraph(section('资料状态'), '当前未保存可展开的内容，请结合原卡说明与来源入口核对。');
@@ -294,16 +447,23 @@
     });
     dialog.addEventListener('close', function () {
       generation++; drawJobs = []; body.replaceChildren();
+      dialog.classList.remove('has-wide-table');
       var fallback = document.getElementById('moduleSearch') || host.querySelector('a[data-dashboard-page][aria-current="page"]');
       var target = visible(opener) && (!activeCard || visible(activeCard)) ? opener : fallback;
       opener = null; activeCard = null; if (visible(target)) target.focus({ preventScroll: true });
     });
     host.addEventListener('click', function (event) {
+      var analyticsBtn = event.target.closest && event.target.closest('button[data-analytics-ref]');
+      if (analyticsBtn && !dialog.contains(analyticsBtn)) {
+        openAnalyticsDetail(analyticsBtn);
+        return;
+      }
       var trigger = event.target.closest && event.target.closest('button[data-detail-module],button[data-detail-pid],button[data-detail-review],button[data-detail-top]');
       if (trigger && !dialog.contains(trigger)) openDetails(trigger);
     });
     window.addEventListener('resize', function () { if (dialog.open) requestAnimationFrame(function () { drawJobs.forEach(function (draw) { draw(); }); }); });
     host.addEventListener('dns:theme-change', function () { if (dialog.open) requestAnimationFrame(function () { drawJobs.forEach(function (draw) { draw(); }); }); });
+    host.addEventListener('dns:print-mode-change', function () { if (dialog.open) requestAnimationFrame(function () { drawJobs.forEach(function (draw) { draw(); }); }); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDetails, { once: true }); else initDetails();
 })();

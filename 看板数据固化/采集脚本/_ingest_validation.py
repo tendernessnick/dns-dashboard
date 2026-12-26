@@ -7,7 +7,14 @@ from _data_contract import FROZEN_PIDS, normalize_pid, parse_date, registry_inde
 
 ANNUAL_CORE = ['数据日期', '前五大客户占比%', '金额(亿元)', '单位', '数据来源', '备注']
 ANNUAL_COLUMNS = ANNUAL_CORE + ['链接', '原文SHA256', '采集时间']
-FROZEN_KINDS = frozenset(('recruitment', 'sorftime', '招聘', '同业招聘', 'sorftime电商大盘'))
+FROZEN_KINDS = frozenset(('sorftime', 'sorftime电商大盘'))
+RECRUITMENT_KINDS = frozenset(('recruitment', '招聘', '同业招聘'))
+RECRUITMENT_TARGETS = {
+    '安克创新': ('P83', 'M062'), '奥海科技': ('P266', 'M070'),
+    '佳禾智能': ('P267', 'M078'), '海能实业': ('P268', 'M086'), '绿联科技': ('P269', 'M094'),
+}
+RECRUITMENT_COLUMNS = ['数据日期', '公司', '在招职位数', '研发技术岗数', '起薪均值K', '顶薪均值K', '高薪岗占比%', '数据来源', '备注']
+RECRUITMENT_PIDS = frozenset(pid for pid, _ in RECRUITMENT_TARGETS.values())
 EMPTY = (None, '', '-', '—', 'N/A', 'None', 'null')
 
 
@@ -25,6 +32,13 @@ def _period(value):
 
 
 def _schema(row, kind):
+    if kind == 'mixed':
+        kind = 'recruitment' if row.get('P号') in RECRUITMENT_PIDS else 'pdf'
+    if kind in RECRUITMENT_KINDS:
+        return {'columns': RECRUITMENT_COLUMNS, 'required': ['数据日期', '公司', '在招职位数', '数据来源', '备注'],
+                'numeric': RECRUITMENT_COLUMNS[2:7], 'integer': RECRUITMENT_COLUMNS[2:4],
+                'percent': ['高薪岗占比%'], 'percent_scale': '0_100',
+                'nonnegative': RECRUITMENT_COLUMNS[2:7], 'missing_markers': [], 'key_columns': ['数据日期']}
     if row.get('ingest_schema'):
         return dict(row['ingest_schema'])
     if kind in ('pdf', 'annual_pdf', 'annual'):
@@ -139,6 +153,21 @@ def validate_records(records, kind, registry, existing_tables, as_of, range_vali
                 raise ValueError('unknown_target')
             if not source.get('file') or not isinstance(source.get('row'), int) or isinstance(source.get('row'), bool) or source['row'] <= 0:
                 raise ValueError('source_locator_required')
+            if kind in RECRUITMENT_KINDS or (kind == 'mixed' and pid in RECRUITMENT_PIDS):
+                if RECRUITMENT_TARGETS.get(raw.get('公司'), (None,))[0] != pid:
+                    raise ValueError('recruitment_company_mismatch')
+                if reg[pid].get('状态') != '在板':
+                    raise ValueError('recruitment_pending_verification')
+                if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(raw.get('数据日期') or '')):
+                    raise ValueError('invalid_period_date')
+                if not str(raw.get('备注') or '').strip():
+                    raise ValueError('sample_scope_required')
+                for field in RECRUITMENT_COLUMNS[2:7]:
+                    value = raw.get(field)
+                    if value not in (None, '') and not re.fullmatch(r'[0-9]+(?:[.][0-9]+)?', str(value)):
+                        raise ValueError('invalid_recruitment_number')
+            elif pid in RECRUITMENT_PIDS:
+                raise ValueError('recruitment_kind_required')
             schema = _schema(reg[pid], kind)
             columns = list(schema.get('columns') or [])
             if not columns or columns[0] != '数据日期' or len(columns) != len(set(columns)) or any(not c for c in columns):

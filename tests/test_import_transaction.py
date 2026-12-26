@@ -229,7 +229,7 @@ class DropImportPolicyTests(unittest.TestCase):
         path = self.root / 'synthetic.csv'
         path.write_text('fake only', encoding='utf-8')
         before = self.tree()
-        for kind in ('recruitment', 'sorftime'):
+        for kind in ('sorftime', 'Sorftime电商大盘'):
             for dry in (True, False):
                 result = drops.import_files([path], kind, dry_run=dry, force=True,
                                             project_root=self.root, as_of='2026-12-05')
@@ -239,9 +239,9 @@ class DropImportPolicyTests(unittest.TestCase):
         self.assertFalse((self.root / '._pipeline').exists())
 
     def test_frozen_scan_aborts_allowed_files_before_parsing(self):
-        for folder in ('同业招聘', '年报PDF'):
+        for folder in ('Sorftime电商大盘', '年报PDF'):
             (self.root / folder).mkdir()
-        (self.root / '同业招聘' / 'fake.csv').write_text('synthetic', encoding='utf-8')
+        (self.root / 'Sorftime电商大盘' / 'fake.csv').write_text('synthetic', encoding='utf-8')
         (self.root / '年报PDF' / 'fake.pdf').write_bytes(b'fake')
         before = self.tree()
         with mock.patch.object(drops, '_parse_annual') as parse:

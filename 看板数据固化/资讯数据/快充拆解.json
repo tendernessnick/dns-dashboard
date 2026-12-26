@@ -1,186 +1,306 @@
 {
- "updated": "2026-12-05T13:12:14+00:00",
+ "updated": "2026-12-26T07:45:06+00:00",
  "source": "充电头网·拆解",
  "items": [
   {
-   "date": "12-05",
-   "iso": "2026-12-05",
-   "title": "拆解报告：联想thinkplus 67W 2C1A氮化镓快充",
+   "date": "12-25",
+   "iso": "2026-12-25",
+   "title": "视频拆解：传应能量片2 Air新国标5000mAh磁吸无线充移动电源",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "edd5ca6a731bb2d8d36cf64cc7cfa686f11dd111391b1b32247a4ce48dbe9e3a",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "d2b08df582a1424b186e1ce0d94702b8f4119c80be2480b2492784d533380970",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796381013262.html"
+   "url": "https://www.chongdiantou.com/archives/1798195586678.html"
   },
   {
-   "date": "12-03",
-   "iso": "2026-12-03",
-   "title": "拆解报告：BYD比亚迪7kW便携式充放电枪",
+   "date": "12-25",
+   "iso": "2026-12-25",
+   "title": "拆解报告：laifen徕芬儿童扫振电动牙刷 K1 Pro",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "76af4d15043efa1089694f007f2741eb489ff785cecbb35b429c0521ccc0124b",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "ec307f6ca39803e6734dc4ad0d90ed8ead39e124b8d99e36c10a1d2d3c66e568",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796347253053.html"
+   "url": "https://www.chongdiantou.com/archives/1798192005230.html"
   },
   {
-   "date": "12-02",
-   "iso": "2026-12-02",
-   "title": "视频拆解：海赛力C3 Pro 70W智显氮化镓充电器",
+   "date": "12-25",
+   "iso": "2026-12-25",
+   "title": "拆解报告：绿联22.5W 20000mAh新国标移动电源",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "65d0cb329c5e5340301ba3c2ee494d0fcfed818c3710f1510bfdd7ea889ed71b",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "35c7a81d75df5719d8e65c98b214447e66cb4e46d88c1fc8676040b0c165b885",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796208664008.html"
+   "url": "https://www.chongdiantou.com/archives/1798109853639.html"
   },
   {
-   "date": "12-02",
-   "iso": "2026-12-02",
-   "title": "拆解报告：惠普100W氮化镓充电器",
+   "date": "12-24",
+   "iso": "2026-12-24",
+   "title": "拆解报告：壹诺22.5W 10000mAh新国标移动电源",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "e940d462ea3e83bdf5bc9b4c550b3b75af99101e46027d754249c559c60faf4f",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "e02e8b9290e43057c744f9e54bfccb5fa306dc72c3a5a79a8a76c0d1cfbe5958",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796182647524.html"
+   "url": "https://www.chongdiantou.com/archives/1798075163067.html"
   },
   {
-   "date": "12-02",
-   "iso": "2026-12-02",
-   "title": "拆解报告：米家智能车载便携充放电枪",
+   "date": "12-23",
+   "iso": "2026-12-23",
+   "title": "视频拆解：HONOR Life NX 65W国际转换充电器",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "fd104d7a2ca72a4a54be7417d3e02447db9d16bfd4daea5856cd3460e7250092",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "97b47315081a23d412830416bea70acb0e94d5a09eb1329dc11663c1735ff609",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796174342289.html"
+   "url": "https://www.chongdiantou.com/archives/1798021304210.html"
   },
   {
-   "date": "12-01",
-   "iso": "2026-12-01",
-   "title": "拆解报告：Smartoools五号七号USB-C可充锂电池恒压版",
+   "date": "12-23",
+   "iso": "2026-12-23",
+   "title": "拆解报告：联想thinkplus USB4全功能伸缩数据线",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "e17bc43c6fc5f1796447c2a8fa1a0d261d4f7ed7649e2cf8b742d964e69d61f3",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "4b07fa76812697c787b6f1c36ca74ec3531fdbd3acb8031470239bbe91182aa2",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796122585577.html"
+   "url": "https://www.chongdiantou.com/archives/1797988111218.html"
   },
   {
-   "date": "12-01",
-   "iso": "2026-12-01",
-   "title": "拆解报告：酷态科CP26电能块自带线移动电源",
+   "date": "12-23",
+   "iso": "2026-12-23",
+   "title": "拆解报告：德业600W微型逆变器SUN600G3-EU-230",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "7c12431eca656f83cf642803a0b677b6a7aedec267b49c27c158ad26720c55a1",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "444cb5b984c8c1aeadd100c2ee128fa8c1b4afd574fe3afe340503b3ddff6158",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1796119078089.html"
+   "url": "https://www.chongdiantou.com/archives/1797987706060.html"
   },
   {
-   "date": "11-29",
-   "iso": "2026-11-29",
-   "title": "拆解报告：绿联140W四口氮化镓快充充电器",
+   "date": "12-22",
+   "iso": "2026-12-22",
+   "title": "视频解析：致能半导体300W氮化镓电源方案",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "dba2ff7b8b7f6527dfd54b2d9d82682ee5679c56887608cabc521cf7e6de64b2",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "267fee1b4570061fd2d04f1fccfd516a53a9253dca5e08eb8df7120e593a14b4",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1795775840565.html"
+   "url": "https://www.chongdiantou.com/archives/1797937152120.html"
   },
   {
-   "date": "11-28",
-   "iso": "2026-11-28",
-   "title": "拆解报告：图拉斯小冰块MAX 60W氮化镓充电器",
+   "date": "12-22",
+   "iso": "2026-12-22",
+   "title": "拆解报告：HONOR CHOICE荣耀亲选15W碳化硅充电器",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "978081eb677f46cf373313bd02ac90a20c8e564ddbd90473e7e83b340add7471",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "923c0d4d4d3632909f8a4e7b032c32f6ad6dfe40467c4cbded2511ab3e184639",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://www.chongdiantou.com/archives/1795774839464.html"
+   "url": "https://www.chongdiantou.com/archives/1797920084577.html"
+  },
+  {
+   "date": "12-22",
+   "iso": "2026-12-22",
+   "title": "拆解报告：HONOR Life NX 65W国际转换充电器",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "4499b47eda5e38e4f56d4bc87e4dc4959e9b3685013352264ef2e69c39d469c1",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1797849889192.html"
+  },
+  {
+   "date": "12-21",
+   "iso": "2026-12-21",
+   "title": "视频拆解：苹果新款140W USB-C快充充电器",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "014262d6a39469e146353182cbe2df085e16faeba755cec60d34e54f44760837",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1797848518906.html"
+  },
+  {
+   "date": "12-21",
+   "iso": "2026-12-21",
+   "title": "拆解报告：iQOO自带线数显新国标移动电源20000 66W",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "e45d6d8851836d2cb71df73c71c50588be11f484ee6c5e4b620653a07765c3ee",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1797817715054.html"
+  },
+  {
+   "date": "12-21",
+   "iso": "2026-12-21",
+   "title": "拆解报告：联想thinkplus 67W多国旅行氮化镓快充",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "61f4121c48ac7c20d01f296c74377699c9da39de9aead1f7a99fe5bcb34d3de5",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1796897840522.html"
+  },
+  {
+   "date": "12-20",
+   "iso": "2026-12-20",
+   "title": "拆解报告：小米智能存储断电保护电源",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "faa34dfbc1aea2f45d4f612bf1c1a7c21aeb7451dc08de2a2cf633f48777a392",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1797816431043.html"
+  },
+  {
+   "date": "12-19",
+   "iso": "2026-12-19",
+   "title": "拆解报告：Apple苹果新款140W USB-C快充充电器A3498",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "541bf730be04721753c72d9474ff7d841eb7c5eb65cbe529f1584ca296d3d866",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1797665640365.html"
   }
  ]
 }

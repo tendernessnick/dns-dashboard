@@ -1,66 +1,32 @@
 {
- "updated": "2026-12-18T04:32:30+00:00",
+ "updated": "2026-12-26T07:44:01+00:00",
  "source": "CNBC International",
  "items": [
   {
-   "date": "12-18",
-   "iso": "2026-12-18",
-   "title": "Congress passes bill banning Chinese vehicles in U.S., sends to Trump",
-   "title_zh": "美国国会通过禁止中国汽车进入美国的法案，并将其提交给特朗普",
+   "date": "12-24",
+   "iso": "2026-12-24",
+   "title": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
+   "title_zh": "美国和中国将贸易休战延长六个月，同时特朗普正在考虑AI芯片出口法案",
    "title_translation": {
-    "title_zh": "美国国会通过禁止中国汽车进入美国的法案，并将其提交给特朗普",
+    "title_zh": "美国和中国将贸易休战延长六个月，同时特朗普正在考虑AI芯片出口法案",
     "status": "translated",
     "issues": [],
     "provider": "mymemory",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "a303a8bd3b56bc67c684627cc95ac7a899c1f02371e368c0b06e4b25335ee185",
+    "source_hash": "2e7e64ae9c87184baf05f37b07e65b747e4bafdd0f08ebdb499779cc3c8f5006",
     "fallback": "",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "current",
-    "needs_refresh": false
+    "needs_refresh": false,
+    "attempts": [
+     {
+      "provider": "mymemory",
+      "issues": []
+     }
+    ]
    },
-   "url": "https://www.cnbc.com/2026/12/17/connected-vehicle-security-act-china-us-car-restrictions.html"
-  },
-  {
-   "date": "12-17",
-   "iso": "2026-12-17",
-   "title": "TikTok fined $2 billion by EU over ‘harmful’ addictive app design",
-   "title_zh": "TikTok因“有害”的成瘾性应用程序设计而被处以20亿美元的EU罚款",
-   "title_translation": {
-    "title_zh": "TikTok因“有害”的成瘾性应用程序设计而被处以20亿美元的EU罚款",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "2917beb7e82e688943b15c5c6ebb907ee58b201f3ed8e8fd90ed87933e608416",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false
-   },
-   "url": "https://www.cnbc.com/2026/12/17/tiktok-eu-fine-addictive-design.html"
-  },
-  {
-   "date": "12-17",
-   "iso": "2026-12-17",
-   "title": "Modi’s mega trade deals could turn India into a $2 trillion export powerhouse",
-   "title_zh": "莫迪的大型贸易协议可能使印度成为2万亿美元出口大国",
-   "title_translation": {
-    "title_zh": "莫迪的大型贸易协议可能使印度成为2万亿美元出口大国",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "122542a0e4d5321bda718e650f72b6a6401deb0d01e66bdc1e1ad30f3eb5e249",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false
-   },
-   "url": "https://www.cnbc.com/2026/12/17/us-india-eu-trade-deal-modi.html"
+   "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html"
   }
  ]
 }

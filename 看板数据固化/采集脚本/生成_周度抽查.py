@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """周度抽查核对单生成器（v19）：机器出题，人工勾答案——把"被质疑时拿得出证据链"落成5分钟例行动作。
 抽样策略：①当前存疑词条全部列入（最该看的）②可靠度C级优先（考证/代理口径，天然最脆）③其余随机补足至9条
-输出：看板数据固化/周度抽查核对单_<YYYYMMDD>.md（表格含：看板当前值/数据日期/来源链接/核验状态/人工勾选框）
+输出：看板数据固化/抽查归档/周度抽查核对单_<YYYYMMDD>.md（同日追加 _01、_02 等后缀；超过 12 份仅提醒人工复核）（表格含：看板当前值/数据日期/来源链接/核验状态/人工勾选框）
 用法：python 生成_周度抽查.py [数量]（默认9；可挂定时任务每周一次，或手动运行）"""
 import csv
 import glob
@@ -10,6 +10,7 @@ import os
 import random
 import re
 import sys
+from contextlib import contextmanager
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +21,8 @@ FIX = common.BASE
 REG = os.path.join(FIX, '词条注册表.csv')
 PROV = os.path.join(FIX, '溯源表.csv')
 STATE = os.path.join(FIX, '核验状态.json')
-ARCHIVE = os.path.join(FIX, '抽查归档')            # 归档目录：保留最近12份，旧的自动清理（v19.2整理约定）
-OUT = os.path.join(ARCHIVE, '周度抽查核对单_%s.md' % date.today().strftime('%Y%m%d'))
+ARCHIVE = os.path.join(FIX, '抽查归档')
+ARCHIVE_WARNING_LIMIT = 12  # 仅提醒，不自动清理人工核对记录。
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 9
 
 
@@ -45,6 +46,58 @@ def last_value(pid_num):
         except (TypeError, ValueError):
             continue
     return None
+
+
+def create_checklist(day):
+    """由文件系统独占新建；只有同名冲突可重试，其余写盘错误交给调用方。"""
+    stem = f'周度抽查核对单_{day:%Y%m%d}'
+    index = 0
+    while True:
+        suffix = f'_{index:02d}' if index else ''
+        path = os.path.join(ARCHIVE, stem + suffix + '.md')
+        try:
+            return open(path, 'x', encoding='utf-8')
+        except FileExistsError:
+            index += 1
+
+
+@contextmanager
+def _checklist_output(day):
+    """独占创建成功后才接管新件；写入、刷新和关闭全部成功才算完成。"""
+    output = create_checklist(day)
+    path = output.name
+    created = write_error = None
+    try:
+        with output as f:
+            # 优先记录已打开文件的身份；无文件描述符的包装流按路径记录。
+            created = os.fstat(f.fileno()) if hasattr(f, 'fileno') else os.lstat(path)
+
+            def write(text):
+                if f.write(text) != len(text):
+                    raise OSError(f'核对单写入不完整：{path}')
+
+            try:
+                yield path, write
+            except BaseException as exc:
+                write_error = exc
+                raise
+    except BaseException as failure:
+        # 已退出文件上下文。只回滚本次未完成的新件，路径被替换时保留现场。
+        try:
+            if created is None or not created.st_ino or not os.path.samestat(created, os.lstat(path)):
+                raise OSError('无法确认仍为本次新建文件，已停止清理')
+            os.unlink(path)
+        except BaseException as cleanup:
+            warning = f'警告：未完成核对单清理失败，请人工检查 {path}：{cleanup}'
+            try:
+                print(warning, file=sys.stderr)
+            except BaseException:
+                original = write_error if write_error is not None else failure
+                if hasattr(original, 'add_note'):
+                    original.add_note(warning)
+        if write_error is not None and failure is not write_error:
+            raise write_error from failure  # 关闭也失败时保留最初的写入异常。
+        raise
 
 
 def main():
@@ -85,13 +138,13 @@ def main():
     today = date.today()
     week = today.isocalendar()[1]
     os.makedirs(ARCHIVE, exist_ok=True)
-    with open(OUT, 'w', encoding='utf-8') as f:
-        f.write(f'# 周度抽查核对单 · {today.isoformat()}（第{week}周）\n\n')
-        f.write(f'> 用法：逐条打开「来源链接」，核对源站数值是否与「看板当前值」一致，在"人工结论"列填 ✅一致 / ❌不一致（不一致请顺手截屏存档并登记注册表备注）。\n'
+    with _checklist_output(today) as (output_path, write):
+        write(f'# 周度抽查核对单 · {today.isoformat()}（第{week}周）\n\n')
+        write(f'> 用法：逐条打开「来源链接」，核对源站数值是否与「看板当前值」一致，在"人工结论"列填 ✅一致 / ❌不一致（不一致请顺手截屏存档并登记注册表备注）。\n'
                 f'> 抽样构成：存疑{len([p for p in picks if p["sus"]])} + C级优先 + 随机补足，共{len(picks)}条，预计5分钟。\n'
                 f'> 存疑/对照状态来自 核验状态.json（cross_check对照 + 区间/突变存疑，run_all自动维护）。\n\n')
-        f.write('| P号 | 词条 | 看板当前值 | 数据日期 | 来源链接 | 核验状态 | 人工结论 | 备注 |\n')
-        f.write('|---|---|---|---|---|---|---|---|\n')
+        write('| P号 | 词条 | 看板当前值 | 数据日期 | 来源链接 | 核验状态 | 人工结论 | 备注 |\n')
+        write('|---|---|---|---|---|---|---|---|\n')
         for p in picks:
             d, col, v, src = p['lv']
             vtag = f'{v}（{col}）'
@@ -104,40 +157,39 @@ def main():
             if not st:
                 st.append('—')
             url = p['url'] or '—'
-            f.write(f'| {p["pid"]} | {p["word"]} | {vtag} | {d} | {url} | {"、".join(st)} | ☐一致 ☐不一致 | 来源:{src[:20]} |\n')
-        f.write('\n---\n完成后归档：本文件留在 看板数据固化/ 即为证据链一环；发现不一致→核对采集器与源站口径→修正后重采→在注册表备注登记。\n')
+            write(f'| {p["pid"]} | {p["word"]} | {vtag} | {d} | {url} | {"、".join(st)} | ☐一致 ☐不一致 | 来源:{src[:20]} |\n')
+        write('\n---\n完成后归档：本文件留在 看板数据固化/抽查归档/ 即为证据链一环；发现不一致→核对采集器与源站口径→修正后重采→在注册表备注登记。\n')
 
         # v20资讯治理B3：资讯召回审计——被关键词过滤的标题过目（资讯侧的cross check）
         try:
             dis = json.load(open(os.path.join(FIX, '资讯数据', '_弃用标题.json'), encoding='utf-8'))
         except Exception:
             dis = {}
-        f.write('\n## 资讯召回审计：近7天被关键词过滤的标题过目\n\n')
-        f.write('> 逐条扫一眼：有没有"其实该收"的？有→把词补进 看板数据固化/关键词表.csv 对应P号（核心层），下轮采集自动生效。全没有→勾✅无遗漏。\n\n')
+        write('\n## 资讯召回审计：近7天被关键词过滤的标题过目\n\n')
+        write('> 逐条扫一眼：有没有"其实该收"的？有→把词补进 看板数据固化/关键词表.csv 对应P号（核心层），下轮采集自动生效。全没有→勾✅无遗漏。\n\n')
         if not dis:
-            f.write('（本周无留痕数据：各资讯采集器尚未产生弃用标题）\n')
+            write('（本周无留痕数据：各资讯采集器尚未产生弃用标题）\n')
         any_row = False
         for pid, bucket in sorted(dis.items()):
             rows_ = sorted(bucket.values(), key=lambda v: v.get('d', ''), reverse=True)
             if not rows_:
                 continue
             any_row = True
-            f.write(f'**{pid}**（{len(rows_)}条）\n\n')
+            write(f'**{pid}**（{len(rows_)}条）\n\n')
             for v in rows_[:8]:
-                f.write(f'- [{v.get("d", "")}] {v.get("t", "")[:64]}\n')
+                write(f'- [{v.get("d", "")}] {v.get("t", "")[:64]}\n')
             if len(rows_) > 8:
-                f.write(f'- …另有{len(rows_) - 8}条见 资讯数据/_弃用标题.json\n')
-            f.write('\n')
+                write(f'- …另有{len(rows_) - 8}条见 资讯数据/_弃用标题.json\n')
+            write('\n')
         if not any_row:
-            f.write('（本周各feed留痕均为空）\n')
-        f.write('召回审计结论：☐无遗漏 ☐已补词（P号/词:______）\n')
-    olds = sorted(glob.glob(os.path.join(ARCHIVE, '周度抽查核对单_*.md')))
-    for fp in olds[:-12]:
-        try:
-            os.remove(fp)
-        except OSError:
-            pass
-    print('周度抽查核对单已生成:', os.path.basename(OUT), f'（{len(picks)}条：存疑{len([p for p in picks if p["sus"]])}）')
+            write('（本周各feed留痕均为空）\n')
+        write('召回审计结论：☐无遗漏 ☐已补词（P号/词:______）\n')
+    with os.scandir(ARCHIVE) as entries:
+        count = sum(e.name.startswith('周度抽查核对单_') and e.name.endswith('.md')
+                    and e.is_file() for e in entries)
+    if count > ARCHIVE_WARNING_LIMIT:
+        print(f'警告：{ARCHIVE} 已有 {count} 份核对单，超过 {ARCHIVE_WARNING_LIMIT} 份，请人工复核。所有原件均保留。')
+    print('周度抽查核对单已生成:', output_path, f'（{len(picks)}条：存疑{len([p for p in picks if p["sus"]])}）')
     for p in picks:
         tag = '⚠存疑' if p['sus'] else (p['grade'] + '级' if p['grade'] == 'C' else '随机')
         print(f'  {p["pid"]} {p["word"][:16]} [{tag}]')

@@ -1,56 +1,19 @@
 {
- "updated": "2026-12-05T13:12:32+00:00",
+ "updated": "2026-12-26T07:44:42+00:00",
  "source": "摩点众筹热门(金额榜)",
  "items": [
   {
-   "date": "12-05",
-   "title": "AI智能眼镜｜800W拍摄+语音助手+实时翻译，超轻 · 已筹¥2.6万 · 达成2607%",
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "Lumeebot随身智能小羊情绪陪伴AI机器人 · 已筹¥2.1万 · 达成21%",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "d344685265849714c685d7cb29f461217fc799a188f1fbc20f375b12755540ab",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://zhongchou.modian.com/item/160943.html"
-  },
-  {
-   "date": "12-05",
-   "title": "擎天柱真无线合金潮玩可动耳机 孩之宝正版授权 · 已筹¥2.5万 · 达成251%",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "a98d2ad4c50be6538fd0f35b47d72269c47af6633802774923ae43f9e7cfc412",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://zhongchou.modian.com/item/161743.html"
-  },
-  {
-   "date": "12-05",
-   "title": "Lumeebot随身智能小羊情绪陪伴AI机器人 · 已筹¥1.9万 · 达成19%",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "946bbdf17ae9c8aaea4d7db45393dadf84b5453b085cc3da2b217b0d306d6015",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "be90df321ff154dbea9903d1b77a3101095667d2cdeaedbede316d1ae1517c47",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
@@ -60,73 +23,37 @@
    "url": "https://zhongchou.modian.com/item/158777.html"
   },
   {
-   "date": "12-05",
-   "title": "气运时钟｜一方墨屏，数观时光 · 已筹¥1.7万 · 达成172%",
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "念念不忘·必有回响：小念——你的永久记忆桌面陪伴 · 已筹¥0.8万 · 达成407%",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "c268a51fdb434fe93f9338bcc861708b8819836e1f80a65883469762539466e1",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "f2c246bb7e8e39dde0a06914db5e02278e3b1fe9f67352555de624cb75f874b7",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://zhongchou.modian.com/item/161208.html"
+   "url": "https://zhongchou.modian.com/item/160923.html"
   },
   {
-   "date": "12-05",
-   "title": "Daijimi猫咪远程互动小车 · 已筹¥1.7万 · 达成166%",
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "消费级动捕手套：分辨率0.35°传输频率120hz · 已筹¥0.5万 · 达成50%",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "939dedcddc27690e9679791cba4c956b26b956d8335bbec900c87c8adb657eb8",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://zhongchou.modian.com/item/160269.html"
-  },
-  {
-   "date": "12-05",
-   "title": "北杭Touch｜给Mac mini补上指纹授权 · 已筹¥0.3万 · 达成34%",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "ecef620abc30d19abb470d2cedc7347e816046355b4cf8f0d37e97f06e54c9c2",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://zhongchou.modian.com/item/160727.html"
-  },
-  {
-   "date": "12-05",
-   "title": "消费级动捕手套：分辨率0.35°传输频率120hz · 已筹¥0.3万 · 达成30%",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "9dc94a1eeb2222885269d8dbd56082a7a5c62b481b2bc1b16193671292a1490d",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "fc74acaa54c120d8bd708630e38b903b8751dcba0faaf510f70f746fbc06665b",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
@@ -136,23 +63,64 @@
    "url": "https://zhongchou.modian.com/item/160715.html"
   },
   {
-   "date": "12-05",
-   "title": "防抖记录仪运动相机，高清稳录定格路上每一刻 · 已筹¥0.2万 · 达成242%",
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "山野入夜，随身带暖｜石墨烯发热毯 × 无水暖手宝 · 已筹¥0.5万 · 达成474%",
    "title_zh": "",
    "title_translation": {
     "title_zh": "",
     "status": "original",
     "issues": [],
     "provider": "original",
-    "version": "news-zh-v2-1788a2eb7410",
-    "source_hash": "282921c172cd859cb0170ba2ec37458814b416d9cdf30174171ebb202713ca70",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "b1844e64755793fe5ccaf7189e56a306693e23e12f3c6de41bbcab0a915300e1",
     "fallback": "original",
     "quality_passed": true,
     "fact_verified": false,
     "cache_state": "missing",
     "needs_refresh": false
    },
-   "url": "https://zhongchou.modian.com/item/161699.html"
+   "url": "https://zhongchou.modian.com/item/161877.html"
+  },
+  {
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "智能情绪戒指，把关心戴在指间｜AI智能穿戴珠宝 · 已筹¥0.0万 · 达成12%",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "cc8236b76e9b795c113fa2405481776bb808d8aabfda9748ec0eece1e164e4b7",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://zhongchou.modian.com/item/161112.html"
+  },
+  {
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "AceTrack网球腕带：AI动作训练与实战游戏 · 已筹¥0.0万 · 达成0%",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "0fd6aff6552519a9c5e6e6a31657517edaa7f5b0fb93b424b3869eeb704dac70",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://zhongchou.modian.com/item/162296.html"
   }
  ]
 }
