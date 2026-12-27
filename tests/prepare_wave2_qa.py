@@ -35,6 +35,8 @@ def main():
             hashes[str(src)]=hashlib.sha256(src.read_bytes()).hexdigest();shutil.copyfile(src,dst)
     work.mkdir(parents=True,exist_ok=True)
     for name in ['tests','看板','schemas']:copy(root/name,work/name)
+    for script in ('test_wave2_analytics.py','test_wave2_numeric.py'):
+        copy(root/'tests'/'历史回归'/'Wave6'/script,work/'tests'/script)
     for file in root.glob('*.py'):copy(file,work/file.name)
     for name in ['合理区间推导.py','迁移_TWS口径_20261111.py']:copy(root/'docs'/'数据治理'/'工具'/name,work/'docs'/'数据治理'/'工具'/name)
     for name in ['采集脚本','源文件']:copy(root/'看板数据固化'/name,work/'看板数据固化'/name)

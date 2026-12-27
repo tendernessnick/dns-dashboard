@@ -7,7 +7,14 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from test_wave2_analytics import load, FIX
+import importlib.util
+
+FIX=Path(__file__).resolve().parents[1]/'看板数据固化'
+def load(name,file):
+    spec=importlib.util.spec_from_file_location(name,file)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 class WeeklyFailureTests(unittest.TestCase):
     def fixture(self, folder):
