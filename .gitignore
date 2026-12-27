@@ -54,3 +54,6 @@ _迁移打包/
 # P0 private transactions and immutable generated local releases
 ._pipeline/
 发布产物/
+
+# 便携包带有离线推理运行库和模型，保持本机私有
+本地交付/

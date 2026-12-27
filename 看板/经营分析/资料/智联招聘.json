@@ -1,0 +1,996 @@
+{
+  "schema": 1,
+  "platform": "zhaopin",
+  "date": "2026-12-27",
+  "companies": [
+    {
+      "name": "海能实业",
+      "legal": "东莞市海能电子有限公司",
+      "code": "CZL1358998390",
+      "relation": "全资子公司，2025 年报第 5 页",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZL1358998390/",
+      "observed": 38,
+      "held": 8,
+      "included": 30,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZL1358998390?p=1",
+        "https://www.zhaopin.com/companydetail/jobs-CZL1358998390?p=2"
+      ]
+    },
+    {
+      "name": "奥海科技",
+      "legal": "东莞市奥海科技股份有限公司",
+      "code": "CZ568906420",
+      "relation": "上市公司本体，企业页工商信息已核对",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZ568906420/",
+      "observed": 22,
+      "held": 14,
+      "included": 8,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZ568906420/",
+        "https://www.zhaopin.com/companydetail/jobs-CZ568906420?p=2"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "Z-CZL1358998390-01-01",
+      "company": "海能实业",
+      "page": 1,
+      "title": "采购员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "供应链与采购物流",
+      "pay": "6000-9000元",
+      "low": 6.0,
+      "high": 9.0,
+      "months": null,
+      "skills": [
+        "新能源",
+        "电子设备制造"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-02",
+      "company": "海能实业",
+      "page": 1,
+      "title": "采购专员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "供应链与采购物流",
+      "pay": "6000-9000元",
+      "low": 6.0,
+      "high": 9.0,
+      "months": null,
+      "skills": [
+        "ERP",
+        "核对发票",
+        "每月定期与供应商对账",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-03",
+      "company": "海能实业",
+      "page": 1,
+      "title": "SMT物料组长",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "中专/中技",
+      "experience": "5-10年",
+      "function": "供应链与采购物流",
+      "pay": "8000-12000元",
+      "low": 8.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "物料仓储",
+        "物料计划",
+        "SMT 线边仓",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-04",
+      "company": "海能实业",
+      "page": 1,
+      "title": "AOI技术员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "高中",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "8000-12000元",
+      "low": 8.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "神州",
+        "AOI",
+        "CAM350"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-06",
+      "company": "海能实业",
+      "page": 1,
+      "title": "生产文员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "5000-7000元",
+      "low": 5.0,
+      "high": 7.0,
+      "months": null,
+      "skills": [
+        "数据统计",
+        "生产物料管理",
+        "生产计划管理",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-07",
+      "company": "海能实业",
+      "page": 1,
+      "title": "进出口报关员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "未显示",
+      "function": "供应链与采购物流",
+      "pay": "5000-7000元",
+      "low": 5.0,
+      "high": 7.0,
+      "months": null,
+      "skills": [
+        "报关"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-08",
+      "company": "海能实业",
+      "page": 1,
+      "title": "逆变软件工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "本科",
+      "experience": "1-3年",
+      "function": "研发技术",
+      "pay": "1.8-3.5万",
+      "low": 18.0,
+      "high": 35.0,
+      "months": null,
+      "skills": [
+        "DSP软件工程师"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-09",
+      "company": "海能实业",
+      "page": 1,
+      "title": "注塑工艺工程师（分公司）",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "5-10年",
+      "function": "生产制造与质量",
+      "pay": "1.2-1.7万",
+      "low": 12.0,
+      "high": 17.0,
+      "months": null,
+      "skills": [
+        "丝印工艺",
+        "海天注塑机",
+        "雷镭工艺",
+        "前段开发",
+        "生产技术支持",
+        "工艺文件编制",
+        "对接外单流程",
+        "注塑工艺",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-10",
+      "company": "海能实业",
+      "page": 1,
+      "title": "应付会计专员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "职能支持",
+      "pay": "6000-8000元",
+      "low": 6.0,
+      "high": 8.0,
+      "months": null,
+      "skills": [
+        "应收应付",
+        "会计初级职称"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-12",
+      "company": "海能实业",
+      "page": 1,
+      "title": "外贸助理经理",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "本科",
+      "experience": "3-5年",
+      "function": "销售与大客户",
+      "pay": "9000-11000元",
+      "low": 9.0,
+      "high": 11.0,
+      "months": null,
+      "skills": [
+        "日语",
+        "消费电子",
+        "五险一金",
+        "年终奖"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-13",
+      "company": "海能实业",
+      "page": 1,
+      "title": "仓管员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "未显示",
+      "experience": "1-3年",
+      "function": "供应链与采购物流",
+      "pay": "5000-7000元",
+      "low": 5.0,
+      "high": 7.0,
+      "months": null,
+      "skills": [
+        "消费电子/智能硬件",
+        "五险一金",
+        "夜班补助",
+        "绩效奖金",
+        "加班费",
+        "包午餐包住"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-14",
+      "company": "海能实业",
+      "page": 1,
+      "title": "产品结构工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "研发技术",
+      "pay": "1.5-2.5万",
+      "low": 15.0,
+      "high": 25.0,
+      "months": null,
+      "skills": [
+        "逆变器",
+        "户外电源",
+        "充电桩",
+        "产品结构设计",
+        "新能源"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-16",
+      "company": "海能实业",
+      "page": 1,
+      "title": "安规工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "本科",
+      "experience": "3-5年",
+      "function": "研发技术",
+      "pay": "8000-12000元",
+      "low": 8.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "UL2056",
+        "GB47372",
+        "IEC62311-2",
+        "IEC61558",
+        "IEC 6236",
+        "具备良好英语读写能力（",
+        "移动电源",
+        "旅行充电器",
+        "无线充",
+        "消费电源"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-17",
+      "company": "海能实业",
+      "page": 1,
+      "title": "排插结构工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "5-10年",
+      "function": "研发技术",
+      "pay": "1.5-2.5万",
+      "low": 15.0,
+      "high": 25.0,
+      "months": null,
+      "skills": [
+        "智能排插",
+        "插座"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-18",
+      "company": "海能实业",
+      "page": 1,
+      "title": "急招普工/操作工 五险一金 包吃",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "未显示",
+      "experience": "未显示",
+      "function": "生产制造与质量",
+      "pay": "5000-7000元",
+      "low": 5.0,
+      "high": 7.0,
+      "months": null,
+      "skills": [
+        "厂内食堂",
+        "做六休一",
+        "月结",
+        "消费电子/智能硬件",
+        "绩效奖金",
+        "加班费",
+        "法定节假日",
+        "包吃包住",
+        "购买五险一金",
+        "有薪年假",
+        "法定假",
+        "节日福利"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-19",
+      "company": "海能实业",
+      "page": 1,
+      "title": "招普工/操作工 底薪2700 加班费",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "未显示",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "5000-7000元",
+      "low": 5.0,
+      "high": 7.0,
+      "months": null,
+      "skills": [
+        "SMT贴片",
+        "AOI",
+        "印刷",
+        "购买五险一金",
+        "绩效奖金",
+        "加班费",
+        "法定节假日",
+        "夜班补贴",
+        "包吃包住",
+        "有薪年假",
+        "法定假",
+        "节日福利",
+        "夜班补助"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-01-20",
+      "company": "海能实业",
+      "page": 1,
+      "title": "项目经理",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "本科",
+      "experience": "10年以上",
+      "function": "综合或待定",
+      "pay": "3-4万·14薪",
+      "low": 30.0,
+      "high": 40.0,
+      "months": 14,
+      "skills": [
+        "消费电源",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-01",
+      "company": "海能实业",
+      "page": 2,
+      "title": "cqe质量工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "ISO9001",
+        "IATF16949",
+        "逆变器",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-02",
+      "company": "海能实业",
+      "page": 2,
+      "title": "测试工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "研发技术",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "白盒测试",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-03",
+      "company": "海能实业",
+      "page": 2,
+      "title": "CQE工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1.1-1.8万",
+      "low": 11.0,
+      "high": 18.0,
+      "months": null,
+      "skills": [
+        "CQE",
+        "客户质量",
+        "半导体/芯片",
+        "新能源"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-05",
+      "company": "海能实业",
+      "page": 2,
+      "title": "电子工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "5-10年",
+      "function": "研发技术",
+      "pay": "1.5-2.8万",
+      "low": 15.0,
+      "high": 28.0,
+      "months": null,
+      "skills": [
+        "电源研发",
+        "QC/PD快充"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-08",
+      "company": "海能实业",
+      "page": 2,
+      "title": "测试工程师（储能）",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "研发技术",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "新能源"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-09",
+      "company": "海能实业",
+      "page": 2,
+      "title": "SMT程序工程师（分公司）",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "高中",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1.1-1.7万",
+      "low": 11.0,
+      "high": 17.0,
+      "months": null,
+      "skills": [
+        "松下NPM贴片机编程经验"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-10",
+      "company": "海能实业",
+      "page": 2,
+      "title": "DQE工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "8000-15000元",
+      "low": 8.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "QE",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-11",
+      "company": "海能实业",
+      "page": 2,
+      "title": "aoi技术员",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "未显示",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "1-1.2万",
+      "low": 10.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "神州",
+        "AOI程序及调试",
+        "CAM350"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-12",
+      "company": "海能实业",
+      "page": 2,
+      "title": "SMT设备（ME）工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "高中",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "9000-12000元",
+      "low": 9.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "SMT设备工程师",
+        "SMT工艺工程师",
+        "SMT设备",
+        "贴片机",
+        "印刷机",
+        "回流焊",
+        "AOI设备",
+        "检测设备",
+        "贴片工艺",
+        "印刷工艺",
+        "3C消费电子"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-14",
+      "company": "海能实业",
+      "page": 2,
+      "title": "smt设备工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "9000-12000元",
+      "low": 9.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "SMT设备",
+        "两班倒",
+        "CAM350",
+        "GC2000",
+        "贴片工艺",
+        "焊接工艺",
+        "OFFICE办公软件",
+        "精通SMT全流程工艺",
+        "能制定SMT工艺规范",
+        "作业指导书"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-16",
+      "company": "海能实业",
+      "page": 2,
+      "title": "SMT工艺工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "高中",
+      "experience": "1-3年",
+      "function": "生产制造与质量",
+      "pay": "1-1.4万",
+      "low": 10.0,
+      "high": 14.0,
+      "months": null,
+      "skills": [
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-17",
+      "company": "海能实业",
+      "page": 2,
+      "title": "DQE工程师",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "8000-15000元",
+      "low": 8.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZL1358998390-02-18",
+      "company": "海能实业",
+      "page": 2,
+      "title": "SMT工艺工程师（分公司）",
+      "city": "东莞",
+      "district": "大岭山镇",
+      "education": "高中",
+      "experience": "5-10年",
+      "function": "生产制造与质量",
+      "pay": "1.5-2万",
+      "low": 15.0,
+      "high": 20.0,
+      "months": null,
+      "skills": [
+        "NPM",
+        "ALEADERAOI",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-02",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "高级ARM软件工程师",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "5-10年",
+      "function": "研发技术",
+      "pay": "2.5-4万",
+      "low": 25.0,
+      "high": 40.0,
+      "months": null,
+      "skills": [
+        "ARM处理器",
+        "32位单片机",
+        "C语言",
+        "软件架构设计",
+        "监控平台开发",
+        "电力电子行业",
+        "储能逆变器",
+        "新能源储能",
+        "BMS"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-03",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "应收会计",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "未显示",
+      "function": "职能支持",
+      "pay": "7000-10000元·13薪",
+      "low": 7.0,
+      "high": 10.0,
+      "months": 13,
+      "skills": [
+        "应收应付",
+        "会计师事务所",
+        "上市企业",
+        "集团公司",
+        "会计从业资格证书",
+        "制造业",
+        "财务/审计/税务",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-06",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "测试经理",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "10年以上",
+      "function": "研发技术",
+      "pay": "3-4.5万·13薪",
+      "low": 30.0,
+      "high": 45.0,
+      "months": 13,
+      "skills": [
+        "黑盒测试",
+        "性能测试",
+        "功能测试",
+        "团队管理",
+        "跨部门协调",
+        "人才培养",
+        "储能逆变器",
+        "储能一体机",
+        "BMS"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-07",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "中级硬件工程师",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "3-5年",
+      "function": "研发技术",
+      "pay": "1.8-2.5万·13薪",
+      "low": 18.0,
+      "high": 25.0,
+      "months": 13,
+      "skills": [
+        "硬件开发",
+        "硬件调试",
+        "硬件测试",
+        "储能一体机",
+        "UPS",
+        "逆变器",
+        "电力电子",
+        "储能"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-10",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "物控专员",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "供应链与采购物流",
+      "pay": "8000-12000元",
+      "low": 8.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "生产物料管理",
+        "PMC管理",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-16",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "SMT生产主管",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "成本管理",
+        "现场管理",
+        "生产计划管理",
+        "SMT生产",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-17",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "储干",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "未显示",
+      "function": "综合或待定",
+      "pay": "7000-12000元",
+      "low": 7.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "生产管理方向",
+        "工程管理方向",
+        "大学英语六级",
+        "大学英语四级",
+        "电气机械/电力设备",
+        "工业自动化/机器人",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "Z-CZ568906420-01-18",
+      "company": "奥海科技",
+      "page": 1,
+      "title": "ATE电子工程师",
+      "city": "东莞",
+      "district": "塘厦镇",
+      "education": "本科",
+      "experience": "3-5年",
+      "function": "研发技术",
+      "pay": "1.5-2.5万",
+      "low": 15.0,
+      "high": 25.0,
+      "months": null,
+      "skills": [
+        "ATE电子",
+        "半导体/芯片"
+      ]
+    }
+  ],
+  "unavailable": [
+    {
+      "name": "安克创新",
+      "status": "企业页为空",
+      "note": "企业检索卡显示在招 0 个，未纳入下方的精选推荐。",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZ462141910/"
+    },
+    {
+      "name": "佳禾智能",
+      "status": "未核得清单",
+      "note": "本体和关联企业检索未取得可复核的岗位列表。",
+      "url": "https://www.zhaopin.com/jobs/?jl=548&pageMode=search&kw=佳禾智能科技股份有限公司"
+    },
+    {
+      "name": "绿联科技",
+      "status": "未核得清单",
+      "note": "同名的青岛企业和物业公司已排除。",
+      "url": "https://www.zhaopin.com/jobs/?jl=548&pageMode=search&kw=深圳市绿联科技股份有限公司"
+    }
+  ],
+  "ruleVersion": "2026-12-27.2",
+  "heldTitles": [
+    {
+      "company": "海能实业",
+      "title": "采购工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "me工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "sqe工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "硬件工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "ME工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "硬件工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "业务跟单员",
+      "city": "东莞"
+    },
+    {
+      "company": "海能实业",
+      "title": "pqe工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "海外销售经理",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "成本会计",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "售后维修工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "SQE（电子料）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "SQE（结构件）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "高级采购工程师（电源方向）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "高级电子工程师（大功率）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "高级电子工程师（笔电）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "高级电子工程师",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "高级电子工程师（适配器）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "销售总监（EMS业务）",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "CQE(英语)",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "DQE",
+      "city": "东莞"
+    },
+    {
+      "company": "奥海科技",
+      "title": "PQE",
+      "city": "东莞"
+    }
+  ]
+}

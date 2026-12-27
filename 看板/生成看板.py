@@ -1469,6 +1469,9 @@ def build_page(page):
         raise ValueError(page['ID'] + '仍有未替换的骨架占位符')
     if page['ID'] == 'hr':
         html = _embed_hr_talent(html)
+    if (Path(BASE) / '经营工作台.py').is_file():
+        import 经营工作台 as desk
+        html = desk.embed(html, page['ID'])
     return html, page_info
 
 

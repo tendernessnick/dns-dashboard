@@ -38,6 +38,11 @@
   // 图文卡、首页精选、详情和画廊共用判定。待核对内容不会进入图片请求。
   function reviewMedia(item){
     var value=String(item.img||'').trim();
+    if (/^(?:https?:)?\/\//i.test(value) && (window.location.protocol==='file:'||
+        window.location.href==='about:srcdoc'||navigator.onLine===false||
+        /^(?:127\.0\.0\.1|localhost|\[::1\])$/.test(window.location.hostname))) {
+      return {src:'',reason:'offline'};
+    }
     if(item.imgState==='pending-review'||(typeof MEDIA_OMISSIONS!=='undefined'&&MEDIA_OMISSIONS.indexOf(value)>=0)){
       return {src:'',reason:'pending-review'};
     }

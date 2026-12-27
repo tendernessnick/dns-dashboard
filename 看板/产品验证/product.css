@@ -1,0 +1,1137 @@
+/* 看板/产品验证/product.css
+ * DNS 产品部 & 设计部「产品机会与设计验证」模块专属样式
+ * 严格限定作用域：[data-dns-product]
+ * 复用 v32/v33 Warm Stone (#F4F2EC) / Obsidian (#08090B) 双皮肤令牌，提供高对比兜底值。
+ * 零全局样式污染、零第三方依赖、零外部字体/图片/CDN 请求、兼容 HTML 内联与离线单文件版。
+ */
+
+[data-dns-product] {
+  --prd-bg: var(--bg-surface, #ffffff);
+  --prd-bg-inset: var(--bg-inset, #f8f7f3);
+  --prd-bg-subtle: var(--bg-subtle, #efece5);
+  --prd-bg-hover: var(--bg-hover, #e5e1d8);
+  --prd-bd: var(--border-default, #cdc9bc);
+  --prd-bd-sub: var(--border-subtle, #e2dfd6);
+  --prd-bd-strong: var(--border-strong, #9f9a8c);
+  --prd-rule: var(--rule-heavy, #141517);
+
+  --prd-ink: var(--ink-1, #121315);
+  --prd-ink-2: var(--ink-2, #464541);
+  --prd-ink-3: var(--ink-3, #5d5a52);
+
+  --prd-acc: #9e1c22;
+  --prd-acc-btn: #9e1c22;
+  --prd-acc-btn-ink: #ffffff;
+  --prd-acc-soft: rgba(158, 28, 34, .08);
+  --prd-acc-bd: rgba(158, 28, 34, .30);
+
+  --prd-stop-ink: #96191e;
+  --prd-stop-bg: #fbeeee;
+  --prd-stop-bd: #e3b4b6;
+
+  --prd-warn-ink: #7a4308;
+  --prd-warn-bg: #fdf5e8;
+  --prd-warn-bd: #dfc08f;
+
+  --prd-info-ink: #214561;
+  --prd-info-bg: #edf3f8;
+  --prd-info-bd: #b3c9db;
+
+  --prd-ok-ink: #0f5c38;
+  --prd-ok-bg: #edf7f1;
+  --prd-ok-bd: #a9d6be;
+
+  --prd-r-sm: 6px;
+  --prd-r-md: 10px;
+  --prd-r-lg: 12px;
+  --prd-fn: var(--fn, "MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif);
+  --prd-fnnum: var(--fnnum, "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "MiSans", sans-serif);
+  --prd-fnmono: var(--fnmono, "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 14px 0 20px;
+  padding: 0;
+  color: var(--prd-ink);
+  font-family: var(--prd-fn);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#dns-dash[data-theme="dark"] [data-dns-product],
+html[data-theme="dark"] [data-dns-product],
+[data-dns-product][data-theme="dark"] {
+  --prd-bg: var(--bg-surface, #131418);
+  --prd-bg-inset: var(--bg-inset, #16181e);
+  --prd-bg-subtle: var(--bg-subtle, #1e2028);
+  --prd-bg-hover: var(--bg-hover, #272a34);
+  --prd-bd: var(--border-default, rgba(255, 255, 255, .15));
+  --prd-bd-sub: var(--border-subtle, rgba(255, 255, 255, .09));
+  --prd-bd-strong: var(--border-strong, rgba(255, 255, 255, .28));
+  --prd-rule: var(--rule-heavy, #f2f3f5);
+
+  --prd-ink: var(--ink-1, #f4f5f7);
+  --prd-ink-2: var(--ink-2, #c4c8d3);
+  --prd-ink-3: var(--ink-3, #9ca2b0);
+
+  --prd-acc: #f07379;
+  --prd-acc-btn: #b92b33;
+  --prd-acc-btn-ink: #ffffff;
+  --prd-acc-soft: rgba(240, 115, 121, .14);
+  --prd-acc-bd: rgba(240, 115, 121, .40);
+
+  --prd-stop-ink: #ffadb0;
+  --prd-stop-bg: #2c1a1d;
+  --prd-stop-bd: #6b3338;
+
+  --prd-warn-ink: #f6ca7c;
+  --prd-warn-bg: #292114;
+  --prd-warn-bd: #6d5324;
+
+  --prd-info-ink: #a8d0ee;
+  --prd-info-bg: #17232e;
+  --prd-info-bd: #35526b;
+
+  --prd-ok-ink: #80e8b9;
+  --prd-ok-bg: #14271f;
+  --prd-ok-bd: #2e654b;
+}
+
+[data-dns-product] *,
+[data-dns-product] *::before,
+[data-dns-product] *::after {
+  box-sizing: border-box;
+}
+
+[data-dns-product] :focus-visible {
+  outline: 2px solid var(--prd-acc);
+  outline-offset: 2px;
+}
+
+[data-dns-product] .dns-prd-shell {
+  background: var(--prd-bg);
+  border: 1px solid var(--prd-bd);
+  border-top: 2px solid var(--prd-rule);
+  border-radius: var(--prd-r-lg);
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ==================== 顶部摘要栏 ==================== */
+[data-dns-product] .dns-prd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 13px 16px;
+  background: var(--prd-bg);
+}
+
+[data-dns-product] .dns-prd-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+[data-dns-product] .dns-prd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--prd-acc);
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--prd-acc);
+  flex: none;
+}
+
+[data-dns-product] .dns-prd-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-meta {
+  font-family: var(--prd-fnmono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.2px;
+  color: var(--prd-ink-3);
+}
+
+[data-dns-product] .dns-prd-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-dns-product] .dns-prd-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink-2);
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-stat b {
+  font-family: var(--prd-fnnum);
+  font-weight: 700;
+}
+
+[data-dns-product] .dns-prd-stat.is-stop {
+  color: var(--prd-stop-ink);
+  background: var(--prd-stop-bg);
+  border-color: var(--prd-stop-bd);
+}
+
+[data-dns-product] .dns-prd-stat.is-warn {
+  color: var(--prd-warn-ink);
+  background: var(--prd-warn-bg);
+  border-color: var(--prd-warn-bd);
+}
+
+[data-dns-product] .dns-prd-stat.is-ok {
+  color: var(--prd-ok-ink);
+  background: var(--prd-ok-bg);
+  border-color: var(--prd-ok-bd);
+}
+
+[data-dns-product] .dns-prd-stat.is-info {
+  color: var(--prd-info-ink);
+  background: var(--prd-info-bg);
+  border-color: var(--prd-info-bd);
+}
+
+/* ==================== 按钮与输入 ==================== */
+[data-dns-product] .dns-prd-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd);
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink);
+  font-family: var(--prd-fn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+[data-dns-product] .dns-prd-btn:hover {
+  background: var(--prd-bg-hover);
+  border-color: var(--prd-bd-strong);
+}
+
+[data-dns-product] .dns-prd-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+[data-dns-product] .dns-prd-btn.is-primary {
+  background: var(--prd-acc-btn);
+  border-color: var(--prd-acc-btn);
+  color: var(--prd-acc-btn-ink);
+}
+
+[data-dns-product] .dns-prd-btn.is-primary:hover {
+  filter: brightness(1.06);
+}
+
+[data-dns-product] .dns-prd-btn[aria-pressed="true"] {
+  background: var(--prd-ink);
+  border-color: var(--prd-ink);
+  color: var(--prd-bg);
+}
+
+[data-dns-product] .dns-prd-input,
+[data-dns-product] .dns-prd-select {
+  min-height: 31px;
+  padding: 4px 9px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd);
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink);
+  font-family: var(--prd-fn);
+  font-size: 12px;
+  max-width: 100%;
+}
+
+[data-dns-product] .dns-prd-input::placeholder {
+  color: var(--prd-ink-3);
+}
+
+/* ==================== 纪律横幅与视图切换 ==================== */
+[data-dns-product] .dns-prd-guard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--prd-warn-bd);
+  border-bottom: 1px solid var(--prd-warn-bd);
+  background: var(--prd-warn-bg);
+  color: var(--prd-warn-ink);
+  font-size: 11.8px;
+  line-height: 1.5;
+}
+
+[data-dns-product] .dns-prd-guard b {
+  font-weight: 700;
+}
+
+[data-dns-product] .dns-prd-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-inset);
+}
+
+[data-dns-product] .dns-prd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd);
+  background: var(--prd-bg);
+  color: var(--prd-ink-2);
+  font-family: var(--prd-fn);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-tab:hover {
+  border-color: var(--prd-bd-strong);
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-tab[aria-selected="true"],
+[data-dns-product] .dns-prd-tab[aria-pressed="true"] {
+  background: var(--prd-ink);
+  border-color: var(--prd-ink);
+  color: var(--prd-bg);
+}
+
+[data-dns-product] .dns-prd-tab .dns-prd-cnt {
+  font-family: var(--prd-fnnum);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: .88;
+}
+
+[data-dns-product] .dns-prd-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ==================== 筛选工具栏 ==================== */
+[data-dns-product] .dns-prd-body {
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-body[hidden] {
+  display: none;
+}
+
+[data-dns-product] .dns-prd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 27px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink-2);
+  font-family: var(--prd-fn);
+  font-size: 11.6px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-pill:hover {
+  border-color: var(--prd-bd-strong);
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-pill[aria-pressed="true"] {
+  background: var(--prd-acc-soft);
+  border-color: var(--prd-acc-bd);
+  color: var(--prd-acc);
+  font-weight: 700;
+}
+
+[data-dns-product] .dns-prd-pill .dns-prd-cnt {
+  font-family: var(--prd-fnnum);
+  font-size: 10.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-product] .dns-prd-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-search {
+  flex: 1 1 170px;
+  min-width: 140px;
+  width: 200px;
+}
+
+/* ==================== 徽章 ==================== */
+[data-dns-product] .dns-prd-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+[data-dns-product] .dns-prd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-subtle);
+  color: var(--prd-ink-2);
+  max-width: 100%;
+}
+
+[data-dns-product] .dns-prd-badge.is-ok {
+  color: var(--prd-ok-ink);
+  background: var(--prd-ok-bg);
+  border-color: var(--prd-ok-bd);
+}
+
+[data-dns-product] .dns-prd-badge.is-warn {
+  color: var(--prd-warn-ink);
+  background: var(--prd-warn-bg);
+  border-color: var(--prd-warn-bd);
+}
+
+[data-dns-product] .dns-prd-badge.is-stop {
+  color: var(--prd-stop-ink);
+  background: var(--prd-stop-bg);
+  border-color: var(--prd-stop-bd);
+}
+
+[data-dns-product] .dns-prd-badge.is-info {
+  color: var(--prd-info-ink);
+  background: var(--prd-info-bg);
+  border-color: var(--prd-info-bd);
+}
+
+[data-dns-product] .dns-prd-badge.is-cat {
+  color: var(--prd-ink);
+  background: var(--prd-bg);
+  border-color: var(--prd-bd);
+  font-weight: 700;
+}
+
+/* ==================== 卡片网格（竞品对照 / 设计取舍） ==================== */
+[data-dns-product] .dns-prd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--prd-bd-sub);
+  border-left: 3px solid var(--prd-bd-strong);
+  border-radius: var(--prd-r-md);
+  background: var(--prd-bg-inset);
+  gap: 8px;
+}
+
+[data-dns-product] .dns-prd-card.is-conflict {
+  border-left-color: var(--prd-stop-ink);
+}
+
+[data-dns-product] .dns-prd-card.is-measured {
+  border-left-color: var(--prd-ok-ink);
+}
+
+[data-dns-product] .dns-prd-card.is-official {
+  border-left-color: var(--prd-info-ink);
+}
+
+[data-dns-product] .dns-prd-card.is-gap {
+  border-left-color: var(--prd-warn-ink);
+}
+
+[data-dns-product] .dns-prd-card.is-compared {
+  box-shadow: 0 0 0 2px var(--prd-acc-bd);
+  border-color: var(--prd-acc-bd);
+}
+
+[data-dns-product] .dns-prd-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-card-title-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+[data-dns-product] .dns-prd-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-card-sub {
+  margin-top: 2px;
+  font-family: var(--prd-fnmono);
+  font-size: 11px;
+  color: var(--prd-ink-3);
+}
+
+[data-dns-product] .dns-prd-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-kv {
+  padding: 6px 8px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg);
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-kv.is-full {
+  grid-column: 1 / -1;
+}
+
+[data-dns-product] .dns-prd-k {
+  font-size: 10.6px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--prd-ink-3);
+  margin-bottom: 2px;
+}
+
+[data-dns-product] .dns-prd-v {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-callout {
+  padding: 7px 9px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg);
+  font-size: 11.9px;
+  line-height: 1.5;
+  color: var(--prd-ink-2);
+}
+
+[data-dns-product] .dns-prd-callout b {
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-stop {
+  border-color: var(--prd-stop-bd);
+  background: var(--prd-stop-bg);
+  color: var(--prd-stop-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-stop b {
+  color: var(--prd-stop-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-warn {
+  border-color: var(--prd-warn-bd);
+  background: var(--prd-warn-bg);
+  color: var(--prd-warn-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-warn b {
+  color: var(--prd-warn-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-ok {
+  border-color: var(--prd-ok-bd);
+  background: var(--prd-ok-bg);
+  color: var(--prd-ok-ink);
+}
+
+[data-dns-product] .dns-prd-callout.is-ok b {
+  color: var(--prd-ok-ink);
+}
+
+[data-dns-product] .dns-prd-card-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--prd-bd);
+}
+
+[data-dns-product] .dns-prd-card-detail[hidden] {
+  display: none;
+}
+
+[data-dns-product] .dns-prd-source {
+  font-size: 11.2px;
+  color: var(--prd-ink-3);
+  line-height: 1.5;
+}
+
+[data-dns-product] .dns-prd-source code {
+  font-family: var(--prd-fnmono);
+  font-size: 10.6px;
+  color: var(--prd-ink-2);
+  background: var(--prd-bg-subtle);
+  padding: 1px 4px;
+  border-radius: 3px;
+  word-break: break-all;
+}
+
+[data-dns-product] .dns-prd-link {
+  color: var(--prd-info-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+
+[data-dns-product] .dns-prd-link:hover {
+  color: var(--prd-acc);
+}
+
+[data-dns-product] .dns-prd-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--prd-bd-sub);
+}
+
+[data-dns-product] .dns-prd-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.6px;
+  font-weight: 600;
+  color: var(--prd-ink-2);
+  cursor: pointer;
+}
+
+[data-dns-product] .dns-prd-check-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--prd-ok-ink);
+  cursor: pointer;
+}
+
+[data-dns-product] .dns-prd-card-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ==================== 上市前验证清单 ==================== */
+[data-dns-product] .dns-prd-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-dns-product] .dns-prd-chk-item {
+  border: 1px solid var(--prd-bd-sub);
+  border-left: 3px solid var(--prd-info-ink);
+  border-radius: var(--prd-r-md);
+  background: var(--prd-bg-inset);
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-chk-item.st-pass {
+  border-left-color: var(--prd-ok-ink);
+  background: var(--prd-bg);
+}
+
+[data-dns-product] .dns-prd-chk-item.st-blocked {
+  border-left-color: var(--prd-stop-ink);
+}
+
+[data-dns-product] .dns-prd-chk-item.st-na {
+  border-left-color: var(--prd-bd-strong);
+  opacity: .8;
+}
+
+[data-dns-product] .dns-prd-chk-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: start;
+}
+
+[data-dns-product] .dns-prd-chk-box {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--prd-ok-ink);
+  cursor: pointer;
+}
+
+[data-dns-product] .dns-prd-chk-title {
+  margin: 0;
+  font-size: 13.2px;
+  font-weight: 700;
+  color: var(--prd-ink);
+  line-height: 1.4;
+}
+
+[data-dns-product] .dns-prd-chk-item.st-pass .dns-prd-chk-title {
+  text-decoration: line-through;
+  color: var(--prd-ink-3);
+}
+
+[data-dns-product] .dns-prd-chk-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--prd-ink-2);
+  line-height: 1.5;
+}
+
+[data-dns-product] .dns-prd-chk-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--prd-bd-sub);
+  font-size: 11.6px;
+  color: var(--prd-ink-2);
+}
+
+[data-dns-product] .dns-prd-chk-meta b {
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
+[data-dns-product] .dns-prd-note-row label {
+  font-size: 11.4px;
+  font-weight: 600;
+  color: var(--prd-ink-2);
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-note-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+/* ==================== 标准时间线 & 实时快照基线 ==================== */
+[data-dns-product] .dns-prd-live-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+[data-dns-product] .dns-prd-kpi {
+  padding: 9px 11px;
+  border-radius: var(--prd-r-md);
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-inset);
+  min-width: 0;
+}
+
+[data-dns-product] .dns-prd-kpi-l {
+  font-size: 11px;
+  color: var(--prd-ink-3);
+  font-weight: 600;
+}
+
+[data-dns-product] .dns-prd-kpi-v {
+  margin-top: 2px;
+  font-family: var(--prd-fnnum);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--prd-ink);
+  line-height: 1.25;
+}
+
+[data-dns-product] .dns-prd-kpi-s {
+  margin-top: 2px;
+  font-size: 10.8px;
+  color: var(--prd-ink-3);
+}
+
+[data-dns-product] .dns-prd-std-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+[data-dns-product] .dns-prd-std-row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 6px 12px;
+  padding: 9px 11px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg-inset);
+  font-size: 12px;
+}
+
+[data-dns-product] .dns-prd-std-date {
+  font-family: var(--prd-fnmono);
+  font-size: 11px;
+  color: var(--prd-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 设计部：双款并排对比 ==================== */
+[data-dns-product] .dns-prd-compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--prd-r-md);
+  border: 1px solid var(--prd-info-bd);
+  background: var(--prd-info-bg);
+  color: var(--prd-info-ink);
+  font-size: 12px;
+}
+
+[data-dns-product] .dns-prd-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+[data-dns-product] .dns-prd-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--prd-bd);
+  border-radius: var(--prd-r-md);
+  background: var(--prd-bg);
+}
+
+[data-dns-product] .dns-prd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 520px;
+}
+
+[data-dns-product] .dns-prd-table th,
+[data-dns-product] .dns-prd-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--prd-bd-sub);
+  border-right: 1px solid var(--prd-bd-sub);
+  vertical-align: top;
+  text-align: left;
+  line-height: 1.5;
+}
+
+[data-dns-product] .dns-prd-table th:last-child,
+[data-dns-product] .dns-prd-table td:last-child {
+  border-right: 0;
+}
+
+[data-dns-product] .dns-prd-table tr:last-child th,
+[data-dns-product] .dns-prd-table tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-dns-product] .dns-prd-table thead th {
+  background: var(--prd-bg-subtle);
+  color: var(--prd-ink);
+  font-weight: 700;
+}
+
+[data-dns-product] .dns-prd-table tbody th {
+  width: 124px;
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink-2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-dns-product] .dns-prd-cmp-stack {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-dns-product] .dns-prd-cmp-dim {
+  border: 1px solid var(--prd-bd-sub);
+  border-radius: var(--prd-r-sm);
+  background: var(--prd-bg-inset);
+  padding: 8px 10px;
+}
+
+[data-dns-product] .dns-prd-cmp-dim-t {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--prd-ink-3);
+  margin-bottom: 5px;
+}
+
+[data-dns-product] .dns-prd-cmp-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-dns-product] .dns-prd-cmp-slot {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--prd-bd-sub);
+  background: var(--prd-bg);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+[data-dns-product] .dns-prd-cmp-slot b {
+  display: block;
+  font-size: 11px;
+  color: var(--prd-info-ink);
+  margin-bottom: 2px;
+}
+
+/* ==================== 导出抽屉 & 提示条 & 空态 ==================== */
+[data-dns-product] .dns-prd-drawer {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--prd-bd);
+  border-radius: var(--prd-r-md);
+  background: var(--prd-bg-inset);
+}
+
+[data-dns-product] .dns-prd-drawer[hidden] {
+  display: none;
+}
+
+[data-dns-product] .dns-prd-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+[data-dns-product] .dns-prd-drawer-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--prd-ink);
+}
+
+[data-dns-product] .dns-prd-pre {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  max-height: 320px;
+  padding: 9px 10px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-bd);
+  background: var(--prd-bg);
+  color: var(--prd-ink);
+  font-family: var(--prd-fnmono);
+  font-size: 11.4px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+[data-dns-product] .dns-prd-toast {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: var(--prd-r-sm);
+  border: 1px solid var(--prd-ok-bd);
+  background: var(--prd-ok-bg);
+  color: var(--prd-ok-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-dns-product] .dns-prd-toast[hidden] {
+  display: none;
+}
+
+[data-dns-product] .dns-prd-empty {
+  padding: 18px 14px;
+  border-radius: var(--prd-r-md);
+  border: 1px dashed var(--prd-bd);
+  background: var(--prd-bg-inset);
+  color: var(--prd-ink-2);
+  font-size: 12.5px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+[data-dns-product] .dns-prd-foot {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--prd-bd-sub);
+  font-size: 11.2px;
+  color: var(--prd-ink-3);
+  line-height: 1.5;
+}
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 960px) {
+  [data-dns-product] .dns-prd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-dns-product] .dns-prd-live-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  [data-dns-product] .dns-prd-head,
+  [data-dns-product] .dns-prd-nav,
+  [data-dns-product] .dns-prd-body,
+  [data-dns-product] .dns-prd-guard {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  [data-dns-product] .dns-prd-kv-grid,
+  [data-dns-product] .dns-prd-chk-meta,
+  [data-dns-product] .dns-prd-live-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-dns-product] .dns-prd-chk-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  [data-dns-product] .dns-prd-chk-top .dns-prd-select {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  [data-dns-product] .dns-prd-std-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-dns-product] .dns-prd-table-wrap {
+    display: none;
+  }
+  [data-dns-product] .dns-prd-cmp-stack {
+    display: flex;
+  }
+  [data-dns-product] .dns-prd-btn,
+  [data-dns-product] .dns-prd-tab,
+  [data-dns-product] .dns-prd-pill {
+    white-space: normal;
+    text-align: left;
+  }
+  [data-dns-product] .dns-prd-search {
+    width: 100%;
+    min-width: 0;
+  }
+}

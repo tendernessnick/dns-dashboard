@@ -1,0 +1,440 @@
+{
+  "platform": "zhaopin",
+  "schema": 1,
+  "date": "2026-12-27",
+  "ruleVersion": "affiliate.1",
+  "group": "绿联科技",
+  "report": "2026半年报",
+  "page": 139,
+  "companies": [
+    {
+      "name": "海盈智联",
+      "legal": "深圳市海盈智联实业有限公司",
+      "code": "CZ364746580",
+      "relation": "绿联科技控股子公司，2026 半年报第 139 页，直接持股 70%",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZ364746580/",
+      "observed": 21,
+      "held": 17,
+      "included": 4,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZ364746580?p=1",
+        "https://www.zhaopin.com/companydetail/jobs-CZ364746580?p=2"
+      ],
+      "reasons": {
+        "同企业同城职名与薪资相同，重复候选": 3,
+        "同集团同城标准化职名近似": 9,
+        "同集团同名待核": 1,
+        "同集团同城相近岗位族待核": 4
+      }
+    },
+    {
+      "name": "志泽科技",
+      "legal": "深圳市志泽科技有限公司",
+      "code": "CZ593501120",
+      "relation": "绿联科技控股子公司，2026 半年报第 139 页，直接持股 60%",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZ593501120/",
+      "observed": 19,
+      "held": 11,
+      "included": 8,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZ593501120/"
+      ],
+      "reasons": {
+        "同集团同城相近岗位族待核": 8,
+        "同集团同城标准化职名近似": 3
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "ZA-CZ364746580-01-01",
+      "company": "海盈智联",
+      "page": 1,
+      "title": "项目专员",
+      "city": "深圳",
+      "district": "龙华 大浪",
+      "education": "本科",
+      "experience": "3-5年",
+      "function": "产品与项目",
+      "pay": "9000-15000元",
+      "low": 9.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "ZA-CZ364746580-01-02",
+      "company": "海盈智联",
+      "page": 1,
+      "title": "报价专员",
+      "city": "深圳",
+      "district": "龙华 大浪",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "供应链与采购物流",
+      "pay": "7000-9000元",
+      "low": 7.0,
+      "high": 9.0,
+      "months": null,
+      "skills": [
+        "消费电子/智能硬件",
+        "五险一金",
+        "免费提供住宿",
+        "员工餐厅",
+        "伙食好",
+        "生日聚会",
+        "重大节假日",
+        "节假日发放",
+        "发放各式礼品",
+        "不定期组织员工活动",
+        "学习晋升空间"
+      ]
+    },
+    {
+      "id": "ZA-CZ364746580-01-03",
+      "company": "海盈智联",
+      "page": 1,
+      "title": "生产经理（办公地点：江西吉安）",
+      "city": "吉安",
+      "district": "吉安县 井冈山经济技术开发区",
+      "education": "大专",
+      "experience": "5-10年",
+      "function": "生产制造与质量",
+      "pay": "1.5-2万",
+      "low": 15.0,
+      "high": 20.0,
+      "months": null,
+      "skills": [
+        "生产计划管理",
+        "生产物料管理",
+        "现场管理",
+        "消费电子/智能硬件"
+      ]
+    },
+    {
+      "id": "ZA-CZ364746580-01-05",
+      "company": "海盈智联",
+      "page": 1,
+      "title": "产品专员（3C数码）",
+      "city": "深圳",
+      "district": "龙华 大浪",
+      "education": "大专",
+      "experience": "1-3年",
+      "function": "产品与项目",
+      "pay": "7000-12000元",
+      "low": 7.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "硬件产品",
+        "产品专员",
+        "半导体/芯片",
+        "电子设备制造"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-03",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "物控主管",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "供应链与采购物流",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "物料采购",
+        "物料计划",
+        "物料运输",
+        "物料仓储"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-04",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "PC计划员",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "供应链与采购物流",
+      "pay": "7000-10000元",
+      "low": 7.0,
+      "high": 10.0,
+      "months": null,
+      "skills": [
+        "生产物料管理",
+        "PMC管理",
+        "PC计划",
+        "半导体/芯片"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-05",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "IE工程师（线材产品）",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "9000-15000元",
+      "low": 9.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "精益生产",
+        "CAD",
+        "线材线束行业"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-06",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "成本会计",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "职能支持",
+      "pay": "7000-8000元",
+      "low": 7.0,
+      "high": 8.0,
+      "months": null,
+      "skills": [
+        "会计初级职称",
+        "通用设备制造"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-12",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "QC主管",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "QC",
+        "QE",
+        "制程检验（IPQC）",
+        "电子产品"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-15",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "sqe供应商质量工程师",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "8000-12000元",
+      "low": 8.0,
+      "high": 12.0,
+      "months": null,
+      "skills": [
+        "QC七大手法",
+        "供应商质量管理"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-16",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "PE主管",
+      "city": "惠州",
+      "district": "惠城区 陈江街道",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "生产制造与质量",
+      "pay": "1-1.5万",
+      "low": 10.0,
+      "high": 15.0,
+      "months": null,
+      "skills": [
+        "移动电源",
+        "电源适配器",
+        "通用设备制造"
+      ]
+    },
+    {
+      "id": "ZA-CZ593501120-01-19",
+      "company": "志泽科技",
+      "page": 1,
+      "title": "模具工程师（线材 / 数据线 / 连接器方向）",
+      "city": "深圳",
+      "district": "龙华 大浪",
+      "education": "大专",
+      "experience": "3-5年",
+      "function": "研发技术",
+      "pay": "8000-10000元",
+      "low": 8.0,
+      "high": 10.0,
+      "months": null,
+      "skills": [
+        "CAD"
+      ]
+    }
+  ],
+  "heldTitles": [
+    {
+      "company": "海盈智联",
+      "title": "项目专员",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电子工程师（雷电5/u4）",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电子工程师（雷电5/U4）",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "采购工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "产品专员",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "嵌入式软件工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电子工程师（无线）",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "结构工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "报价专员",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "设计质量助理工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电源工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "知识产权工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "设计质量助理工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "知识产权工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电源工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "结构工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "海盈智联",
+      "title": "电子工程师(无线）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "PCBlayout工程师（充电头/充电宝/无线充）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "PD适配器项目工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "PD电源电子工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "DQE工程师（数据线）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "电子工程师（充电宝/无线充）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "电源项目经理",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "线材项目经理",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "高级电子工程师（充电宝/无线充）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "音频电子工程师（麦克风）",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "（电源方向）DQE高级工程师",
+      "city": "深圳"
+    },
+    {
+      "company": "志泽科技",
+      "title": "电子工程师（桌面麦克风）",
+      "city": "深圳"
+    }
+  ],
+  "unavailable": []
+}

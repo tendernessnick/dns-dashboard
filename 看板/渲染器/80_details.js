@@ -48,7 +48,7 @@
       var photo = window.DNSReviewMedia({img: value, imgState: state});
       if (!photo.src) {
         if (value || state) parent.appendChild(node('p', 'detail-note', photo.reason === 'missing' ? '暂无配图'
-          : photo.reason === 'load-error' ? '图片暂未加载' : '图片待核对，请以原文为准。'));
+          : photo.reason === 'offline' ? '本地阅读不加载外部图片' : photo.reason === 'load-error' ? '图片暂未加载' : '图片待核对，请以原文为准。'));
         return;
       }
       var img = node('img', 'detail-image');

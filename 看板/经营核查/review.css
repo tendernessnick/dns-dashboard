@@ -1,0 +1,914 @@
+/* 看板/经营核查/review.css
+ * DNS 五部门「经营核查」模块专属样式（独立作用域 .dns-rev / [data-dns-review]）
+ * 复用 v32/v33 Warm Stone (#F4F2EC) / Obsidian (#08090B) 双皮肤令牌，提供完整兜底值。
+ * 零全局样式污染、零外部字体/图片/CDN 请求、兼容 HTML 内联与离线单文件版。
+ */
+
+[data-dns-review] {
+  --rev-bg: var(--bg-surface, #ffffff);
+  --rev-bg-inset: var(--bg-inset, #f8f7f3);
+  --rev-bg-subtle: var(--bg-subtle, #efece5);
+  --rev-bg-hover: var(--bg-hover, #e6e2d9);
+  --rev-bd: var(--border-default, #d0ccc0);
+  --rev-bd-sub: var(--border-subtle, #e2dfd6);
+  --rev-bd-strong: var(--border-strong, #a7a294);
+  --rev-rule: var(--rule-heavy, #141517);
+
+  --rev-ink: var(--ink-1, #121315);
+  --rev-ink-2: var(--ink-2, #494844);
+  --rev-ink-3: var(--ink-3, #66635b);
+
+  --rev-acc: var(--accent, #a31d24);
+  --rev-acc-soft: var(--accent-soft, rgba(163, 29, 36, .085));
+  --rev-acc-bd: var(--accent-border, rgba(163, 29, 36, .28));
+
+  --rev-stop-ink: #9d1c20;
+  --rev-stop-bg: rgba(196, 37, 41, .085);
+  --rev-stop-bd: rgba(196, 37, 41, .28);
+
+  --rev-warn-ink: #844a0a;
+  --rev-warn-bg: #fdf5e8;
+  --rev-warn-bd: #dfc08f;
+
+  --rev-info-ink: #2b4c65;
+  --rev-info-bg: #eef3f7;
+  --rev-info-bd: #b6cbd9;
+
+  --rev-ok-ink: #11663f;
+  --rev-ok-bg: rgba(20, 114, 71, .085);
+  --rev-ok-bd: rgba(20, 114, 71, .26);
+
+  --rev-r-sm: 6px;
+  --rev-r-md: 10px;
+  --rev-r-lg: 12px;
+  --rev-fn: var(--fn, "MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif);
+  --rev-fnnum: var(--fnnum, "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "MiSans", sans-serif);
+  --rev-fnmono: var(--fnmono, "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 14px 0 18px;
+  padding: 0;
+  color: var(--rev-ink);
+  font-family: var(--rev-fn);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#dns-dash[data-theme="dark"] [data-dns-review],
+html[data-theme="dark"] [data-dns-review],
+[data-dns-review][data-theme="dark"] {
+  --rev-bg: var(--bg-surface, #131418);
+  --rev-bg-inset: var(--bg-inset, #16181e);
+  --rev-bg-subtle: var(--bg-subtle, #1b1d23);
+  --rev-bg-hover: var(--bg-hover, #23262e);
+  --rev-bd: var(--border-default, rgba(255, 255, 255, .13));
+  --rev-bd-sub: var(--border-subtle, rgba(255, 255, 255, .075));
+  --rev-bd-strong: var(--border-strong, rgba(255, 255, 255, .24));
+  --rev-rule: var(--rule-heavy, #f2f3f5);
+
+  --rev-ink: var(--ink-1, #f4f5f7);
+  --rev-ink-2: var(--ink-2, #b4b8c4);
+  --rev-ink-3: var(--ink-3, #8f95a3);
+
+  --rev-acc: #f07379;
+  --rev-acc-btn: #b82830;
+  --rev-acc-soft: var(--accent-soft, rgba(240, 115, 121, .16));
+  --rev-acc-bd: var(--accent-border, rgba(240, 115, 121, .40));
+
+  --rev-stop-ink: #ff9da0;
+  --rev-stop-bg: rgba(242, 100, 102, .15);
+  --rev-stop-bd: rgba(242, 100, 102, .36);
+
+  --rev-warn-ink: #f3be6b;
+  --rev-warn-bg: rgba(240, 181, 91, .13);
+  --rev-warn-bd: rgba(240, 181, 91, .34);
+
+  --rev-info-ink: #9cc4e2;
+  --rev-info-bg: rgba(110, 158, 198, .13);
+  --rev-info-bd: rgba(130, 178, 218, .34);
+
+  --rev-ok-ink: #6ee2ad;
+  --rev-ok-bg: rgba(66, 198, 142, .13);
+  --rev-ok-bd: rgba(66, 198, 142, .32);
+}
+
+[data-dns-review] *,
+[data-dns-review] *::before,
+[data-dns-review] *::after {
+  box-sizing: border-box;
+}
+
+[data-dns-review] :focus-visible {
+  outline: 2px solid var(--rev-acc);
+  outline-offset: 2px;
+}
+
+[data-dns-review] .dns-rev-shell {
+  background: var(--rev-bg);
+  border: 1px solid var(--rev-bd);
+  border-top: 2px solid var(--rev-rule);
+  border-radius: var(--rev-r-lg);
+  overflow: hidden;
+}
+
+/* ==================== 紧凑首屏摘要栏 ==================== */
+[data-dns-review] .dns-rev-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--rev-bg);
+}
+
+[data-dns-review] .dns-rev-bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  flex: 1 1 300px;
+}
+
+[data-dns-review] .dns-rev-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--rev-acc);
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rev-acc);
+  flex: none;
+}
+
+[data-dns-review] .dns-rev-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-meta {
+  font-family: var(--rev-fnmono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--rev-ink-3);
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-dns-review] .dns-rev-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg-inset);
+  color: var(--rev-ink-2);
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-stat b {
+  font-family: var(--rev-fnnum);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+[data-dns-review] .dns-rev-stat.is-stop {
+  color: var(--rev-stop-ink);
+  background: var(--rev-stop-bg);
+  border-color: var(--rev-stop-bd);
+}
+
+[data-dns-review] .dns-rev-stat.is-warn {
+  color: var(--rev-warn-ink);
+  background: var(--rev-warn-bg);
+  border-color: var(--rev-warn-bd);
+}
+
+[data-dns-review] .dns-rev-stat.is-ok {
+  color: var(--rev-ok-ink);
+  background: var(--rev-ok-bg);
+  border-color: var(--rev-ok-bd);
+}
+
+[data-dns-review] .dns-rev-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+[data-dns-review] .dns-rev-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd);
+  background: var(--rev-bg-inset);
+  color: var(--rev-ink);
+  font-family: var(--rev-fn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+[data-dns-review] .dns-rev-btn:hover {
+  background: var(--rev-bg-hover);
+  border-color: var(--rev-bd-strong);
+}
+
+[data-dns-review] .dns-rev-btn.is-primary {
+  background: var(--rev-acc-btn, var(--rev-acc));
+  border-color: var(--rev-acc-btn, var(--rev-acc));
+  color: #ffffff;
+}
+
+[data-dns-review] .dns-rev-btn.is-primary:hover {
+  opacity: .92;
+}
+
+[data-dns-review] .dns-rev-btn[aria-pressed="true"] {
+  background: var(--rev-ink);
+  border-color: var(--rev-ink);
+  color: var(--rev-bg);
+}
+
+[data-dns-review] .dns-rev-progress {
+  height: 3px;
+  width: 100%;
+  background: var(--rev-bg-subtle);
+  overflow: hidden;
+}
+
+[data-dns-review] .dns-rev-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--rev-ok-ink);
+  transition: width 220ms ease;
+}
+
+/* ==================== 紧凑异常预览条（折叠态仍可读） ==================== */
+[data-dns-review] .dns-rev-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg-inset);
+  font-size: 12px;
+  color: var(--rev-ink-2);
+}
+
+[data-dns-review] .dns-rev-strip-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+[data-dns-review] .dns-rev-quick {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg);
+  color: var(--rev-ink-2);
+  font-family: var(--rev-fn);
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-dns-review] .dns-rev-quick:hover {
+  border-color: var(--rev-bd-strong);
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-quick.is-stop {
+  border-color: var(--rev-stop-bd);
+  color: var(--rev-stop-ink);
+}
+
+[data-dns-review] .dns-rev-quick.is-warn {
+  border-color: var(--rev-warn-bd);
+  color: var(--rev-warn-ink);
+}
+
+[data-dns-review] .dns-rev-strip-guard {
+  font-size: 11.5px;
+  color: var(--rev-ink-3);
+  flex: 0 1 auto;
+}
+
+/* ==================== 展开工作区 ==================== */
+[data-dns-review] .dns-rev-body {
+  border-top: 1px solid var(--rev-bd-sub);
+  padding: 14px 16px 16px;
+  background: var(--rev-bg);
+}
+
+[data-dns-review] .dns-rev-body[hidden] {
+  display: none;
+}
+
+[data-dns-review] .dns-rev-guard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+  padding: 8px 11px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-warn-bd);
+  background: var(--rev-warn-bg);
+  color: var(--rev-warn-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[data-dns-review] .dns-rev-guard b {
+  font-weight: 700;
+}
+
+/* ==================== 信号分布与筛选栏 ==================== */
+[data-dns-review] .dns-rev-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+[data-dns-review] .dns-rev-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-review] .dns-rev-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg-inset);
+  color: var(--rev-ink-2);
+  font-family: var(--rev-fn);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-tab:hover {
+  border-color: var(--rev-bd-strong);
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-tab[aria-pressed="true"] {
+  background: var(--rev-ink);
+  border-color: var(--rev-ink);
+  color: var(--rev-bg);
+  font-weight: 600;
+}
+
+[data-dns-review] .dns-rev-tab .dns-rev-tn {
+  font-family: var(--rev-fnnum);
+  font-size: 11px;
+  opacity: .85;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-review] .dns-rev-subactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ==================== 分布微条（纯 CSS 零依赖） ==================== */
+[data-dns-review] .dns-rev-dist {
+  display: flex;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--rev-bg-subtle);
+  margin-bottom: 12px;
+  gap: 1px;
+}
+
+[data-dns-review] .dns-rev-dist > span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+[data-dns-review] .dns-rev-dist .seg-stop { background: var(--rev-stop-ink); }
+[data-dns-review] .dns-rev-dist .seg-caution { background: var(--rev-warn-ink); }
+[data-dns-review] .dns-rev-dist .seg-audit { background: var(--rev-info-ink); }
+[data-dns-review] .dns-rev-dist .seg-ready { background: var(--rev-ok-ink); }
+
+/* ==================== 核查清单列表 ==================== */
+[data-dns-review] .dns-rev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-dns-review] .dns-rev-item {
+  border: 1px solid var(--rev-bd-sub);
+  border-left: 3px solid var(--rev-bd-strong);
+  border-radius: var(--rev-r-md);
+  background: var(--rev-bg-inset);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+[data-dns-review] .dns-rev-item.tone-stop { border-left-color: var(--rev-stop-ink); }
+[data-dns-review] .dns-rev-item.tone-caution { border-left-color: var(--rev-warn-ink); }
+[data-dns-review] .dns-rev-item.tone-audit { border-left-color: var(--rev-info-ink); }
+[data-dns-review] .dns-rev-item.tone-ready { border-left-color: var(--rev-ok-ink); }
+
+[data-dns-review] .dns-rev-item.is-done {
+  opacity: .84;
+  background: var(--rev-bg);
+}
+
+[data-dns-review] .dns-rev-item.is-highlight {
+  box-shadow: 0 0 0 2px var(--rev-acc-bd);
+}
+
+[data-dns-review] .dns-rev-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 10px 12px;
+}
+
+[data-dns-review] .dns-rev-check {
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: var(--rev-ok-ink);
+  cursor: pointer;
+  flex: none;
+}
+
+[data-dns-review] .dns-rev-row-body {
+  min-width: 0;
+}
+
+[data-dns-review] .dns-rev-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+[data-dns-review] .dns-rev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-badge.tone-stop {
+  color: var(--rev-stop-ink);
+  background: var(--rev-stop-bg);
+  border-color: var(--rev-stop-bd);
+}
+
+[data-dns-review] .dns-rev-badge.tone-caution {
+  color: var(--rev-warn-ink);
+  background: var(--rev-warn-bg);
+  border-color: var(--rev-warn-bd);
+}
+
+[data-dns-review] .dns-rev-badge.tone-audit {
+  color: var(--rev-info-ink);
+  background: var(--rev-info-bg);
+  border-color: var(--rev-info-bd);
+}
+
+[data-dns-review] .dns-rev-badge.tone-ready {
+  color: var(--rev-ok-ink);
+  background: var(--rev-ok-bg);
+  border-color: var(--rev-ok-bd);
+}
+
+[data-dns-review] .dns-rev-badge.tone-neutral {
+  color: var(--rev-ink-2);
+  background: var(--rev-bg-subtle);
+  border-color: var(--rev-bd-sub);
+  font-weight: 500;
+}
+
+[data-dns-review] .dns-rev-item-toggle {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rev-ink);
+  font-family: var(--rev-fn);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-dns-review] .dns-rev-item-toggle:hover {
+  color: var(--rev-acc);
+}
+
+[data-dns-review] .dns-rev-item.is-done .dns-rev-item-toggle {
+  text-decoration: line-through;
+  color: var(--rev-ink-3);
+}
+
+[data-dns-review] .dns-rev-summary {
+  margin: 3px 0 0;
+  font-size: 12.2px;
+  color: var(--rev-ink-2);
+  line-height: 1.5;
+}
+
+[data-dns-review] .dns-rev-row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+
+[data-dns-review] .dns-rev-status-sel {
+  appearance: auto;
+  min-height: 28px;
+  padding: 2px 6px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd);
+  background: var(--rev-bg);
+  color: var(--rev-ink);
+  font-family: var(--rev-fn);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+[data-dns-review] .dns-rev-exp-btn {
+  appearance: none;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg);
+  color: var(--rev-ink-2);
+  font-family: var(--rev-fn);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-exp-btn:hover {
+  border-color: var(--rev-bd-strong);
+  color: var(--rev-ink);
+}
+
+/* ==================== 单项展开核查详情 ==================== */
+[data-dns-review] .dns-rev-detail {
+  border-top: 1px solid var(--rev-bd-sub);
+  padding: 12px;
+  background: var(--rev-bg);
+}
+
+[data-dns-review] .dns-rev-detail[hidden] {
+  display: none;
+}
+
+[data-dns-review] .dns-rev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+[data-dns-review] .dns-rev-cell {
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg-inset);
+}
+
+[data-dns-review] .dns-rev-cell.is-full {
+  grid-column: 1 / -1;
+}
+
+[data-dns-review] .dns-rev-ck {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--rev-ink-3);
+  margin-bottom: 4px;
+}
+
+[data-dns-review] .dns-rev-cv {
+  font-size: 12.4px;
+  line-height: 1.55;
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-ev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+[data-dns-review] .dns-rev-ev-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--rev-bd-sub);
+  background: var(--rev-bg);
+  font-size: 11.8px;
+}
+
+[data-dns-review] .dns-rev-ev-id {
+  font-family: var(--rev-fnmono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-ev-val {
+  font-family: var(--rev-fnnum);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-ev-meta {
+  width: 100%;
+  font-size: 11.2px;
+  color: var(--rev-ink-3);
+}
+
+[data-dns-review] .dns-rev-ev-meta.is-bad {
+  color: var(--rev-stop-ink);
+}
+
+[data-dns-review] .dns-rev-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+[data-dns-review] .dns-rev-jump {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rev-acc-bd);
+  background: var(--rev-acc-soft);
+  color: var(--rev-stop-ink);
+  font-family: var(--rev-fnmono);
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+[data-dns-review] .dns-rev-jump:hover {
+  background: var(--rev-acc-btn, var(--rev-acc));
+  color: #ffffff;
+}
+
+[data-dns-review] .dns-rev-note-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-dns-review] .dns-rev-note-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rev-ink-2);
+  white-space: nowrap;
+}
+
+[data-dns-review] .dns-rev-note-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-bd);
+  background: var(--rev-bg-inset);
+  color: var(--rev-ink);
+  font-family: var(--rev-fn);
+  font-size: 12.2px;
+}
+
+[data-dns-review] .dns-rev-note-input::placeholder {
+  color: var(--rev-ink-3);
+}
+
+/* ==================== 交接记录抽屉 ==================== */
+[data-dns-review] .dns-rev-handoff {
+  margin-top: 12px;
+  border: 1px solid var(--rev-bd);
+  border-radius: var(--rev-r-md);
+  background: var(--rev-bg-inset);
+  padding: 12px;
+}
+
+[data-dns-review] .dns-rev-handoff[hidden] {
+  display: none;
+}
+
+[data-dns-review] .dns-rev-handoff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+[data-dns-review] .dns-rev-handoff-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rev-ink);
+}
+
+[data-dns-review] .dns-rev-handoff-pre {
+  width: 100%;
+  min-height: 150px;
+  max-height: 320px;
+  padding: 10px;
+  border: 1px solid var(--rev-bd-sub);
+  border-radius: var(--rev-r-sm);
+  background: var(--rev-bg);
+  color: var(--rev-ink);
+  font-family: var(--rev-fnmono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  resize: vertical;
+  overflow: auto;
+}
+
+/* ==================== 空态与提示条 ==================== */
+[data-dns-review] .dns-rev-empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--rev-bd);
+  border-radius: var(--rev-r-md);
+  background: var(--rev-bg-inset);
+  color: var(--rev-ink-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+[data-dns-review] .dns-rev-toast {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: var(--rev-r-sm);
+  border: 1px solid var(--rev-info-bd);
+  background: var(--rev-info-bg);
+  color: var(--rev-info-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-dns-review] .dns-rev-toast[hidden] {
+  display: none;
+}
+
+[data-dns-review] .dns-rev-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rev-bd-sub);
+  font-size: 11.2px;
+  color: var(--rev-ink-3);
+  line-height: 1.5;
+}
+
+/* ==================== 响应式：768 / 390 / 320 零横向溢出 ==================== */
+@media (max-width: 768px) {
+  [data-dns-review] .dns-rev-bar {
+    padding: 11px 12px;
+  }
+  [data-dns-review] .dns-rev-strip {
+    padding: 8px 12px;
+  }
+  [data-dns-review] .dns-rev-body {
+    padding: 12px;
+  }
+  [data-dns-review] .dns-rev-grid {
+    grid-template-columns: 1fr;
+  }
+  [data-dns-review] .dns-rev-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  [data-dns-review] .dns-rev-row-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px dashed var(--rev-bd-sub);
+  }
+}
+
+@media (max-width: 420px) {
+  [data-dns-review] .dns-rev-bar-actions {
+    width: 100%;
+  }
+  [data-dns-review] .dns-rev-bar-actions .dns-rev-btn {
+    flex: 1 1 auto;
+  }
+  [data-dns-review] .dns-rev-btn,
+  [data-dns-review] .dns-rev-tab,
+  [data-dns-review] .dns-rev-quick {
+    white-space: normal;
+  }
+  [data-dns-review] .dns-rev-meta {
+    white-space: normal;
+  }
+  [data-dns-review] .dns-rev-stat {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+  [data-dns-review] .dns-rev-ev-row {
+    font-size: 11.2px;
+  }
+}

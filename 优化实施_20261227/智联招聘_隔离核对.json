@@ -1,0 +1,230 @@
+{
+  "platform": "zhaopin",
+  "sources": {
+    "东莞市海能电子有限公司": "c68e77b5bf44aecc784d956216a8744bc695e5759918fc1305e4beb6ee26a4d2",
+    "东莞市奥海科技股份有限公司": "3b4aacddd74e4bbfc50fc27b9260d9ae9268eba462e02686f4975c57cdcbcf33"
+  },
+  "compareOnlySha256": "5e4e14ab409c819089f0f29130b2478262e0b01e9154f3137f195bdbf3849dcf",
+  "held": [
+    {
+      "id": "Z-CZL1358998390-01-05",
+      "company": "海能实业",
+      "title": "采购工程师",
+      "city": "东莞",
+      "reason": "同公司同名，跨平台待复核",
+      "page": 1
+    },
+    {
+      "id": "Z-CZL1358998390-01-11",
+      "company": "海能实业",
+      "title": "me工程师",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 1
+    },
+    {
+      "id": "Z-CZL1358998390-01-15",
+      "company": "海能实业",
+      "title": "sqe工程师",
+      "city": "东莞",
+      "reason": "同公司同名，跨平台待复核",
+      "page": 1
+    },
+    {
+      "id": "Z-CZL1358998390-02-04",
+      "company": "海能实业",
+      "title": "硬件工程师",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 2
+    },
+    {
+      "id": "Z-CZL1358998390-02-06",
+      "company": "海能实业",
+      "title": "ME工程师",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 2
+    },
+    {
+      "id": "Z-CZL1358998390-02-07",
+      "company": "海能实业",
+      "title": "硬件工程师",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 2
+    },
+    {
+      "id": "Z-CZL1358998390-02-13",
+      "company": "海能实业",
+      "title": "业务跟单员",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 业务及外贸跟单",
+      "page": 2
+    },
+    {
+      "id": "Z-CZL1358998390-02-15",
+      "company": "海能实业",
+      "title": "pqe工程师",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 2
+    },
+    {
+      "id": "Z-CZ568906420-01-01",
+      "company": "奥海科技",
+      "title": "海外销售经理",
+      "city": "东莞",
+      "reason": "同公司同名，跨平台待复核",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-04",
+      "company": "奥海科技",
+      "title": "成本会计",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-05",
+      "company": "奥海科技",
+      "title": "售后维修工程师",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 售后维修语序",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-08",
+      "company": "奥海科技",
+      "title": "SQE（电子料）",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 质量工程简称SQE",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-09",
+      "company": "奥海科技",
+      "title": "SQE（结构件）",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 质量工程简称SQE",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-11",
+      "company": "奥海科技",
+      "title": "高级采购工程师（电源方向）",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 电源采购工程",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-12",
+      "company": "奥海科技",
+      "title": "高级电子工程师（大功率）",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-13",
+      "company": "奥海科技",
+      "title": "高级电子工程师（笔电）",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-14",
+      "company": "奥海科技",
+      "title": "高级电子工程师",
+      "city": "东莞",
+      "reason": "同公司同名，跨平台待复核",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-15",
+      "company": "奥海科技",
+      "title": "高级电子工程师（适配器）",
+      "city": "东莞",
+      "reason": "同公司同名，跨平台待复核",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-19",
+      "company": "奥海科技",
+      "title": "销售总监（EMS业务）",
+      "city": "东莞",
+      "reason": "同公司同城，去级别和括号后同名",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-01-20",
+      "company": "奥海科技",
+      "title": "CQE(英语)",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 质量工程简称CQE",
+      "page": 1
+    },
+    {
+      "id": "Z-CZ568906420-02-01",
+      "company": "奥海科技",
+      "title": "DQE",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 质量工程简称DQE",
+      "page": 2
+    },
+    {
+      "id": "Z-CZ568906420-02-02",
+      "company": "奥海科技",
+      "title": "PQE",
+      "city": "东莞",
+      "reason": "同公司同城，相似名称待复核 · 质量工程简称PQE",
+      "page": 2
+    }
+  ],
+  "totals": [
+    {
+      "name": "海能实业",
+      "legal": "东莞市海能电子有限公司",
+      "code": "CZL1358998390",
+      "relation": "全资子公司，2025 年报第 5 页",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZL1358998390/",
+      "observed": 38,
+      "held": 8,
+      "included": 30,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZL1358998390?p=1",
+        "https://www.zhaopin.com/companydetail/jobs-CZL1358998390?p=2"
+      ]
+    },
+    {
+      "name": "奥海科技",
+      "legal": "东莞市奥海科技股份有限公司",
+      "code": "CZ568906420",
+      "relation": "上市公司本体，企业页工商信息已核对",
+      "url": "https://www.zhaopin.com/companydetail/jobs-CZ568906420/",
+      "observed": 22,
+      "held": 14,
+      "included": 8,
+      "pages": [
+        "https://www.zhaopin.com/companydetail/jobs-CZ568906420/",
+        "https://www.zhaopin.com/companydetail/jobs-CZ568906420?p=2"
+      ]
+    }
+  ],
+  "count": 38,
+  "excluded": 22,
+  "reasons": {
+    "同公司同名，跨平台待复核": 5,
+    "同公司同城，去级别和括号后同名": 9,
+    "同公司同城，相似名称待复核 · 业务及外贸跟单": 1,
+    "同公司同城，相似名称待复核 · 售后维修语序": 1,
+    "同公司同城，相似名称待复核 · 质量工程简称SQE": 2,
+    "同公司同城，相似名称待复核 · 电源采购工程": 1,
+    "同公司同城，相似名称待复核 · 质量工程简称CQE": 1,
+    "同公司同城，相似名称待复核 · 质量工程简称DQE": 1,
+    "同公司同城，相似名称待复核 · 质量工程简称PQE": 1
+  },
+  "ruleVersion": "2026-12-27.2"
+}

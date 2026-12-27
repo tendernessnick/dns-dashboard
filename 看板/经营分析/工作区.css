@@ -1,0 +1,171 @@
+/* 工作区复用 DNS 的暖石、曜石和品牌红。*/
+#dns-dash .da-scope,
+.da-talk{
+  --da-surface:#fffefa;--da-sheet:#f5f4ee;--da-fg:#1e2425;--da-muted:#575e60;--da-line:#d6d6cd;
+  --da-key:#92232b;--da-tint:#f7e8e6;--da-teal:#116659;--da-light:#e4f3eb;--da-amber:#8d4d0b;--da-sand:#fff2d9;
+  --da-hover:#eceae4;--da-focus:#125eb2;--da-size:14px;
+  font:var(--da-size)/1.6 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;color:var(--da-fg);min-width:0;overflow-wrap:anywhere;
+}
+html[data-theme="dark"] #dns-dash .da-scope,#dns-dash[data-theme="dark"] .da-scope,
+html[data-theme="dark"] .da-talk{
+  --da-surface:#15171b;--da-sheet:#1f2227;--da-fg:#f3f3f0;--da-muted:#b2b9c2;--da-line:#393f49;
+  --da-key:#ff9196;--da-tint:#392126;--da-teal:#84d9c9;--da-light:#15362e;--da-amber:#ffd190;--da-sand:#382b1a;
+  --da-hover:#26292e;--da-focus:#95c8ff;color-scheme:dark;
+}
+#dns-dash .da-scope [hidden],#dns-dash .da-scope[hidden],.da-talk [hidden]{display:none!important}
+#dns-dash .da-workbench,#dns-dash .da-hr-channel,#dns-dash #daHRList{scroll-margin-top:106px}
+#dns-dash .da-workbench{margin:0 0 18px}
+#dns-dash .da-launch{display:flex;align-items:center;gap:9px 17px;flex-wrap:wrap;border-bottom:1px solid var(--da-line);padding:1px 0 13px}
+#dns-dash .da-tools,#dns-dash .da-tabs,#dns-dash .da-hroptions{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+#dns-dash .da-tools{gap:3px;flex:1 1 540px}
+#dns-dash .da-tabs{border-bottom:1px solid var(--da-line);padding-bottom:9px}
+#dns-dash :is(.da-tool,.da-button,.da-close,.da-ask,.da-link),.da-talk :is(.da-button,.da-link){
+  display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--da-line);
+  background:var(--da-surface);color:var(--da-fg);cursor:pointer;border-radius:8px;max-width:100%;min-height:36px;
+  font-family:inherit;font-size:13px;font-weight:600;line-height:1.45;text-align:center;text-decoration:none;transition:background-color .15s ease;
+}
+#dns-dash :is(.da-tool,.da-close){border-color:transparent;background:transparent;padding:8px 11px}
+#dns-dash .da-close{min-height:28px;padding:5px 10px;color:var(--da-muted)}
+#dns-dash :is(.da-tool,.da-button,.da-close):hover,.da-talk .da-button:hover{background:var(--da-hover)}
+#dns-dash .da-tool[aria-expanded="true"],#dns-dash .da-button[aria-pressed="true"],.da-talk .da-button[aria-pressed="true"]{background:var(--da-tint);color:var(--da-key);border-color:transparent}
+#dns-dash :is(.da-ask,.da-primary),.da-talk .da-primary{color:#fff;background:#92232b;border-color:#92232b;box-shadow:none;padding:9px 16px}
+#dns-dash :is(.da-ask,.da-primary):hover,.da-talk .da-primary:hover{background:#72151c;border-color:#72151c}
+#dns-dash .da-button:disabled,.da-talk .da-button:disabled{cursor:default;color:var(--da-muted);background:var(--da-sheet);font-weight:400;box-shadow:none}
+#dns-dash :is(button,a).da-link,.da-talk :is(button,a).da-link{min-height:auto;min-width:0;display:inline;padding:0;background:transparent;color:var(--da-teal);border:0;border-radius:0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-align:left}
+#dns-dash button.da-link[aria-current="true"]{color:var(--da-key);font-weight:800}
+#dns-dash .da-scope :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,.da-talk :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--da-focus);outline-offset:3px}
+#dns-dash .da-view{background:var(--da-surface);border:1px solid var(--da-line);border-radius:13px;margin:12px 0 0;max-width:100%;min-width:0;box-shadow:0 4px 16px rgba(20,22,25,.03)}
+#dns-dash .da-view:focus{outline:none}
+#dns-dash .da-panel-top,#dns-dash .da-split,#dns-dash .da-channel-top,.da-talk .da-split{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 15px;min-width:0}
+#dns-dash .da-panel-top{border-bottom:1px solid var(--da-line);padding:8px 15px 8px 21px}
+#dns-dash .da-panel-name{font-size:13px;font-weight:700;color:var(--da-key)}
+#dns-dash .da-hosts{padding:clamp(12px,1.5vw,25px);max-width:100%;min-width:0}
+#dns-dash .da-content{min-width:0;max-width:100%;scroll-margin-top:100px}
+#dns-dash .da-stack,#dns-dash .da-hr-view,.da-talk .da-stack{display:flex;flex-direction:column;gap:15px;min-width:0}
+#dns-dash .da-hr-view{background:var(--da-surface);border:1px solid var(--da-line);border-radius:14px;padding:clamp(13px,2vw,26px);gap:19px;margin-bottom:24px}
+#dns-dash .da-title,.da-talk .da-title{font:bold clamp(19px,1.6vw,26px)/1.4 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--da-fg);margin:0;letter-spacing:-.02em}
+#dns-dash .da-sub,.da-talk .da-sub{font:bold 16px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--da-fg);margin:0}
+#dns-dash .da-row,.da-talk .da-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+#dns-dash :is(.da-small,.da-note,.da-date),.da-talk :is(.da-small,.da-note){font-size:13px;line-height:1.75;color:var(--da-muted);margin:0}
+#dns-dash .da-small,.da-talk .da-small{font-size:12px}
+#dns-dash .da-date{font-variant-numeric:tabular-nums}
+#dns-dash .da-body,.da-talk .da-body{font-size:14px;line-height:1.8;color:var(--da-fg);margin:0}
+#dns-dash .da-alert,.da-talk .da-alert{background:var(--da-sand);color:var(--da-amber);border-left:3px solid currentColor;padding:10px 14px;font-size:13px;line-height:1.75;border-radius:2px 6px 6px 2px}
+#dns-dash .da-badge,.da-talk .da-badge{font:600 12px/1.6 "Microsoft YaHei UI","Segoe UI",sans-serif;color:var(--da-muted);background:var(--da-sheet);border-radius:4px;padding:3px 8px;display:inline-block}
+#dns-dash .da-green,.da-talk .da-green{color:var(--da-teal);background:var(--da-light)}
+#dns-dash .da-amber,.da-talk .da-amber{color:var(--da-amber);background:var(--da-sand)}
+#dns-dash .da-filters,.da-talk .da-filters{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end;min-width:0}
+#dns-dash .da-field,.da-talk .da-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--da-muted);min-width:0;max-width:100%}
+#dns-dash .da-grow,.da-talk .da-grow{flex:1 1 145px}
+#dns-dash .da-input,.da-talk .da-input{
+  display:block;width:100%;max-width:100%;min-width:0;color:var(--da-fg);background:var(--da-surface);font:14px/1.5 "Microsoft YaHei UI","Segoe UI",sans-serif;
+  border:1px solid var(--da-line);border-radius:7px;min-height:38px;padding:7px 10px;font-variant-numeric:tabular-nums;
+}
+#dns-dash textarea.da-input,.da-talk textarea.da-input{resize:vertical;max-height:250px;box-sizing:border-box}
+#dns-dash .da-stats,.da-talk .da-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(186px,100%),1fr));gap:14px;padding:16px 0;border-top:1px solid var(--da-line);border-bottom:1px solid var(--da-line);min-width:0}
+#dns-dash .da-stat,.da-talk .da-stat{padding:0 4px;text-align:left;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:start;gap:4px}
+#dns-dash .da-stat>span,.da-talk .da-stat>span{font-size:13px;color:var(--da-muted)}
+#dns-dash .da-stat>strong,.da-talk .da-stat>strong{font:650 clamp(19px,1.65vw,27px)/1.26 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:-.025em;color:var(--da-fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#dns-dash .da-stat.da-strong>strong,.da-talk .da-stat.da-strong>strong{color:var(--da-key)}
+#dns-dash .da-stat>small,.da-talk .da-stat>small{font-size:12px;color:var(--da-muted);line-height:1.55}
+#dns-dash .da-table-wrap,.da-talk .da-table-wrap{display:block;overflow:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;max-width:100%;min-width:0;flex-shrink:0}
+#dns-dash .da-table,.da-talk .da-table{min-width:100%;width:auto;background:transparent;color:var(--da-fg);font-size:13px;border-collapse:collapse;text-align:left;table-layout:auto;font-variant-numeric:tabular-nums}
+#dns-dash .da-table th,#dns-dash .da-table td,.da-talk .da-table th,.da-talk .da-table td{padding:11px 12px;border-bottom:1px solid var(--da-line);text-align:left;vertical-align:top;line-height:1.65;word-break:normal;white-space:normal;min-width:78px;max-width:330px;overflow-wrap:break-word}
+#dns-dash .da-table thead th,.da-talk .da-table thead th{background:var(--da-sheet);color:var(--da-muted);font-weight:600;white-space:nowrap}
+#dns-dash .da-table tbody th,.da-talk .da-table tbody th{font-weight:600}
+#dns-dash .da-table tbody tr:hover,.da-talk .da-table tbody tr:hover{background:var(--da-sheet)}
+#dns-dash .da-matrix-scroll{max-height:min(64vh,570px)}
+#dns-dash .da-matrix-scroll thead th{position:sticky;top:0;z-index:1}
+#dns-dash .da-table td:nth-child(2){min-width:105px}
+#dns-dash .da-jobs-table th:first-child{min-width:215px}
+#dns-dash .da-hidden,.da-talk .da-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#dns-dash .da-details,.da-talk .da-details{display:block;border-top:1px solid var(--da-line);padding:10px 0;font-size:13px;max-width:100%;min-width:0}
+#dns-dash .da-details>summary,.da-talk .da-details>summary{cursor:pointer;font-weight:600;color:var(--da-teal);list-style:revert;line-height:1.65;padding:4px 0}
+#dns-dash .da-details[open]>summary,.da-talk .da-details[open]>summary{margin-bottom:12px}
+#dns-dash .da-table .da-details{padding:0;border:0}
+#dns-dash .da-table .da-details>summary{padding:0}
+#dns-dash .da-jobinfo{display:grid;gap:6px}
+#dns-dash .da-two,#dns-dash .da-columns,#dns-dash .da-marine-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:16px;min-width:0;align-items:start}
+#dns-dash .da-columns{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr))}
+#dns-dash .da-box,#dns-dash .da-chartbox{border:1px solid var(--da-line);border-radius:10px;padding:16px;min-width:0;max-width:100%}
+#dns-dash .da-bars{display:grid;gap:10px;padding:12px 0 4px}
+#dns-dash .da-bar{display:grid;grid-template-columns:minmax(68px,1fr) minmax(50px,1.38fr) minmax(54px,.55fr);gap:10px;align-items:center;font-size:13px;min-width:0}
+#dns-dash .da-bar b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#dns-dash .da-track{background:var(--da-sheet);height:8px;border-radius:2px;overflow:hidden}
+#dns-dash .da-ink{display:block;height:100%;background:var(--da-teal);border-radius:2px}
+#dns-dash .da-highlight{color:var(--da-key);font-weight:650}
+#dns-dash .da-highlight .da-ink{background:var(--da-key)}
+#dns-dash .da-chart,.da-talk .da-chart{min-width:0;max-width:100%;position:relative}
+#dns-dash .da-chart svg,.da-talk .da-chart svg{display:block;overflow:visible}
+.da-chart .da-gridline{stroke:var(--da-line);stroke-width:1}
+.da-chart .da-axis{font:11px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--da-muted);font-variant-numeric:tabular-nums}
+.da-chart .da-trace{stroke:var(--da-teal);stroke-width:2.35;stroke-linejoin:round;stroke-linecap:round}
+.da-chart .da-dot{fill:var(--da-teal)}
+.da-chart .da-future{fill:var(--da-sheet)}
+.da-chart .da-cone{fill:var(--da-key);opacity:.15}
+.da-chart .da-proj{stroke:var(--da-key);stroke-dasharray:6 4;stroke-width:2}
+.da-chart .da-proj-point{fill:var(--da-key)}
+.da-legend{display:flex;flex-wrap:wrap;gap:7px 12px;color:var(--da-muted);font-size:12px}
+.da-legend>span:before{content:"";display:inline-block;width:20px;border-top:2px solid var(--da-teal);margin-right:7px;vertical-align:middle}
+.da-legend>.da-legend-next:before{border-top:2px dashed var(--da-key)}
+#dns-dash .da-weather-line{border-top:1px solid var(--da-line);padding-top:10px}
+#dns-dash .da-hr-channel{display:grid;gap:6px;padding-bottom:12px}
+#dns-dash .da-hroptions{border:1px solid var(--da-line);border-radius:9px;padding:3px;gap:3px;background:var(--da-surface)}
+#dns-dash .da-hroptions button{border:none;min-height:34px}
+#dns-dash #da-zl-entity{width:fit-content;max-width:100%}
+#dns-dash #da-zl-entity button{white-space:normal;line-height:1.5}
+#dns-dash .da-inline{display:grid;gap:12px;min-width:0;padding:12px 0}
+#dns-dash .da-replaced>:not(.da-inline){display:none!important}
+#dns-dash .da-replaced{height:auto!important;min-height:0!important;display:block;overflow:visible}
+#dns-dash .da-linkrow{padding:8px 0}
+#dns-dash[data-hr-channel="zhaopin"] .workspace-stage>:not(#dns-hr-channel):not(#dns-workbench):not(#dns-hr-other),
+#dns-dash[data-hr-channel="zhaopin"] #workspaceNavigation{display:none!important}
+#dns-dash[data-hr-channel="zhaopin"] .workspace-layout{display:block!important;max-width:1500px}
+#dns-dash[data-hr-channel="zhaopin"] .workspace-stage{max-width:1320px;margin:auto}
+@media(max-width:780px){
+  #dns-dash .da-tools{flex:1 1 auto;gap:4px}
+  #dns-dash .da-tool{background:var(--da-sheet);padding:7px 10px}
+  #dns-dash .da-hosts{padding:13px}
+  #dns-dash .da-panel-top{padding:6px 12px}
+  #dns-dash .da-launch{gap:8px}
+  #dns-dash .da-launch .da-ask{padding:8px 14px}
+  #dns-dash .da-box,#dns-dash .da-chartbox{padding:11px}
+  #dns-dash .da-marine-pair,#dns-dash .da-two{grid-template-columns:minmax(0,1fr)}
+  #dns-dash .da-filters .da-field{flex:1 1 120px}
+  #dns-dash .da-hr-channel,#dns-dash .da-workbench,#dns-dash #daHRList{scroll-margin-top:154px}
+}
+@media(max-width:480px){
+  #dns-dash .da-hr-view,#dns-dash .da-stack{gap:13px}
+  #dns-dash .da-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #dns-dash .da-tool{font-size:12px;min-height:39px;border-radius:6px;padding:6px 3px}
+  #dns-dash .da-channel-top{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  #dns-dash .da-hroptions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .da-hroptions button{padding:7px 8px;white-space:nowrap}
+  #dns-dash .da-channel-top .da-date{justify-self:start}
+  #dns-dash .da-view{scroll-margin-top:64px}
+  #dns-dash .da-hroptions button:disabled{grid-column:span 2;padding:2px;min-height:23px}
+  #dns-dash .da-stat{padding:0}
+  #dns-dash .da-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
+  #dns-dash .da-stat>strong{font-size:18px}
+  #dns-dash .da-stat>small,#dns-dash .da-stat>span{font-size:12px}
+  #dns-dash .da-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .da-tabs .da-button{font-size:12px;padding:6px 4px}
+  #dns-dash .da-table td,#dns-dash .da-table th{font-size:12px;padding:9px;min-width:72px}
+  #dns-dash .da-bar{grid-template-columns:minmax(53px,1fr) minmax(35px,1fr) minmax(57px,.7fr);gap:7px}
+  #dns-dash .da-workbench .da-row .da-button{padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){.da-scope *,.da-talk *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+  #dns-dash .da-launch,#dns-dash #daTalk,#dns-dash .da-close,.da-talk,#dns-dash #dns-hr-other .da-filters,#dns-dash #dns-hr-other button{display:none!important}
+  #dns-dash .da-view button,#dns-dash .da-view [role="button"],#dns-dash .da-view [role="tablist"],
+  #dns-dash .da-view input,#dns-dash .da-view textarea,#dns-dash .da-view select,
+  #dns-dash .da-view .da-filters,#dns-dash .da-view .da-tabs,#dns-dash .da-view .da-field,
+  #dns-dash .da-linkrow,#dns-dash .da-inline button,#dns-dash .da-hroptions{display:none!important}
+  #dns-dash .da-view .da-table-wrap,#dns-dash .da-view .dns-rep-table-wrap{overflow:visible;max-height:none}
+  #dns-dash .da-view .da-box,#dns-dash .da-view tr,#dns-dash .da-view .da-chart{break-inside:avoid}
+  #dns-dash .da-view a:not([href^="http"]){color:inherit}
+  #dns-dash .da-view{box-shadow:none;border:1px solid #999}
+  #dns-dash .da-table-wrap{overflow:visible}
+}
+

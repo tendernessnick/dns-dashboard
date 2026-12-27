@@ -1,0 +1,858 @@
+/* 看板/选型线索/opportunity.css
+ * DNS「产品线索联动」独立组件专属样式
+ * 严格限定作用域：[data-dns-opportunity]
+ * 复用 v32/v33 Warm Stone (#F4F2EC) / Obsidian (#0E1013) 双皮肤令牌，全部可见文字对比度 ≥ 4.5:1。
+ * 适配 260px–1440px+ 宽度、浅暗双主题、零外部资源加载。
+ */
+
+[data-dns-opportunity] {
+  --dop-bg: var(--bg-surface, #ffffff);
+  --dop-bg-inset: var(--bg-inset, #f8f7f3);
+  --dop-bg-subtle: var(--bg-subtle, #efece5);
+  --dop-bg-hover: var(--bg-hover, #e5e1d8);
+  --dop-bd: var(--border-default, #cdc9bc);
+  --dop-bd-sub: var(--border-subtle, #e2dfd6);
+  --dop-bd-strong: var(--border-strong, #9f9a8c);
+
+  --dop-ink: var(--ink-1, #121315);
+  --dop-ink-2: #3d3b37;
+  --dop-ink-3: #57544c;
+
+  --dop-acc: #92232b;
+  --dop-acc-hover: #741a21;
+  --dop-acc-ink: #ffffff;
+
+  --dop-bar-n: #57544c;
+  --dop-bar-u: #126258;
+  --dop-rail: #e7e4db;
+
+  --dop-teal: #126258;
+  --dop-teal-bg: #ebf5f3;
+  --dop-teal-bd: #9fcac3;
+
+  --dop-info: #1d435f;
+  --dop-info-bg: #edf3f8;
+  --dop-info-bd: #b3c9db;
+
+  --dop-warn: #7a4308;
+  --dop-warn-bg: #fdf5e8;
+  --dop-warn-bd: #dfc08f;
+
+  --dop-pos: #1e5b43;
+  --dop-pos-bg: #ecf6f0;
+  --dop-pos-bd: #a6d3bc;
+
+  --dop-neg: #96191e;
+  --dop-neg-bg: #fbeeee;
+  --dop-neg-bd: #e3b4b6;
+
+  --dop-mark-bg: #fae6a2;
+  --dop-mark-ink: #242321;
+
+  --dop-fn: var(--fn, "MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, sans-serif);
+  --dop-fnnum: var(--fnnum, "Segoe UI Variable Display", "Segoe UI", "Bahnschrift", "MiSans", sans-serif);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--dop-ink);
+  font-family: var(--dop-fn);
+  font-size: 13px;
+  line-height: 1.48;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  container-type: inline-size;
+  container-name: dnsopp;
+}
+
+#dns-dash[data-theme="dark"] [data-dns-opportunity],
+html[data-theme="dark"] [data-dns-opportunity],
+body[data-theme="dark"] [data-dns-opportunity],
+[data-dns-opportunity][data-theme="dark"] {
+  --dop-bg: var(--bg-surface, #131418);
+  --dop-bg-inset: var(--bg-inset, #16181e);
+  --dop-bg-subtle: var(--bg-subtle, #1e2028);
+  --dop-bg-hover: var(--bg-hover, #272a34);
+  --dop-bd: var(--border-default, rgba(255, 255, 255, 0.16));
+  --dop-bd-sub: var(--border-subtle, rgba(255, 255, 255, 0.10));
+  --dop-bd-strong: var(--border-strong, rgba(255, 255, 255, 0.28));
+
+  --dop-ink: var(--ink-1, #f6f5f1);
+  --dop-ink-2: #d6d9e2;
+  --dop-ink-3: #b0b6c4;
+
+  --dop-acc: #b82931;
+  --dop-acc-hover: #9e2128;
+  --dop-acc-ink: #ffffff;
+
+  --dop-bar-n: #a4abbc;
+  --dop-bar-u: #5dc4b4;
+  --dop-rail: #252832;
+
+  --dop-teal: #7fd4c7;
+  --dop-teal-bg: #132825;
+  --dop-teal-bd: #2e665f;
+
+  --dop-info: #9ac6ea;
+  --dop-info-bg: #16222e;
+  --dop-info-bd: #2e4c68;
+
+  --dop-warn: #f6ca7c;
+  --dop-warn-bg: #2c2212;
+  --dop-warn-bd: #6b4e1e;
+
+  --dop-pos: #80e4b6;
+  --dop-pos-bg: #14271f;
+  --dop-pos-bd: #2d654b;
+
+  --dop-neg: #ffb2b5;
+  --dop-neg-bg: #2e1a1d;
+  --dop-neg-bd: #6b3338;
+
+  --dop-mark-bg: #6b5314;
+  --dop-mark-ink: #fff4d1;
+}
+
+[data-dns-opportunity] *,
+[data-dns-opportunity] *::before,
+[data-dns-opportunity] *::after {
+  box-sizing: border-box;
+}
+
+[data-dns-opportunity] .dop-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-bd);
+  border-radius: 10px;
+}
+
+[data-dns-opportunity] .dop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--dop-bd-sub);
+}
+
+[data-dns-opportunity] .dop-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--dop-ink);
+  line-height: 1.3;
+}
+
+[data-dns-opportunity] .dop-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--dop-bd);
+  background: var(--dop-bg-subtle);
+  color: var(--dop-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-badge-key {
+  color: var(--dop-info);
+  background: var(--dop-info-bg);
+  border-color: var(--dop-info-bd);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-dns-opportunity] .dop-meta {
+  font-size: 11.5px;
+  color: var(--dop-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+[data-dns-opportunity] .dop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dop-bd);
+  background: var(--dop-bg-inset);
+  color: var(--dop-ink);
+  font-family: var(--dop-fn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-opportunity] .dop-btn:hover {
+  background: var(--dop-bg-hover);
+  border-color: var(--dop-bd-strong);
+}
+
+[data-dns-opportunity] .dop-btn:focus-visible,
+[data-dns-opportunity] .dop-link-btn:focus-visible,
+[data-dns-opportunity] .dop-proof-btn:focus-visible,
+[data-dns-opportunity] .dop-ext-link:focus-visible,
+[data-dns-opportunity] .dop-cb:focus-visible {
+  outline: 2px solid var(--dop-info);
+  outline-offset: 2px;
+}
+
+[data-dns-opportunity] .dop-btn-primary {
+  background: var(--dop-acc);
+  border-color: var(--dop-acc);
+  color: var(--dop-acc-ink);
+}
+
+[data-dns-opportunity] .dop-btn-primary:hover {
+  background: var(--dop-acc-hover);
+  border-color: var(--dop-acc-hover);
+}
+
+[data-dns-opportunity] .dop-btn-sm {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+
+[data-dns-opportunity] .dop-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-dns-opportunity] .dop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--dop-bg-inset);
+  border: 1px solid var(--dop-bd-sub);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-chip-k {
+  color: var(--dop-ink-3);
+}
+
+[data-dns-opportunity] .dop-chip-v {
+  color: var(--dop-ink);
+  font-weight: 700;
+}
+
+[data-dns-opportunity] .dop-chip-warn {
+  background: var(--dop-warn-bg);
+  border-color: var(--dop-warn-bd);
+}
+
+[data-dns-opportunity] .dop-chip-warn .dop-chip-k,
+[data-dns-opportunity] .dop-chip-warn .dop-chip-v {
+  color: var(--dop-warn);
+}
+
+[data-dns-opportunity] .dop-link-btn,
+[data-dns-opportunity] .dop-proof-btn {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--dop-bd);
+  background: transparent;
+  color: var(--dop-info);
+  font-family: var(--dop-fn);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-dns-opportunity] .dop-link-btn:hover,
+[data-dns-opportunity] .dop-proof-btn:hover {
+  background: var(--dop-info-bg);
+  border-color: var(--dop-info-bd);
+}
+
+[data-dns-opportunity] .dop-scope-line {
+  font-size: 11.5px;
+  color: var(--dop-ink-3);
+}
+
+[data-dns-opportunity] .dop-alert {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--dop-bd);
+  font-size: 12px;
+}
+
+[data-dns-opportunity] .dop-alert-ok {
+  color: var(--dop-pos);
+  background: var(--dop-pos-bg);
+  border-color: var(--dop-pos-bd);
+}
+
+[data-dns-opportunity] .dop-alert-err {
+  color: var(--dop-neg);
+  background: var(--dop-neg-bg);
+  border-color: var(--dop-neg-bd);
+}
+
+[data-dns-opportunity] .dop-empty {
+  padding: 18px 12px;
+  border-radius: 8px;
+  background: var(--dop-bg-inset);
+  border: 1px dashed var(--dop-bd);
+  color: var(--dop-ink-2);
+  font-size: 12.5px;
+}
+
+[data-dns-opportunity] .dop-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--dop-bg-inset);
+  border: 1px solid var(--dop-info-bd);
+}
+
+[data-dns-opportunity] .dop-subnote {
+  font-size: 11.5px;
+  color: var(--dop-ink-2);
+}
+
+[data-dns-opportunity] .dop-mk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[data-dns-opportunity] .dop-mk-card {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-bd-sub);
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-mk-t {
+  font-size: 11px;
+  color: var(--dop-ink-3);
+}
+
+[data-dns-opportunity] .dop-mk-v {
+  margin-top: 2px;
+  font-family: var(--dop-fnnum);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dop-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-mk-s {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--dop-ink-2);
+}
+
+[data-dns-opportunity] .dop-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: var(--dop-bg-inset);
+  border: 1px solid var(--dop-bd-sub);
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+[data-dns-opportunity] .dop-sec-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--dop-ink);
+}
+
+[data-dns-opportunity] .dop-denom {
+  font-size: 11px;
+  color: var(--dop-ink-3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-dns-opportunity] .dop-note-line {
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  border: 1px solid var(--dop-bd-sub);
+  background: var(--dop-bg-subtle);
+  color: var(--dop-ink-2);
+}
+
+[data-dns-opportunity] .dop-note-info {
+  color: var(--dop-info);
+  background: var(--dop-info-bg);
+  border-color: var(--dop-info-bd);
+}
+
+[data-dns-opportunity] .dop-note-warn {
+  color: var(--dop-warn);
+  background: var(--dop-warn-bg);
+  border-color: var(--dop-warn-bd);
+}
+
+[data-dns-opportunity] .dop-degraded {
+  padding: 10px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--dop-warn-bd);
+  background: var(--dop-warn-bg);
+  color: var(--dop-warn);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+[data-dns-opportunity] .dop-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11px;
+  color: var(--dop-ink-2);
+}
+
+[data-dns-opportunity] .dop-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-dns-opportunity] .dop-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+[data-dns-opportunity] .dop-swatch-own {
+  border: 1.5px solid var(--dop-acc);
+  background: transparent;
+}
+
+[data-dns-opportunity] .dop-fill-n {
+  background: var(--dop-bar-n);
+}
+
+[data-dns-opportunity] .dop-fill-u {
+  background: var(--dop-bar-u);
+}
+
+[data-dns-opportunity] .dop-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-dns-opportunity] .dop-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-bd-sub);
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-bar-row-own {
+  border-color: var(--dop-acc);
+  box-shadow: inset 3px 0 0 var(--dop-acc);
+}
+
+[data-dns-opportunity] .dop-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+[data-dns-opportunity] .dop-bar-name-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-bar-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dop-ink);
+}
+
+[data-dns-opportunity] .dop-bar-meta {
+  font-size: 11px;
+  color: var(--dop-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-own-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border: 1px solid var(--dop-bd);
+}
+
+[data-dns-opportunity] .dop-own-hit {
+  color: var(--dop-acc);
+  background: var(--dop-neg-bg);
+  border-color: var(--dop-neg-bd);
+}
+
+#dns-dash[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
+html[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
+body[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
+[data-dns-opportunity][data-theme="dark"] .dop-own-hit {
+  color: var(--dop-neg);
+}
+
+[data-dns-opportunity] .dop-own-miss {
+  color: var(--dop-ink-2);
+  background: var(--dop-bg-subtle);
+  border-color: var(--dop-bd);
+}
+
+[data-dns-opportunity] .dop-tag-suspect {
+  color: var(--dop-neg);
+  background: var(--dop-neg-bg);
+  border-color: var(--dop-neg-bd);
+}
+
+[data-dns-opportunity] .dop-tag-small {
+  color: var(--dop-warn);
+  background: var(--dop-warn-bg);
+  border-color: var(--dop-warn-bd);
+}
+
+[data-dns-opportunity] .dop-tag-caution {
+  color: var(--dop-info);
+  background: var(--dop-info-bg);
+  border-color: var(--dop-info-bd);
+}
+
+[data-dns-opportunity] .dop-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+[data-dns-opportunity] .dop-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+[data-dns-opportunity] .dop-track-line {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-track-k {
+  color: var(--dop-ink-3);
+}
+
+[data-dns-opportunity] .dop-rail {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--dop-rail);
+  overflow: hidden;
+}
+
+[data-dns-opportunity] .dop-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+[data-dns-opportunity] .dop-track-v {
+  text-align: right;
+  font-family: var(--dop-fnnum);
+  font-weight: 600;
+  color: var(--dop-ink);
+}
+
+[data-dns-opportunity] .dop-sig-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-proof-btn {
+  align-self: flex-start;
+}
+
+[data-dns-opportunity] .dop-proof-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-info-bd);
+  font-size: 11.5px;
+}
+
+[data-dns-opportunity] .dop-proof-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--dop-ink-2);
+  font-weight: 600;
+}
+
+[data-dns-opportunity] .dop-proof-title {
+  margin: 0;
+  color: var(--dop-ink);
+  line-height: 1.45;
+}
+
+[data-dns-opportunity] .dop-mark {
+  background: var(--dop-mark-bg);
+  color: var(--dop-mark-ink);
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+[data-dns-opportunity] .dop-proof-warn {
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: var(--dop-warn-bg);
+  border: 1px solid var(--dop-warn-bd);
+  color: var(--dop-warn);
+  font-size: 11px;
+}
+
+[data-dns-opportunity] .dop-proof-warn-strong {
+  background: var(--dop-neg-bg);
+  border-color: var(--dop-neg-bd);
+  color: var(--dop-neg);
+}
+
+[data-dns-opportunity] .dop-ext-link {
+  align-self: flex-start;
+  color: var(--dop-info);
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-dns-opportunity] .dop-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+[data-dns-opportunity] .dop-recent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-bd-sub);
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-recent-k {
+  font-size: 11.5px;
+  color: var(--dop-ink-2);
+  font-weight: 600;
+}
+
+[data-dns-opportunity] .dop-recent-v {
+  font-family: var(--dop-fnnum);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dop-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-recent-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 280px;
+}
+
+[data-dns-opportunity] .dop-svg-track {
+  fill: var(--dop-rail);
+}
+
+[data-dns-opportunity] .dop-svg-fill-n {
+  fill: var(--dop-bar-n);
+}
+
+[data-dns-opportunity] .dop-svg-fill-u {
+  fill: var(--dop-bar-u);
+}
+
+[data-dns-opportunity] .dop-recent-s {
+  font-size: 11px;
+  color: var(--dop-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-opportunity] .dop-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-dns-opportunity] .dop-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--dop-bg);
+  border: 1px solid var(--dop-bd-sub);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--dop-ink);
+}
+
+[data-dns-opportunity] .dop-cb {
+  margin: 3px 0 0;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--dop-acc);
+}
+
+[data-dns-opportunity] .dop-check-body {
+  min-width: 0;
+}
+
+[data-dns-opportunity] .dop-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--dop-bd);
+}
+
+[data-dns-opportunity] .dop-pill-clue {
+  color: var(--dop-info);
+  background: var(--dop-info-bg);
+  border-color: var(--dop-info-bd);
+}
+
+[data-dns-opportunity] .dop-pill-verify {
+  color: var(--dop-teal);
+  background: var(--dop-teal-bg);
+  border-color: var(--dop-teal-bd);
+}
+
+[data-dns-opportunity] .dop-pill-warn {
+  color: var(--dop-warn);
+  background: var(--dop-warn-bg);
+  border-color: var(--dop-warn-bd);
+}
+
+[data-dns-opportunity] .dop-caveat {
+  margin: 0;
+  font-size: 11px;
+  color: var(--dop-ink-3);
+  line-height: 1.42;
+}
+
+@container dnsopp (max-width: 780px) {
+  [data-dns-opportunity] .dop-main-grid,
+  [data-dns-opportunity] .dop-mk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container dnsopp (max-width: 420px) {
+  [data-dns-opportunity] .dop-wrap {
+    padding: 10px;
+  }
+  [data-dns-opportunity] .dop-recent-grid {
+    grid-template-columns: 1fr;
+  }
+  [data-dns-opportunity] .dop-sec {
+    padding: 9px 10px;
+  }
+  [data-dns-opportunity] .dop-track-line {
+    grid-template-columns: 28px minmax(0, 1fr) 48px;
+    gap: 4px;
+  }
+}
+
+@media print {
+  [data-dns-opportunity] .dop-actions,
+  [data-dns-opportunity] .dop-link-btn,
+  [data-dns-opportunity] .dop-proof-btn {
+    display: none !important;
+  }
+}

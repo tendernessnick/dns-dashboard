@@ -11,7 +11,8 @@
     var proto=window.location&&window.location.protocol;
     var offline=typeof navigator!=='undefined'&&navigator.onLine===false;
     // 单文件路由通过 iframe.srcdoc 载入部门页，子文档协议为 about:。
-    return proto==='file:'||offline||window.location.href==='about:srcdoc';
+    return proto==='file:'||offline||window.location.href==='about:srcdoc'||
+      /^(?:127\.0\.0\.1|localhost|\[::1\])$/.test(window.location.hostname);
   }
   function thumbPlaceholder(label){
     var ph=node('span','lthumb lnoimg',label||'离线');

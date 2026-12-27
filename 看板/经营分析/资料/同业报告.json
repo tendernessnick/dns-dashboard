@@ -1,0 +1,1421 @@
+{
+  "schema": 1,
+  "reports": [
+    {
+      "company": "安克创新",
+      "stock": "300866",
+      "term": "2025年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-10/1225090973.PDF",
+      "file": "安克创新2025年报.pdf",
+      "published": "2026-04-10",
+      "pages": 238,
+      "sha256": "8dadc4bfd7282738697a5ee82d9b25faa657e053e3f480e71dd6ae9987703202",
+      "key": {
+        "page": 7,
+        "revenue": {
+          "current": 30514403376.92,
+          "previous": 24710080329.34,
+          "yoy": 23.49
+        },
+        "profit": {
+          "current": 2545131880.4,
+          "previous": 2114429526.95,
+          "yoy": 20.37
+        },
+        "core": {
+          "current": 2179258144.99,
+          "previous": 1887765741.4,
+          "yoy": 15.44
+        },
+        "cash": {
+          "current": 480806645.21,
+          "previous": 2745458716.91,
+          "yoy": -82.49
+        }
+      },
+      "staff": {
+        "page": 53,
+        "total": 6304,
+        "roles": {
+          "生产人员": 0,
+          "销售人员": 1889,
+          "技术人员": 3549,
+          "财务人员": 140,
+          "行政人员": 232,
+          "采购人员": 494
+        },
+        "education": {
+          "硕士及以上": 2319,
+          "本科": 3711,
+          "大专及以下": 274
+        }
+      },
+      "products": [
+        {
+          "label": "充电储能类",
+          "revenue": 15401752793.44,
+          "cost": 9048070456.59,
+          "gross": 6353682336.85,
+          "margin": 41.25,
+          "growth": 21.59,
+          "costGrowth": 22.02,
+          "changePP": -0.21,
+          "page": 23
+        },
+        {
+          "label": "智能创新类",
+          "revenue": 8271291709.88,
+          "cost": 4230776251.72,
+          "gross": 4040515458.16,
+          "margin": 48.85,
+          "growth": 30.53,
+          "costGrowth": 24.75,
+          "changePP": 2.37,
+          "page": 24
+        },
+        {
+          "label": "智能影音类",
+          "revenue": 6833490946.62,
+          "cost": 3482839706.24,
+          "gross": 3350651240.38,
+          "margin": 49.03,
+          "growth": 20.05,
+          "costGrowth": 12.06,
+          "changePP": 3.63,
+          "page": 24
+        },
+        {
+          "label": "其他",
+          "revenue": 7867926.98,
+          "cost": 1289131.92,
+          "gross": 6578795.06,
+          "margin": 83.62,
+          "growth": -44.47,
+          "costGrowth": -66.61,
+          "changePP": 10.87,
+          "page": 24
+        }
+      ],
+      "regions": [
+        {
+          "label": "境外",
+          "revenue": 29482834555.22,
+          "cost": 16037633844.62,
+          "gross": 13445200710.6,
+          "margin": 45.6,
+          "growth": 23.75,
+          "costGrowth": 20.02,
+          "changePP": 1.69,
+          "page": 24
+        },
+        {
+          "label": "境内",
+          "revenue": 1031568821.7,
+          "cost": 725341701.85,
+          "gross": 306227119.85,
+          "margin": 29.69,
+          "growth": 16.57,
+          "costGrowth": 30.56,
+          "changePP": -7.53,
+          "page": 24
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 112,
+        "cost": 16762975546.47,
+        "previousCost": 13918403694.15,
+        "gross": 13751427830.45,
+        "previousGross": 10791676635.19,
+        "margin": 45.06536687147253,
+        "previousMargin": 43.67317504175124,
+        "expenses": {
+          "销售费用": {
+            "current": 6826802834.83,
+            "previous": 5569790884.12,
+            "ratio": 22.3723949326617,
+            "previousRatio": 22.540561624587674
+          },
+          "管理费用": {
+            "current": 1093058494.68,
+            "previous": 868731901.96,
+            "ratio": 3.582106722449472,
+            "previousRatio": 3.515698412880083
+          },
+          "研发费用": {
+            "current": 2892785453.8,
+            "previous": 2108444601.44,
+            "ratio": 9.480065587610339,
+            "previousRatio": 8.53273066432122
+          },
+          "财务费用": {
+            "current": 52618524.62,
+            "previous": 24953981.69,
+            "ratio": 0.17243832025829076,
+            "previousRatio": 0.10098705207514198
+          }
+        }
+      }
+    },
+    {
+      "company": "安克创新",
+      "stock": "300866",
+      "term": "2026半年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-31/1225533054.PDF",
+      "file": "300866_安克创新_2026年半年度报告.pdf",
+      "published": "2026-08-31",
+      "pages": 196,
+      "sha256": "ff81b9e7c2e8eb04bd450fce3c084b28f5b4be4c1e2638250160b7bb813ebac1",
+      "key": {
+        "page": 7,
+        "revenue": {
+          "current": 16605008753.42,
+          "previous": 12866762779.48,
+          "yoy": 29.05
+        },
+        "profit": {
+          "current": 1702037215.39,
+          "previous": 1166916872.8,
+          "yoy": 45.86
+        },
+        "core": {
+          "current": 1438775165.82,
+          "previous": 961405802.59,
+          "yoy": 49.65
+        },
+        "cash": {
+          "current": 722529395.01,
+          "previous": -1132220950.62,
+          "yoy": 163.82
+        }
+      },
+      "staff": null,
+      "products": [
+        {
+          "label": "充电储能类",
+          "revenue": 8930214940.56,
+          "cost": 4553589719.78,
+          "gross": 4376625220.78,
+          "margin": 49.01,
+          "growth": 31.02,
+          "costGrowth": 12.49,
+          "changePP": 8.4,
+          "page": 20
+        },
+        {
+          "label": "智能创新类",
+          "revenue": 4186335499.89,
+          "cost": 2201563183.73,
+          "gross": 1984772316.16,
+          "margin": 47.41,
+          "growth": 28.77,
+          "costGrowth": 34.45,
+          "changePP": -2.22,
+          "page": 20
+        },
+        {
+          "label": "智能影音类",
+          "revenue": 3484611516.57,
+          "cost": 1575725911.0,
+          "gross": 1908885605.57,
+          "margin": 54.78,
+          "growth": 24.53,
+          "costGrowth": 10.55,
+          "changePP": 5.72,
+          "page": 20
+        },
+        {
+          "label": "其他",
+          "revenue": 3846796.4,
+          "cost": 1061383.27,
+          "gross": 2785413.13,
+          "margin": 72.41,
+          "growth": 99.82,
+          "costGrowth": 75.26,
+          "changePP": 3.87,
+          "page": 20
+        }
+      ],
+      "regions": [
+        {
+          "label": "境外",
+          "revenue": 15729193015.7,
+          "cost": 7857136662.24,
+          "gross": 7872056353.46,
+          "margin": 50.05,
+          "growth": 26.68,
+          "costGrowth": 16.19,
+          "changePP": 4.51,
+          "page": 20
+        },
+        {
+          "label": "境内",
+          "revenue": 875815737.72,
+          "cost": 474803535.54,
+          "gross": 401012202.18,
+          "margin": 45.79,
+          "growth": 94.49,
+          "costGrowth": 36.06,
+          "changePP": 23.28,
+          "page": 20
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 61,
+        "cost": 8331940197.78,
+        "previousCost": 7111435099.23,
+        "gross": 8273068555.64,
+        "previousGross": 5755327680.25,
+        "margin": 49.822729264963876,
+        "previousMargin": 44.73019188189772,
+        "expenses": {
+          "销售费用": {
+            "current": 3424103491.52,
+            "previous": 2827038772.04,
+            "ratio": 20.620907476575493,
+            "previousRatio": 21.9716398016491
+          },
+          "管理费用": {
+            "current": 551986395.21,
+            "previous": 466191086.44,
+            "ratio": 3.3242162253983265,
+            "previousRatio": 3.6232197206859573
+          },
+          "研发费用": {
+            "current": 1869485124.21,
+            "previous": 1194561018.9,
+            "ratio": 11.258561509791178,
+            "previousRatio": 9.284083645383546
+          },
+          "财务费用": {
+            "current": 144659201.59,
+            "previous": -36330506.35,
+            "ratio": 0.8711781110034387,
+            "previousRatio": -0.2823593391178404
+          }
+        }
+      }
+    },
+    {
+      "company": "奥海科技",
+      "stock": "002993",
+      "term": "2025年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-21/1225132245.PDF",
+      "file": "奥海科技2025年报.pdf",
+      "published": "2026-04-21",
+      "pages": 305,
+      "sha256": "59c63e447f81246ebae9aaa74fa8e38e3f9e833fdb0dd95e1d2cea4d2b726578",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 7153819533.02,
+          "previous": 6423163420.1,
+          "yoy": 11.38
+        },
+        "profit": {
+          "current": 422387683.75,
+          "previous": 464864287.16,
+          "yoy": -9.14
+        },
+        "core": {
+          "current": 327900213.51,
+          "previous": 402270985.45,
+          "yoy": -18.49
+        },
+        "cash": {
+          "current": 1012861754.59,
+          "previous": 496971341.41,
+          "yoy": 103.81
+        }
+      },
+      "staff": {
+        "page": 71,
+        "total": 7955,
+        "roles": {
+          "生产人员": 6054,
+          "销售人员": 224,
+          "技术人员": 1029,
+          "财务人员": 84,
+          "行政人员": 564
+        },
+        "education": {
+          "博士": 2,
+          "硕士": 159,
+          "本科": 1206,
+          "大专": 1451,
+          "中专及以下": 5137
+        }
+      },
+      "products": [
+        {
+          "label": "充电器及适配器",
+          "revenue": 4952765703.27,
+          "cost": 4061001811.38,
+          "gross": 891763891.89,
+          "margin": 18.01,
+          "growth": 0.43,
+          "costGrowth": 0.61,
+          "changePP": -0.14,
+          "page": 25
+        },
+        {
+          "label": "算力电源及其他",
+          "revenue": 1056727569.81,
+          "cost": 850948493.79,
+          "gross": 205779076.02,
+          "margin": 19.47,
+          "growth": 12.71,
+          "costGrowth": 27.2,
+          "changePP": -9.17,
+          "page": 25
+        },
+        {
+          "label": "新能源汽车与低空经济电源及电控产品",
+          "revenue": 1144326259.94,
+          "cost": 868870054.03,
+          "gross": 275456205.91,
+          "margin": 24.07,
+          "growth": 106.62,
+          "costGrowth": 96.18,
+          "changePP": 4.07,
+          "page": 25
+        }
+      ],
+      "regions": [
+        {
+          "label": "内销",
+          "revenue": 5162182955.66,
+          "cost": 4202955288.71,
+          "gross": 959227666.95,
+          "margin": 18.58,
+          "growth": 16.86,
+          "costGrowth": 15.73,
+          "changePP": 0.79,
+          "page": 25
+        },
+        {
+          "label": "外销",
+          "revenue": 1991636577.36,
+          "cost": 1577865070.49,
+          "gross": 413771506.87,
+          "margin": 20.78,
+          "growth": -0.7,
+          "costGrowth": 4.02,
+          "changePP": -3.59,
+          "page": 25
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 132,
+        "cost": 5780820359.2,
+        "previousCost": 5148519519.21,
+        "gross": 1372999173.82,
+        "previousGross": 1274643900.89,
+        "margin": 19.19253298860316,
+        "previousMargin": 19.844488105366555,
+        "expenses": {
+          "销售费用": {
+            "current": 188422280.64,
+            "previous": 178235934.66,
+            "ratio": 2.6338696380345668,
+            "previousRatio": 2.77489335087204
+          },
+          "管理费用": {
+            "current": 315296636.41,
+            "previous": 288749062.12,
+            "ratio": 4.407388737648192,
+            "previousRatio": 4.495433842091232
+          },
+          "研发费用": {
+            "current": 390942870.32,
+            "previous": 352014088.43,
+            "ratio": 5.464813146536877,
+            "previousRatio": 5.480385059617861
+          },
+          "财务费用": {
+            "current": 36985466.16,
+            "previous": -72851689.23,
+            "ratio": 0.5170030637379877,
+            "previousRatio": -1.1342026422996692
+          }
+        }
+      }
+    },
+    {
+      "company": "奥海科技",
+      "stock": "002993",
+      "term": "2026半年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-27/1225507990.PDF",
+      "file": "002993_奥海科技_2026年半年度报告.pdf",
+      "published": "2026-08-27",
+      "pages": 222,
+      "sha256": "9510f5493721a62ea92a9b860461780d61c3ef289fe0f2ede05140165eaf8d26",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 7923256248.22,
+          "previous": 3190581732.51,
+          "yoy": 148.33
+        },
+        "profit": {
+          "current": 45817101.92,
+          "previous": 236227061.09,
+          "yoy": -80.6
+        },
+        "core": {
+          "current": -12960431.07,
+          "previous": 192851780.79,
+          "yoy": -106.72
+        },
+        "cash": {
+          "current": -3739283320.57,
+          "previous": 317655803.57,
+          "yoy": -1277.15
+        }
+      },
+      "staff": null,
+      "products": [
+        {
+          "label": "充电器及适配器",
+          "revenue": 2157963951.22,
+          "cost": 1844391364.18,
+          "gross": 313572587.04,
+          "margin": 14.53,
+          "growth": -5.33,
+          "costGrowth": -1.35,
+          "changePP": -3.45,
+          "page": 17
+        },
+        {
+          "label": "算力电源及其他",
+          "revenue": 595944328.09,
+          "cost": 474546105.01,
+          "gross": 121398223.08,
+          "margin": 20.37,
+          "growth": 11.95,
+          "costGrowth": 16.19,
+          "changePP": -2.91,
+          "page": 17
+        },
+        {
+          "label": "新能源汽车与低空经济电源及电控产品",
+          "revenue": 521571778.32,
+          "cost": 426354858.68,
+          "gross": 95216919.64,
+          "margin": 18.26,
+          "growth": 37.69,
+          "costGrowth": 49.5,
+          "changePP": -6.45,
+          "page": 17
+        },
+        {
+          "label": "集成电路（含存储器）",
+          "revenue": 4647776190.59,
+          "cost": 4554854153.63,
+          "gross": 92922036.96,
+          "margin": 2.0,
+          "growth": 100.0,
+          "costGrowth": 100.0,
+          "changePP": 2.0,
+          "page": 17
+        }
+      ],
+      "regions": [
+        {
+          "label": "内销",
+          "revenue": 2385096023.67,
+          "cost": 2037090601.09,
+          "gross": 348005422.58,
+          "margin": 14.59,
+          "growth": 9.03,
+          "costGrowth": 13.48,
+          "changePP": -3.35,
+          "page": 17
+        },
+        {
+          "label": "外销",
+          "revenue": 5538160224.55,
+          "cost": 5263055880.41,
+          "gross": 275104344.14,
+          "margin": 4.97,
+          "growth": 452.13,
+          "costGrowth": 585.25,
+          "changePP": -18.46,
+          "page": 17
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 59,
+        "cost": 7300146481.5,
+        "previousCost": 2563212779.18,
+        "gross": 623109766.72,
+        "previousGross": 627368953.33,
+        "margin": 7.8643142061697775,
+        "previousMargin": 19.66315255106958,
+        "expenses": {
+          "销售费用": {
+            "current": 90145865.09,
+            "previous": 87206762.08,
+            "ratio": 1.1377375950733857,
+            "previousRatio": 2.733255857119049
+          },
+          "管理费用": {
+            "current": 185752294.21,
+            "previous": 140478851.67,
+            "ratio": 2.3443933704874205,
+            "previousRatio": 4.402922834999329
+          },
+          "研发费用": {
+            "current": 225626044.95,
+            "previous": 168797555.51,
+            "ratio": 2.8476429119743294,
+            "previousRatio": 5.290494638957536
+          },
+          "财务费用": {
+            "current": 61603786.51,
+            "previous": 1318225.34,
+            "ratio": 0.7775059215564258,
+            "previousRatio": 0.041316143904671726
+          }
+        }
+      }
+    },
+    {
+      "company": "佳禾智能",
+      "stock": "300793",
+      "term": "2025年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225230508.PDF",
+      "file": "佳禾智能2025年报.pdf",
+      "published": "2026-04-29",
+      "pages": 226,
+      "sha256": "34c677449b245400f8378c16711af3654ca9a6b5e4858ab7da98ba6d9ecde2a7",
+      "key": {
+        "page": 7,
+        "revenue": {
+          "current": 2115135684.98,
+          "previous": 2466702496.25,
+          "yoy": -14.25
+        },
+        "profit": {
+          "current": -154709495.22,
+          "previous": 41324645.69,
+          "yoy": -474.38
+        },
+        "core": {
+          "current": -179208663.78,
+          "previous": 8795698.89,
+          "yoy": -2137.46
+        },
+        "cash": {
+          "current": -123230664.54,
+          "previous": 350628189.94,
+          "yoy": -135.15
+        }
+      },
+      "staff": {
+        "page": 45,
+        "total": 4511,
+        "roles": {
+          "生产人员": 3534,
+          "销售人员": 67,
+          "技术人员": 450,
+          "财务人员": 28,
+          "行政人员": 432
+        },
+        "education": {
+          "硕士研究生及以上": 15,
+          "本科": 252,
+          "专科": 591,
+          "高中及以下": 3653
+        }
+      },
+      "products": [
+        {
+          "label": "耳机",
+          "revenue": 1665754605.73,
+          "cost": 1460779854.4,
+          "gross": 204974751.33,
+          "margin": 12.31,
+          "growth": -12.59,
+          "costGrowth": -8.37,
+          "changePP": -4.04,
+          "page": 20
+        }
+      ],
+      "regions": [
+        {
+          "label": "境内",
+          "revenue": 604492952.04,
+          "cost": 581068022.25,
+          "gross": 23424929.79,
+          "margin": 3.88,
+          "growth": -17.34,
+          "costGrowth": -18.4,
+          "changePP": 1.24,
+          "page": 20
+        },
+        {
+          "label": "境外",
+          "revenue": 1510642732.94,
+          "cost": 1261285161.97,
+          "gross": 249357570.97,
+          "margin": 16.51,
+          "growth": -12.95,
+          "costGrowth": -9.14,
+          "changePP": -3.5,
+          "page": 20
+        }
+      ],
+      "disclosedPct": 78.75,
+      "consolidated": {
+        "page": 97,
+        "cost": 1842353184.22,
+        "previousCost": 2100277248.5,
+        "gross": 272782500.76,
+        "previousGross": 366425247.75,
+        "margin": 12.896690396605896,
+        "previousMargin": 14.854861837090501,
+        "expenses": {
+          "销售费用": {
+            "current": 24645207.73,
+            "previous": 23982138.14,
+            "ratio": 1.1651832979326353,
+            "previousRatio": 0.9722347213114999
+          },
+          "管理费用": {
+            "current": 149892658.04,
+            "previous": 132909612.97,
+            "ratio": 7.086668675887681,
+            "previousRatio": 5.38814928723896
+          },
+          "研发费用": {
+            "current": 120219116.94,
+            "previous": 128686799.69,
+            "ratio": 5.6837543706391935,
+            "previousRatio": 5.216956640925927
+          },
+          "财务费用": {
+            "current": 7845743.01,
+            "previous": -4690426.94,
+            "ratio": 0.37093331958390113,
+            "previousRatio": -0.1901496814930302
+          }
+        }
+      }
+    },
+    {
+      "company": "佳禾智能",
+      "stock": "300793",
+      "term": "2026半年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225524928.PDF",
+      "file": "300793_佳禾智能_2026年半年度报告.pdf",
+      "published": "2026-08-29",
+      "pages": 169,
+      "sha256": "2dcceab936d76736545b7a5ecb0b7b409171df162f94069f7832e76b0bd1a2db",
+      "key": {
+        "page": 7,
+        "revenue": {
+          "current": 1137299530.26,
+          "previous": 1004732648.75,
+          "yoy": 13.19
+        },
+        "profit": {
+          "current": 1886862.0,
+          "previous": 25121894.55,
+          "yoy": -92.49
+        },
+        "core": {
+          "current": -18483336.1,
+          "previous": 2506920.25,
+          "yoy": -837.29
+        },
+        "cash": {
+          "current": 85496548.25,
+          "previous": -19124649.57,
+          "yoy": 547.05
+        }
+      },
+      "staff": null,
+      "products": [
+        {
+          "label": "耳机",
+          "revenue": 833732649.54,
+          "cost": 719282279.11,
+          "gross": 114450370.43,
+          "margin": 13.73,
+          "growth": 2.21,
+          "costGrowth": 2.17,
+          "changePP": 0.04,
+          "page": 12
+        },
+        {
+          "label": "新能源",
+          "revenue": 120092017.05,
+          "cost": 114257760.63,
+          "gross": 5834256.42,
+          "margin": 4.86,
+          "growth": 539.43,
+          "costGrowth": 512.1,
+          "changePP": 4.25,
+          "page": 12
+        }
+      ],
+      "regions": [
+        {
+          "label": "境内",
+          "revenue": 435935360.68,
+          "cost": 408165465.62,
+          "gross": 27769895.06,
+          "margin": 6.37,
+          "growth": 42.55,
+          "costGrowth": 40.09,
+          "changePP": 1.65,
+          "page": 12
+        },
+        {
+          "label": "境外",
+          "revenue": 701364169.58,
+          "cost": 579423652.86,
+          "gross": 121940516.72,
+          "margin": 17.39,
+          "growth": 0.35,
+          "costGrowth": 1.29,
+          "changePP": -0.76,
+          "page": 12
+        }
+      ],
+      "disclosedPct": 83.87,
+      "consolidated": {
+        "page": 45,
+        "cost": 987589118.48,
+        "previousCost": 863405331.98,
+        "gross": 149710411.78,
+        "previousGross": 141327316.77,
+        "margin": 13.163674810080547,
+        "previousMargin": 14.066161475475791,
+        "expenses": {
+          "销售费用": {
+            "current": 25791730.12,
+            "previous": 11310435.51,
+            "ratio": 2.267804517082998,
+            "previousRatio": 1.1257159328973185
+          },
+          "管理费用": {
+            "current": 70246076.9,
+            "previous": 69160109.65,
+            "ratio": 6.176567828524551,
+            "previousRatio": 6.883434089261748
+          },
+          "研发费用": {
+            "current": 63636210.49,
+            "previous": 64201150.38,
+            "ratio": 5.595378244414822,
+            "previousRatio": 6.389874008759786
+          },
+          "财务费用": {
+            "current": 20536291.28,
+            "previous": -2224550.08,
+            "ratio": 1.8057064769300628,
+            "previousRatio": -0.2214071656542255
+          }
+        }
+      }
+    },
+    {
+      "company": "海能实业",
+      "stock": "300787",
+      "term": "2025年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-04-24/1225171182.PDF",
+      "file": "海能实业2025年报.pdf",
+      "published": "2026-04-24",
+      "pages": 200,
+      "sha256": "9df7b1f73d4d24354ba9645e6199255d8972245275d56fbd8fd4f6768ff6e0bc",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 3259294604.17,
+          "previous": 2212655055.82,
+          "yoy": 47.3
+        },
+        "profit": {
+          "current": 94691004.96,
+          "previous": 76690736.59,
+          "yoy": 23.47
+        },
+        "core": {
+          "current": 74353852.22,
+          "previous": 73852785.35,
+          "yoy": 0.68
+        },
+        "cash": {
+          "current": 112299690.4,
+          "previous": 88627064.58,
+          "yoy": 26.71
+        }
+      },
+      "staff": {
+        "page": 37,
+        "total": 10506,
+        "roles": {
+          "生产人员": 9073,
+          "销售人员": 213,
+          "技术人员": 829,
+          "财务人员": 50,
+          "行政人员": 341
+        },
+        "education": {
+          "硕士及以上": 42,
+          "本科": 689,
+          "大专": 927,
+          "高中及中专": 3255,
+          "其他(所有低于中专、高中)": 5593
+        }
+      },
+      "products": [
+        {
+          "label": "消费电子",
+          "revenue": 3017576808.55,
+          "cost": 2407415682.44,
+          "gross": 610161126.11,
+          "margin": 20.22,
+          "growth": 40.44,
+          "costGrowth": 53.15,
+          "changePP": -6.62,
+          "page": 14
+        },
+        {
+          "label": "新能源",
+          "revenue": 241717795.62,
+          "cost": 184488526.37,
+          "gross": 57229269.25,
+          "margin": 23.68,
+          "growth": 277.58,
+          "costGrowth": 202.58,
+          "changePP": 18.92,
+          "page": 14
+        }
+      ],
+      "regions": [
+        {
+          "label": "内销",
+          "revenue": 560519567.17,
+          "cost": 507691286.12,
+          "gross": 52828281.05,
+          "margin": 9.42,
+          "growth": 185.46,
+          "costGrowth": 189.27,
+          "changePP": -1.19,
+          "page": 14
+        },
+        {
+          "label": "外销",
+          "revenue": 2698775037.0,
+          "cost": 2084212922.69,
+          "gross": 614562114.31,
+          "margin": 22.77,
+          "growth": 33.85,
+          "costGrowth": 43.01,
+          "changePP": -4.95,
+          "page": 15
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 85,
+        "cost": 2591904208.81,
+        "previousCost": 1632921738.67,
+        "gross": 667390395.36,
+        "previousGross": 579733317.15,
+        "margin": 20.476528709805145,
+        "previousMargin": 26.200799606116348,
+        "expenses": {
+          "销售费用": {
+            "current": 111758361.41,
+            "previous": 97626526.2,
+            "ratio": 3.428912540370372,
+            "previousRatio": 4.412189145488837
+          },
+          "管理费用": {
+            "current": 200227627.58,
+            "previous": 177863335.07,
+            "ratio": 6.143281043813136,
+            "previousRatio": 8.03845744514771
+          },
+          "研发费用": {
+            "current": 202378788.75,
+            "previous": 197759225.02,
+            "ratio": 6.209281863967527,
+            "previousRatio": 8.937643691899881
+          },
+          "财务费用": {
+            "current": 46662739.41,
+            "previous": 10128282.89,
+            "ratio": 1.4316821606214687,
+            "previousRatio": 0.457743418404027
+          }
+        }
+      }
+    },
+    {
+      "company": "海能实业",
+      "stock": "300787",
+      "term": "2026半年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225503412.PDF",
+      "file": "300787_海能实业_2026年半年度报告.pdf",
+      "published": "2026-08-26",
+      "pages": 183,
+      "sha256": "ee7361efcf620a1bafbc00043d6141f83188da668cfed5de7ab9ce2fd99f9664",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 1802997180.64,
+          "previous": 1505081307.68,
+          "yoy": 19.79
+        },
+        "profit": {
+          "current": -16998120.95,
+          "previous": 77176253.3,
+          "yoy": -122.03
+        },
+        "core": {
+          "current": -56687551.58,
+          "previous": 56779474.24,
+          "yoy": -199.84
+        },
+        "cash": {
+          "current": -167927991.1,
+          "previous": 111226243.9,
+          "yoy": -250.98
+        }
+      },
+      "staff": null,
+      "products": [
+        {
+          "label": "电子产品",
+          "revenue": 1536761078.88,
+          "cost": 1322909114.42,
+          "gross": 213851964.46,
+          "margin": 13.92,
+          "growth": 9.31,
+          "costGrowth": 24.44,
+          "changePP": -10.47,
+          "page": 14
+        },
+        {
+          "label": "新能源产品",
+          "revenue": 236638125.29,
+          "cost": 183547631.3,
+          "gross": 53090493.99,
+          "margin": 22.44,
+          "growth": 201.84,
+          "costGrowth": 175.49,
+          "changePP": 7.43,
+          "page": 14
+        }
+      ],
+      "regions": [
+        {
+          "label": "内销",
+          "revenue": 457885580.24,
+          "cost": 430090061.06,
+          "gross": 27795519.18,
+          "margin": 6.07,
+          "growth": 124.13,
+          "costGrowth": 138.62,
+          "changePP": -5.7,
+          "page": 14
+        },
+        {
+          "label": "外销",
+          "revenue": 1345111600.4,
+          "cost": 1090238817.92,
+          "gross": 254872782.48,
+          "margin": 18.95,
+          "growth": 3.41,
+          "costGrowth": 13.88,
+          "changePP": -7.45,
+          "page": 14
+        }
+      ],
+      "disclosedPct": 98.36,
+      "consolidated": {
+        "page": 51,
+        "cost": 1520580949.87,
+        "previousCost": 1137579681.74,
+        "gross": 282416230.77,
+        "previousGross": 367501625.94,
+        "margin": 15.663708950989722,
+        "previousMargin": 24.417393536465053,
+        "expenses": {
+          "销售费用": {
+            "current": 67336347.98,
+            "previous": 66529089.57,
+            "ratio": 3.734689588149993,
+            "previousRatio": 4.420298706157672
+          },
+          "管理费用": {
+            "current": 102059834.99,
+            "previous": 106954467.45,
+            "ratio": 5.660565423278831,
+            "previousRatio": 7.106225218813223
+          },
+          "研发费用": {
+            "current": 97300914.63,
+            "previous": 101622108.31,
+            "ratio": 5.396620453697084,
+            "previousRatio": 6.751934781958384
+          },
+          "财务费用": {
+            "current": 54969745.17,
+            "previous": 18776366.39,
+            "ratio": 3.048798176738562,
+            "previousRatio": 1.2475316977355022
+          }
+        }
+      }
+    },
+    {
+      "company": "绿联科技",
+      "stock": "301606",
+      "term": "2025年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225054188.PDF",
+      "file": "绿联科技2025年报.pdf",
+      "published": "2026-03-31",
+      "pages": 226,
+      "sha256": "a2f3a04dae465fe5ff2f71cec6c63563a3d415055ab2157c5da82afe91d54841",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 9490739030.88,
+          "previous": 6169673655.75,
+          "yoy": 53.83
+        },
+        "profit": {
+          "current": 704594420.34,
+          "previous": 462279689.46,
+          "yoy": 52.42
+        },
+        "core": {
+          "current": 679925869.01,
+          "previous": 441585161.45,
+          "yoy": 53.97
+        },
+        "cash": {
+          "current": -35327162.06,
+          "previous": 623880124.83,
+          "yoy": -105.66
+        }
+      },
+      "staff": {
+        "page": 63,
+        "total": 5097,
+        "roles": {
+          "生产人员": 1388,
+          "销售人员": 1459,
+          "技术人员": 1230,
+          "财务人员": 74,
+          "行政人员": 368,
+          "采购人员": 578
+        },
+        "education": {
+          "硕士及以上": 216,
+          "本科": 1853,
+          "大专及以下": 3028
+        }
+      },
+      "products": [
+        {
+          "label": "充电创意",
+          "revenue": 4355886032.45,
+          "cost": 2777752146.93,
+          "gross": 1578133885.52,
+          "margin": 36.23,
+          "growth": 47.28,
+          "costGrowth": 46.97,
+          "changePP": 0.13,
+          "page": 24
+        },
+        {
+          "label": "智能办公",
+          "revenue": 2431563043.79,
+          "cost": 1452778451.98,
+          "gross": 978784591.81,
+          "margin": 40.25,
+          "growth": 38.41,
+          "costGrowth": 37.2,
+          "changePP": 0.53,
+          "page": 24
+        },
+        {
+          "label": "智能影音",
+          "revenue": 1472320262.87,
+          "cost": 872474529.12,
+          "gross": 599845733.75,
+          "margin": 40.74,
+          "growth": 38.83,
+          "costGrowth": 40.0,
+          "changePP": -0.49,
+          "page": 24
+        },
+        {
+          "label": "智能存储",
+          "revenue": 1225825733.3,
+          "cost": 869898652.75,
+          "gross": 355927080.55,
+          "margin": 29.04,
+          "growth": 213.18,
+          "costGrowth": 201.25,
+          "changePP": 2.81,
+          "page": 24
+        },
+        {
+          "label": "其他业务",
+          "revenue": 5143958.47,
+          "cost": 5623336.33,
+          "gross": -479377.86,
+          "margin": -9.32,
+          "growth": 54.03,
+          "costGrowth": 100.75,
+          "changePP": -25.44,
+          "page": 24
+        }
+      ],
+      "regions": [
+        {
+          "label": "境内",
+          "revenue": 3664224326.79,
+          "cost": 2654611717.73,
+          "gross": 1009612609.06,
+          "margin": 27.55,
+          "growth": 39.71,
+          "costGrowth": 41.17,
+          "changePP": -0.75,
+          "page": 24
+        },
+        {
+          "label": "境外",
+          "revenue": 5821370745.62,
+          "cost": 3318292063.05,
+          "gross": 2503078682.57,
+          "margin": 43.0,
+          "growth": 64.27,
+          "costGrowth": 67.55,
+          "changePP": -1.11,
+          "page": 24
+        },
+        {
+          "label": "其他业务",
+          "revenue": 5143958.47,
+          "cost": 5623336.33,
+          "gross": -479377.86,
+          "margin": -9.32,
+          "growth": 54.03,
+          "costGrowth": 100.75,
+          "changePP": -25.44,
+          "page": 24
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 116,
+        "cost": 5978527117.11,
+        "previousCost": 3863704759.76,
+        "gross": 3512211913.77,
+        "previousGross": 2305968895.99,
+        "margin": 37.006727319572505,
+        "previousMargin": 37.37586499151195,
+        "expenses": {
+          "销售费用": {
+            "current": 1894923335.2,
+            "previous": 1204831520.72,
+            "ratio": 19.966025080180707,
+            "previousRatio": 19.528286064160355
+          },
+          "管理费用": {
+            "current": 314518831.84,
+            "previous": 259132724.63,
+            "ratio": 3.3139551178959894,
+            "previousRatio": 4.200104237093545
+          },
+          "研发费用": {
+            "current": 437808084.07,
+            "previous": 304116269.06,
+            "ratio": 4.613003082747346,
+            "previousRatio": 4.929211592521921
+          },
+          "财务费用": {
+            "current": 2604187.41,
+            "previous": -7610611.59,
+            "ratio": 0.02743924789762694,
+            "previousRatio": -0.12335517265013
+          }
+        }
+      }
+    },
+    {
+      "company": "绿联科技",
+      "stock": "301606",
+      "term": "2026半年报",
+      "source": "https://static.cninfo.com.cn/finalpage/2026-08-25/1225498856.PDF",
+      "file": "301606_绿联科技_2026年半年度报告.pdf",
+      "published": "2026-08-25",
+      "pages": 160,
+      "sha256": "afa0710e86abfa3f08f705613b91e8e1f658cca2a0bae6a35ec5ef24204aea5b",
+      "key": {
+        "page": 8,
+        "revenue": {
+          "current": 5820509537.6,
+          "previous": 3856746336.92,
+          "yoy": 50.92
+        },
+        "profit": {
+          "current": 430980895.55,
+          "previous": 274677487.21,
+          "yoy": 56.9
+        },
+        "core": {
+          "current": 420456820.45,
+          "previous": 258597373.95,
+          "yoy": 62.59
+        },
+        "cash": {
+          "current": -70009961.56,
+          "previous": 8102782.56,
+          "yoy": -964.02
+        }
+      },
+      "staff": null,
+      "products": [
+        {
+          "label": "充电创意",
+          "revenue": 2666726246.04,
+          "cost": 1645041130.37,
+          "gross": 1021685115.67,
+          "margin": 38.31,
+          "growth": 50.02,
+          "costGrowth": 44.75,
+          "changePP": 2.24,
+          "page": 19
+        },
+        {
+          "label": "智能办公",
+          "revenue": 1500368386.5,
+          "cost": 866328932.15,
+          "gross": 634039454.35,
+          "margin": 42.26,
+          "growth": 45.35,
+          "costGrowth": 39.92,
+          "changePP": 2.24,
+          "page": 19
+        },
+        {
+          "label": "智能影音",
+          "revenue": 877236331.16,
+          "cost": 506033686.34,
+          "gross": 371202644.82,
+          "margin": 42.32,
+          "growth": 39.2,
+          "costGrowth": 35.66,
+          "changePP": 1.5,
+          "page": 19
+        },
+        {
+          "label": "智能存储",
+          "revenue": 769559240.63,
+          "cost": 514646503.34,
+          "gross": 254912737.29,
+          "margin": 33.12,
+          "growth": 85.53,
+          "costGrowth": 71.56,
+          "changePP": 5.45,
+          "page": 19
+        },
+        {
+          "label": "其他业务",
+          "revenue": 6619333.27,
+          "cost": 8014011.34,
+          "gross": -1394678.07,
+          "margin": -21.07,
+          "growth": 242.5,
+          "costGrowth": 302.32,
+          "changePP": -18.0,
+          "page": 19
+        }
+      ],
+      "regions": [
+        {
+          "label": "境内",
+          "revenue": 1926243151.71,
+          "cost": 1358176515.46,
+          "gross": 568066636.25,
+          "margin": 29.49,
+          "growth": 23.46,
+          "costGrowth": 20.0,
+          "changePP": 2.04,
+          "page": 19
+        },
+        {
+          "label": "境外",
+          "revenue": 3887647052.62,
+          "cost": 2173873736.74,
+          "gross": 1713773315.88,
+          "margin": 44.08,
+          "growth": 69.42,
+          "costGrowth": 67.64,
+          "changePP": 0.59,
+          "page": 19
+        },
+        {
+          "label": "其他业务",
+          "revenue": 6619333.27,
+          "cost": 8014011.34,
+          "gross": -1394678.07,
+          "margin": -21.07,
+          "growth": 242.5,
+          "costGrowth": 302.32,
+          "changePP": -18.0,
+          "page": 19
+        }
+      ],
+      "disclosedPct": 100.0,
+      "consolidated": {
+        "page": 49,
+        "cost": 3540064263.54,
+        "previousCost": 2430570001.45,
+        "gross": 2280445274.06,
+        "previousGross": 1426176335.47,
+        "margin": 39.17947834856238,
+        "previousMargin": 36.97874350245563,
+        "expenses": {
+          "销售费用": {
+            "current": 1151785202.54,
+            "previous": 790838660.08,
+            "ratio": 19.788391292885354,
+            "previousRatio": 20.50533250033665
+          },
+          "管理费用": {
+            "current": 203230582.46,
+            "previous": 141750151.37,
+            "ratio": 3.491628716474865,
+            "previousRatio": 3.6753817593096296
+          },
+          "研发费用": {
+            "current": 349129515.44,
+            "previous": 173514916.24,
+            "ratio": 5.9982637805960595,
+            "previousRatio": 4.4989973693361724
+          },
+          "财务费用": {
+            "current": 50265138.15,
+            "previous": -13982856.35,
+            "ratio": 0.863586561026856,
+            "previousRatio": -0.3625557692541096
+          }
+        }
+      }
+    }
+  ]
+}

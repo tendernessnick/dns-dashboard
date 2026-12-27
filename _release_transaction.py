@@ -141,7 +141,25 @@ def prepare_workspace(root, build_id):
     # 分析治理.py、衍生分析.py 与生成器一起复制。仅复制四份分析配置与专题数据，不带研究稿。
     analytics_files = {'指标.json', '规则.json', '事件与主题.json', '部门导读.json', '专题模块.json'}
 
+    # 工作区只接收经批准的静态渲染资源和已脱敏资料。隔离原件、客户端、模型和质检脚本。
+    research_files = {
+        '经营核查': {'review.js', 'review.css'},
+        '产品验证': {'product.js', 'product.css'},
+        '运营工具': {'ops.js', 'ops.css'},
+        '报告研读': {'reports.js', 'reports.css'},
+        '预测复盘': {'ledger.js', 'ledger.css'},
+        '选型线索': {'opportunity.js', 'opportunity.css'},
+        '经营分析': {'公共.js', '预测.js', '曲线.js', '海外.js', '海运.js', '招聘.js',
+                   '报价复核.js', '查数.js', '问答.js', '总控.js', '工作区.css', '问答.css'},
+    }
+    research_data = {'海外渠道.json', '同业报告.json', '海运天气.json', '智联招聘.json', '智联关联.json',
+                     '自有品牌.json', '选型证据.json'}
+
     def board_source(rel):
+        if rel.parts[0] in research_files:
+            if rel.parts[:2] == ('经营分析', '资料'):
+                return len(rel.parts) == 3 and rel.name in research_data
+            return len(rel.parts) == 2 and rel.name in research_files[rel.parts[0]]
         if rel.parts[0] == '分析配置':
             return len(rel.parts) == 2 and rel.name in analytics_files
         if len(rel.parts) > 1 and rel.parts[0] not in {'品牌', '模块', '渲染器'}:

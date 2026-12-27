@@ -1,0 +1,999 @@
+/* 看板/运营工具/ops.css
+ * DNS 五部门日常运营测算工具模块专属样式（订单与物流 / 财务汇率 / 人均产值与利润）
+ * 严格限定作用域：[data-dns-ops]
+ * 复用 v32/v33 Warm Stone (#F4F2EC) / Obsidian (#08090B) 双皮肤令牌，提供高对比兜底值。
+ * 兼容 260px–1280px+ 容器宽度、浅暗双主题、离线单文件内联、零外部资源请求。
+ */
+
+[data-dns-ops] {
+  --ops-bg: var(--bg-surface, #ffffff);
+  --ops-bg-inset: var(--bg-inset, #f8f7f3);
+  --ops-bg-subtle: var(--bg-subtle, #efece5);
+  --ops-bg-hover: var(--bg-hover, #e5e1d8);
+  --ops-bd: var(--border-default, #cdc9bc);
+  --ops-bd-sub: var(--border-subtle, #e2dfd6);
+  --ops-bd-strong: var(--border-strong, #9f9a8c);
+  --ops-rule: var(--rule-heavy, #141517);
+
+  --ops-ink: var(--ink-1, #121315);
+  --ops-ink-2: var(--ink-2, #464541);
+  --ops-ink-3: var(--ink-3, #5c5951);
+
+  --ops-acc: #9e1c22;
+  --ops-acc-btn: #9e1c22;
+  --ops-acc-btn-hover: #7f161b;
+  --ops-acc-btn-ink: #ffffff;
+  --ops-acc-soft: rgba(158, 28, 34, 0.08);
+  --ops-acc-bd: rgba(158, 28, 34, 0.30);
+
+  --ops-stop-ink: #96191e;
+  --ops-stop-bg: #fbeeee;
+  --ops-stop-bd: #e3b4b6;
+
+  --ops-warn-ink: #7a4308;
+  --ops-warn-bg: #fdf5e8;
+  --ops-warn-bd: #dfc08f;
+
+  --ops-info-ink: #1e425e;
+  --ops-info-bg: #edf3f8;
+  --ops-info-bd: #b3c9db;
+
+  --ops-ok-ink: #0f5c38;
+  --ops-ok-bg: #edf7f1;
+  --ops-ok-bd: #a9d6be;
+
+  --ops-r-sm: 6px;
+  --ops-r-md: 10px;
+  --ops-r-lg: 12px;
+  --ops-fn: var(--fn, "MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif);
+  --ops-fnnum: var(--fnnum, "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "MiSans", sans-serif);
+  --ops-fnmono: var(--fnmono, "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 12px 0 18px;
+  padding: 0;
+  color: var(--ops-ink);
+  font-family: var(--ops-fn);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  container-type: inline-size;
+  container-name: dnsops;
+}
+
+#dns-dash[data-theme="dark"] [data-dns-ops],
+html[data-theme="dark"] [data-dns-ops],
+body[data-theme="dark"] [data-dns-ops],
+[data-dns-ops][data-theme="dark"] {
+  --ops-bg: var(--bg-surface, #131418);
+  --ops-bg-inset: var(--bg-inset, #16181e);
+  --ops-bg-subtle: var(--bg-subtle, #1e2028);
+  --ops-bg-hover: var(--bg-hover, #272a34);
+  --ops-bd: var(--border-default, rgba(255, 255, 255, 0.16));
+  --ops-bd-sub: var(--border-subtle, rgba(255, 255, 255, 0.09));
+  --ops-bd-strong: var(--border-strong, rgba(255, 255, 255, 0.28));
+  --ops-rule: var(--rule-heavy, #f2f3f5);
+
+  --ops-ink: var(--ink-1, #f4f5f7);
+  --ops-ink-2: var(--ink-2, #c4c8d3);
+  --ops-ink-3: var(--ink-3, #9ca2b0);
+
+  --ops-acc: #f07379;
+  --ops-acc-btn: #b92b33;
+  --ops-acc-btn-hover: #9e2229;
+  --ops-acc-btn-ink: #ffffff;
+  --ops-acc-soft: rgba(240, 115, 121, 0.14);
+  --ops-acc-bd: rgba(240, 115, 121, 0.42);
+
+  --ops-stop-ink: #ffb3b6;
+  --ops-stop-bg: #2e1a1d;
+  --ops-stop-bd: #6b3338;
+
+  --ops-warn-ink: #f6ca7c;
+  --ops-warn-bg: #292114;
+  --ops-warn-bd: #6d5324;
+
+  --ops-info-ink: #a8d0ee;
+  --ops-info-bg: #17232e;
+  --ops-info-bd: #35526b;
+
+  --ops-ok-ink: #80e8b9;
+  --ops-ok-bg: #14271f;
+  --ops-ok-bd: #2e654b;
+}
+
+[data-dns-ops] *,
+[data-dns-ops] *::before,
+[data-dns-ops] *::after {
+  box-sizing: border-box;
+}
+
+[data-dns-ops] :focus-visible {
+  outline: 2px solid var(--ops-acc);
+  outline-offset: 2px;
+}
+
+[data-dns-ops] [hidden] {
+  display: none !important;
+}
+
+/* ==================== 外壳与顶栏 ==================== */
+[data-dns-ops] .dns-ops-shell {
+  background: var(--ops-bg);
+  border: 1px solid var(--ops-bd);
+  border-top: 2px solid var(--ops-rule);
+  border-radius: var(--ops-r-lg);
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  background: var(--ops-bg-inset);
+  border-bottom: 1px solid var(--ops-bd-sub);
+}
+
+[data-dns-ops] .dns-ops-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ops-ink);
+  letter-spacing: 0.01em;
+}
+
+[data-dns-ops] .dns-ops-sub {
+  font-size: 12px;
+  color: var(--ops-ink-3);
+}
+
+[data-dns-ops] .dns-ops-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-tab {
+  appearance: none;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg);
+  color: var(--ops-ink-2);
+  border-radius: var(--ops-r-sm);
+  padding: 5px 10px;
+  min-height: 30px;
+  font-family: var(--ops-fn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+[data-dns-ops] .dns-ops-tab:hover {
+  background: var(--ops-bg-hover);
+  color: var(--ops-ink);
+}
+
+[data-dns-ops] .dns-ops-tab[aria-selected="true"] {
+  background: var(--ops-acc-btn);
+  border-color: var(--ops-acc-btn);
+  color: var(--ops-acc-btn-ink);
+}
+
+[data-dns-ops] .dns-ops-tab[aria-selected="true"]:hover {
+  background: var(--ops-acc-btn-hover);
+  border-color: var(--ops-acc-btn-hover);
+  color: var(--ops-acc-btn-ink);
+}
+
+/* ==================== 隐私与动作条 ==================== */
+[data-dns-ops] .dns-ops-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 7px 14px;
+  background: var(--ops-bg);
+  border-bottom: 1px solid var(--ops-bd-sub);
+  font-size: 12px;
+  color: var(--ops-ink-3);
+}
+
+[data-dns-ops] .dns-ops-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ops-ok-ink);
+  flex: none;
+}
+
+[data-dns-ops] .dns-ops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ==================== 按钮 ==================== */
+[data-dns-ops] .dns-ops-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg);
+  color: var(--ops-ink);
+  border-radius: var(--ops-r-sm);
+  padding: 4px 10px;
+  min-height: 29px;
+  font-family: var(--ops-fn);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+[data-dns-ops] .dns-ops-btn:hover {
+  background: var(--ops-bg-hover);
+  border-color: var(--ops-bd-strong);
+}
+
+[data-dns-ops] .dns-ops-btn.is-primary {
+  background: var(--ops-acc-btn);
+  border-color: var(--ops-acc-btn);
+  color: var(--ops-acc-btn-ink);
+  font-weight: 600;
+}
+
+[data-dns-ops] .dns-ops-btn.is-primary:hover {
+  background: var(--ops-acc-btn-hover);
+  border-color: var(--ops-acc-btn-hover);
+}
+
+[data-dns-ops] .dns-ops-btn.is-danger {
+  color: var(--ops-stop-ink);
+  border-color: var(--ops-stop-bd);
+  background: var(--ops-stop-bg);
+}
+
+[data-dns-ops] .dns-ops-btn.is-danger:hover {
+  border-color: var(--ops-stop-ink);
+}
+
+[data-dns-ops] .dns-ops-btn.is-sm {
+  min-height: 26px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+[data-dns-ops] .dns-ops-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==================== 通知与提示条 ==================== */
+[data-dns-ops] .dns-ops-live {
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--ops-info-bg);
+  color: var(--ops-info-ink);
+  border-bottom: 1px solid var(--ops-info-bd);
+  font-size: 12px;
+}
+
+[data-dns-ops] .dns-ops-banner {
+  padding: 8px 11px;
+  border-radius: var(--ops-r-sm);
+  border: 1px solid var(--ops-info-bd);
+  background: var(--ops-info-bg);
+  color: var(--ops-info-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+[data-dns-ops] .dns-ops-banner.is-warn {
+  border-color: var(--ops-warn-bd);
+  background: var(--ops-warn-bg);
+  color: var(--ops-warn-ink);
+}
+
+[data-dns-ops] .dns-ops-banner.is-stop {
+  border-color: var(--ops-stop-bd);
+  background: var(--ops-stop-bg);
+  color: var(--ops-stop-ink);
+}
+
+[data-dns-ops] .dns-ops-banner.is-ok {
+  border-color: var(--ops-ok-bd);
+  background: var(--ops-ok-bg);
+  color: var(--ops-ok-ink);
+}
+
+/* ==================== 内容主体 ==================== */
+[data-dns-ops] .dns-ops-body {
+  padding: 14px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+[data-dns-ops] .dns-ops-subtab {
+  appearance: none;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg-subtle);
+  color: var(--ops-ink-2);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--ops-fn);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-ops] .dns-ops-subtab[aria-pressed="true"] {
+  background: var(--ops-ink);
+  border-color: var(--ops-ink);
+  color: var(--ops-bg);
+  font-weight: 600;
+}
+
+[data-dns-ops] .dns-ops-panel {
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-section {
+  border: 1px solid var(--ops-bd-sub);
+  border-radius: var(--ops-r-md);
+  background: var(--ops-bg-inset);
+  padding: 12px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-section:last-child {
+  margin-bottom: 0;
+}
+
+[data-dns-ops] .dns-ops-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+
+[data-dns-ops] .dns-ops-sec-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ops-ink);
+}
+
+[data-dns-ops] .dns-ops-sec-note {
+  font-size: 12px;
+  color: var(--ops-ink-3);
+}
+
+/* ==================== 结果带（KPI 条） ==================== */
+[data-dns-ops] .dns-ops-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+[data-dns-ops] .dns-ops-kpi {
+  border: 1px solid var(--ops-bd);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+  padding: 9px 11px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-kpi.is-actual {
+  border-left: 3px solid var(--ops-ok-ink);
+}
+
+[data-dns-ops] .dns-ops-kpi.is-assume {
+  border-left: 3px solid var(--ops-warn-ink);
+}
+
+[data-dns-ops] .dns-ops-kpi.is-stop {
+  border-left: 3px solid var(--ops-stop-ink);
+}
+
+[data-dns-ops] .dns-ops-kpi-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ops-ink-3);
+  margin-bottom: 3px;
+}
+
+[data-dns-ops] .dns-ops-kpi-val {
+  font-family: var(--ops-fnnum);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ops-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+[data-dns-ops] .dns-ops-kpi-val.is-neg {
+  color: var(--ops-stop-ink);
+}
+
+[data-dns-ops] .dns-ops-kpi-meta {
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ops-ink-3);
+}
+
+/* ==================== 徽章 ==================== */
+[data-dns-ops] .dns-ops-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg-subtle);
+  color: var(--ops-ink-2);
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+[data-dns-ops] .dns-ops-badge.is-ok {
+  background: var(--ops-ok-bg);
+  color: var(--ops-ok-ink);
+  border-color: var(--ops-ok-bd);
+}
+
+[data-dns-ops] .dns-ops-badge.is-warn {
+  background: var(--ops-warn-bg);
+  color: var(--ops-warn-ink);
+  border-color: var(--ops-warn-bd);
+}
+
+[data-dns-ops] .dns-ops-badge.is-stop {
+  background: var(--ops-stop-bg);
+  color: var(--ops-stop-ink);
+  border-color: var(--ops-stop-bd);
+}
+
+[data-dns-ops] .dns-ops-badge.is-info {
+  background: var(--ops-info-bg);
+  color: var(--ops-info-ink);
+  border-color: var(--ops-info-bd);
+}
+
+/* ==================== 表单网格 ==================== */
+[data-dns-ops] .dns-ops-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+[data-dns-ops] .dns-ops-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-dns-ops] .dns-ops-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ops-ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-dns-ops] .dns-ops-input,
+[data-dns-ops] .dns-ops-select,
+[data-dns-ops] .dns-ops-textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--ops-bd);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+  color: var(--ops-ink);
+  font-family: var(--ops-fn);
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 6px 8px;
+}
+
+[data-dns-ops] .dns-ops-input,
+[data-dns-ops] .dns-ops-select {
+  min-height: 32px;
+}
+
+[data-dns-ops] .dns-ops-input.is-num {
+  font-family: var(--ops-fnnum);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-ops] .dns-ops-input.is-invalid,
+[data-dns-ops] .dns-ops-select.is-invalid {
+  border-color: var(--ops-stop-ink);
+  background: var(--ops-stop-bg);
+}
+
+[data-dns-ops] .dns-ops-textarea {
+  min-height: 92px;
+  resize: vertical;
+  font-family: var(--ops-fnmono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+[data-dns-ops] .dns-ops-hint {
+  font-size: 11.5px;
+  color: var(--ops-ink-3);
+  line-height: 1.4;
+}
+
+[data-dns-ops] .dns-ops-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-dns-ops] .dns-ops-preset-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-dns-ops] .dns-ops-preset-wrap .dns-ops-select {
+  flex: 1 1 180px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+[data-dns-ops] .dns-ops-range {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--ops-acc-btn);
+}
+
+/* ==================== 汇率源卡片 ==================== */
+[data-dns-ops] .dns-ops-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+[data-dns-ops] .dns-ops-fx-card {
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--ops-bd);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+  color: var(--ops-ink);
+  padding: 9px 11px;
+  font-family: var(--ops-fn);
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.14s, background 0.14s;
+}
+
+[data-dns-ops] .dns-ops-fx-card:hover {
+  border-color: var(--ops-bd-strong);
+  background: var(--ops-bg-subtle);
+}
+
+[data-dns-ops] .dns-ops-fx-card[aria-pressed="true"] {
+  border-color: var(--ops-acc);
+  background: var(--ops-acc-soft);
+}
+
+[data-dns-ops] .dns-ops-fx-card[aria-pressed="true"] .dns-ops-fx-meta {
+  color: var(--ops-ink-2);
+}
+
+[data-dns-ops] .dns-ops-fx-card.is-readonly {
+  cursor: default;
+  border-style: dashed;
+  background: var(--ops-bg-subtle);
+}
+
+[data-dns-ops] .dns-ops-fx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+
+[data-dns-ops] .dns-ops-fx-pair {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ops-ink);
+}
+
+[data-dns-ops] .dns-ops-fx-rate {
+  font-family: var(--ops-fnnum);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ops-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-ops] .dns-ops-fx-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ops-ink-3);
+  line-height: 1.4;
+}
+
+/* ==================== 表格（桌面横表 + 窄屏卡片滚动保护） ==================== */
+[data-dns-ops] .dns-ops-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ops-bd-sub);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+}
+
+[data-dns-ops] .dns-ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+[data-dns-ops] .dns-ops-table th,
+[data-dns-ops] .dns-ops-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ops-bd-sub);
+  text-align: left;
+  vertical-align: top;
+}
+
+[data-dns-ops] .dns-ops-table th {
+  background: var(--ops-bg-subtle);
+  color: var(--ops-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-dns-ops] .dns-ops-table td.is-num,
+[data-dns-ops] .dns-ops-table th.is-num {
+  text-align: right;
+  font-family: var(--ops-fnnum);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-dns-ops] .dns-ops-table tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-dns-ops] .dns-ops-table tr.is-flag-stop td {
+  background: var(--ops-stop-bg);
+}
+
+[data-dns-ops] .dns-ops-table tr.is-flag-warn td {
+  background: var(--ops-warn-bg);
+}
+
+[data-dns-ops] .dns-ops-cell-input {
+  min-width: 72px;
+  width: 100%;
+  border: 1px solid var(--ops-bd);
+  border-radius: 4px;
+  background: var(--ops-bg);
+  color: var(--ops-ink);
+  padding: 3px 5px;
+  font-family: var(--ops-fn);
+  font-size: 12px;
+}
+
+[data-dns-ops] .dns-ops-cell-input.is-date {
+  min-width: 112px;
+  font-family: var(--ops-fnmono);
+  font-size: 11.5px;
+}
+
+[data-dns-ops] .dns-ops-cell-input.is-id {
+  min-width: 120px;
+  font-family: var(--ops-fnmono);
+  font-size: 11.5px;
+}
+
+[data-dns-ops] .dns-ops-cell-input.is-cur {
+  min-width: 58px;
+}
+
+[data-dns-ops] .dns-ops-cell-input.is-name {
+  min-width: 145px;
+}
+
+[data-dns-ops] .dns-ops-cell-input.is-num {
+  min-width: 74px;
+  font-family: var(--ops-fnnum);
+  text-align: right;
+}
+
+/* ==================== 折叠说明 ==================== */
+[data-dns-ops] .dns-ops-details {
+  border: 1px solid var(--ops-bd-sub);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+  margin-bottom: 10px;
+}
+
+[data-dns-ops] .dns-ops-details > summary {
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ops-ink-2);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[data-dns-ops] .dns-ops-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-dns-ops] .dns-ops-details > summary::after {
+  content: "展开";
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ops-acc);
+  flex: none;
+}
+
+[data-dns-ops] .dns-ops-details[open] > summary::after {
+  content: "收起";
+}
+
+[data-dns-ops] .dns-ops-details-body {
+  padding: 0 10px 10px;
+  font-size: 12px;
+  color: var(--ops-ink-2);
+  line-height: 1.55;
+  border-top: 1px solid var(--ops-bd-sub);
+  padding-top: 8px;
+}
+
+[data-dns-ops] .dns-ops-list {
+  margin: 0;
+  padding-left: 16px;
+}
+
+[data-dns-ops] .dns-ops-list li {
+  margin-bottom: 3px;
+}
+
+[data-dns-ops] .dns-ops-empty {
+  padding: 16px 12px;
+  text-align: center;
+  border: 1px dashed var(--ops-bd);
+  border-radius: var(--ops-r-sm);
+  background: var(--ops-bg);
+  color: var(--ops-ink-3);
+  font-size: 12.5px;
+}
+
+/* ==================== 阶段顺序条 ==================== */
+[data-dns-ops] .dns-ops-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ops-ink-2);
+}
+
+[data-dns-ops] .dns-ops-flow-step {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg);
+  font-weight: 600;
+  color: var(--ops-ink);
+}
+
+/* ==================== 公式页脚 ==================== */
+[data-dns-ops] .dns-ops-formula {
+  font-family: var(--ops-fnmono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ops-ink-2);
+  background: var(--ops-bg-subtle);
+  border: 1px solid var(--ops-bd-sub);
+  border-radius: var(--ops-r-sm);
+  padding: 7px 10px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+[data-dns-ops] .dns-ops-foot {
+  padding: 8px 14px;
+  border-top: 1px solid var(--ops-bd-sub);
+  background: var(--ops-bg-inset);
+  font-size: 11.5px;
+  color: var(--ops-ink-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+/* ==================== 文件上传隐式美化 ==================== */
+[data-dns-ops] .dns-ops-file-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ops-bd);
+  background: var(--ops-bg);
+  color: var(--ops-ink);
+  border-radius: var(--ops-r-sm);
+  padding: 4px 10px;
+  min-height: 29px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-dns-ops] .dns-ops-file-label:hover {
+  background: var(--ops-bg-hover);
+  border-color: var(--ops-bd-strong);
+}
+
+[data-dns-ops] .dns-ops-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+[data-dns-ops] .dns-ops-file-label:focus-within {
+  outline: 2px solid var(--ops-acc);
+  outline-offset: 2px;
+}
+
+/* ==================== 容器查询与窄屏适配（含 260px / 320px / 390px） ==================== */
+@container dnsops (max-width: 560px) {
+  [data-dns-ops] .dns-ops-head,
+  [data-dns-ops] .dns-ops-body,
+  [data-dns-ops] .dns-ops-meta-bar,
+  [data-dns-ops] .dns-ops-foot {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  [data-dns-ops] .dns-ops-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  [data-dns-ops] .dns-ops-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  [data-dns-ops] .dns-ops-fx-grid {
+    grid-template-columns: 1fr;
+  }
+
+  [data-dns-ops] .dns-ops-section {
+    padding: 9px;
+  }
+}
+
+@container dnsops (max-width: 340px) {
+  [data-dns-ops] .dns-ops-tabs {
+    width: 100%;
+  }
+
+  [data-dns-ops] .dns-ops-tab {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 5px 6px;
+    white-space: normal;
+  }
+
+  [data-dns-ops] .dns-ops-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  [data-dns-ops] .dns-ops-kpi-val {
+    font-size: 16px;
+  }
+
+  [data-dns-ops] .dns-ops-btn,
+  [data-dns-ops] .dns-ops-file-label,
+  [data-dns-ops] .dns-ops-subtab {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* 回退媒体查询（老内核不支持 @container） */
+@media (max-width: 480px) {
+  [data-dns-ops] .dns-ops-head,
+  [data-dns-ops] .dns-ops-body,
+  [data-dns-ops] .dns-ops-meta-bar,
+  [data-dns-ops] .dns-ops-foot {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  [data-dns-ops] .dns-ops-form-grid,
+  [data-dns-ops] .dns-ops-fx-grid {
+    grid-template-columns: 1fr;
+  }
+}
