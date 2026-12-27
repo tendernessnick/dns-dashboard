@@ -1,5 +1,5 @@
 'use strict';
-/* 不开启 --live 时拦截外网，用可复核的接口样例验证交互。--live 会真实消耗少量访客轮数。 */
+/* 不开启 --live 时拦截外网，用可复核的接口样例验证交互。--live 仅查证消耗 1 轮，模型已启用时合计 3 轮。 */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const pw=(()=>{try{return require('playwright')}catch{return require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'))}})();
 const site='https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com';
@@ -34,7 +34,7 @@ async function main(){
         if(responseMode==='limit')return r.fulfill({headers,status:429,json:{code:'day',quota:{day:'2026-12-27',limit:100,used:100}}});
         if(responseMode==='unavailable')return r.fulfill({headers,status:503,json:{code:'quota_unavailable'}});
         const q=bodySent.question;const answer=bodySent.web?'本次补充查看了绿联科技的公告标题，详细内容请查原文。[W1]':
-          /美国扩展坞|上面|这两家/.test(q)?'Anker 预估月销 68,346 件，UGREEN 为 26,540 件。两者相差 41,806 件。[K1]\n核对走量款和已知销售额最高的商品，注意金额覆盖率。[K1]':'请先核对材料日期和样本口径。[K1]';
+          /美国扩展坞|上面|这两家/.test(q)?'Anker 预估月销 68,346 件，已知销售额 $3,686,560.40。UGREEN 为 26,540 件和 $1,176,636.47。两者相差 41,806 件。[K1]\n核对走量款和已知销售额最高的商品，注意金额覆盖率。[K1]':'请先核对材料日期和样本口径。[K1]';
         return r.fulfill({headers,json:{v:1,ready,answer:ready?answer:'',code:ready?'answered':'sources',model:ready?'glm-5.4':null,web:bodySent.web?sampleWeb:[],quota:{day:'2026-12-27',limit:100,used:3}}});
       }
       if(u.origin!==site)return r.abort();
@@ -42,7 +42,7 @@ async function main(){
       if(!file.startsWith(dir+path.sep)||!fs.existsSync(file))return r.abort();
       return r.fulfill({path:file});
     });
-    p.on('request',r=>{if(r.url()===endpoint){const x={method:r.method()};if(x.method==='POST')x.size=Buffer.byteLength(r.postData()||'');report.api.push(x)}});
+    p.on('request',r=>{if(r.url()===endpoint){const x={method:r.method()};if(x.method==='POST'){x.size=Buffer.byteLength(r.postData()||'');bodySent=r.postDataJSON()}report.api.push(x)}});
     const box=p.locator('#daTalkBox'),input=box.locator('textarea'),feed=box.locator('.da-talk-feed');
     const open=async(id,hash='')=>{
       const file=id==='strategy'?'index':id;
@@ -92,12 +92,17 @@ async function main(){
     const r1=await ask('美国扩展坞 Anker 和 UGREEN 的销量与销售额？');
     if(!live||/glm/i.test(flag)){
       ok('模型回答有引用',await r1.locator('.dc-ref').count()>0);
+      const text=(await r1.locator('.dc-paragraphs').innerText()).replace(/[,，\s]/g,'');
+      ok('解读列出两家样本销量与已知销售额',['68346','26540','3686560.4','1176636.47'].every(x=>text.includes(x)));
       await r1.locator('.dc-ref').first().click();ok('引用回到原始数据',/68,346/.test(await r1.locator('.dc-cite').first().innerText()));
+      await snap('引用回查');
+      ok('摘要字段限定',bodySent.docs.length===1&&bodySent.docs.every(d=>Object.keys(d).sort().join(',')==='fact,ref,title'));
+      ok('不回传全部数据或个人输入',!/_rivals|13800138000|_snapshot|cookie|https:/.test(JSON.stringify(bodySent)));
+      const r2=await ask('结合上面的结果，下一步该核对什么？');
+      ok('追问沿用有效主题',bodySent.prior.includes('Anker')&&bodySent.docs[0].fact.includes('68,346'));
+      ok('追问回复仍能回查看板',await r2.locator('.dc-ref').count()>0&&/\[K1\]/.test(await r2.locator('.dc-paragraphs').innerText()));
+      await snap('连续追问');
       if(!live){
-        ok('摘要字段限定',bodySent.docs.length===1&&bodySent.docs.every(d=>Object.keys(d).sort().join(',')==='fact,ref,title'));
-        ok('不回传全部数据或个人输入',!/_rivals|13800138000|_snapshot|cookie|https:/.test(JSON.stringify(bodySent)));
-        await ask('结合上面的结果给我三条建议');
-        ok('追问沿用有效主题',bodySent.prior.includes('Anker')&&bodySent.docs[0].fact.includes('68,346'));
         await box.locator('#daTalkScope').selectOption('reports');await ask('奥海半年报营收和利润为什么不同步？');
         ok('切换范围清除上文',!bodySent.prior&&!JSON.stringify(bodySent.docs).includes('UGREEN'));
         await box.locator('#daTalkScope').selectOption('all');await box.getByText('清空对话',{exact:true}).click();
@@ -105,12 +110,16 @@ async function main(){
         await ask('M984 线材专刊');ok('实时新增模块已被读到',bodySent.docs?.[0].fact.includes('钛合金接插件')&&!JSON.stringify(bodySent).includes('不得外发'));
         await p.evaluate(()=>window.dropTestSource());const prev=count();await ask('M984 线材专刊');ok('撤销模块不再被读到',count()===prev);
       }
-      await snap('引用回查');
     }else{
       ok('未配置模型明确提示',/模型尚未接通/.test(await box.innerText()));ok('模型未启用仍可查看数值',/68,346/.test(await r1.innerText()));
     }
     await box.getByText('清空对话',{exact:true}).click();
     await switcher.check();const ref=await ask('绿联科技最新公告');
+    if(!live||/glm/i.test(flag)){
+      ok('联网解读指向公告原文',/\[W\d+\]/.test(await ref.locator('.dc-paragraphs').innerText()));
+      await ref.locator('.dc-ref').filter({hasText:/\[W\d+\]/}).first().click();
+      ok('换到公告问题已清除竞品上文',!bodySent.prior&&!JSON.stringify(bodySent.docs).includes('68,346'));
+    }
     ok('公告来源网址可打开',await ref.locator('.dc-reference-box a[href^="https://disc.static.szse.cn/"],.dc-reference-box a[href^="https://static.cninfo.com.cn/"]').count()>0);
     ok('联网来源有日期与标题',/绿联/.test(await ref.locator('.dc-sources').textContent())&&/2026-/.test(await ref.locator('.dc-sources').textContent()));
     await snap('公告来源');
