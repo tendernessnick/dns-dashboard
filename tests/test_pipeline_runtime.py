@@ -241,6 +241,48 @@ class ReleaseAndPipelineTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
+    def staged_fixture(self):
+        recon=source_fixture(self.root)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code=pipeline.main(['build','--candidate-only','--reconciler',str(recon)],
+                               project_root=self.root,step_runner=runner)
+        self.assertIn(code,(0,1))
+        return next((self.root/'._pipeline/staging').iterdir())
+
+    def promote(self,identifier):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return pipeline.main(['promote','--release',identifier],project_root=self.root,
+                                 step_runner=mock.Mock(side_effect=AssertionError('不能重建或采集')))
+
+    def test_promote_validates_exact_candidate_without_rebuild(self):
+        folder=self.staged_fixture()
+        self.assertIsNone(release.read_active(self.root))
+        digest=runtime.sha256_file(folder/'manifest.json')
+        self.assertEqual(self.promote(folder.name),0)
+        self.assertEqual(release.read_active(self.root)['manifest_sha256'],digest)
+        self.assertFalse(folder.exists())
+        self.assertEqual(self.promote(folder.name),2)
+        self.assertEqual(release.read_active(self.root)['build_id'],folder.name)
+
+    def test_promote_rejects_changed_receipt_or_inputs_or_stale_base(self):
+        folder=self.staged_fixture()
+        receipt=self.root/'._pipeline/runs'/folder.name/'result.json'
+        original=receipt.read_bytes()
+        r=json.loads(original);r['candidate_manifest_sha256']='f'*64
+        receipt.write_text(json.dumps(r),encoding='utf8')
+        self.assertEqual(self.promote(folder.name),2)
+        receipt.write_bytes(original)
+        extra=self.root/'._pipeline/baselines'/folder.name/'input/unexpected.csv'
+        extra.write_text('other data',encoding='utf8')
+        self.assertEqual(self.promote(folder.name),2)
+        extra.unlink()
+        self.assertIsNone(release.read_active(self.root))
+        release.activate_release(self.root,candidate(self.root,'different'),'different')
+        self.assertEqual(self.promote(folder.name),2)
+        self.assertEqual(release.read_active(self.root)['build_id'],'different')
+        self.assertEqual(self.promote('../different'),2)
+        self.assertTrue(folder.is_dir())
+
     def test_complete_release_switch_and_explicit_rollback(self):
         one = candidate(self.root, 'one'); release.activate_release(self.root, one, 'one')
         old_hash = runtime.sha256_file(self.root / '发布产物' / 'releases' / 'one' / 'data.js')

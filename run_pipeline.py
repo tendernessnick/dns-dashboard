@@ -24,7 +24,7 @@ import _release_transaction as release
 FIX, BOARD = ROOT / '看板数据固化', ROOT / '看板'
 SCRIPTS, REPORT_PATH = FIX / '采集脚本', FIX / '_最新运行报告.md'
 DUAL_PRICE_PIDS = frozenset({'P31', 'P32', 'P39', 'P40'})
-COMMANDS = ('run', 'build', 'plan', 'check', 'status', 'collect', 'ingest', 'rollback')
+COMMANDS = ('run', 'build', 'plan', 'check', 'status', 'collect', 'ingest', 'promote', 'rollback')
 BEIJING = dt.timezone(dt.timedelta(hours=8))
 
 
@@ -266,6 +266,8 @@ def _arguments(argv):
     parsed = p.parse_intermixed_args(args)
     if parsed.candidate_only and parsed.command not in ('build', 'plan'):
         p.error('--candidate-only requires build')
+    if parsed.command == 'promote' and (not parsed.release or parsed.pids or parsed.to):
+        p.error('promote 只接受 --release 指定本地候选编号')
     return parsed
 
 
@@ -629,6 +631,19 @@ def _execute_build(args, root, py, lease, context, result, runner):
         result['steps'].append(step); _step_or_fail(step)
     pages = _load_registered_pages(board)[1]
     _check_hr_pages(board, pages, payload['DDATA'], talent, result['hr_talent'])
+    # 对最终拼接后的脚本做语法检查。纯 Python 交接机仍能构建，运行报告显式记录未检查。
+    if (board / '工作台资源.json').is_file():
+        checker = root / 'tests' / 'check_static_scripts.cjs'
+        node = shutil.which('node')
+        if not checker.is_file():
+            raise PipelineFailure('script_checker_missing')
+        if node:
+            cmd = [node, str(checker), str(board), *(page['文件'] for page in pages)]
+            step = runner('页面脚本语法检查', cmd, cwd=work, timeout=90)
+            result['steps'].append(step)
+            _step_or_fail(step)
+        else:
+            result['warnings'].append(_reason('script_check_skipped_no_node'))
     previous_stats = parse_data_js_stats(Path(active['release_dir']) / 'data.js') if active else None
     passed, checks, stats = gate_check(previous_stats, board, pages=pages)
     result.update(checks=checks, stats=stats)
@@ -662,11 +677,44 @@ def _execute_build(args, root, py, lease, context, result, runner):
     if args.candidate_only:
         # 正式对账与发布校验已经完成。外部验收前不移动候选、不写入口或激活日志。
         result.update(gate_level=gate, exit_code=1 if gate == 'degraded' else 0,
-                      activation='staged_only', candidate_dir=str(staging))
+                      activation='staged_only', candidate_dir=str(staging),
+                      candidate_manifest_sha256=runtime.sha256_file(staging / 'manifest.json'),
+                      baseline_sha256=runtime.sha256_file(baseline / 'input.sha256.json'))
         return
     activated = release.activate_release(root, staging, context['build_id'])
     result.update(gate_level=gate, exit_code=1 if gate == 'degraded' else 0, activation=activated['activation'],
                   active_build_id=context['build_id'], activation_journal=activated['journal'])
+
+
+def _promote_candidate(root, target, active):
+    """复用已核对的整版文件。在已有发布锁内执行，绝不重新采集、渲染或部署到云端。"""
+    if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}',target or ''):
+        raise PipelineFailure('invalid_candidate_id')
+    private=root/'._pipeline'
+    folder=private/'staging'/target
+    receipt=private/'runs'/target/'result.json'
+    baseline=private/'baselines'/target/'input.sha256.json'
+    for path in (folder,receipt,baseline):
+        if not path.exists() or path.resolve()!=path.absolute():
+            raise PipelineFailure('candidate_evidence_unavailable')
+    saved=_json(receipt)
+    if (saved.get('build_id')!=target or saved.get('command')!='build' or
+            saved.get('activation')!='staged_only' or saved.get('candidate_only') is not True or
+            saved.get('exit_code') not in (0,1) or not saved.get('checks') or
+            not all(item.get('ok') for item in saved['checks']) or
+            not any(s.get('name')=='独立数据对账' and s.get('returncode')==0 for s in saved.get('steps',[]))):
+        raise PipelineFailure('candidate_receipt_invalid')
+    if saved.get('active_build_id')!=(active['build_id'] if active else None):
+        raise PipelineFailure('candidate_base_changed')
+    manifest=release.validate_release(folder)
+    if (manifest['build_id']!=target or manifest['gate_level']!=saved.get('gate_level') or
+            manifest['gate_level'] not in ('pass','degraded') or
+            runtime.sha256_file(folder/'manifest.json')!=saved.get('candidate_manifest_sha256') or
+            runtime.sha256_file(baseline)!=saved.get('baseline_sha256')):
+        raise PipelineFailure('candidate_integrity_failed')
+    _baseline(root,{'build_id':target})
+    switched=release.activate_release(root,folder,target)
+    return switched,manifest,saved
 
 
 def _ingest(args, root, context, dry_run):
@@ -715,7 +763,8 @@ def main(argv=None, *, project_root=None, step_runner=None):
                 raise PipelineFailure('no_active_release')
             if not path.is_absolute():
                 path = next((p for p in (root / path, root / '发布产物' / path,
-                                         root / '发布产物' / 'releases' / path) if p.is_dir()),
+                                         root / '发布产物' / 'releases' / path,
+                                         root / '._pipeline' / 'staging' / path) if p.is_dir()),
                             root / '发布产物' / 'releases' / path)
             m = release.validate_release(path); print(json.dumps(m, ensure_ascii=False))
             return {'pass': 0, 'degraded': 1, 'blocked': 2}[m['gate_level']]
@@ -759,6 +808,15 @@ def main(argv=None, *, project_root=None, step_runner=None):
             value = _ingest(args, root, context, False); result['import_result'] = value
             code = value.get('exit_code', 0 if value.get('can_commit') else 2)
             result.update(gate_level={0: 'pass', 1: 'degraded', 2: 'blocked'}[code], exit_code=code)
+        elif args.command == 'promote':
+            value, manifest, saved = _promote_candidate(root,args.release,active)
+            result.update(gate_level=manifest['gate_level'],exit_code=1 if manifest['gate_level']=='degraded' else 0,
+                          degraded_reasons=manifest['degraded_reasons'],warnings=saved.get('warnings',[]),
+                          active_build_id=args.release,previous_build_id=value['previous_build_id'],
+                          activation=value['activation'],activation_journal=value['journal'],
+                          promoted_manifest_sha256=saved['candidate_manifest_sha256'],
+                          promoted_as_of=manifest['as_of'])
+            context['retained_plan']=saved.get('retained_plan') or {}
         elif args.command == 'rollback':
             if not args.to:
                 raise PipelineFailure('rollback_target_required')
