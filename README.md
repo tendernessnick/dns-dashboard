@@ -36,10 +36,11 @@
 ```powershell
 python -B -X utf8 tools/项目管理.py status
 python -B -X utf8 tools/项目管理.py check
+python -B -X utf8 tools/项目管理.py export-check
 python -B -X utf8 run_pipeline.py build --candidate-only
 python -B -X utf8 tools/本地验收.py --release <候选编号> --full
 ```
 
-构建退出码 0 表示通过，1 表示已完成但有数据质量提示，2 表示阻断。核对结果后再启用准确的候选编号。[完整步骤](docs/项目维护/架构与迭代.md)包括本地启用、阅读副本同步、历史版本和回退。
+`export-check` 需要本机正式目录与已提交的阅读副本，适合在交付前核对 Git 导出文件。构建退出码 0 表示通过，1 表示已完成但有数据质量提示，2 表示阻断。核对结果后再启用准确的候选编号。[完整步骤](docs/项目维护/架构与迭代.md)包括本地启用、阅读副本同步、历史版本和回退。
 
 正式版本与数据来源分开管理。不要手改 `看板/data.js`、五个生成页面、单文件或 `项目导航.html`。目录源模板在 [tools/导航模板.html](tools/导航模板.html)，构建、收集和发布各自独立。公开静态文件没有部门级权限控制，密钥、个人输入、未脱敏文件与本地模型均留在公开包之外。
