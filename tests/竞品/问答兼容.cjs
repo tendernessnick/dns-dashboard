@@ -2,8 +2,9 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),root=path.resolve(__dirname,'../..');
 const src=path.join(root,'看板/经营分析');
 const tag=process.argv[2];
+if(!/^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$/.test(tag||''))throw Error('请传入候选或正式版本的完整编号');
 const dir=path.join(root,fs.existsSync(path.join(root,'._pipeline/staging',tag))?'._pipeline/staging':'发布产物/releases',tag);
-const report=path.join(__dirname,'验收',tag);fs.mkdirSync(report,{recursive:true});
+const report=path.join(root,'._pipeline','qa',tag,'dialogue');fs.mkdirSync(report,{recursive:true});
 const raw=fs.readFileSync(path.join(dir,'hr.html'),'utf8'),profile=JSON.parse(raw.match(/id="hr-talent-data">([^<]*)<\/script>/)[1]);
 const selected=JSON.parse(raw.match(/id="da-data">([^<]*)<\/script>/)[1]);
 const useSource=process.argv.includes('--source');
@@ -17,7 +18,7 @@ for(const name of ['公共.js','预测.js','曲线.js','海运.js','报价复核
  vm.runInContext(code,c,{timeout:2000});
 }
 vm.runInContext(fs.readFileSync(path.join(root,'看板/渲染器/02_analytics.js'),'utf8'),c);
-const things=JSON.parse(fs.readFileSync(path.join(root,'优化实施_20261227/OpenBot集成初验/data_audit/audit_results.json'),'utf8')).evidence.dialogue;
+const things=JSON.parse(fs.readFileSync(path.join(__dirname,'问答基准.json'),'utf8'));
 // 首轮参照完整留在原报告。第二版隔离了近义职称，查“采购”严格使用智联标题或公开标签。
 if(selected.jobs.ruleVersion==='2026-12-27.2'){
  things.held.expected='海能实业企业页可见 38 条 / 本版纳入 30 条 / 奥海科技企业页可见 22 条 / 本版纳入 8 条 / 11.25 K / 16.25 K';
@@ -194,4 +195,4 @@ for(const [j,[platform,questions,expects]]of chains.entries()){
  }
 }
 const out={count:Object.keys(cases).length,ok,cases};fs.writeFileSync(path.join(report,useSource?'源代码问答回归.json':'实际候选问答回归.json'),JSON.stringify(out,null,2));console.log('总数',out.count,'通过',out.ok);
-if(out.count!==out.ok)process.exitCode=1;
+if(out.count!==232||out.count!==out.ok)process.exitCode=1;

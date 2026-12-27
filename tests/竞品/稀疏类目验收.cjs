@@ -1,8 +1,8 @@
 const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
-const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
-const executablePath=path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const basedir=path.resolve(process.argv[2]||'发布产物/releases/20261227T004220Z-d0b32d6d6253');
-const out=path.resolve(process.argv[3]||'._pipeline/competitor_review/before');fs.mkdirSync(out,{recursive:true});
+const {chromium,executablePath}=require('../浏览器环境.cjs');
+const root=path.resolve(__dirname,'../..');
+const basedir=path.resolve(process.argv[2]||process.env.DNS_BOARD_DIR||path.join(root,'看板'));
+const out=path.resolve(process.argv[3]||path.join(root,'._pipeline/qa',path.basename(basedir),'稀疏类目验收'));fs.mkdirSync(out,{recursive:true});
 const url=(p,h='')=>pathToFileURL(path.join(basedir,p+'.html')).href+h;
 (async()=>{
  const b=await chromium.launch({headless:true,executablePath,args:['--disable-background-networking','--disable-gpu']});

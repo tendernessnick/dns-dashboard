@@ -1,8 +1,8 @@
 const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
-const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
-const executablePath=path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const basedir=path.resolve(process.argv[2]||'发布产物/releases/20261227T004220Z-d0b32d6d6253');
-const out=path.resolve(process.argv[3]||'._pipeline/competitor_review/before');fs.mkdirSync(out,{recursive:true});
+const {chromium,executablePath}=require('../浏览器环境.cjs');
+const root=path.resolve(__dirname,'../..');
+const basedir=path.resolve(process.argv[2]||process.env.DNS_BOARD_DIR||path.join(root,'看板'));
+const out=path.resolve(process.argv[3]||path.join(root,'._pipeline/qa',path.basename(basedir),'五部门验收'));fs.mkdirSync(out,{recursive:true});
 const url=(p,h='')=>pathToFileURL(path.join(basedir,p+'.html')).href+h;
 const checks=[],issues=[],exceptions=[],network=[];
 const verify=(name,condition,note='')=>{
@@ -13,7 +13,15 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const saved=(name,x)=>fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(x,null,2));
 const shot=(p,name)=>p.screenshot({path:path.join(out,name+'.png')});
 const get=(f,key)=>f.locator(key);
-const click=async(f,s)=>{await f.locator(s).first().click({timeout:4000})};
+const click=async(f,s)=>{
+ const target=f.locator(s).first();
+ // 工作台切换会在下一帧调整焦点。等待两帧再把简报按钮移到视口中间，保留真实命中检查。
+ if(s.startsWith('[data-set-mode=')){
+   await f.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+   await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ }
+ await target.click({timeout:10000});
+};
 const top=async(f,s)=>{await f.locator(s).first().evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await wait(90)};
 const body=async(f,s)=>f.locator(s).first().innerText();
 const item=(f,id)=>f.locator('[data-rv-asin="'+id+'"]');

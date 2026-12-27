@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium } = require(process.env.DNS_PLAYWRIGHT_MODULE || 'playwright');
+const { chromium, executablePath } = require('./浏览器环境.cjs');
 
 const root = path.resolve(__dirname, '..');
 const sourceDir = path.join(root, '看板');
@@ -652,7 +652,7 @@ async function sharedFrame(page, view) {
   const contexts = [];
   try {
     browser = await chromium.launch({ headless: true, args: ['--explicitly-allowed-ports=' + new URL(origin).port],
-      ...(process.env.DNS_BROWSER_EXECUTABLE ? { executablePath: process.env.DNS_BROWSER_EXECUTABLE } : {}) });
+      ...(executablePath ? { executablePath } : {}) });
     const context = async (offline = false) => {
       const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 }, offline });
       contexts.push(ctx);

@@ -1,8 +1,8 @@
 const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
-const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
-const executablePath=path.join(process.env.LOCALAPPDATA,'ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const basedir=path.resolve(process.argv[2]||'发布产物/releases/20261227T004220Z-d0b32d6d6253');
-const out=path.resolve(process.argv[3]||'._pipeline/competitor_review/before');fs.mkdirSync(out,{recursive:true});
+const {chromium,executablePath}=require('../浏览器环境.cjs');
+const root=path.resolve(__dirname,'../..');
+const basedir=path.resolve(process.argv[2]||process.env.DNS_BOARD_DIR||path.join(root,'发布产物'));
+const out=path.resolve(process.argv[3]||path.join(root,'._pipeline/qa',path.basename(basedir),'本地入口验收'));fs.mkdirSync(out,{recursive:true});
 const url=(p,h='')=>pathToFileURL(path.join(basedir,p+'.html')).href+h;
 (async()=>{
 const b=await chromium.launch({headless:true,executablePath,args:['--disable-background-networking','--disable-gpu']});
@@ -14,7 +14,7 @@ try{
  await p.goto(url('index'));
  await p.locator('#rv-vs').waitFor();
  test('默认入口双品牌',await p.locator('#rv-vs').inputValue()==='ugreen'&&await p.locator('.rv-title h3').innerText()==='Anker 与 UGREEN');
- test('已切换到核验版本',p.url().includes(process.argv[4]));
+ const active=process.argv[4]||await p.evaluate(()=>DDATA._snapshot.build_id);test('已切换到核验版本',p.url().includes(active)&&await p.evaluate(()=>DDATA._snapshot.build_id)===active);
  await p.goto(url('index','?department=marketing&site=US&category=hdmi&brand=UGREEN#work-rivals'));
  await p.locator('#rv-sub').waitFor();test('参数经入口完整保留',await p.locator('#rv-sub').inputValue()==='hdmi'&&await p.locator('.rv-body').getAttribute('data-brand')==='ugreen');
  await p.goto(url('index','?department=marketing'));

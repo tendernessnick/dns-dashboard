@@ -1,11 +1,7 @@
 'use strict';
 /* 只打开本地候选，断网验证实际交互。 */
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
-const {chromium}=(()=>{for(const src of [process.env.DNS_PLAYWRIGHT_MODULE,'playwright',process.env.USERPROFILE&&path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')].filter(Boolean)){
-  try{return require(src)}catch{}
-}throw Error('需要本地 Playwright，请设置 DNS_PLAYWRIGHT_MODULE')})();
-const fallback=path.join(process.env.LOCALAPPDATA||'','ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const executablePath=process.env.DNS_BROWSER_EXECUTABLE||(fs.existsSync(fallback)?fallback:undefined);
+const {chromium,executablePath}=require('./浏览器环境.cjs');
 const base=path.resolve(process.argv[2]||process.env.DNS_BOARD_DIR||'看板'),out=path.resolve(process.argv[3]||'._pipeline/qa/topics');
 fs.mkdirSync(out,{recursive:true});
 const report={checks:[],exceptions:[],network:[],pages:{}};
