@@ -1493,7 +1493,8 @@ def main():
     for page, html, info in outputs:
         output = os.path.join(BASE, page['文件'])
         temp = output + '.tmp'
-        with open(temp, 'w', encoding='utf-8') as f:
+        # 固定五页的输出换行，与 .gitattributes 及 Windows 正式清单一致。
+        with open(temp, 'w', encoding='utf-8', newline='\r\n') as f:
             f.write(html)
         os.replace(temp, output)
         print(f'{page["名称"]}: {page["文件"]} | {info["moduleCount"]}模块 / {info["sourceCount"]}词条')

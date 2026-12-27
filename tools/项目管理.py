@@ -8,9 +8,12 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import hashlib
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -169,8 +172,7 @@ def status(root,check=False):
             for k,v in m['files_sha256'].items():
                 path=root/'看板'/k
                 require(path.is_file(),'缺少阅读副本文件 '+k)
-                if runtime.sha256_file(path)!=v:
-                    require(path.suffix in ('.html','.js') and path.read_bytes().replace(b'\r\n',b'\n')==(src/k).read_bytes().replace(b'\r\n',b'\n'),'内容不一致 '+k)
+                require(runtime.sha256_file(path)==v,'内容或换行格式不一致 '+k)
             print('正式清单、阅读副本及导航一致，共',len(m['files_sha256']),'个文件。')
         else:
             print('已核对仓库阅读副本和导航。本机尚无发布目录，未比对本地正式清单。')
@@ -187,9 +189,31 @@ def history(root):
                   m['as_of'],m['gate_level'],len(m['degraded_reasons']),'条质量提示')
     return 0
 
+def export_check(root):
+    """独立从 Git HEAD 导出，逐字节核对正式清单。不会提交或读取私人批次。"""
+    active=release.read_active(root)
+    require(active,'本机缺少正式指针，无法验证 Git 交付。')
+    meta=release.validate_release(active['release_dir'])
+    files=meta['files_sha256']
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+    expected={'看板/'+k:v for k,v in files.items()}
+    expected[NAV]=hashlib.sha256(render_nav(root).encode('utf8')).hexdigest()
+    with tempfile.TemporaryDirectory(prefix='dns-export-') as tmp:
+        artifact=Path(tmp)/'mirror.zip'
+        subprocess.run(['git','archive','--format=zip','--output',str(artifact),head,'--','看板',NAV],
+                       cwd=root,check=True,stdin=subprocess.DEVNULL)
+        with zipfile.ZipFile(artifact) as z:
+            names=set(z.namelist())
+            missing=sorted(set(expected)-names)
+            require(not missing,'Git 未包含正式文件 '+', '.join(missing))
+            changed=[key for key,value in expected.items() if hashlib.sha256(z.read(key)).hexdigest()!=value]
+            require(not changed,'Git 导出与本地正式清单不同 '+', '.join(changed))
+    print('Git',head[:12],'｜构建',meta['build_id'],'｜',len(files),'个正式文件及项目导航的 SHA-256 均一致。')
+    return 0
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['status','check','history','catalog','mirror'],nargs='?',default='status')
+    parser.add_argument('action',choices=['status','check','history','catalog','mirror','export-check'],nargs='?',default='status')
     parser.add_argument('--release',help='仅 mirror 使用，须与当前本地正式版一致')
     a=parser.parse_args(argv)
     if a.action=='mirror':
@@ -199,6 +223,7 @@ def main(argv=None):
     if a.action=='catalog':
         release._atomic_bytes(ROOT/NAV,render_nav().encode('utf8'));print('已生成',NAV);return 0
     if a.action=='history':return history(ROOT)
+    if a.action=='export-check':return export_check(ROOT)
     return status(ROOT,a.action=='check')
 
 if __name__=='__main__':

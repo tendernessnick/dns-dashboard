@@ -1,9 +1,11 @@
 # 生成的阅读副本保留在版本库中，代码评审默认看源文件和验收报告。
-/看板/data.js -diff linguist-generated=true
-/看板/index.html -diff linguist-generated=true
-/看板/marketing.html -diff linguist-generated=true
-/看板/design.html -diff linguist-generated=true
-/看板/product.html -diff linguist-generated=true
-/看板/hr.html -diff linguist-generated=true
-/看板/数据看板-单文件版.html -diff linguist-generated=true
-/项目导航.html -diff linguist-generated=true
+# 与受控输出保持相同的换行格式，避免 Git 检出和归档改变发布清单中的哈希。
+/看板/data.js text eol=lf -diff linguist-generated=true
+/看板/index.html text eol=crlf -diff linguist-generated=true
+/看板/marketing.html text eol=crlf -diff linguist-generated=true
+/看板/design.html text eol=crlf -diff linguist-generated=true
+/看板/product.html text eol=crlf -diff linguist-generated=true
+/看板/hr.html text eol=crlf -diff linguist-generated=true
+/看板/数据看板-单文件版.html text eol=lf -diff linguist-generated=true
+/看板/媒体/** -text linguist-generated=true
+/项目导航.html text eol=lf -diff linguist-generated=true
