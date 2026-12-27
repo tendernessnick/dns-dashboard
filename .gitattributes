@@ -1,0 +1,9 @@
+# 生成的阅读副本保留在版本库中，代码评审默认看源文件和验收报告。
+/看板/data.js -diff linguist-generated=true
+/看板/index.html -diff linguist-generated=true
+/看板/marketing.html -diff linguist-generated=true
+/看板/design.html -diff linguist-generated=true
+/看板/product.html -diff linguist-generated=true
+/看板/hr.html -diff linguist-generated=true
+/看板/数据看板-单文件版.html -diff linguist-generated=true
+/项目导航.html -diff linguist-generated=true

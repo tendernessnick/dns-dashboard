@@ -4,7 +4,7 @@ const src=path.join(root,'看板/经营分析');
 const tag=process.argv[2];
 if(!/^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$/.test(tag||''))throw Error('请传入候选或正式版本的完整编号');
 const dir=path.join(root,fs.existsSync(path.join(root,'._pipeline/staging',tag))?'._pipeline/staging':'发布产物/releases',tag);
-const report=path.join(root,'._pipeline','qa',tag,'dialogue');fs.mkdirSync(report,{recursive:true});
+const report=process.argv[3]&&!process.argv[3].startsWith('--')?path.resolve(process.argv[3]):path.join(root,'._pipeline','qa',tag,'dialogue');fs.mkdirSync(report,{recursive:true});
 const raw=fs.readFileSync(path.join(dir,'hr.html'),'utf8'),profile=JSON.parse(raw.match(/id="hr-talent-data">([^<]*)<\/script>/)[1]);
 const selected=JSON.parse(raw.match(/id="da-data">([^<]*)<\/script>/)[1]);
 const useSource=process.argv.includes('--source');
