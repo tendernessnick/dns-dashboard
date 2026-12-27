@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>打开看板对话</title>
+</head>
+<body>
+  <p>正在打开看板对话。<a id="open" href="./index.html?department=marketing#work-chat">点击这里进入</a></p>
+  <script>
+    (function(){
+      'use strict';
+      var p=new URLSearchParams(location.search).get('department');
+      var target=new URL('./index.html',location.href);
+      target.searchParams.set('department',['strategy','marketing','product','design','hr'].includes(p)?p:'marketing');
+      target.hash='work-chat';
+      document.getElementById('open').href=target.href;
+      location.replace(target.href);
+    })();
+  </script>
+</body>
+</html>

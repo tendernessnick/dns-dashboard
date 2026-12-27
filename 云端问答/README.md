@@ -1,6 +1,8 @@
 # 看板对话
 
-线上看板有两个入口。点击「AI 问看板」后选「AI 对话」，或直接打开[市场部对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing#work-chat)。快捷键为 Alt + Q。
+线上看板有两个入口。点击「AI 问看板」后选「AI 对话」，或直接打开[市场部对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html)。快捷键为 Alt + Q。
+
+复制直达链接时使用 `chat.html`。首次访问腾讯云测试域名可能出现「确定访问」，确认后直达页会进入指定部门并打开对话。支持 [战略](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html?department=strategy)、[市场](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html?department=marketing)、[产品](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html?department=product)、[设计](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html?department=design)、[人力](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html?department=hr)。未知的部门参数回到市场部，不接收任意跳转地址。
 
 ## 使用方式
 
@@ -78,5 +80,6 @@ const unregister = window.DNSChatSources.register({
 - 在 dns-board-chat 目录按锁文件安装依赖。首次在本目录用 cloudbaserc.json 创建指定函数，通过 HTTP 服务绑定 /dns-board-chat-v1，再按 [route.json](route.json) 单独更新此路径的限流。常规维护只更新函数代码，以免用默认关闭配置覆盖已设置的环境变量。不要上传本机的管理程序到静态网站。
 - 停用模型不影响基础查数。回退前端时只切换 dns-dashboard/index.html 的旧版本指针。要完全停止对话的云端开销，另停用这一路由。不要动同一环境的其他站点或业务数据。
 - 在项目根目录执行 `node --test tests/ai_board_sources.cjs tests/ai_chat_service.cjs`。浏览器回归为 `node tests/ai_chat_browser.cjs 看板`，默认使用受控接口样例。只有加 `--live` 才访问线上并消耗验收轮数。
+- [入口/chat.html](入口/chat.html) 单独发布到静态托管的 dns-dashboard/chat.html，不改看板发布指针。运行 `node tests/ai_direct_entry.cjs` 会在全新浏览器会话中检查两个域名的首次访问、部门定位和默认不发送对话。
 
 交互方案参考 [assistant-ui](https://github.com/assistant-ui/assistant-ui) 的会话与来源展示，以及 [Vercel Chatbot](https://github.com/vercel/chatbot) 的服务端模型接入。实现复用了看板的原生对话框，没有嵌入第三方网站、复制其组件或引入新的前端框架。

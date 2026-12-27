@@ -49,9 +49,12 @@ async function main(){
       const url=live?site+'/?department='+id+hash:site+'/'+file+'.html'+hash;
       await p.goto(url,{waitUntil:'domcontentloaded',timeout:85000});
       if(live){
-        await p.waitForTimeout(650);
         const notice=p.getByText(/^(确定访问|继续访问)$/).first();
-        if(await notice.isVisible())await notice.click();
+        await notice.or(p.locator('#daTalk')).first().waitFor({state:'visible',timeout:58000});
+        if(await notice.isVisible()){
+          report.notices=(report.notices||0)+1;
+          await notice.click({timeout:22000});
+        }
       }
       await p.waitForFunction(id=>window.PAGE_INFO?.id===id&&document.getElementById('daTalk')&&window.DNSOnlineChat,id,{timeout:70000});
       const meta=await p.evaluate(()=>({page:PAGE_INFO.id,build:DDATA._snapshot.build_id,rows:DDATA._rivals.nodes.reduce((n,z)=>n+z.rows.length,0),nodes:DDATA._rivals.nodes.length,cards:document.querySelectorAll('.card[data-mid],.cco[data-mid]').length}));

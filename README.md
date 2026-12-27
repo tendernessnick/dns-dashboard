@@ -4,7 +4,7 @@
 
 本版对应 `20261227T071145Z-da6b903aa6e6`。克隆仓库后可直接打开 `看板/index.html`。在 GitHub 网页查看单文件时，请下载原文件后用浏览器打开。原有 Windows 便携版保留本机模型解读能力。
 
-**看板对话**　[直接打开市场部对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing#work-chat) · [配置与资料扩展](云端问答/README.md) · [预算试算](云端问答/预算试算.html)
+**看板对话**　[直接打开市场部对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [配置与资料扩展](云端问答/README.md) · [预算试算](云端问答/预算试算.html)
 
 五个部门共用一个对话侧栏。默认在浏览器查数，线上可按需联网核对原文。智谱标准 API 由云端单独配置，未启用时会显示实际状态。访客全站共享每天 100 轮，纯本页查数不计次数。离线单文件不调用云端。
 
