@@ -23,6 +23,29 @@ test('模型仅接收智谱标准服务端设置',()=>{
   assert.equal(config({...env,DNS_GLM_MODEL:'hy4-flash'}).ready,false);
   assert.equal(ENDPOINT,'https://open.bigmodel.cn/api/paas/v4/chat/completions');
 });
+test('GLM-5.3-Flash 的最高思考强度由后端固定，访客不能改档或读取推理内容',async()=>{
+  const flash={...env,DNS_GLM_MODEL:'glm-5.3-flash'};
+  let calls=0;
+  const handler=createHandler({...base,env:flash,generate:(settings,q,w)=>callModel(settings,q,w,{fetchImpl:async(url,init)=>{
+    const p=JSON.parse(init.body);calls++;
+    assert.equal(p.model,'glm-5.3-flash');assert.equal(p.reasoning_effort,'max');
+    assert.deepEqual(p.thinking,{type:'enabled',clear_thinking:false});
+    assert.equal(p.top_p,0.95);assert.equal(p.temperature,1);
+    return Response.json({choices:[{finish_reason:'stop',message:{content:answer,reasoning_content:'hidden-test-only'}}],usage:{prompt_tokens:1127,completion_tokens:420}});
+  }})});
+  const s=(await invoke(handler,event({},{httpMethod:'GET'}))).payload;
+  assert.equal(s.reasoning_effort,'max');assert.equal(s.model,flash.DNS_GLM_MODEL);assert.equal(s.limit,100);
+  assert.equal((await invoke(handler,event({reasoning_effort:'low'}))).statusCode,400);
+  assert.equal((await invoke(handler,event({thinking:{type:'disabled'}}))).statusCode,400);
+  assert.equal(calls,0);
+  const r=await invoke(handler,event());
+  assert.equal(r.payload.reasoning_effort,'max');assert.equal(r.payload.code,'answered');
+  assert.equal(r.payload.answer,answer);assert.equal(calls,1);
+  assert.ok(!r.body.includes('hidden-test-only'));
+  assert.equal(config({...flash,DNS_GLM_MODEL:''}).model,flash.DNS_GLM_MODEL);
+  const off=(await invoke(createHandler({...base,env:{...flash,DNS_GLM_ENABLED:'0'}}),event({},{httpMethod:'GET'}))).payload;
+  assert.equal(off.ready,false);assert.ok(!('reasoning_effort' in off));
+});
 test('拒绝未授权的来源、非 JSON、方法及跨域请求头，状态检查不扣额度',async()=>{
   let calls=0;const f=createHandler({...base,account:()=>{calls++;throw Error()}});
   for(const origin of ['','null','https://example.com','https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com.example.com']){

@@ -13,7 +13,7 @@
       "envVariables": {
         "DNS_BOARD_ENV": "nick-cloudbase-d9gkay1fica10168c",
         "DNS_GLM_ENABLED": "0",
-        "DNS_GLM_MODEL": "glm-5.4"
+        "DNS_GLM_MODEL": "glm-5.3-flash"
       }
     }
   ]

@@ -1,7 +1,7 @@
 'use strict';
 const {createHmac,randomUUID}=require('node:crypto');
 const {searchPublic}=require('./sources');
-const {callModel,config}=require('./model');
+const {callModel,config,modelOptions}=require('./model');
 const origins=new Set([
   'https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com',
   'https://nick-cloudbase-d9gkay1fica10168c-1477032709.tcloudbaseapp.com'
@@ -70,7 +70,8 @@ function createHandler({env=process.env,account=quota,search=searchPublic,genera
     if(!origins.has(origin))return send(403,{code:'origin'});
     if(method==='OPTIONS')return send(204);
     const settings=config(env);
-    if(method==='GET')return send(200,{v:1,model:settings.model,ready:settings.ready,external:true,limit:100});
+    const effort=modelOptions(settings.model).reasoning_effort;
+    if(method==='GET')return send(200,{v:1,model:settings.model,ready:settings.ready,external:true,limit:100,reasoning_effort:effort});
     if(method!=='POST')return send(405,{code:'method'});
     if(h['x-dns-panel']!=='1'||!/^application\/json(?:\s*;.*)?$/i.test(h['content-type']||''))return send(415,{code:'format'});
     let p;
@@ -112,7 +113,7 @@ function createHandler({env=process.env,account=quota,search=searchPublic,genera
       if(settled.code==='ok')bill=settled;
     }catch{/* 已占用的一次不会退回。禁止因结算超时重新调用模型。 */}
     return send(200,{v:1,code,ready:settings.ready,answer:result.answer||'',model:result.model||null,web,note,quota:report(bill),
-      usage:result.model?{input:result.input,output:result.output}:undefined});
+      reasoning_effort:result.model?effort:undefined,usage:result.model?{input:result.input,output:result.output}:undefined});
   };
 }
 module.exports={main:createHandler(),createHandler,parsePacket};

@@ -3,9 +3,16 @@
 const ENDPOINT='https://open.bigmodel.cn/api/paas/v4/chat/completions';
 const ALLOWED=new Set(['glm-5.4','glm-5.3','glm-5.3-flash','glm-5.3-flashx','glm-4.7-flash']);
 const MAX_OUTPUT=2200;
+const FLASH='glm-5.3-flash';
+// 仅由后端选定参数。状态回显和发往智谱的请求使用同一份设置。
+function modelOptions(model){
+  if(model===FLASH)return {thinking:{type:'enabled',clear_thinking:false},reasoning_effort:'max',temperature:1,top_p:0.95};
+  if(model==='glm-4.7-flash')return {thinking:{type:'disabled'}};
+  return {};
+}
 function config(env=process.env){
   const key=(env.DNS_GLM_STANDARD_KEY||'').trim();
-  const model=env.DNS_GLM_MODEL||'glm-5.4';
+  const model=env.DNS_GLM_MODEL||FLASH;
   const ready=ALLOWED.has(model)&&/^[A-Za-z0-9._-]{20,240}$/.test(key)&&env.DNS_GLM_ENABLED==='1';
   return {ready,model:ready?model:null,key:ready?key:''};
 }
@@ -56,8 +63,7 @@ function cleanResult(raw,board,web){
 async function callModel(settings,packet,web,{fetchImpl=globalThis.fetch,signal}={}){
   if(!settings.ready||!ALLOWED.has(settings.model)||!settings.key)throw Error('NOT_CONFIGURED');
   const messages=packMessages(packet,packet.docs,web);
-  const payload={model:settings.model,messages,stream:false,max_tokens:MAX_OUTPUT};
-  if(settings.model==='glm-4.7-flash')payload.thinking={type:'disabled'};
+  const payload={model:settings.model,messages,stream:false,max_tokens:MAX_OUTPUT,...modelOptions(settings.model)};
   const data=JSON.stringify(payload);
   if(Buffer.byteLength(data)>19600)throw Error('LIMIT');
   const res=await fetchImpl(ENDPOINT,{method:'POST',redirect:'error',cache:'no-store',
@@ -77,4 +83,4 @@ async function callModel(settings,packet,web,{fetchImpl=globalThis.fetch,signal}
   return {answer:answer.includes(settings.key)?'':answer,model:settings.model,
     input:tokens(out.usage?.prompt_tokens,1000000),output:tokens(out.usage?.completion_tokens,100000)};
 }
-module.exports={config,callModel,cleanResult,packMessages,MAX_OUTPUT,ALLOWED,ENDPOINT};
+module.exports={config,callModel,cleanResult,packMessages,modelOptions,MAX_OUTPUT,ALLOWED,ENDPOINT};

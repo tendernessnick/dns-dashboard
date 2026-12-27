@@ -60,6 +60,22 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(len(payload["messages"]),1)
             self.assertLess(len(payload["messages"][0]["content"]),60)
 
+    def test_flash_max_on_probe_and_server_status(self):
+        self.assertEqual(admin.MODELS[0],"glm-5.3-flash")
+        reply={"choices":[{"message":{"content":"连接正常"},"finish_reason":"stop"}]}
+        with patch.object(admin,"request_json",return_value=reply) as api:
+            admin.validate(self.key,admin.FLASH)
+            payload=json.loads(api.call_args.args[0].data)
+            self.assertEqual(payload["model"],admin.FLASH)
+            self.assertEqual(payload["reasoning_effort"],"max")
+            self.assertEqual(payload["thinking"],{"type":"enabled","clear_thinking":False})
+        state={"v":1,"limit":100,"ready":True,"model":admin.FLASH}
+        for wrong in [None,"high","low"]:
+            with patch.object(admin,"request_json",return_value={**state,"reasoning_effort":wrong}):
+                with self.assertRaises(admin.SafeFailure):admin.status()
+        with patch.object(admin,"request_json",return_value={**state,"reasoning_effort":"max"}):
+            self.assertEqual(admin.status(),admin.FLASH)
+
     def test_only_credit_error_can_stage(self):
         with patch.object(admin,"_settings",return_value=self.state),patch.object(admin,"validate") as val,patch.object(admin,"_write_configuration") as write:
             val.side_effect=admin.SafeFailure("rate")

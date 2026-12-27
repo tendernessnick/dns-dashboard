@@ -8,6 +8,8 @@ const executable=process.env.CHROME_PATH||path.join(process.env.LOCALAPPDATA||''
 const dir=path.resolve(process.argv[2]||'看板'),out=path.resolve(process.argv[3]||'._pipeline/chat_browser');
 fs.mkdirSync(out,{recursive:true});
 const live=process.argv.includes('--live');
+const verifyFlash=process.argv.includes('--expect-flash-max');
+if(verifyFlash&&!live)throw Error('核对线上模型需要同时开启 --live');
 const report={mode:live?'真实线上':'本机拦截接口样例',checks:[],errors:[],pages:[],api:[]};
 const ok=(label,v)=>{report.checks.push({label,pass:!!v});assert.ok(v,label)};
 const later=t=>new Promise(r=>setTimeout(r,t));
@@ -43,6 +45,18 @@ async function main(){
       return r.fulfill({path:file});
     });
     p.on('request',r=>{if(r.url()===endpoint){const x={method:r.method()};if(x.method==='POST'){x.size=Buffer.byteLength(r.postData()||'');bodySent=r.postDataJSON()}report.api.push(x)}});
+    if(verifyFlash){
+      report.modelTurns=[];
+      p.on('response',async res=>{
+        if(res.url()!==endpoint||res.request().method()!=='POST')return;
+        try{
+          const v=await res.json();
+          report.modelTurns.push({status:res.status(),code:v.code,model:v.model,effort:v.reasoning_effort,
+            input:v.usage?.input,output:v.usage?.output,used:v.quota?.used,limit:v.quota?.limit,
+            external:v.web?.length,publicOnly:!/(reasoning_content|DNS_GLM_STANDARD_KEY|\b[a-f0-9]{30,}\.[\w-]{12,})/i.test(JSON.stringify(v))});
+        }catch{report.errors.push('模型回执不可读')}
+      });
+    }
     const box=p.locator('#daTalkBox'),input=box.locator('textarea'),feed=box.locator('.da-talk-feed');
     const open=async(id,hash='')=>{
       const file=id==='strategy'?'index':id;
@@ -85,6 +99,7 @@ async function main(){
     }
     await open('marketing','#work-chat');await connected();
     const flag=await box.locator('.da-badge').innerText();report.model=flag;
+    if(verifyFlash)ok('访客入口显示指定模型',flag.toLowerCase()==='glm-5.3-flash');
     const switcher=box.locator('#dcWeb');
     const guard=count();await submit('请查我的手机号 13800138000');
     ok('隐私内容未进入历史和请求',count()===guard&&await feed.locator('.da-turn').count()===0);
@@ -139,6 +154,11 @@ async function main(){
       ok('清空中止请求并清除消息',!await feed.locator('.da-turn').count()&&!/已经停止/.test(await feed.innerText()));
       ready=false;responseMode='ok';await box.locator('#dcLocal').click();await toggle();await switcher.check();await ask('绿联科技最新公告');
       ok('无密钥联网只发问题',bodySent.mode==='search'&&!bodySent.docs.length&&!bodySent.prior);
+    }
+    if(verifyFlash){
+      ok('三个问题各自只发送一轮',count()===3&&report.modelTurns.length===3);
+      ok('线上各轮均使用指定模型、最高思考强度及全站额度',report.modelTurns.every(x=>x.status===200&&x.code==='answered'&&x.model==='glm-5.3-flash'&&x.effort==='max'&&x.input>0&&x.output>0&&x.limit===100&&x.publicOnly));
+      ok('仅联网提问命中外部原文',report.modelTurns.every((x,i)=>i===2?x.external>0:x.external===0));
     }
     ok('没有页面运行错误',!report.errors.length);
     console.log(report.mode,report.checks.length+' 项通过',report.model,'云请求',count());save();

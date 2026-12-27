@@ -10,7 +10,8 @@ NAME="dns-board-chat"
 PANEL="https://dns-dashboard-"+ENV+".webapps.tcloudbase.com"
 URL="https://"+ENV+"-1477032709.ap-shanghai.app.tcloudbase.com/dns-board-chat-v1"
 API="https://open.bigmodel.cn/api/paas/v4/chat/completions"
-MODELS=("glm-5.4","glm-5.3","glm-5.3-flash","glm-5.3-flashx","glm-4.7-flash")
+FLASH="glm-5.3-flash"
+MODELS=(FLASH,"glm-5.4","glm-5.3","glm-5.3-flashx","glm-4.7-flash")
 FIELD="DNS_GLM_STANDARD_KEY"
 
 class SafeFailure(Exception):
@@ -70,6 +71,8 @@ def status():
         (data["ready"] and data.get("model") not in MODELS) or
         (not data["ready"] and data.get("model") is not None)):
         raise SafeFailure("看板服务的状态无法确认。请检查部署或稍后重试。")
+    if data.get("model")==FLASH and data.get("reasoning_effort")!="max":
+        raise SafeFailure("未确认 GLM-5.3-Flash 的最高思考强度。请核对云函数版本。")
     return data.get("model") if data["ready"] else None
 
 def validate(key,model):
@@ -77,7 +80,10 @@ def validate(key,model):
         raise SafeFailure("请核对标准 API 密钥的格式和所选模型。")
     body={"model":model,"messages":[{"role":"user","content":"仅作服务连通性检查。请只回复四个汉字：连接正常"}],
           "max_tokens":640,"stream":False}
-    if model=="glm-4.7-flash":body["thinking"]={"type":"disabled"}
+    if model==FLASH:
+        body.update(thinking={"type":"enabled","clear_thinking":False},reasoning_effort="max",
+                    temperature=1,top_p=0.95,max_tokens=2200)
+    elif model=="glm-4.7-flash":body["thinking"]={"type":"disabled"}
     else:body.update(thinking={"type":"enabled"},reasoning_effort="low")
     data=request_json(urllib.request.Request(API,json.dumps(body,ensure_ascii=False).encode("utf-8"),
         {"Authorization":"Bearer "+key,"Content-Type":"application/json"}),60)
@@ -106,7 +112,7 @@ def _settings():
 
 def admin_status():
     model=status()
-    if model:return "当前启用 "+model
+    if model:return "当前启用 "+model+("，思考强度为最高档 max。" if model==FLASH else "")
     v=_settings()
     if v["DNS_GLM_ENABLED"]!="0":return "云端配置正在生效或与公开状态不一致，暂未确认模型可用。"
     if v.get(FIELD):return v["DNS_GLM_MODEL"]+" 已配置，尚未启用。补充标准 API 额度后可直接点击「重验云端密钥」。"

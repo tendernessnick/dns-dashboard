@@ -21,10 +21,12 @@
 智谱的[官方说明](https://docs.bigmodel.cn/cn/coding-plan/faq)明确区分编程套餐与自建网站。这里仅调用[模型标准 API](https://docs.bigmodel.cn/cn/guide/start/quick-start)，不使用 GLM Coding Plan 的接口或订阅额度。云开发自带模型不参与。模型费用由智谱另计。
 
 1. 在[智谱控制台](https://bigmodel.cn/usercenter/proj-mgmt/apikeys)为该应用单独创建「模型标准 API」密钥，并核对该项目的余额和消费限制。
-2. 在维护看板的电脑双击 [配置看板AI.cmd](配置看板AI.cmd)。默认选 GLM-5.4。还可选择 GLM-5.3、GLM-5.3-FlashX 或 GLM-5.3-Flash。电脑需有 Python、Tk、Node 和已登录的 CloudBase CLI。根据[智谱用户协议](https://docs.bigmodel.cn/cn/terms/user-agreement)，免费功能限定个人非商业研究学习使用，业务看板不自动降级到免费模型。
+2. 在维护看板的电脑双击 [配置看板AI.cmd](配置看板AI.cmd)。默认选 GLM-5.3-Flash，思考强度为最高档 `max`。还可选择 GLM-5.4、GLM-5.3 或 GLM-5.3-FlashX。电脑需有 Python、Tk、Node 和已登录的 CloudBase CLI。根据[智谱用户协议](https://docs.bigmodel.cn/cn/terms/user-agreement)，免费功能限定个人非商业研究学习使用，业务看板不自动降级到免费模型。
 3. 把密钥粘贴到本机窗口，点击「验证并启用」。验证会用一条不含业务资料的短问题调用标准 API。验证成功后，配置器只更新专用函数 dns-board-chat。访问凭据通过进程环境注入，临时配置只有占位符。不会写入前端、命令行参数、聊天记录或仓库。
 4. 重新打开侧栏，查看模型名。发送「美国扩展坞 Anker 和 UGREEN 的销量与销售额？」并点击回答末尾的引用。再试「结合上面的结果，下一步该核对什么？」。页面显示模型名只说明后台已配置，实际回答和用量记录才是调用成功的依据。
 5. 暂停时用同一窗口「停用并移除密钥」。如有泄露风险，还需立即在智谱控制台撤销旧密钥。云函数管理员能查看环境变量，应限制管理权限。
+
+对于 GLM-5.3-Flash，连通测试和访客提问都按[智谱模型说明](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash)显式发送 `reasoning_effort=max`、`thinking.type=enabled` 和 `thinking.clear_thinking=false`。强度固定在服务端。模型启用后，在本机点击「检查状态」即可核对型号与强度。访客不会收到模型的内部思考内容，计费用量仍包含思考消耗。全站 100 轮限制保持不变。
 
 ### 已保存但未启用
 
