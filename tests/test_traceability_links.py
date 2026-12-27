@@ -31,7 +31,7 @@ class TraceabilityLinksTests(unittest.TestCase):
                 self.assertNotIn('://', row['来源'])
                 url = row['来源URL']
                 if not url:
-                    self.assertIn(n, {83, *range(266, 270), *range(275, 286)})
+                    self.assertIn(n, set(range(275, 286)))
                     continue
                 self.assertTrue(row['来源'].strip())
                 self.assertTrue(row['采集方式'].strip())
@@ -49,16 +49,16 @@ class TraceabilityLinksTests(unittest.TestCase):
         for n in (83, *range(266, 270), *range(275, 286)):
             with self.subTest(pid=n):
                 row = self.sources[n]
-                self.assertEqual(row['来源URL'], '')
-                if n in (83, 266, 269):
+                if n < 275:
                     self.assertEqual(row['状态'], '成功')
-                    self.assertEqual(row['来源'], 'BOSS直聘')
-                elif n < 275:
-                    self.assertNotEqual(row['状态'], '成功')
-                    self.assertEqual(row['来源'], '')
+                    self.assertEqual(row['来源'], 'BOSS直聘企业主页')
+                    self.assertRegex(row['来源URL'], r'^https://www[.]zhipin[.]com/gongsi/job/[A-Za-z0-9_~-]+[.]html$')
                 else:
+                    self.assertEqual(row['来源URL'], '')
                     self.assertNotEqual(row['状态'], '成功')
                     self.assertIn('人工', row['定位说明'])
+        self.assertEqual(len({self.sources[n]['来源URL'] for n in (83, *range(266,270))}), 5)
+
     def test_annual_reports_link_to_the_matching_issuer_and_page(self):
         companies = {80: '安克创新', 251: '奥海科技', 252: '佳禾智能', 253: '海能实业', 254: '绿联科技'}
         seen = set()

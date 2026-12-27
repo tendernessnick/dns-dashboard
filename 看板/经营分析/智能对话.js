@@ -28,7 +28,7 @@
     net.title='允许本轮在授权的公开来源中补充资料，结果附原文和日期。个人表单不会上传。';
     let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
-    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,(ctx.state.selected||[]).join(','),
+    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
       ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other].join('|');
     function currentSelection(){
       if(!['all','market','page'].includes(ui.scope())||ctx.state.platform==='zhaopin'||!g.DNSRivals||

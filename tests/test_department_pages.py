@@ -22,7 +22,7 @@ spec.loader.exec_module(builder)
 
 
 PAGE_IDS = {'strategy', 'marketing', 'design', 'product', 'hr'}
-EXPECTED_PLANNED = {'P258', 'P260', 'P262', 'P263', 'P264', 'P265'} | {f'P{i}' for i in range(270, 275)}
+EXPECTED_PLANNED = {f'P{i}' for i in range(270, 275)}
 STRATEGY_PLANNED = {f'P{i}' for i in range(270, 275)}
 MARKET_CARDS = {'M043_电商大盘_各类产品': ['P275', 'P276', 'P277', 'P278', 'P279'],
                 'M044_电商大盘_各品牌': ['P280', 'P281', 'P282', 'P283', 'P284', 'P285']}
@@ -80,11 +80,11 @@ class PageConfigurationTests(unittest.TestCase):
         before = copy.deepcopy(builder.CARDS)
         page = next(p for p in builder.PAGES if p['ID'] == 'marketing')
         html, info = builder.build_page(page)
-        self.assertEqual(info['activeModuleCount'], 51)
-        self.assertEqual(info['plannedCount'], 2)
+        self.assertEqual(info['activeModuleCount'], 53)
+        self.assertEqual(info['plannedCount'], 0)
         self.assertEqual(info['moduleCount'], 53)
-        self.assertEqual(sum(c['类型'] != 'planned' for c in builder.CARDS.values()), 109)
-        self.assertEqual(sum(c['类型'] == 'planned' for c in builder.CARDS.values()), 11)
+        self.assertEqual(sum(c['类型'] != 'planned' for c in builder.CARDS.values()), 115)
+        self.assertEqual(sum(c['类型'] == 'planned' for c in builder.CARDS.values()), 5)
         self.assertEqual(builder.CARDS, before)
         self.assertIn('data-mid="M055_累计营收"', html)
         self.assertIn('data-source-pids="P96"', html)
@@ -97,8 +97,8 @@ class PageConfigurationTests(unittest.TestCase):
         refs = {row['引用'] for row in layout if row['类型'] == 'C'}
         active = {cid for cid, card in builder.CARDS.items() if card['类型'] != 'planned'}
         planned = {builder.CARDS[cid]['预留编号'] for cid in refs if cid not in active}
-        self.assertEqual(len(active), 109)
-        self.assertEqual(active - refs, {cid for cid in active if cid.split('_')[0] in {'M116', 'M117'}})
+        self.assertEqual(len(active), 115)
+        self.assertEqual(active - refs, {cid for cid in active if cid.split('_')[0] in {f'M{i}' for i in range(113,121)}})
         self.assertEqual(planned, STRATEGY_PLANNED)
         _, info = builder.build_page(page)
         self.assertEqual((info['activeModuleCount'], info['plannedCount'], info['moduleCount']), (107, 5, 112))
@@ -202,14 +202,11 @@ class PageConfigurationTests(unittest.TestCase):
                     self.assertEqual(card['图表组'][0]['P'], 'P' + customer)
                     self.assertEqual(card['图表组'][0]['辅助字段'], '金额(亿元)')
                     self.assertIn('#page=', builder.card_html(card))
-                elif recruit in ('266', '269'):
+                else:
                     self.assertEqual((card['类型'], card['状态点']), ('kpi', 'g'))
                     self.assertFalse(card['显示趋势'])
                     self.assertFalse(card['显示前值变化'])
                     self.assertEqual(card['图表组'], [])
-                else:
-                    self.assertEqual((card['类型'], card['状态点']), ('desc', 'y'))
-                    self.assertNotIn('数值占位', card)
         page = next(p for p in builder.PAGES if p['ID'] == 'strategy')
         panels, current = {}, None
         for row in builder.read_layout(page):
@@ -225,21 +222,21 @@ class PageConfigurationTests(unittest.TestCase):
             self.assertEqual([r for r in panels[company] if r.endswith('_招聘职位量监测')],
                              [builder.CATALOG.aliases[f'{recruit}_招聘职位量监测']])
 
-    def test_recruitment_three_manual_series_and_two_honest_gaps(self):
-        """招聘经用户批准按原管道接入，保留无自动采集器、无卡片外链及两家无假数值。"""
+    def test_recruitment_five_manual_series_and_original_links(self):
+        """五家同批非实习岗位均有来源，但不能由通用采集器代跑。"""
         registry = {row['P号']: row for row in builder.REGISTRY}
         sources = {'P' + str(item['id']): item for item in builder.PROV}
         for pid in ('P83', 'P266', 'P267', 'P268', 'P269'):
             with self.subTest(pid=pid):
                 self.assertEqual(registry[pid]['采集器'], '')
-                onboard = pid in {'P83', 'P266', 'P269'}
-                self.assertEqual(registry[pid]['状态'], '在板' if onboard else '入口/受限')
-                self.assertEqual((sources[pid]['source'], sources[pid]['url']), ('BOSS直聘' if onboard else '', ''))
-                self.assertEqual(sources[pid]['status'], '成功' if onboard else '入口/受限')
+                self.assertEqual(registry[pid]['状态'], '在板')
+                self.assertEqual(sources[pid]['source'], 'BOSS直聘企业主页')
+                self.assertTrue(sources[pid]['url'].startswith('https://www.zhipin.com/gongsi/job/'))
+                self.assertEqual(sources[pid]['status'], '成功')
                 card = next(c for c in builder.CARDS.values() if c['主数据'] == pid)
                 self.assertNotIn('按钮', card)
-                self.assertEqual(card['脚注'][0]['文本'], 'BOSS直聘' if onboard else '')
-                self.assertEqual(card['类型'], 'kpi' if onboard else 'desc')
+                self.assertEqual(card['脚注'][0]['文本'], 'BOSS直聘企业主页')
+                self.assertEqual(card['类型'], 'kpi')
                 self.assertNotIn('<a ', builder.card_html(card))
         hr = next(p for p in builder.PAGES if p['ID'] == 'hr')
         refs = [row['引用'] for row in builder.read_layout(hr) if row['类型'] == 'C']
@@ -266,7 +263,7 @@ class PageConfigurationTests(unittest.TestCase):
 
     def test_planned_cards_have_no_values_binding_or_provenance(self):
         planned = [card for card in builder.CARDS.values() if card['类型'] == 'planned']
-        self.assertEqual(len(planned), 11)
+        self.assertEqual(len(planned), 5)
         self.assertEqual({card['预留编号'] for card in planned}, EXPECTED_PLANNED)
         forbidden_attrs = {'data-k', 'data-source-pids', 'data-news', 'data-review', 'data-toplist',
                            'data-topsub', 'data-ring', 'data-multi', 'data-cal', 'data-cal-desc',
@@ -299,8 +296,8 @@ class PageConfigurationTests(unittest.TestCase):
 
     def test_wave5_topics_are_built_and_have_no_frozen_bindings_or_fake_pass(self):
         topics = [card for card in builder.CARDS.values() if card['类型'] == 'topic']
-        self.assertEqual({card['ID'].split('_')[0] for card in topics}, {'M110', 'M111', 'M112', 'M116', 'M117'})
-        self.assertEqual(len(topics), 5)
+        self.assertEqual({card['ID'].split('_')[0] for card in topics}, {f'M{i}' for i in range(110,121)})
+        self.assertEqual(len(topics), 11)
         configs = json.loads((BOARD / '分析配置' / '专题模块.json').read_text(encoding='utf-8'))['topics']
         for card in topics:
             with self.subTest(module=card['ID']):
@@ -310,7 +307,15 @@ class PageConfigurationTests(unittest.TestCase):
                 self.assertEqual(audit.nodes[0][1]['data-module-status'], 'built')
                 self.assertEqual(audit.nodes[0][1]['data-card-kind'], 'topic')
                 self.assertEqual(builder.module_pids(card), set())
-                raw = json.dumps([card, configs[card['ID']]], ensure_ascii=False)
+                self.assertEqual(builder.CATALOG.cards[card['ID']]['用途'], '专题')
+                if card['专题模式'] in builder.LOCAL_TOPICS:
+                    self.assertNotIn(card['ID'], configs)
+                    self.assertIn('data-local-topic="'+card['专题模式']+'"',html)
+                    with self.assertRaises(ValueError):
+                        builder.b_topic(card, {'rows':[{'value':99}]})
+                else:
+                    self.assertIn(card['ID'], configs)
+                raw = json.dumps([card, configs.get(card['ID'])], ensure_ascii=False)
                 self.assertIsNone(re.search(r'\bP(?:83|26[6-9]|27[5-9]|28[0-5])\b', raw))
                 self.assertIsNone(re.search(r'"verification_status"\s*:\s*"pass"', raw))
                 self.assertFalse(audit.nodes[0][1].get('data-source-pids'))

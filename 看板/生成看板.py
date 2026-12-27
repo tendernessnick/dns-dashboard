@@ -83,7 +83,9 @@ for fp in sorted(glob.glob(os.path.join(MOD_DIR, '*.json'))):
     CARDS[cid] = cfg
 
 TYPES = {'kpi', 'desc', 'list', 'strip', 'share', 'ring', 'hlines', 'multi', 'cco', 'review', 'planned', 'market', 'topic'}
-TOPIC_MODES = {'events_timeline', 'embed_peer_matrix', 'cost_pressure', 'theme_matrix', 'standards_tracker'}
+LOCAL_TOPICS = {'price_watch': 'M113', 'opportunity_check': 'M114', 'design_tradeoffs': 'M115',
+                'talent_terms': 'M118', 'salary_requirements': 'M119', 'org_disclosures': 'M120'}
+TOPIC_MODES = {'events_timeline', 'embed_peer_matrix', 'cost_pressure', 'theme_matrix', 'standards_tracker'} | LOCAL_TOPICS.keys()
 TOPIC_CONFIG_PATH = os.path.join(BASE, '分析配置', '专题模块.json')
 FROZEN_TOPIC_PIDS = {'P83', 'P266', 'P267', 'P268', 'P269'} | {f'P{i}' for i in range(275, 286)}
 _FROZEN_PID_RE = re.compile(r'(?<![A-Za-z0-9])P(?:83|26[6-9]|27[5-9]|28[0-5])(?![0-9])', re.I)
@@ -158,6 +160,8 @@ def validate_topic(cfg):
         raise ValueError(f'{cid}专题模块缺少卡名')
     if cfg.get('专题模式') not in TOPIC_MODES:
         raise ValueError(f'{cid}专题模式无效：{cfg.get("专题模式")!r}（允许：{sorted(TOPIC_MODES)}）')
+    if (cfg['专题模式'] in LOCAL_TOPICS or cfg.get('模块编号') in LOCAL_TOPICS.values()) and LOCAL_TOPICS.get(cfg['专题模式']) != cfg.get('模块编号'):
+        raise ValueError(f'{cid} 本地专题与展示模块不匹配')
     for key in ('状态文案', '来源说明', '使用边界'):
         if not isinstance(cfg.get(key), str) or not cfg[key].strip():
             raise ValueError(f'{cid}专题模块缺少{key}')
@@ -979,7 +983,12 @@ def b_topic(c, topic_data=None):
     boundary = str(data.get('usage_boundary') or c.get('使用边界') or '').strip()
     data_gaps = data.get('data_gaps') if isinstance(data.get('data_gaps'), list) else []
 
-    if mode == 'events_timeline':
+    if mode in LOCAL_TOPICS:
+        if data:
+            raise ValueError(f'{cid} 本地专题只能复用同批快照，不能另填一套数字')
+        body_html = ('<div class="da-scope dept-observation" data-local-topic="' + atattr(mode) + '">'
+                     '<p class="da-note">交互视图需启用脚本并加载本页资料。可展开下方说明核对统计范围。</p></div>')
+    elif mode == 'events_timeline':
         body_html = _render_events_timeline(cid, data)
     elif mode == 'embed_peer_matrix':
         body_html = _render_embed_peer_matrix(cid, data)
@@ -998,6 +1007,7 @@ def b_topic(c, topic_data=None):
         if gap_lis:
             gap_html = f'<div class="topic-gaps"><b>已知缺口：</b><ul>{gap_lis}</ul></div>'
 
+    footer = '随本页资料计算' if mode in LOCAL_TOPICS else '已收录的专题资料'
     return (
         '<div class="card-top topic-card-top">'
         f'<span class="t">{escape(c["卡名"])}</span>'
@@ -1014,7 +1024,7 @@ def b_topic(c, topic_data=None):
         + gap_html
         + '</details>'
         + '<div class="foot topic-foot">'
-        + f'<span class="topic-foot-meta">{escape(c["模块编号"])} · 专题配置：看板/分析配置/专题模块.json</span>'
+        + f'<span class="topic-foot-meta">{escape(c["模块编号"])} · {footer}</span>'
         + '<button type="button" class="detail-open" data-detail-module="'
         + atattr(cid) + '">查看专题详情与边界<span aria-hidden="true">↗</span></button>'
         + '</div>'
@@ -1288,12 +1298,8 @@ def module_pids(config):
 
 
 CARD_PIDS = {cid: module_pids(c) for cid, c in CARDS.items()}
-# topic 升格卡沿用模块登记中的历史规划位作追溯，不改写只读映射表。
-_CATALOG_CARDS_VIEW = {
-    cid: (dict(cfg, 类型='planned') if cfg.get('类型') == 'topic' else cfg)
-    for cid, cfg in CARDS.items()
-}
-CATALOG.check_cards(_CATALOG_CARDS_VIEW, CARD_PIDS, registered_pids)
+# 专题是可用模块，旧预留号只作追溯，不映射为采集任务。
+CATALOG.check_cards(CARDS, CARD_PIDS, registered_pids)
 
 
 def source_attrs(config):

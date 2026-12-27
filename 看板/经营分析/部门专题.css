@@ -1,0 +1,63 @@
+/* 复用工作区的字号、主题与焦点色。图中条长、竖线位置使用相同的 0–100% 刻度。 */
+#dns-dash .card:has([data-local-topic]){min-width:0;overflow:visible;height:auto}
+#dns-dash .card:has([data-local-topic]) .topic-body{min-width:0;width:100%}
+#dns-dash .dept-observation:is([data-local-topic],.lt-launch){gap:12px;grid-template-columns:minmax(0,1fr);max-width:100%;container-type:inline-size;container-name:lt}
+#dns-dash .dept-observation :is(.lt-filters,.lt-measures,.lt-terms,.lt-org){display:grid;gap:10px;min-width:0}
+#dns-dash .dept-observation .lt-filters{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));align-items:end}
+#dns-dash .dept-observation .da-input{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;box-sizing:border-box}
+#dns-dash .dept-observation :is(.lt-scope,.lt-price-row,.lt-event){display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#dns-dash .dept-observation .lt-scope>.da-field{flex:0 1 210px}
+#dns-dash .dept-observation .lt-scope>span,#dns-dash .dept-observation .lt-event>span{font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-fact,#dns-dash .dept-observation .lt-next{margin:0;font-size:14px;line-height:1.72;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-next{border-inline-start:3px solid var(--da-teal);padding:6px 12px;background:var(--da-light)}
+#dns-dash .dept-observation .lt-measures{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:9px;border-block:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-measure{display:grid;gap:3px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-measure b{font-size:18px;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-measure:nth-child(2) b{color:var(--da-key)}
+#dns-dash .dept-observation .lt-terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#dns-dash .dept-observation .lt-terms details{padding:6px 0}
+#dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:26px}
+#dns-dash .dept-observation :is(.lt-annual,.lt-events,.lt-list,.lt-sample){min-width:0}
+#dns-dash .dept-observation :is(.lt-price-row,.lt-event){padding:10px 0;align-items:baseline;border-top:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-event{display:grid;padding:12px 0;gap:3px}
+#dns-dash .dept-observation .lt-events>strong{display:block;margin-bottom:10px}
+#dns-dash .dept-observation .lt-product{flex:1 1 180px;min-width:0;display:grid;justify-items:start;gap:1px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-product button{font-size:14px;text-align:left;line-height:1.5;max-width:100%}
+#dns-dash .dept-observation .lt-values{display:grid;justify-items:end;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-values b{color:var(--da-fg);font-size:14px;font-variant-numeric:tabular-nums}
+#dns-dash .dept-observation .lt-pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-pager button{padding:5px 10px;min-height:32px}
+#dns-dash .dept-observation .lt-band{display:grid;align-items:center;grid-template-columns:85px minmax(50px,1fr) 68px 68px;gap:6px;padding-block:10px;border-bottom:1px solid var(--da-line);font-size:13px}
+#dns-dash .dept-observation .lt-band>*:nth-last-child(-n+2){text-align:right}
+#dns-dash .dept-observation .lt-band b{color:var(--da-teal)}
+#dns-dash .dept-observation .lt-legend{padding-top:0;color:var(--da-muted);font-size:12px}
+#dns-dash .dept-observation .lt-rail{position:relative;height:9px;background:var(--da-sheet);border-radius:2px}
+#dns-dash .dept-observation .lt-rail i{display:block;background:var(--da-teal);height:100%;border-radius:2px}
+#dns-dash .dept-observation .lt-rail em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--da-key);outline:1px solid var(--da-surface)}
+#dns-dash .dept-observation .da-table :is(td,th){min-width:70px;padding:8px 10px}
+#dns-dash .dept-observation :is(button,a,summary,select):focus-visible{outline:2px solid var(--da-focus);outline-offset:3px}
+@container lt (max-width:825px){
+  #dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1fr);row-gap:20px}
+}
+@container lt (max-width:530px){
+  #dns-dash .dept-observation .lt-filters:not(.lt-hr){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr>.da-field:nth-child(2){grid-row:2;grid-column:1/-1}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:74px minmax(20px,1fr) 58px 58px;gap:4px;font-size:12px}
+  #dns-dash .dept-observation .lt-legend>span:nth-child(2){font-size:11px;line-height:1.4}
+}
+@container lt (max-width:395px){
+  #dns-dash .dept-observation .lt-price-row{display:grid;gap:3px}
+  #dns-dash .dept-observation .lt-values{justify-items:start}
+  #dns-dash .dept-observation .lt-measure b{font-size:15px}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:1fr 66px 66px;gap:3px}
+  #dns-dash .dept-observation .lt-band>:nth-child(2){grid-row:2;grid-column:1/-1;margin-block:4px}
+  #dns-dash .dept-observation .lt-measures{gap:5px}
+}
+@media print{
+  #dns-dash .dept-observation .lt-filters,#dns-dash .dept-observation .da-row{display:none!important}
+  #dns-dash .dept-observation .lt-rail{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #dns-dash .dept-observation .da-table-wrap{overflow:visible}
+  #dns-dash .dept-observation .lt-org{grid-template-columns:1fr}
+  #dns-dash .dept-observation :is(.lt-price-row,.lt-event,.lt-band,.lt-measures){break-inside:avoid}
+}

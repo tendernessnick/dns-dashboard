@@ -142,17 +142,23 @@ def prepare_workspace(root, build_id):
     analytics_files = {'指标.json', '规则.json', '事件与主题.json', '部门导读.json', '专题模块.json'}
 
     # 工作区只接收经批准的静态渲染资源和已脱敏资料。隔离原件、客户端、模型和质检脚本。
-    research_files = {
-        '经营核查': {'review.js', 'review.css'},
-        '产品验证': {'product.js', 'product.css'},
-        '运营工具': {'ops.js', 'ops.css'},
-        '报告研读': {'reports.js', 'reports.css'},
-        '预测复盘': {'ledger.js', 'ledger.css'},
-        '选型线索': {'opportunity.js', 'opportunity.css'},
-        '经营分析': {'公共.js', '预测.js', '曲线.js', '海外.js', '海运.js', '招聘.js',
-                   '报价复核.js', '查数.js', '对话资料.js', '智能对话.js', '问答.js', '总控.js', '工作区.css', '问答.css',
-                   '竞品.js', '竞品.css', '部门整理.js'},
-    }
+    # 文件路径由同一份有序清单提供。只解析 JSON，不加载目标目录中的 Python 代码。
+    research_files = {k: set() for k in ('经营分析', '经营核查', '产品验证', '运营工具', '报告研读', '预测复盘', '选型线索')}
+    if (board / '经营工作台.py').is_file():
+        manifest = board / '工作台资源.json'
+        if not manifest.is_file() or manifest.is_symlink() or manifest.resolve() != manifest.absolute():
+            raise ValueError('缺少受控的工作台资源清单')
+        spec = json.loads(manifest.read_text(encoding='utf-8-sig'))
+        if spec.get('版本') != 1 or not spec.get('分组'):
+            raise ValueError('工作台资源清单版本或分组错误')
+        for part in spec['分组']:
+            for kind, suffix in [('脚本', '.js'), ('样式', '.css')]:
+                for path in part[kind]:
+                    group, sep, name = path.partition('/')
+                    if (not sep or group not in research_files or not re.fullmatch(r'[\w-]+\.' + suffix[1:], name)
+                            or name in research_files[group] or not (board / path).is_file()):
+                        raise ValueError('工作台资源缺失、重复或路径不允许：' + path)
+                    research_files[group].add(name)
     research_data = {'海外渠道.json', '同业报告.json', '海运天气.json', '智联招聘.json', '智联关联.json',
                      '自有品牌.json', '选型证据.json', '竞品销售.json'}
 

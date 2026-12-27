@@ -110,6 +110,7 @@
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
+    if(hit.localTopic)return hit;
     if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
       return {...previous.hit,chatCarry:true};
     }

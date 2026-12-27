@@ -46,7 +46,7 @@
         });
       });
       var sourceLabel = pids.map(function (pid) { return pid.replace(/^p/, 'P'); }).join(' / ');
-      var detail = [sectionName, company, canonicalNumber, plannedPid ? '原规划 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
+      var detail = [sectionName, company, canonicalNumber, plannedPid ? (card.dataset.cardKind==='topic'?'专题 · 原编号 ':'规划 ') + plannedPid : sourceLabel].filter(Boolean).join(' · ');
       return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail, number: canonicalNumber,
         pids: pids, text: normalized([title, moduleId, oldId, canonicalNumber, sourceLabel, sectionName, company].join(' ')) };
     }).filter(function (entry) { return entry.id && entry.moduleId; });

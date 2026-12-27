@@ -439,7 +439,7 @@
       txt('按商品品牌分组，仅归并大小写和空格。子品牌与上市公司不合并，NOVOO 和 WIE 单独作为参照。商品检索、榜单前百、扩展池与店铺实绩口径各自独立。'),
       div('da-row',label('Amazon '+z.site+' · '+z.id),anchor('查看站内类目 ↗','https://'+m.domains[z.site]+'/b?node='+z.id),anchor('Sorftime ↗',m.provider)))));
   }
-  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard});
+  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard,rowCsv});
 })(window);
 
 

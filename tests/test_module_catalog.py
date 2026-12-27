@@ -112,14 +112,14 @@ class ModuleCatalogTests(unittest.TestCase):
             if key.startswith('M'):
                 self.assertEqual(plan['modules'][key], list(catalog().targets(key)))
 
-    def test_paused_inputs_are_unbound(self):
+    def test_manual_hr_and_paused_market_are_distinct(self):
         reg = {r['P号']: r for r in rows(DATA / '词条注册表.csv')}
         sources = {r['P号']: r for r in rows(DATA / '溯源表.csv')}
         for no in ['M062','M070','M078','M086','M094']:
             pid, = catalog().targets(no)
             self.assertNotIn(pid, FROZEN_PIDS)
-            self.assertFalse(sources[pid]['来源URL'])
+            self.assertTrue(sources[pid]['来源URL'].startswith('https://www.zhipin.com/gongsi/job/'))
             self.assertFalse(reg[pid]['采集器'])
             self.assertEqual(len(list((DATA / 'CSV数据').glob('*-' + pid + '-*.csv'))),
-                             1 if pid in {'P83', 'P266', 'P269'} else 0)
+                             1)
         self.assertEqual(set(FROZEN_PIDS), {f'P{i}' for i in range(275, 286)})

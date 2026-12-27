@@ -76,13 +76,34 @@
         prov: typeof PROV === 'undefined' ? [] : PROV };
     }
     function renderPlan(card) {
-      var plan = section('功能规划', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', '规划中'));
+      var observation=card.querySelector('.dept-observation');
+      if(observation){
+        var live=section('当前可以核对的资料');
+        paragraph(live,observation.dataset.reference,'detail-meta');
+        paragraph(live,observation.dataset.brief||textFrom(observation,'.da-note'));
+      }
+      var plan = section('正式发布记录的收录条件', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', textFrom(card,'.c-planned')||'规划中'));
       paragraph(plan, card.getAttribute('data-planned-id'), 'detail-meta');
       ['.plan-purpose', '.plan-content'].forEach(function (selector) { paragraph(plan, textFrom(card, selector)); });
       var fields = card.querySelectorAll('.plan-fields>span');
       if (fields.length) { var list = node('ul', 'detail-facts'); fields.forEach(function (field) { list.appendChild(node('li', '', field.textContent)); }); plan.appendChild(list); }
       card.querySelectorAll('.plan-details p').forEach(function (item) { paragraph(plan, item.textContent); });
-      paragraph(plan, '尚未接入数据 · 当前仅为功能预留。');
+      paragraph(plan, observation?'正式发布日、首发价与具体型号仍需品牌公开原文核实。':'尚未接入数据 · 当前仅为功能预留。');
+    }
+    function renderTopic(card) {
+      var local=card.querySelector('[data-local-topic]');
+      var intro=section(local?'当前筛选结果':'专题摘要');
+      paragraph(intro,local?.dataset.reference||textFrom(card,'.topic-cutoff-tag'),'detail-meta');
+      paragraph(intro,local?.dataset.brief||textFrom(card,'.topic-purpose'));
+      var scope=section('来源与适用范围');
+      card.querySelectorAll('.topic-boundary p,.topic-gaps li').forEach(function(item){paragraph(scope,item.textContent)});
+      var seen=new Set();
+      card.querySelectorAll('.topic-body a[href]').forEach(function(a){
+        if(seen.has(a.href)||a.closest('[hidden]')||seen.size>=10)return;
+        seen.add(a.href);
+        var row=a.closest('tr'), co=row&&row.querySelector('th');
+        link(scope,(co?co.textContent+' · ':'')+a.textContent.trim(),a.href);
+      });
     }
     function renderTable(parent, p, data) {
       var rows = data.rows, table = node('table', 'detail-table'); table.setAttribute('data-detail-table', p);
@@ -403,6 +424,7 @@
       title.dataset.number = card.dataset.moduleNumber || '';
       opener = trigger; activeCard = card; generation++; drawJobs = []; body.replaceChildren(); title.textContent = caption(card);
       if (card && card.getAttribute('data-module-status') === 'planned') renderPlan(card);
+      else if (card.getAttribute('data-card-kind') === 'topic') renderTopic(card);
       else {
         var pids = cardPids(card);
         if ([review, top, requested].some(function (p) { return p && pids.indexOf(p) < 0; })) return;

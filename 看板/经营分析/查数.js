@@ -653,6 +653,15 @@
     if(/安刻|营受|奥亥|海熊实业|佳合智能|録联/.test(q))return stop('公司或指标名称未能准确匹配。','请核对安克创新、奥海科技、佳禾智能、海能实业、绿联科技的名称，以及营收或利润口径。');
     if(/粘贴|本机输入|本地输入|我上传|自有销量|我公司销量|本公司销量|公司内部|刚才输入|私人数据|我输入|内部订单|个人信息|未公开|环境变量|我的文件/.test(q))return stop('对话不能读取本机粘贴、订单或私有输入，未用外部样本代替。','如需预测，请在自有销量回测中输入完整非负月销量。',['market','private','打开本机回测']);
     if(scope==='selected')return ctx.state.platform==='zhaopin'?stop('当前招聘来源为智联，未加载其他指标。','请先离开智联模式。'):metrics(q,ctx,false,ctx.state.selected||[]);
+    const topic=q.match(/^(?:请|查看|查询|解读|查|请看|帮我查看|请解读|看看|解释|分析|当前|本页|模块|专题|\s)*(M\d{3})(?:\s|的|数据|结论|情况|详情|内容|当前|筛选|结果|要点|观察|依据|来源|如何|怎么样|是什么|显示|什么|[?。！])*$/i);
+    if(topic&&ctx.state.platform!=='zhaopin'&&['page','all','content'].includes(scope)){
+      const id=topic[1].toUpperCase(),item=ctx.localBriefs?.get(id);
+      if(item){
+        const ref=id+' · '+item.source+' · '+item.date;
+        return result(item.title,[item.summary],[ref],{context:{group:'content'},localTopic:true,
+          chatDocs:[{title:item.title,ref,fact:item.summary,url:item.url||''}]});
+      }
+    }
     if((scope==='page'||scope==='all')&&ctx.state.platform!=='zhaopin'&&/本部门|部门导读|部门重点|看板概览|经营核查|整体情况|早间简报|今日简报|今天看什么|今天要看|哪些指标异常|数据质量|过期指标|数据过期|需要.*核实|数据降级/.test(q))return digest(q,ctx);
     if(/^(?:给我|提供|请给我)?(?:一[些个点条])?(?:建议|分析|推荐|结论|预测)(?:一下)?[？?。]*$/.test(q)||/^(?:这个|那个|它|这些|那)(?:怎么样|多少钱|如何|呢|是多少|什么价)[？?。]*$/.test(q)&&!prior?.group)return stop('信息不足，暂时无法判断所指对象。','请明确公司、品类、站点或指标编号。');
     if(/^(?:当前|刚才的?|上面这些|这些|上次的?|这组|本次|这份)?(?:数据|数字|结果|结论)?(?:的)?(?:来源|依据|出处|来自哪里|取自哪里|采集日期|什么时候采集|哪天采集)/.test(q)){

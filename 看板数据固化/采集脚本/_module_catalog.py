@@ -21,14 +21,14 @@ class Catalog:
             kind, reserved = row['用途'], row['旧预留编号']
             if not re.fullmatch(r'M\d{3}', number) or number == 'M000' or number in self.by_number:
                 raise ValueError(f'模块编号无效或重复 {number}')
-            if not row['模块名称'].strip() or kind not in ('看板', '规划', '仅数据'):
+            if not row['模块名称'].strip() or kind not in ('看板', '专题', '规划', '仅数据'):
                 raise ValueError(f'{number} 缺少模块名称或用途')
             if len(pids) != len(set(pids)) or any(not re.fullmatch(r'P[1-9]\d*', p) for p in pids):
                 raise ValueError(f'{number} 数据键重复或格式错误')
-            if kind == '规划':
+            if kind in ('规划', '专题'):
                 if pids or (reserved and not re.fullmatch(r'P[1-9]\d*', reserved)) or (
                         old and (not reserved or not old.startswith(reserved[1:] + '_'))):
-                    raise ValueError(f'{number} 规划模块不得分配真实数据键，原预留编号必须匹配')
+                    raise ValueError(f'{number} 规划或专题不得分配采集数据键，原预留编号必须匹配')
             elif not pids or reserved:
                 raise ValueError(f'{number} 数据键缺失或误用预留编号')
             if kind == '仅数据':
@@ -70,7 +70,7 @@ class Catalog:
         for mid, conf in cards.items():
             row = self.cards[mid]
             if (conf['模块编号'] != row['模块编号'] or set(dependencies[mid]) != set(row['数据键'].split())
-                    or (row['用途'] == '规划') != (conf.get('类型') == 'planned')
+                    or row['用途'] != {'planned':'规划', 'topic':'专题'}.get(conf.get('类型'), '看板')
                     or conf.get('预留编号', '') != row['旧预留编号']
                     or conf.get('面板', '') != row['所属公司']
                     or (conf.get('卡名') or mid.split('_', 1)[1]) != row['模块名称']):

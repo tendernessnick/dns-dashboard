@@ -8,15 +8,6 @@ F=ROOT/'经营分析'
 SOURCE=F/'资料'
 FIX=ROOT.parent/'看板数据固化'
 HR={'P83','P266','P267','P268','P269'}
-ASSETS={
- '经营核查':{'review.js','review.css'},
- '产品验证':{'product.js','product.css'},
- '运营工具':{'ops.js','ops.css'},
- '报告研读':{'reports.js','reports.css'},
- '预测复盘':{'ledger.js','ledger.css'},
- '选型线索':{'opportunity.js','opportunity.css'},
- '经营分析':{'公共.js','预测.js','曲线.js','海外.js','海运.js','招聘.js','报价复核.js','查数.js','对话资料.js','智能对话.js','问答.js','总控.js','工作区.css','问答.css','竞品.js','竞品.css','部门整理.js'},
-}
 PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json'}
 def require(ok,reason):
  if not ok:raise ValueError('经营分析 / '+reason)
@@ -137,10 +128,26 @@ def shared_directory():
  modules=[(a['模块编号'],a['模块名称'],a['数据键'].split()) for a in mapping]
  owners={a['模块编号']:a['所属公司'] for a in mapping if a.get('所属公司')}
  return {'series':metas,'modules':modules,'chatOwners':owners}
+def resources(view):
+ # 隔离复制与页面注入共用声明顺序，资料仍使用独立白名单，不允许从浏览器选择路径。
+ spec=json.loads((ROOT/'工作台资源.json').read_text('utf-8-sig'),object_pairs_hook=unique)
+ require(spec.get('版本')==1 and spec.get('分组'),'工作台资源清单版本错误')
+ page_ids={'strategy','marketing','product','design','hr'}
+ styles=[];js=[];seen=set()
+ for part in spec['分组']:
+  allowed=part['范围']
+  require(isinstance(allowed,list) and allowed and (allowed==['*'] or set(allowed)<=page_ids),'工作台资源页面错误')
+  for kind,ext,output in [('脚本','.js',js),('样式','.css',styles)]:
+   for name in part[kind]:
+    require(re.fullmatch(r'[\w-]+/[\w-]+\.'+ext[1:],name) and name not in seen,'资源重复或路径无效 '+name)
+    seen.add(name)
+    if '*' in allowed or view in allowed:output.append(name)
+ require(js and js[-1]=='经营分析/总控.js','须在所有依赖之后初始化工作台')
+ require(('经营分析/招聘.js' in js)==(view=='hr'),'招聘代码仅能进入人力页')
+ return styles,js
 def read_asset(p):
  path=ROOT/p
- group,name=Path(p).parts
- require(group in ASSETS and name in ASSETS[group] and path.resolve()==path.absolute(),'未允许的前端文件')
+ require(path.resolve()==path.absolute() and path.is_file(),'未允许的前端文件')
  text=path.read_text(encoding='utf-8-sig')
  require(not re.search(r'</(?:script|style)\b',text,re.I),'内联闭合标记 '+p)
  return text
@@ -160,17 +167,7 @@ def packet(view):
  return data
 def embed(html,view):
  if view not in {'strategy','marketing','hr','product','design'}:return html
- styles=['经营分析/工作区.css','经营分析/问答.css','经营核查/review.css','运营工具/ops.css','报告研读/reports.css']
- styles.append('预测复盘/ledger.css')
- js=['经营分析/公共.js','经营分析/预测.js','经营分析/曲线.js','经营分析/海外.js','经营分析/海运.js','经营分析/报价复核.js','经营核查/review.js','运营工具/ops.js','报告研读/reports.js']
- js.append('预测复盘/ledger.js')
- if (ROOT/'选型线索/opportunity.js').exists() and (ROOT/'选型线索/opportunity.css').exists():
-  styles.append('选型线索/opportunity.css');js.append('选型线索/opportunity.js')
- if view in ('product','design'):
-  styles.append('产品验证/product.css');js.append('产品验证/product.js')
- if view=='hr':js.append('经营分析/招聘.js')
- styles.append('经营分析/竞品.css')
- js+=['经营分析/竞品.js','经营分析/查数.js','经营分析/对话资料.js','经营分析/智能对话.js','经营分析/问答.js','经营分析/部门整理.js','经营分析/总控.js']
+ styles,js=resources(view)
  anchor='<section class="dept-lens" id="deptLens"'
  require(html.count(anchor)==1 and html.count('</body>')==1 and html.count('</head>')==1,'骨架位置异常')
  targets='<section id="dns-workbench" aria-label="经营分析与测算"></section>'

@@ -80,12 +80,12 @@
         else global.DNSOpenRivals();
       });
     }
-    function install(id,title,statement,actions,tag='已有观察'){
+    function pendingDisclosure(id,title,statement,actions,tag){
       const c=card(id);if(!c)return;
       c.classList.add('dept-observed');
       const marker=c.querySelector('.c-planned');if(marker)marker.textContent=tag;
-      const code=c.querySelector('.plan-code-tag');if(code)code.title='保留原规划编号，以下为本页现有证据';
-      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='原规划范围另列，可用证据见上方';
+      const code=c.querySelector('.plan-code-tag');if(code)code.title='型号与日期需核对品牌原文';
+      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='仅有公告入口，缺少具体型号与正式发布日';
       const slot=div('da-scope dept-observation',el('strong','',title),txt(statement),div('da-row',...actions));
       c.querySelector('.card-top')?.after(slot);
       const detail=c.querySelector('[data-detail-module]');
@@ -121,60 +121,14 @@
           div('da-row',own?btn('与 Anker 对照',()=>show(dock,'Anker','','rivals',{other:'novoo'})):null,
             btn('查看 NOVOO 月度记录',()=>ctx.open('market','portfolio')),btn('查看榜单份额',()=>show(dock,'','','brand')))));
       }
-      const withPrice=dock.rows.filter(r=>r[9]?.[2]&&r[6]&&r[9][2]!==r[6]&&!['novoo','wie'].includes(R.norm(r[2])));
-      const example=withPrice[0];
-      if(example)install('M113','美国站扩展坞 · 同款页面价变化',
-        example[2]+' '+example[0]+' 在 '+dock.previous+' 和 '+dock.date+' 的页面价分别为 '+R.money(example[9][2],dock)+' 和 '+R.money(example[6],dock)+'。这是两次页面观察，无法识别所有促销与套装变化。',
-        [btn('核对同款量价',()=>show(dock,example[2],example[0])),btn('查看近半年上架款',()=>show(dock,example[2],'','rivals',{filter:'new',sort:'new'}))]);
-      const signal=ctx.payload.opportunity.nodes.find(a=>a.site==='US'&&a.sub==='dock');
-      if(signal?.bands?.length){
-        const band=signal.bands.slice().sort((a,b)=>b.units-a.units)[0];
-        const cheap=band.label==='低于 75'?'低于样本中位价 75% 的商品':'相对价格指数为“'+band.label+'”的商品';
-        install('M114','美国站扩展坞 · 需求集中在哪个价位',
-          cheap+'有 '+num(band.n)+' 款，贡献有价样本销量的 '+num(band.unitsPct,1,'%')+'。样本中位价为 '+R.money(Math.round(signal.medianUSD*100),dock)+'，不代表建议定价。',
-          [btn('展开价位与标题证据',()=>show(dock,'','','opportunity')),btn('核对类目预测误差',()=>show(dock,'','','forecast'))]);
-      }
-      if(signal?.signals?.length){
-        const hint=signal.signals[0], item=hint.proof;
-        install('M115','美国站扩展坞 · '+hint.label,
-          num(hint.n)+' / '+num(signal.unitsN)+' 个有效商品的标题出现此类表述。可从 '+item.brand+' '+item.asin+' 核对兼容性声明，再用样机验证。',
-          [btn('查看样品量价',()=>show(dock,item.brand,item.asin)),btn('打开设计取舍',()=>ctx.open('product'))]);
-      }
-      for(const [id,brand] of [['M063','Anker'],['M095','UGREEN']]){
-        const edge=new Date(Date.parse(dock.date)-180*86400000).toISOString().slice(0,10);
-        const hits=R.brands(dock).get(R.norm(brand))?.rows.filter(r=>r[7]&&r[7]>edge)||[];
-        const r=hits[0];
-        if(r)install(id,brand+' · 美国站扩展坞上架线索',
-          '近 180 天有 '+hits.length+' 款具备上架记录。'+r[0]+' 上架日 '+r[7]+'，预估月销 '+num(r[4])+' 件。上架时间不能当作公司正式发布日期。',
-          [btn('查看上架商品',()=>show(dock,brand,'','rivals',{filter:'new',sort:'new'}))],'渠道线索');
-        else if(R.brands(dock).has(R.norm(brand)))install(id,brand+' · 美国站扩展坞',
-          '当前未核到近 180 天上架的有效样本。可查看已收录商品，不能推断公司没有发布新品。',
-          [btn('核对在售样本',()=>show(dock,brand))],'发布待核');
-      }
       for(const [id,brand] of [['M105','Baseus'],['M106','CUKTECH'],['M107','iWALK'],['M108','SHARGE'],['M109','Vention']]){
         peer(id,brand,['wall','bank','usb','dock','usb_hub']);
       }
     }
     for(const [id,source,name] of [['M071','M067','奥海科技'],['M079','M075','佳禾智能'],['M087','M083','海能实业']]){
-      if(card(source))install(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
+      if(card(source))pendingDisclosure(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
     }
-    if(ctx.page==='hr'){
-      const raw=q('#hr-talent-data');
-      if(raw){
-        const data=JSON.parse(raw.textContent), t=data.totals, all=data.all;
-        const other=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
-        install('M118','BOSS 直聘 · '+data.cutoff_date,
-          '五家企业共 '+num(t.n)+' 条非实习挂牌。技术方向中，平台明确标注 '+num(t.officialTech)+' 条，另有 '+num(t.inferredTech)+' 条按标题推断。',
-          [btn('查看技术方向',()=>go(q('#hr-tech-matrix'))),btn('单独查看智联',other)]);
-        install('M119','BOSS 直聘 · 挂牌月薪',
-          num(t.monthly)+' 条月薪岗位的区间中点中位数为 '+num(all.mid[1],1)+' 千元。另有 '+t.hourly+' 条时薪岗位不参加月薪统计。',
-          [btn('查看条件分布',()=>go(q('#hr-profile-charts'))),btn('检索具体岗位',()=>go(q('#hr-explorer')))]);
-      }
-      const staff=ctx.payload.filings.reports.filter(r=>r.staff&&r.term==='2025年报');
-      if(staff.length)install('M120','2025 年报 · 各公司人员构成',
-        staff.map(r=>r.company+' '+num(r.staff.total)+' 人').join('，')+'。年报人数与平台挂牌分开核对，无法据此判断净增人员。',
-        [btn('查看人员结构与年报原页',()=>ctx.open('reports','staff'))],'年报观察');
-    }
+    global.DNSLocalTopics.mount(ctx,{show,go,card});
     // 原目录和检索 ID 不变，避免同一页重复展示计划索引、计划卡和跳转按钮。
     const roadmap=q('.roadmap-overview-panel');
     if(roadmap&&q('.dept-observed'))roadmap.remove();

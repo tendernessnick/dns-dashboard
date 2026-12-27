@@ -60,11 +60,11 @@ const modules = new Map(originalModules.map(({ name }) => {
 assert.equal(modules.size, originalModules.length, '模块配置ID唯一');
 const plannedModules = new Map([...modules].filter(([, card]) => card['类型'] === 'planned'));
 const activeModules = new Map([...modules].filter(([, card]) => card['类型'] !== 'planned'));
-assert.equal(activeModules.size, 104, '原有98个真实模块经合并卡拆分为102个（-4合并卡+8独立卡），v29再加2个电商大盘翻页卡');
-assert.equal(plannedModules.size, 16, 'P255—P265与P270—P274共16个规划卡，不伪装成真实数据模块');
-assert.deepEqual([...plannedModules.values()].map(card => card['预留编号']).sort(),
-  [...Array.from({ length: 11 }, (_, i) => 'P' + (255 + i)), ...Array.from({ length: 5 }, (_, i) => 'P' + (270 + i))].sort(),
-  '顺接历史模块最大编号254，仍保持规划状态');
+assert.equal(activeModules.size, 115, '104 个常规模块和 11 个无采集键专题');
+const topicModules=[...modules.values()].filter(card=>card.类型==='topic');
+assert.deepEqual(topicModules.map(c=>c.模块编号).sort(),Array.from({length:11},(_,i)=>'M'+(110+i)));
+assert.equal(plannedModules.size, 5, '保留五家企业正式发布待核');
+assert.deepEqual([...plannedModules.values()].map(card=>card.预留编号).sort(),['P270','P271','P272','P273','P274']);
 for (const [id, card] of plannedModules) {
   assert.equal(card['模块编号'], id.split('_')[0], '规划编号与模块ID一致');
   assert.ok(!card['主数据'] && !(card['关联数据'] || []).length, id + '预留P号不能充当真实数据绑定');
@@ -124,13 +124,12 @@ for (const view of views) {
     ? [...sourceIds].sort() : dependencies(view.refs);
   assert.ok(fs.existsSync(path.join(dashboardDir, view['文件'])), '先由生产构建器生成：' + view['文件']);
 }
-assert.deepEqual([...defaultView.activeRefs].sort(), [...activeModules.keys()].sort(), '主看板包含全部104个真实模块');
-assert.deepEqual(defaultView.plannedRefs.map(ref => modules.get(ref)['预留编号']).sort(),
-  ['P255', 'P256', 'P257', 'P270', 'P271', 'P272', 'P273', 'P274']);
-assert.equal(marketView.activeRefs.length, 51, '市场页保留原有51个真实模块');
-assert.deepEqual(marketView.plannedRefs.map(ref => modules.get(ref)['预留编号']).sort(), ['P258', 'P262']);
+assert.deepEqual([...defaultView.activeRefs].sort(), [...activeModules.keys()].filter(k=>!/^M11[3-9]_|^M120_/.test(k)).sort(), '主看板不混入其他部门的专题');
+assert.deepEqual(defaultView.plannedRefs.map(ref=>modules.get(ref).预留编号).sort(),['P270','P271','P272','P273','P274']);
+assert.equal(marketView.activeRefs.length,53,'市场页两项量价专题实际可用');
+assert.deepEqual(marketView.plannedRefs,[]);
 assert.deepEqual([...new Set(views.flatMap(view => view.plannedRefs))].sort(), [...plannedModules.keys()].sort(),
-  '16个规划卡都应出现在已登记页面中');
+  '五家企业的正式新品发布待核位置均保留');
 for (const ref of plannedModules.keys()) assert.deepEqual(dependencies([ref]), [], ref + '不得生成假溯源依赖');
 assert.equal(new Set(views.map(view => view.ID)).size, views.length, '页面ID唯一');
 assert.equal(new Set(views.map(view => view['文件'])).size, views.length, '输出文件唯一');
@@ -168,7 +167,14 @@ async function payload(scope) {
     if (typeof REVIEWS !== 'undefined') for (const [key, value] of Object.entries(REVIEWS)) {
       reviews[key] = { ...value, items: value.items.map(({ img, ...item }) => item) };
     }
-    return JSON.stringify({ data: DDATA, news: NEWS, tops: TOPS, bind: BIND, win: WIN,
+    // 专属画像由人力页在加载后单独注入，不能当成共享 data.js 的字段。
+    const { _hrTalent, ...data }=DDATA;
+    const hrNode=document.querySelector('#hr-talent-data');
+    if(PAGE_INFO.id==='hr'){
+      if(!hrNode||!_hrTalent||JSON.stringify(JSON.parse(hrNode.textContent))!==JSON.stringify(_hrTalent))
+        throw Error('人力页画像与本页受控输入不一致');
+    }else if(hrNode||_hrTalent)throw Error('其他部门不得含人力专属画像');
+    return JSON.stringify({ data, news: NEWS, tops: TOPS, bind: BIND, win: WIN,
       cal: typeof CAL === 'undefined' ? {} : CAL, reviews });
   });
 }
@@ -192,7 +198,7 @@ async function assertPlannedCards(scope, view, label) {
     assert.equal(await card.getAttribute('data-planned-id'), expected);
     assert.ok((await card.getAttribute('class')).split(/\s+/).includes('planned-card'));
     assert.equal(await card.locator('.chip.c-planned').count(), 1);
-    assert.equal((await card.locator('.chip.c-planned').innerText()).trim(), '规划中');
+    assert.match((await card.locator('.chip.c-planned').textContent()).trim(), /^(正式发布待核|缺型号证据)$/);
     const violations = await card.evaluate(root => {
       const forbidden = ['data-k', 'data-source-pids', 'data-news', 'data-review', 'data-toplist',
         'data-topsub', 'data-ring', 'data-multi', 'data-cal', 'data-cal-desc', 'data-vk', 'data-tk', 'data-ref'];
@@ -248,10 +254,12 @@ async function assertBusinessInvariants(scope, view, label) {
   const planAction = scope.locator('.planned-card button[data-detail-module]').first();
   const planDetails = scope.locator('.planned-card details').first();
   if (await planAction.count()) {
+    const plannedCard = scope.locator('.planned-card').first();
+    if (!await planAction.isVisible()) await plannedCard.locator('.plan-toggle-btn').click();
     await planAction.focus();
     await page.keyboard.press('Enter');
     await scope.waitForFunction(() => document.getElementById('moduleDetail').open);
-    assert.ok((await scope.locator('#moduleDetail').innerText()).includes('规划中'));
+    assert.match(await scope.locator('#moduleDetail').innerText(),/正式发布待核|缺型号证据/);
     assert.ok((await scope.locator('#moduleDetail').innerText()).includes('使用边界'));
     await page.keyboard.press('Escape');
     await scope.waitForFunction(() => !document.getElementById('moduleDetail').open);
@@ -281,7 +289,7 @@ async function assertBusinessInvariants(scope, view, label) {
     assert.equal(await card.getAttribute('data-change'), 'none');
     assert.equal(await card.locator('.chart,.sparkrow,.dpill').count(), 0, label + '预测不连线或相减');
   }
-  for (const prefix of ['M053_', 'M054_', 'M062_', 'M070_', 'M078_', 'M086_', 'M094_']) {
+  for (const prefix of ['M053_', 'M054_']) {
     const ref = view.refs.find(item => item.startsWith(prefix));
     if (!ref) continue;
     const card = scope.locator(`[data-mid="${ref}"]`);
@@ -326,19 +334,23 @@ async function assertBusinessInvariants(scope, view, label) {
     assert.ok(!(await scope.locator(`[data-mid="${customer}"]`).innerText()).includes('议价健康'),
       label + '大客户集中度不能冒充议价健康结论：' + customer);
   }
-  // v28：合并卡拆分后，招聘职位量五卡同构且来源未绑定（无外链/数值，溯源行来源与网址留空）
+  // 五家招聘沿用各自 P 键。仅展示同批 BOSS 非实习挂牌，不与其他平台合计。
   const recruitRefs = view.refs.filter(ref => /_招聘职位量监测$/.test(ref));
   for (const ref of recruitRefs) {
     const card = scope.locator(`[data-mid="${ref}"]`);
-    assert.equal(await card.locator('a[href],.btn-ext,.val .vnum').count(), 0,
-      label + '招聘卡来源未绑定，不得保留外链或数值：' + ref);
-    assert.ok((await card.innerText()).includes('暂停采集'), label + '招聘卡须说明来源未绑定：' + ref);
+    const pid=modules.get(ref)['主数据'];
+    const actual=await card.locator('.val .vnum').first().textContent();
+    const expected=await scope.evaluate(p=>DDATA[p].rows.at(-1)[1],pid);
+    assert.equal(Number(actual.replace(/[,，\s]/g,'')),expected,label+'招聘实数与本页数据键一致 '+pid);
+    assert.equal(await card.getAttribute('data-trend'),'none');
+    assert.equal(await card.getAttribute('data-change'),'none');
+    assert.ok((await card.textContent()).includes('非实习')||await card.locator('[data-status-label="非实习"]').count());
   }
   if (view.ID === 'hr') {
     assert.equal(recruitRefs.length, 5, label + '人力部五家公司各一张招聘职位量卡');
     assert.equal(view.refs.filter(ref => /_大客户集中度$/.test(ref)).length, 0, label + '人力部不放大客户集中度卡');
   }
-  const unbound = await scope.evaluate(() => {
+  const hrSources = await scope.evaluate(() => {
     renderProv();
     return PROV.filter(item => [83, 266, 267, 268, 269].includes(Number(item.id))).map(item => {
       const cells = [...document.querySelectorAll('#prov-P' + item.id + ' td')].map(cell => cell.textContent);
@@ -346,10 +358,11 @@ async function assertBusinessInvariants(scope, view, label) {
         document.querySelectorAll('#prov-P' + item.id + ' a').length];
     });
   });
-  assert.equal(unbound.length, recruitRefs.length, label + '招聘词条溯源行数与卡片数一致');
-  for (const [id, source, url, sourceCell, urlCell, links] of unbound) {
-    assert.deepEqual([source, url, sourceCell, urlCell, links], ['', '', '', '—', 0],
-      label + '招聘词条溯源行须来源与网址留空且无空链接：P' + id);
+  assert.equal(hrSources.length, recruitRefs.length, label + '招聘词条溯源行数与卡片数一致');
+  for (const [id, source, url, sourceCell, urlCell, links] of hrSources) {
+    assert.equal(source,'BOSS直聘企业主页');
+    assert.match(url,/^https:\/\/www\.zhipin\.com\/gongsi\/job\//);
+    assert.ok(links>0&&sourceCell.includes('BOSS直聘'),label+'招聘来源应可回查：P'+id);
   }
   // 底部来源行完整性：文本不得出现NaN；来源行有网址必须有"打开来源页"链接，无网址则不得有空链接
   const footerDefects = await scope.evaluate(() => [...document.querySelectorAll('.srcline')].flatMap(line => {
@@ -366,8 +379,8 @@ async function assertBusinessInvariants(scope, view, label) {
   assert.deepEqual(footerDefects, [], label + '底部来源行完整（无NaN，链接与来源网址一致）');
   if (view.refs.includes('M062_招聘职位量监测')) {   // 市场部页也有公司页签但不引用该卡，按引用判断
     const ankerRecruit = scope.locator('[data-mid="M062_招聘职位量监测"]');
-    assert.equal(await ankerRecruit.locator('.foot .src-link').count(), 0, label + '来源未绑定的卡片不生成空链接');
-    assert.equal(await ankerRecruit.locator('.foot .src-ref').count(), 1, label + '来源未绑定的卡片保留溯源序号');
+    assert.match(await ankerRecruit.locator('.foot .src-link').getAttribute('href'), /^https:\/\/www\.zhipin\.com\/gongsi\/job\//);
+    assert.equal(await ankerRecruit.locator('.foot .src-ref').count(), 1, label + '安克招聘卡保留溯源序号');
   }
   assert.equal(await scope.getByText('暂无新稿', { exact: false }).count(), 0,
     label + '空feed不能擅自推断源站没有新稿');
@@ -379,6 +392,18 @@ async function assertBusinessInvariants(scope, view, label) {
   for (const ref of marketRefs) {
     const card = modules.get(ref), pids = [card['主数据'], ...(card['关联数据'] || [])];
     const target = scope.locator(`[data-mid="${ref}"]`);
+    if(await target.evaluate(n=>n.classList.contains('da-replaced'))){
+      const current=target.locator('.da-inline');
+      assert.ok(await current.isVisible(),label+'逐品牌视图必须可见');
+      assert.ok(!await target.locator('.market-tabs').isVisible(),label+'旧大盘不能与竞品版重复展示');
+      assert.equal(await target.getAttribute('data-k'),pids.map(pid=>pid.slice(1)).join(' '));
+      assert.equal(await scope.evaluate(ids=>ids.filter(k=>DDATA[k]?.rows?.length).length,pids),0,label+'不得伪造冻结大盘序列');
+      if(ref.startsWith('M043_')){
+        assert.equal(await current.locator('tbody tr').count(),6);
+        assert.match(await current.innerText(),/走量品牌/);
+      }else assert.match(await current.innerText(),/NOVOO[\s\S]*520 件/);
+      continue;
+    }
     const snapshot = () => target.evaluate(node => {
       const shell = node.querySelector('.content-pager');
       const pages = [...node.querySelectorAll('.market-page')], visible = pages.find(page => !page.hidden);
@@ -517,7 +542,7 @@ async function marketDataFixture(browser, dashboardDir, origin, errors) {
   try {
     await context.route(/^https?:\/\//, route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort('blockedbyclient'));
     await context.route(/\/data\.js$/, route => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8',
-      body: fs.readFileSync(dataPath, 'utf8') + fixture }));
+      body: fs.readFileSync(dataPath, 'utf8') + fixture + '\ndelete DDATA._rivals;\n' }));
     const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', error => errors.push('market-fixture: ' + error.message));
     await page.goto(origin + '/index.html', { waitUntil: 'load' }); await ready(page);
