@@ -15,7 +15,7 @@ ASSETS={
  '报告研读':{'reports.js','reports.css'},
  '预测复盘':{'ledger.js','ledger.css'},
  '选型线索':{'opportunity.js','opportunity.css'},
- '经营分析':{'公共.js','预测.js','曲线.js','海外.js','海运.js','招聘.js','报价复核.js','查数.js','问答.js','总控.js','工作区.css','问答.css','竞品.js','竞品.css','部门整理.js'},
+ '经营分析':{'公共.js','预测.js','曲线.js','海外.js','海运.js','招聘.js','报价复核.js','查数.js','对话资料.js','智能对话.js','问答.js','总控.js','工作区.css','问答.css','竞品.js','竞品.css','部门整理.js'},
 }
 PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json'}
 def require(ok,reason):
@@ -133,8 +133,10 @@ def shared_directory():
  for k,v in reg.items():
   src=sources.get(k,{})
   metas[k]=[v['词条'],v['板块'],v['单位'],v['更新频率'],src.get('来源',''),v.get('资讯key',''),v['状态']]
- modules=[(a['模块编号'],a['模块名称'],a['数据键'].split()) for a in table('模块编号映射.csv')]
- return {'series':metas,'modules':modules}
+ mapping=table('模块编号映射.csv')
+ modules=[(a['模块编号'],a['模块名称'],a['数据键'].split()) for a in mapping]
+ owners={a['模块编号']:a['所属公司'] for a in mapping if a.get('所属公司')}
+ return {'series':metas,'modules':modules,'chatOwners':owners}
 def read_asset(p):
  path=ROOT/p
  group,name=Path(p).parts
@@ -168,7 +170,7 @@ def embed(html,view):
   styles.append('产品验证/product.css');js.append('产品验证/product.js')
  if view=='hr':js.append('经营分析/招聘.js')
  styles.append('经营分析/竞品.css')
- js+=['经营分析/竞品.js','经营分析/查数.js','经营分析/问答.js','经营分析/部门整理.js','经营分析/总控.js']
+ js+=['经营分析/竞品.js','经营分析/查数.js','经营分析/对话资料.js','经营分析/智能对话.js','经营分析/问答.js','经营分析/部门整理.js','经营分析/总控.js']
  anchor='<section class="dept-lens" id="deptLens"'
  require(html.count(anchor)==1 and html.count('</body>')==1 and html.count('</head>')==1,'骨架位置异常')
  targets='<section id="dns-workbench" aria-label="经营分析与测算"></section>'

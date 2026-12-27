@@ -2,7 +2,11 @@
 
 **2026 年 12 月 27 日 · 竞品版**　[在线打开看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [市场部逐款查询](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing&site=US&category=dock&brand=Anker#work-rivals) · [离线单文件](看板/数据看板-单文件版.html) · [整合说明与验收](优化实施_20261227/14_五部门整合与竞品销售验收.md)
 
-本版对应 `20261227T044203Z-10b89a20f37a`。克隆仓库后可直接打开 `看板/index.html`。在 GitHub 网页查看单文件时，请下载原文件后用浏览器打开。CloudBase 静态版提供离线查数和可视化，本地模型仅在 Windows 便携版中启用。
+本版对应 `20261227T071145Z-da6b903aa6e6`。克隆仓库后可直接打开 `看板/index.html`。在 GitHub 网页查看单文件时，请下载原文件后用浏览器打开。原有 Windows 便携版保留本机模型解读能力。
+
+**看板对话**　[直接打开市场部对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing#work-chat) · [配置与资料扩展](云端问答/README.md) · [预算试算](云端问答/预算试算.html)
+
+五个部门共用一个对话侧栏。默认在浏览器查数，线上可按需联网核对原文。智谱标准 API 由云端单独配置，未启用时会显示实际状态。访客全站共享每天 100 轮，纯本页查数不计次数。离线单文件不调用云端。
 
 从“竞品与渠道 → 竞品销售”选择站点、细类和品牌，按销量或已知销售额排序，点击商品核对 ASIN、原始标题与同款前次记录。战略、市场、产品、设计、人力五个页面分别组织。人力招聘平台各自计算。竞品销售和原有前百榜单独立展示，旧版 P275–P285 的合并站点口径继续停用。
 

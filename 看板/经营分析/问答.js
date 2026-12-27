@@ -1,4 +1,4 @@
-/* 看板内对话。工具只提取允许范围内的证据，不读取任意 DOM、表单、浏览路径或个人资料。 */
+/* 共用问答入口。默认在页面查数，进入 AI 对话后仅提交命中的公开摘要。 */
 (function(g){
   'use strict';
   const {el,div,txt,put,btn,select,summary,badge,anchor,csv,num}=g.DNSWorkbenchUI;
@@ -35,14 +35,14 @@
         box.addEventListener('change',()=>{
           const next=box.checked?[...list,p]:list.filter(x=>x!==p);
           if(next.length>4)return;
-          const old=matches.scrollTop;ctx.state.selected=next;last=null;updateFlag();chooseMetrics();
+          const old=matches.scrollTop;ctx.state.selected=next;last=null;cloud.reset();updateFlag();chooseMetrics();
           matches.scrollTop=old;matches.querySelector('input[value="'+p+'"]')?.focus({preventScroll:true});meters();
         });
         matches.append(l);
       }
       if(!options.length)matches.append(txt('没有匹配的可读数值指标。','da-small'));
       const done=btn('按选择查数',()=>{picker.open=false;input.value='仅核对所选指标的数值和时间';askNow()});done.disabled=!list.length||active;
-      pickedTags.append(btn('清空选择',()=>{ctx.state.selected=[];search.value='';last=null;updateFlag();chooseMetrics();meters();search.focus()}),done);
+      pickedTags.append(btn('清空选择',()=>{ctx.state.selected=[];search.value='';last=null;cloud.reset();updateFlag();chooseMetrics();meters();search.focus()}),done);
     }
     search.addEventListener('input',chooseMetrics);
     const isLocal=location.hostname==='127.0.0.1'&&location.protocol==='http:';
@@ -61,18 +61,25 @@
     const intro=div('da-talk-intro',el('h3','da-sub','先从一个业务问题开始'),txt('可查销售、招聘与公开财报，或对一个市场做回测。回答会分开列出原始依据、计算结果和可选的模型解释。'));
     live.setAttribute('role','status');live.setAttribute('aria-live','polite');
     evidence.setAttribute('aria-label','当前问答记录');evidence.tabIndex=0;evidence.setAttribute('role','region');
+    const context=div('da-context',scopeWrap,picker,region,status);
+    const cloud=g.DNSOnlineChat.channel(ctx,{input,flag,info,status,context,submit,intro,live,scope:()=>scope,
+      clearContext:()=>{last=null},update:updateFlag,suggest:suggestions,ask:askNow});
     put(form,input,toolbox,info);
-    put(dialog,div('da-talk-inner',head,div('da-context',scopeWrap,picker,region,status),evidence,choices,form,live));
+    put(dialog,div('da-talk-inner',head,context,evidence,choices,form,live));
     document.body.append(dialog);
     function updateFlag(){
       if(ready&&model.checked){flag.textContent='本机 AI 可用';flag.className='da-badge da-green';status.textContent='本机小模型只解释证据，不接收订单、测算表和联系人。'}
       else{flag.textContent='本地查数与统计';flag.className='da-badge';status.textContent=ready?'模型解读已关闭，可继续查数和回测。':'离线查数可用。双击“启动本地AI看板.cmd”可加入模型解读。'}
       info.textContent=ready&&model.checked?'只将本轮问题和命中证据发到 127.0.0.1。请勿输入客户资料、密钥或员工信息。':'Enter 提问，Shift + Enter 换行。对话只保留在这次页面会话中。';
-      modelLabel.hidden=!ready;
+      if(cloud.available&&!cloud.enabled){
+        flag.textContent='本页查数';status.textContent='所有计算都在当前页面完成，不占用每日对话次数。';
+      }
+      modelLabel.hidden=!ready||cloud.enabled;
+      cloud.refresh();submit.disabled=active||cloud.checking;
       showFinder();
     }
     function showFinder(){
-      discover.hidden=!ready||!model.checked||active||ctx.state.platform==='zhaopin'||!['all','metrics','page'].includes(scope);
+      discover.hidden=cloud.enabled||!ready||!model.checked||active||ctx.state.platform==='zhaopin'||!['all','metrics','page'].includes(scope);
     }
     async function findEvidence(){
       const s=input.value.trim();
@@ -115,7 +122,7 @@
       const guide=scope==='page'?({index:'all',hr:'hr',marketing:'market',product:'content',design:'content'}[ctx.page]):scope;
       const a=ctx.state.platform==='zhaopin'&&scope!=='reports'?(ctx.state.jobScope==='affiliate'?['海盈智联的岗位有哪些？','志泽科技在惠州有多少岗位？','可以和母公司一起算吗？']:sample.hr):(sample[guide==='all'&&ctx.page==='hr'?'hr':guide]||sample.all);
       choices.replaceChildren();
-      for(const s of a.slice(0,history.length?2:4)){const b=btn(s,()=>{input.value=s;askNow()},'da-suggestion');b.disabled=active;choices.append(b)}
+      for(const s of cloud.shortcuts(a,history.length).slice(0,history.length?2:4)){const b=btn(s,()=>{input.value=s;askNow()},'da-suggestion');b.disabled=active||cloud.checking;choices.append(b)}
     }
     function meters(){
       const s=ctx.state.market,p=ctx.payload.market;
@@ -129,20 +136,21 @@
       let opts=Object.entries(labels);
       if(ctx.state.platform==='zhaopin')opts=opts.filter(([v])=>v==='hr'||v==='reports');
       if(!opts.some(([v])=>v===key))key=ctx.state.platform==='zhaopin'?'hr':opts[0][0];
-      if(scope!==key){last=null;controller?.abort()}
+      if(scope!==key){last=null;controller?.abort();cloud.reset()}
       scope=key;
       picker.hidden=key!=='selected';picker.open=key==='selected'&&!ctx.state.selected.length;
       if(key==='selected'){search.value='';chooseMetrics()}
       scopeWrap.replaceChildren(select('取数范围',opts,key,v=>{selectScope(v);scopeWrap.querySelector('select').focus()},'daTalkScope'));
-      meters();suggestions();showFinder();
+      meters();suggestions();updateFlag();
     }
     function reset(){
       epoch++;controller?.abort();history=[];last=null;input.value='';ctx.state.selected=[];matches.replaceChildren();pickedTags.replaceChildren();evidence.replaceChildren(intro);
-      busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;
+      cloud.reset();busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;
       if(dialog.open)input.focus();
     }
     function busy(on){
-      active=on;submit.disabled=on;cancel.hidden=!on;download.disabled=!history.length;
+      active=on;cloud.setBusy(on);submit.disabled=on||cloud.checking;cancel.hidden=!on;download.disabled=on||!history.length;
+      cancel.textContent=cloud.enabled?'停止':'停止解读';submit.hidden=on;model.disabled=on;
       showFinder();
       choices.querySelectorAll('button').forEach(b=>b.disabled=on);
       const picker=scopeWrap.querySelector('select');if(picker)picker.disabled=on;
@@ -150,8 +158,8 @@
     }
     function save(){
       if(!history.length)return;
-      csv('看板问答_'+ctx.payload.market.asOf,[['问题','资料范围','回答','引用','本地模型解读','模型','记录时间'],
-        ...history.map(r=>[r.q,r.scope,r.a.title+' '+r.a.facts.join('\n'),r.a.refs.join('\n'),r.ai||'',r.model||'无模型，仅可复核计算',r.at])]);
+      csv('看板问答_'+ctx.payload.market.asOf,[['问题','资料范围','看板结果','引用','AI 解读','模型','记录时间','外部核对'],
+        ...history.map(r=>[r.q,r.scope,r.a.title+' '+r.a.facts.join('\n'),[...r.a.refs,...(r.sources||[])].join('\n'),r.ai||'',r.model||'未使用模型',r.at,r.external||''])]);
     }
     function follow(a){
       if(a.action?.[0]==='confirmBrand'&&a.rephrase){
@@ -180,8 +188,8 @@
         document.getElementById('da-stress-id')?.closest('details')?.dispatchEvent(new CustomEvent('dns-show-quote',{detail:a.quote}));
       }
     }
-    function write(q,a){
-      const row=div('da-turn'),question=div('da-user',el('span','da-small',labels[scope]),txt(q,'da-body'));
+    function write(q,a,plan){
+      const row=div('da-turn'),question=div('da-user',el('span','da-small',labels[scope]+(plan?.body?.web?' · 联网补充':'')),txt(q,'da-body'));
       const response=div('da-reply',el('h3','da-sub',a.title));
       if(a.graph){
         const r=a.graph;
@@ -204,26 +212,74 @@
         return txt(f,'da-small');
       }))));
       if(a.action)response.append(btn(a.action[2],()=>follow(a),'da-link'));
-      const ai=div('da-explanation');ai.hidden=true;response.append(ai);row.append(question,response);evidence.append(row);
-      return {row,ai};
+      const ai=div('da-explanation');ai.hidden=true;
+      if(plan&&!plan.localOnly){
+        const expandable=summary('展开查数结果',response,!plan.docs.length);
+        expandable.classList.add('dc-calculation');
+        if(a.stop&&plan.docs.length)expandable.open=false;
+        row.append(question,ai,expandable);
+        if(a.stop&&!plan.docs.length&&plan.web)expandable.open=false;
+      }else{
+        response.append(ai);row.append(question,response);
+        if(plan?.docs?.length&&a.chatDocs){
+          response.replaceChildren(el('h3','da-sub',a.title));cloud.sourceList(plan.docs,'K',response,true);
+        }
+      }
+      const online=cloud.externalAction(q,plan);if(online)row.append(online);
+      evidence.append(row);return {row,ai};
     }
     function statPoint(name,value){return div('da-stat',el('span','',name),el('strong','',value))}
     async function askNow(){
       const query=input.value.trim();if(!query||active){input.focus();return}
+      if(cloud.checking){status.textContent='正在确认连接，请稍后发送。';return}
+      if(g.DNSChatSources.credential(query)||cloud.enabled&&g.DNSChatSources.sensitive(query)){
+        status.textContent='请移除个人资料、网址或密钥后再提问。这段内容没有发出。';live.textContent=status.textContent;input.focus();return;
+      }
       if(scope==='selected'&&ctx.state.selected.length)picker.open=false;
       const id=++epoch;updateFlag();
       input.value='';intro.remove();
-      let hit;
+      let hit,plan;
       try{
-        hit=g.DNSLookup.answer(query,scope,ctx,last);
+        hit=cloud.enabled?cloud.lookup(query,scope,last):g.DNSLookup.answer(query,scope,ctx,last);
+        if(cloud.enabled){
+          plan=cloud.makePlan(query,scope,hit);
+          if(plan.blocked){
+            input.value=query;status.textContent='此内容不能发往云端。可切换到看板查数，或移除私人信息。';
+            if(!history.length)evidence.replaceChildren(intro);
+            live.textContent=status.textContent;input.focus();return;
+          }
+        }
         last=hit.context?{...hit.context,refs:hit.refs.slice()}:hit.stop?last:{group:scope,refs:hit.refs.slice()};
       }catch(e){
         console.error('查数异常',e);hit={title:'当前证据不完整',facts:['暂时无法核算该问题，请换一个指标或查询范围。'],refs:[],stop:true};
       }
-      const item={q:query,scope:labels[scope],a:hit,at:new Date().toISOString()};history.push(item);
+      const item={q:query,scope:labels[scope],a:hit,at:new Date().toISOString()};
+      if(hit.chatDocs)item.sources=hit.chatDocs.map(d=>[d.ref,d.url].filter(Boolean).join(' '));
+      history.push(item);
       if(history.length>25){history.shift();evidence.firstElementChild?.remove()}
-      const {row,ai}=write(query,hit);meters();suggestions();busy(false);input.focus({preventScroll:true});
+      const {row,ai}=write(query,hit,plan);meters();suggestions();busy(false);input.focus({preventScroll:true});
       row.scrollIntoView({block:'start',behavior:'instant'});live.textContent=hit.title+'。'+hit.facts[0];
+      if(cloud.enabled){
+        if(!plan?.body)return;
+        const job=new AbortController();controller=job;
+        const timeout=setTimeout(()=>job.abort(),58500);busy(true);
+        try{
+          await cloud.request(plan,ai,item,job.signal,()=>id===epoch);
+          if(id===epoch&&dialog.open){
+            const fold=row.querySelector('.dc-calculation');
+            if(fold&&!item.ai&&!item.external)fold.open=true;
+            if(fold&&(item.external||item.ai)){
+              const c=fold.querySelector('.da-reply > .da-link');
+              if(c)fold.before(c);
+              if(hit.chatDocs||hit.stop||!hit.graph&&!hit.action&&!hit.refs.some(r=>/PDF|第\s*\d+\s*页/.test(r)))fold.hidden=true;
+            }
+            if(evidence.scrollTop+evidence.clientHeight>=row.offsetTop-evidence.offsetTop-24)row.scrollIntoView({block:'start',behavior:'instant'});
+          }
+        }finally{
+          clearTimeout(timeout);if(id===epoch){controller=null;busy(false);suggestions()}
+        }
+        return;
+      }
       if(!ready||!model.checked||hit.stop||!hit.refs.length)return;
       const job=new AbortController();controller=job;const timeout=setTimeout(()=>job.abort(),76000);
       busy(true);ai.hidden=false;ai.append(txt('正在本机解读，计算结果已列出。','da-small'));
@@ -256,7 +312,7 @@
     reset();updateFlag();detect();
     return {reset,open(key,query){
       if(!dialog.open){origin=document.activeElement;dialog.showModal()}
-      selectScope(key);if(query)input.value=query;input.focus();input.setSelectionRange(input.value.length,input.value.length);
+      selectScope(key);cloud.open();if(query)input.value=query;input.focus();input.setSelectionRange(input.value.length,input.value.length);
     }};
   }
   g.DNSDialogue={mount};

@@ -1,0 +1,15 @@
+{
+  "domain": "*",
+  "routes": [
+    {
+      "path": "/dns-board-chat-v1",
+      "qpsPolicy": {
+        "qpsTotal": 100,
+        "qpsPerClient": {
+          "limitValue": 3,
+          "limitBy": "ClientIP"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "envId": "nick-cloudbase-d9gkay1fica10168c",
+  "functionRoot": ".",
+  "functions": [
+    {
+      "name": "dns-board-chat",
+      "description": "DNS 看板公开问答，智谱标准 API，所有部门每日合计 100 轮",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 60,
+      "memorySize": 256,
+      "installDependency": false,
+      "envVariables": {
+        "DNS_BOARD_ENV": "nick-cloudbase-d9gkay1fica10168c",
+        "DNS_GLM_ENABLED": "0",
+        "DNS_GLM_MODEL": "glm-5.4"
+      }
+    }
+  ]
+}

@@ -17,8 +17,8 @@
     const sheetKey=()=>info.state.platform==='boss'?'boss':info.state.jobScope==='affiliate'?'affiliate':'main';
     const oldId=key=>key==='review'?'dnsReviewMount':key==='product'?'dnsProductMount':'da-area-'+key;
     let current='',origin=null,assistant=null;
-    const talk=btn('问看板',()=>ask('all',null),'da-ask');
-    talk.title='打开内嵌问答与预测核查（Alt + Q）';
+    const talk=btn('AI 问看板',()=>ask('all',null),'da-ask');
+    talk.title='查数、AI 对话与来源核对（Alt + Q）';
     talk.setAttribute('aria-keyshortcuts','Alt+Q');
     talk.setAttribute('aria-haspopup','dialog');talk.id='daTalk';
     const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');

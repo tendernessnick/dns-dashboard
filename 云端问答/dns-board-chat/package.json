@@ -1,0 +1,8 @@
+{
+  "name": "dns-board-chat",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": ">=20.19" },
+  "dependencies": { "@cloudbase/node-sdk": "4.2.4" }
+}

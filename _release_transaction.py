@@ -150,7 +150,7 @@ def prepare_workspace(root, build_id):
         '预测复盘': {'ledger.js', 'ledger.css'},
         '选型线索': {'opportunity.js', 'opportunity.css'},
         '经营分析': {'公共.js', '预测.js', '曲线.js', '海外.js', '海运.js', '招聘.js',
-                   '报价复核.js', '查数.js', '问答.js', '总控.js', '工作区.css', '问答.css',
+                   '报价复核.js', '查数.js', '对话资料.js', '智能对话.js', '问答.js', '总控.js', '工作区.css', '问答.css',
                    '竞品.js', '竞品.css', '部门整理.js'},
     }
     research_data = {'海外渠道.json', '同业报告.json', '海运天气.json', '智联招聘.json', '智联关联.json',
