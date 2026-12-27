@@ -25,6 +25,26 @@ def registry_row(pid='P1', **overrides):
 
 
 class DataContractTests(unittest.TestCase):
+    def test_daily_close_cannot_turn_fresh_just_because_build_date_changed(self):
+        row=registry_row('P30',主键类型='时序',日期语义='数据所属期期末')
+        ev={'period_date':'2026-12-28','collected_at':'2026-12-26T16:01:00+08:00',
+            'collect_status':'success','has_payload':True}
+        prior=dc.evaluate_freshness(row,ev,'2026-12-27')
+        self.assertIn('future_period_date',prior['degraded_reasons'])
+        for date in ('2026-12-28','2026-12-29','2027-01-21'):
+            state=dc.evaluate_freshness(row,ev,date)
+            self.assertIn('period_after_collection',state['degraded_reasons'])
+            self.assertNotEqual(state['freshness_status'],'fresh')
+            self.assertIsNone(state['age_days'])
+        # 以东八区而非 UTC 判定采集日，保留以发布日期计时的预测期及月度口径。
+        confirmed=dc.evaluate_freshness(row,dict(ev,collected_at='2026-12-27T16:04:00Z'),'2026-12-28')
+        self.assertEqual(confirmed['freshness_status'],'fresh')
+        forecast=dc.evaluate_freshness(dict(row,新鲜度依据='published_at'),dict(ev,published_at='2026-12-25'),'2026-12-28')
+        self.assertEqual(forecast['freshness_status'],'fresh')
+        self.assertNotIn('period_after_collection',forecast['degraded_reasons'])
+        monthly=dc.evaluate_freshness(dict(row,更新频率='每月'),ev,'2026-12-28')
+        self.assertNotIn('period_after_collection',monthly['degraded_reasons'])
+
     def test_normalize_pid_still_rejects_suffixed_collector_ids(self):
         self.assertEqual(dc.normalize_pid('P090'), 'P90')
         with self.assertRaisesRegex(ValueError, r'^invalid_pid: P90b$'):

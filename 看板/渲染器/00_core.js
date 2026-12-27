@@ -81,6 +81,7 @@ var DEGRADED_REASON_TEXT={
   source_silent:'来源静默',
   retained_previous:'保留上期旧值',
   future_period_date:'所属期为未来日期',
+  period_after_collection:'待核记录的期末日晚于采集日，重建不能代替收盘核验',
   future_published_at:'发布日为未来日期',
   future_collected_at:'采集时间为未来日期',
   invalid_period_date:'所属期格式异常',

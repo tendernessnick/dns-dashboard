@@ -237,6 +237,12 @@ class RuntimeTests(unittest.TestCase):
 
 
 class ReleaseAndPipelineTests(unittest.TestCase):
+    def test_future_close_even_after_rollover_is_a_retention_reason(self):
+        raw={'P30':{'freshness_status':'unknown','degraded_reasons':['period_after_collection']}}
+        reasons,_=pipeline.quality_reasons({'DDATA':{'_freshness':raw,'_snapshot':{'as_of':'2026-12-28'}}},
+                                           [{'P号':'P30','状态':'在板'}])
+        self.assertEqual([(x['code'],x['pids']) for x in reasons],[('period_after_collection',['P30'])])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)

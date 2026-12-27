@@ -169,6 +169,8 @@ def quality_reasons(payload, registry_rows, *, collection_state=None):
         # 观测期尚未结束时，沿用上次受控输入。以发布日期计时的预测序列不适用。
         if 'future_period_date' in flags:
             codes.append('future_period_date')
+        if 'period_after_collection' in flags:
+            codes.append('period_after_collection')
         if item.get('collect_status') == 'failed':
             codes.append('collection_failed')
         if item.get('verification_status') in ('deviation', 'fetch_failed', 'pending_alignment', 'expired'):

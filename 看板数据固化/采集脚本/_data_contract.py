@@ -219,6 +219,15 @@ def evaluate_freshness(registry_row, evidence, as_of, *, verification=None, reta
     if age is not None and age < 0:
         reasons.append('future_' + basis)
         age = None  # Forecast targets are not publication evidence.
+    # 期末日行情不因重新构建跨过零点而成为已核实收盘值。使用证据时钟，绝不使用文件修改日期。
+    # 预测/公告按发布日期判断，盘中、月度等不同语义也不套用日收盘规则。
+    observed = parse_date(clocks['collected_at'])
+    if (age is not None and basis == 'period_date' and observed and anchor > observed
+            and registry_row.get('状态') == '在板' and registry_row.get('更新频率') == '每日'
+            and registry_row.get('主键类型') == '时序' and registry_row.get('日期语义') == '数据所属期期末'
+            and ev.get('has_payload')):
+        reasons.append('period_after_collection')
+        age = None
     overdue = max(0, age - sla) if age is not None and sla is not None else None
     raw_collect = ev.get('collect_status', 'unknown')
     aliases = {'成功': 'success', '失败': 'failed', '静默': 'silent', '跳过': 'skipped'}

@@ -180,6 +180,7 @@
     var bad = st !== 'fresh' || retained || failed || reasons.length > 0;
     var stop = st === 'stale' || st === 'unknown' || failed ||
       reasons.indexOf('future_period_date') >= 0 ||
+      reasons.indexOf('period_after_collection') >= 0 ||
       reasons.indexOf('value_suspect') >= 0 ||
       reasons.indexOf('clock_unknown') >= 0;
     var parts = [];
@@ -191,6 +192,7 @@
     if (retained) parts.push('留旧值');
     if (failed) parts.push('采集失败');
     if (reasons.indexOf('future_period_date') >= 0) parts.push('未来日期');
+    if (reasons.indexOf('period_after_collection') >= 0) parts.push('期末晚于采集日');
     if (reasons.indexOf('value_suspect') >= 0) parts.push('数值存疑');
     if (reasons.indexOf('collection_stale') >= 0) parts.push('采集超期');
     var ageText = (isFiniteNum(f.age_days) ? f.age_days + '天' : '—') +
