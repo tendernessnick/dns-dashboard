@@ -9,12 +9,12 @@
 
 | 用途 | 实际文件 | 使用边界 |
 | --- | --- | --- |
-| 首选离线阅读 | [Wave 4 五部门离线单文件](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 独立 HTML；本地数据与36张媒体内嵌，Amazon远图限制见第8节 |
-| 普通五页入口 | [Wave 4 index.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/index.html>) | 战略页起点；保留同目录data.js、其他部门页和媒体，不能只拷此文件 |
-| 后端构建证据 | [Wave4B_本地候选自检.md](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>) | 构建时点写“待独验”，后续状态由07补齐，不回改历史自检 |
+| 首选离线阅读 | [Wave 4 五部门离线单文件](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 独立 HTML；本地数据与36张媒体内嵌，Amazon远图限制见第8节 |
+| 普通五页入口 | [Wave 4 index.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/index.html>) | 战略页起点；保留同目录data.js、其他部门页和媒体，不能只拷此文件 |
+| 后端构建证据 | [Wave4B_本地候选自检.md](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>) | 构建时点写“待独验”，后续状态由07补齐，不回改历史自检 |
 | 最终技术签收 | [07_Wave4独立验收报告.md](<07_Wave4独立验收报告.md>) | 三轮独验，签收本地候选；仍非线上验收 |
-| 最终候选和自检打包 | [DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip>) | 44份候选文件＋8份构建证据；不是完整源码备份 |
-| 当前实际活动入口 | [index.html](<../发布产物/index.html>) | 仍指向B，打开它不会看到Wave 4新候选 |
+| 最终候选和自检打包 | [DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip>) | 44份候选文件＋8份构建证据；不是完整源码备份 |
+| 当前实际活动入口 | [index.html](<../../../发布产物/index.html>) | 仍指向B，打开它不会看到Wave 4新候选 |
 
 
 **日期口径：** 候选评估日 `2026-12-25`，全库最新观测 `2026-12-18`，构建时间 `2026-12-25T15:19:32.813878+00:00`。评估日是检查基准，不是每张表的最新观测日。
@@ -31,12 +31,12 @@
 | 02 / Wave 0 | [02_既有测试基线与断言契约盘点.md](<02_既有测试基线与断言契约盘点.md>) | 既有271个Python方法、9个浏览器脚本及78项计划矩阵的起点；不能把“待执行”当最终结果 |
 | 03 / Wave 0 | [03_DATA_A27源字段复核与衍生口径清单.md](<03_DATA_A27源字段复核与衍生口径清单.md>) | DATA-A01–A27、79表原字段、财务共同期、双行数与周度安全 |
 | 04 / 编号缺口 | 本目录没有 `04_` 文件，故不设置失效链接 | 已按目录实际核查。Wave 1源码、Wave 2/3/4构建自检与下方索引承接，不编造04报告，不创建占位 |
-| Wave 1 / 开发实现 | [配置目录](<../看板/分析配置>)；[衍生分析.py](<../看板/衍生分析.py>)；[分析治理.py](<../看板/分析治理.py>)；[测试目录](<../tests>) | 数据、后端治理、前端视图和独立测试落地；核心源码逐项见第3节 |
-| Wave 2-B / 首候选 | [Wave2B_本地候选自检.md](<../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/Wave2B_本地候选自检.md>)；[Wave 2候选目录](<../._pipeline/staging/20261225T094040Z-b7f8a3daa39d>) | 构建自检通过，后续独验发现1项P1、2项P2，拒绝晋级；旧候选保留 |
+| Wave 1 / 开发实现 | [配置目录](<../../../看板/分析配置>)；[衍生分析.py](<../../../看板/衍生分析.py>)；[分析治理.py](<../../../看板/分析治理.py>)；[测试目录](<../../../tests>) | 数据、后端治理、前端视图和独立测试落地；核心源码逐项见第3节 |
+| Wave 2-B / 首候选 | [Wave2B_本地候选自检.md](<../../../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/Wave2B_本地候选自检.md>)；[Wave 2候选目录](<../../../._pipeline/staging/20261225T094040Z-b7f8a3daa39d>) | 构建自检通过，后续独验发现1项P1、2项P2，拒绝晋级；旧候选保留 |
 | 05 / Wave 2-T | [05_Wave2独立验收报告.md](<05_Wave2独立验收报告.md>) | 333/333 Python；浏览器9/10；新增73/77；3项产品缺陷，打回 |
-| Wave 3-B / 修复候选 | [Wave3B_本地候选自检.md](<../._pipeline/runs/20261225T140022Z-1b2adb1b1982/Wave3B_本地候选自检.md>)；[Wave 3候选目录](<../._pipeline/staging/20261225T140022Z-1b2adb1b1982>) | P36与窄屏导航修复，打印和O-04仍未最终过关 |
+| Wave 3-B / 修复候选 | [Wave3B_本地候选自检.md](<../../../._pipeline/runs/20261225T140022Z-1b2adb1b1982/Wave3B_本地候选自检.md>)；[Wave 3候选目录](<../../../._pipeline/staging/20261225T140022Z-1b2adb1b1982>) | P36与窄屏导航修复，打印和O-04仍未最终过关 |
 | 06 / Wave 3-T | [06_Wave3独立验收报告.md](<06_Wave3独立验收报告.md>) | 334/335 Python；浏览器9/10；严格121/131；2项P2，打回 |
-| Wave 4-F/D/B / 最终修复及重建 | [Wave4B_本地候选自检.md](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>)；[wave4b_gates.json](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/wave4b_gates.json>)；[wave4b_weekly.json](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/wave4b_weekly.json>) | 打印双保险与中断残件修复进入新候选，技术自检通过 |
+| Wave 4-F/D/B / 最终修复及重建 | [Wave4B_本地候选自检.md](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>)；[wave4b_gates.json](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/wave4b_gates.json>)；[wave4b_weekly.json](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/wave4b_weekly.json>) | 打印双保险与中断残件修复进入新候选，技术自检通过 |
 | 07 / Wave 4-T | [07_Wave4独立验收报告.md](<07_Wave4独立验收报告.md>) | 335/335 Python、10/10浏览器、131/131严格断言，P0–P3均0，技术签收 |
 | 收尾 / 本文 | README_总索引与交付说明.md | 仅做归档导航与只读交叉核对，不改上述原件 |
 
@@ -61,14 +61,14 @@ flowchart LR
 | Wave 2 | [qa_screens/ 截图](<qa_screens>)；[qa_evidence/ 原始日志](<qa_evidence>)；[qa_evidence/print/ 原始PDF](<qa_evidence/print>) | [Wave2_QA_tests.zip](<Wave2_QA_tests.zip>)；[Wave2_QA_evidence_excerpt.zip](<Wave2_QA_evidence_excerpt.zip>) |
 | Wave 3 | [qa_screens_w3/ 截图与日志](<qa_screens_w3>)；[摘要索引](<qa_screens_w3/SHA256.json>) | [Wave3_QA_tests.zip](<Wave3_QA_tests.zip>)；[Wave3_QA_evidence_excerpt.zip](<Wave3_QA_evidence_excerpt.zip>)；[Wave3_QA_print_PDF.zip](<Wave3_QA_print_PDF.zip>) |
 | Wave 4 | [qa_screens_w4/ 截图与日志](<qa_screens_w4>)；[241项证据摘要](<qa_screens_w4/SHA256.json>)；[十份A4 PDF](<qa_screens_w4/print>)；[亲视及缺陷对照图](<qa_screens_w4/visual>) | [Wave4_QA_tests.zip](<Wave4_QA_tests.zip>)；[Wave4_QA_evidence_excerpt.zip](<Wave4_QA_evidence_excerpt.zip>)；[Wave4_QA_print_PDF.zip](<Wave4_QA_print_PDF.zip>) |
-| 候选/构建包 | [Wave 2运行证据](<../._pipeline/runs/20261225T094040Z-b7f8a3daa39d>)；[Wave 3运行证据](<../._pipeline/runs/20261225T140022Z-1b2adb1b1982>)；[Wave 4运行证据](<../._pipeline/runs/20261225T151932Z-2309c6593eb8>) | 各候选ZIP逐一列于下表；旧包保留，不与最终包混用 |
+| 候选/构建包 | [Wave 2运行证据](<../../../._pipeline/runs/20261225T094040Z-b7f8a3daa39d>)；[Wave 3运行证据](<../../../._pipeline/runs/20261225T140022Z-1b2adb1b1982>)；[Wave 4运行证据](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8>) | 各候选ZIP逐一列于下表；旧包保留，不与最终包混用 |
 
 
 | 实际ZIP | 字节 | 条目数（含包内路径） | 本轮只读核对 |
 | --- | --- | --- | --- |
-| [DNS_Wave2B_本地候选与自检_20261225T094040Z-b7f8a3daa39d.zip](<../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/DNS_Wave2B_本地候选与自检_20261225T094040Z-b7f8a3daa39d.zip>) | 9742072 | 50 | CRC通过；未解压写盘 |
-| [DNS_Wave3B_本地候选与自检_20261225T140022Z-1b2adb1b1982.zip](<../._pipeline/runs/20261225T140022Z-1b2adb1b1982/DNS_Wave3B_本地候选与自检_20261225T140022Z-1b2adb1b1982.zip>) | 9763391 | 51 | CRC通过；未解压写盘 |
-| [DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip>) | 9806594 | 52 | CRC通过；未解压写盘 |
+| [DNS_Wave2B_本地候选与自检_20261225T094040Z-b7f8a3daa39d.zip](<../../../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/DNS_Wave2B_本地候选与自检_20261225T094040Z-b7f8a3daa39d.zip>) | 9742072 | 50 | CRC通过；未解压写盘 |
+| [DNS_Wave3B_本地候选与自检_20261225T140022Z-1b2adb1b1982.zip](<../../../._pipeline/runs/20261225T140022Z-1b2adb1b1982/DNS_Wave3B_本地候选与自检_20261225T140022Z-1b2adb1b1982.zip>) | 9763391 | 51 | CRC通过；未解压写盘 |
+| [DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/DNS_Wave4B_本地候选与自检_20261225T151932Z-2309c6593eb8.zip>) | 9806594 | 52 | CRC通过；未解压写盘 |
 | [Wave2_QA_evidence_excerpt.zip](<Wave2_QA_evidence_excerpt.zip>) | 12215036 | 100 | CRC通过；未解压写盘 |
 | [Wave2_QA_tests.zip](<Wave2_QA_tests.zip>) | 31661 | 7 | CRC通过；未解压写盘 |
 | [Wave3_QA_evidence_excerpt.zip](<Wave3_QA_evidence_excerpt.zip>) | 20403051 | 175 | CRC通过；未解压写盘 |
@@ -90,44 +90,44 @@ Wave 4 的 `qa_screens_w4/` 实际242个文件，其中 `SHA256.json` 索引241�
 
 | 层/性质 | 实际源码 | 作用与兼容边界 |
 | --- | --- | --- |
-| 数据生成接入 | [生成数据.py](<../看板/生成数据.py>) | 最终有效输入/留值再生成后写入DDATA._analytics；第510行接入，不改旧声明格式 |
-| 新增计算引擎 | [衍生分析.py](<../看板/衍生分析.py>) | 描述性计算、共同期间和窗口、事件投影；不是预测或业务自动执行 |
-| 新增生产配置 | [事件与主题.json](<../看板/分析配置/事件与主题.json>)；[指标.json](<../看板/分析配置/指标.json>)；[规则.json](<../看板/分析配置/规则.json>)；[部门导读.json](<../看板/分析配置/部门导读.json>) | 372项指标配置、8条规则、36条事件、6个主题、5部门导读；公开投影与私有草稿分离 |
-| 新增共享治理 | [分析治理.py](<../看板/分析治理.py>) | assess_inputs、build_health_summary、validate_analytics、validate_config_bindings；证据非空与冻结硬拒 |
-| 新增分析Schema | [dashboard-analytics.v1.schema.json](<../schemas/dashboard-analytics.v1.schema.json>) | 外部Draft 2020-12契约；旧发布清单格式不增顶层键 |
-| 候选流程与门禁 | [run_pipeline.py](<../run_pipeline.py>) | 严格解析与扩展验证；build --candidate-only只暂存，result.activation=staged_only，不切active |
-| 事务快照支持 | [_release_transaction.py](<../_release_transaction.py>) | 第142–155行按白名单复制分析配置进入隔离工作区，候选仍走原发布清单 |
-| 治理副作用修复 | [cross_check.py](<../看板数据固化/采集脚本/cross_check.py>) | 导入阶段不mkdir；目录创建移到实际写入路径。本轮只读源码，不调用 |
-| G0a + O-04 | [生成_周度抽查.py](<../看板数据固化/采集脚本/生成_周度抽查.py>) | 独占新建、防同日覆盖、超额只提醒；捕获写入/关闭异常，仅清理本次未完成且身份匹配的新件 |
-| G0b 历史说明 | [优化续接与验收_20261218.md](<../docs/项目维护/优化续接与验收_20261218.md>) | 第73–82行追加四态时间线，保留原时点“未部署”文字，不抹除历史 |
-| 兼容依赖，非新增改造证据 | [打包单文件.py](<../看板/打包单文件.py>)；[release-manifest.v1.schema.json](<../schemas/release-manifest.v1.schema.json>)；[_pipeline_runtime.py](<../_pipeline_runtime.py>) | 继续复用打包、发布清单和锁/恢复机制；打包器与B工作区原件相同，不能仅因参与构建就计作改动 |
+| 数据生成接入 | [生成数据.py](<../../../看板/生成数据.py>) | 最终有效输入/留值再生成后写入DDATA._analytics；第510行接入，不改旧声明格式 |
+| 新增计算引擎 | [衍生分析.py](<../../../看板/衍生分析.py>) | 描述性计算、共同期间和窗口、事件投影；不是预测或业务自动执行 |
+| 新增生产配置 | [事件与主题.json](<../../../看板/分析配置/事件与主题.json>)；[指标.json](<../../../看板/分析配置/指标.json>)；[规则.json](<../../../看板/分析配置/规则.json>)；[部门导读.json](<../../../看板/分析配置/部门导读.json>) | 372项指标配置、8条规则、36条事件、6个主题、5部门导读；公开投影与私有草稿分离 |
+| 新增共享治理 | [分析治理.py](<../../../看板/分析治理.py>) | assess_inputs、build_health_summary、validate_analytics、validate_config_bindings；证据非空与冻结硬拒 |
+| 新增分析Schema | [dashboard-analytics.v1.schema.json](<../../../schemas/dashboard-analytics.v1.schema.json>) | 外部Draft 2020-12契约；旧发布清单格式不增顶层键 |
+| 候选流程与门禁 | [run_pipeline.py](<../../../run_pipeline.py>) | 严格解析与扩展验证；build --candidate-only只暂存，result.activation=staged_only，不切active |
+| 事务快照支持 | [_release_transaction.py](<../../../_release_transaction.py>) | 第142–155行按白名单复制分析配置进入隔离工作区，候选仍走原发布清单 |
+| 治理副作用修复 | [cross_check.py](<../../../看板数据固化/采集脚本/cross_check.py>) | 导入阶段不mkdir；目录创建移到实际写入路径。本轮只读源码，不调用 |
+| G0a + O-04 | [生成_周度抽查.py](<../../../看板数据固化/采集脚本/生成_周度抽查.py>) | 独占新建、防同日覆盖、超额只提醒；捕获写入/关闭异常，仅清理本次未完成且身份匹配的新件 |
+| G0b 历史说明 | [优化续接与验收_20261218.md](<../../../docs/项目维护/优化续接与验收_20261218.md>) | 第73–82行追加四态时间线，保留原时点“未部署”文字，不抹除历史 |
+| 兼容依赖，非新增改造证据 | [打包单文件.py](<../../../看板/打包单文件.py>)；[release-manifest.v1.schema.json](<../../../schemas/release-manifest.v1.schema.json>)；[_pipeline_runtime.py](<../../../_pipeline_runtime.py>) | 继续复用打包、发布清单和锁/恢复机制；打包器与B工作区原件相同，不能仅因参与构建就计作改动 |
 
 
 ### 3.2 前端结构、样式与渲染器
 
-结构文件：[生成看板.py](<../看板/生成看板.py>)、[看板骨架.html](<../看板/看板骨架.html>)；样式改动：[_components.css](<../看板/_components.css>)、[_editorial.css](<../看板/_editorial.css>)。保留五部门、原模块身份及双皮肤，不靠修改布局删卡来满足测试。下列18个渲染器为相对B可核实的新增1个/内容变化17个；未列出的渲染器不据此认定改过。
+结构文件：[生成看板.py](<../../../看板/生成看板.py>)、[看板骨架.html](<../../../看板/看板骨架.html>)；样式改动：[_components.css](<../../../看板/_components.css>)、[_editorial.css](<../../../看板/_editorial.css>)。保留五部门、原模块身份及双皮肤，不靠修改布局删卡来满足测试。下列18个渲染器为相对B可核实的新增1个/内容变化17个；未列出的渲染器不据此认定改过。
 
 
 | 实际渲染器 | 功能落位 |
 | --- | --- |
-| [00_core.js](<../看板/渲染器/00_core.js>) | 共同资格与纸面模式识别 |
-| [02_analytics.js](<../看板/渲染器/02_analytics.js>) | 新增：只读访问器、版本/时钟/证据严格校验 |
-| [05_news.js](<../看板/渲染器/05_news.js>) | 本地主题快筛与不变业务载荷 |
-| [08_appearance.js](<../看板/渲染器/08_appearance.js>) | 打印进入/退出事件、屏幕主题还原 |
-| [15_chart.js](<../看板/渲染器/15_chart.js>) | 阈值、分位、事件、留值端点与纸面SVG配色 |
-| [17_spark.js](<../看板/渲染器/17_spark.js>) | 迷你趋势纸面配色与重绘 |
-| [20_share.js](<../看板/渲染器/20_share.js>) | P49多期份额、原始尾差与纸面文字 |
-| [50_governance.js](<../看板/渲染器/50_governance.js>) | 128键健康矩阵和受限解释 |
-| [55_ring.js](<../看板/渲染器/55_ring.js>) | 环图纸面高对比 |
-| [70_review.js](<../看板/渲染器/70_review.js>) | 公开图文阅读与主题消费 |
-| [75_workspace.js](<../看板/渲染器/75_workspace.js>) | 部门导读、路由定位和原三类统计 |
-| [76_navigation.js](<../看板/渲染器/76_navigation.js>) | 规划路线图及定位展开 |
-| [78_reading.js](<../看板/渲染器/78_reading.js>) | 稳定阅读/筛选与定位 |
-| [80_details.js](<../看板/渲染器/80_details.js>) | 同一原生模态内的证据下钻及纸面重绘 |
-| [82_briefing.js](<../看板/渲染器/82_briefing.js>) | 同窗异动、成本、五强、导读与阻断说明 |
-| [84_compare.js](<../看板/渲染器/84_compare.js>) | 可比口径对照与纸面配色 |
-| [86_palette.js](<../看板/渲染器/86_palette.js>) | 命令面板预览/规划跳转 |
-| [88_present.js](<../看板/渲染器/88_present.js>) | 演示封面与榜单同步资格过滤 |
+| [00_core.js](<../../../看板/渲染器/00_core.js>) | 共同资格与纸面模式识别 |
+| [02_analytics.js](<../../../看板/渲染器/02_analytics.js>) | 新增：只读访问器、版本/时钟/证据严格校验 |
+| [05_news.js](<../../../看板/渲染器/05_news.js>) | 本地主题快筛与不变业务载荷 |
+| [08_appearance.js](<../../../看板/渲染器/08_appearance.js>) | 打印进入/退出事件、屏幕主题还原 |
+| [15_chart.js](<../../../看板/渲染器/15_chart.js>) | 阈值、分位、事件、留值端点与纸面SVG配色 |
+| [17_spark.js](<../../../看板/渲染器/17_spark.js>) | 迷你趋势纸面配色与重绘 |
+| [20_share.js](<../../../看板/渲染器/20_share.js>) | P49多期份额、原始尾差与纸面文字 |
+| [50_governance.js](<../../../看板/渲染器/50_governance.js>) | 128键健康矩阵和受限解释 |
+| [55_ring.js](<../../../看板/渲染器/55_ring.js>) | 环图纸面高对比 |
+| [70_review.js](<../../../看板/渲染器/70_review.js>) | 公开图文阅读与主题消费 |
+| [75_workspace.js](<../../../看板/渲染器/75_workspace.js>) | 部门导读、路由定位和原三类统计 |
+| [76_navigation.js](<../../../看板/渲染器/76_navigation.js>) | 规划路线图及定位展开 |
+| [78_reading.js](<../../../看板/渲染器/78_reading.js>) | 稳定阅读/筛选与定位 |
+| [80_details.js](<../../../看板/渲染器/80_details.js>) | 同一原生模态内的证据下钻及纸面重绘 |
+| [82_briefing.js](<../../../看板/渲染器/82_briefing.js>) | 同窗异动、成本、五强、导读与阻断说明 |
+| [84_compare.js](<../../../看板/渲染器/84_compare.js>) | 可比口径对照与纸面配色 |
+| [86_palette.js](<../../../看板/渲染器/86_palette.js>) | 命令面板预览/规划跳转 |
+| [88_present.js](<../../../看板/渲染器/88_present.js>) | 演示封面与榜单同步资格过滤 |
 
 
 Wave 4相对Wave 3的打印修复为10个JS＋1个CSS，详见后端自检逐文件摘要表；不能与上表相对B的18个渲染器简单相加。`35_bind.js`继续参与图表绑定，但本轮比对与B相同，不算改动。
@@ -137,12 +137,12 @@ Wave 4相对Wave 3的打印修复为10个JS＋1个CSS，详见后端自检逐文
 
 | 阶段 | 实际测试文件 | 口径 |
 | --- | --- | --- |
-| Wave 2 新增Python | [test_wave2_analytics.py](<../tests/test_wave2_analytics.py>)；[test_wave2_numeric.py](<../tests/test_wave2_numeric.py>) | 静态AST核实35＋27＝62个test_方法；资格反例、配置/安全/兼容、独立数值 |
-| Wave 2新增浏览器/Wave 3扩展 | [verify_wave2_acceptance.cjs](<../tests/verify_wave2_acceptance.cjs>)；[wave3_additional.cjs](<../tests/wave3_additional.cjs>) | 第10执行脚本汇总原77＋新增54＝131，后者为辅助扩展，不另算第11个执行脚本 |
-| 隔离准备与守卫 | [prepare_wave2_qa.py](<../tests/prepare_wave2_qa.py>)；[wave2_audit_guard.py](<../tests/wave2_audit_guard.py>) | 排除密钥和冻结资料，防真实项目写入/外网；不可直接在真实归档重跑 |
-| Wave 2 既有测试维护 | [verify_p0_frontend_governance.cjs](<../tests/verify_p0_frontend_governance.cjs>) | 将旧横幅按钮选择器限定到原横幅，未删原断言；历史变动见05 |
-| Wave 3新增O-04 | [test_wave3_weekly_failure.py](<../tests/test_wave3_weekly_failure.py>) | AST核实2个test_方法；权限拒绝、首写后中断；Wave 4沿用未改 |
-| 完整既有回归/独立对账 | [全部测试目录](<../tests>)；[verify_data_reconciliation.py](<../tests/verify_data_reconciliation.py>) | 335＝271＋62＋2。对账器与运行器不同分母，不与方法数混加 |
+| Wave 2 新增Python | [test_wave2_analytics.py](<../../../tests/历史回归/Wave6/test_wave2_analytics.py>)；[test_wave2_numeric.py](<../../../tests/历史回归/Wave6/test_wave2_numeric.py>) | 静态AST核实35＋27＝62个test_方法；资格反例、配置/安全/兼容、独立数值 |
+| Wave 2新增浏览器/Wave 3扩展 | [verify_wave2_acceptance.cjs](<../../../tests/verify_wave2_acceptance.cjs>)；[wave3_additional.cjs](<../../../tests/wave3_additional.cjs>) | 第10执行脚本汇总原77＋新增54＝131，后者为辅助扩展，不另算第11个执行脚本 |
+| 隔离准备与守卫 | [prepare_wave2_qa.py](<../../../tests/prepare_wave2_qa.py>)；[wave2_audit_guard.py](<../../../tests/wave2_audit_guard.py>) | 排除密钥和冻结资料，防真实项目写入/外网；不可直接在真实归档重跑 |
+| Wave 2 既有测试维护 | [verify_p0_frontend_governance.cjs](<../../../tests/verify_p0_frontend_governance.cjs>) | 将旧横幅按钮选择器限定到原横幅，未删原断言；历史变动见05 |
+| Wave 3新增O-04 | [test_wave3_weekly_failure.py](<../../../tests/test_wave3_weekly_failure.py>) | AST核实2个test_方法；权限拒绝、首写后中断；Wave 4沿用未改 |
+| 完整既有回归/独立对账 | [全部测试目录](<../../../tests>)；[verify_data_reconciliation.py](<../../../tests/verify_data_reconciliation.py>) | 335＝271＋62＋2。对账器与运行器不同分母，不与方法数混加 |
 | Wave 4未改测试证据 | [final-protection.json](<qa_screens_w4/evidence/final-protection.json>)；[Wave4_QA_tests.zip](<Wave4_QA_tests.zip>) | 42/42既有测试资产字节未变，12条LOCK零放宽；独立辅助脚本在交付ZIP内 |
 
 
@@ -178,7 +178,7 @@ flowchart TD
 
 ### 4.3 FE-A1–A7 / FE-B1–B6 的最终落位
 
-以下按00契约及最终候选/独验解释，而非照抄早期《行动总表》的原始设想。[早期行动总表](<../优秀看板调研_20261225/DNS看板优化行动总表_汇总版.md>) 只作研究入口。
+以下按00契约及最终候选/独验解释，而非照抄早期《行动总表》的原始设想。[早期行动总表](<../../调研/优秀看板调研_20261225/DNS看板优化行动总表_汇总版.md>) 只作研究入口。
 
 
 | 条目 | 落地效果 | 必须保留的解释边界 |
@@ -207,13 +207,13 @@ flowchart TD
 
 | 证据层/对象 | 构建或时点 | 当前可核实状态 | 本地证据 |
 | --- | --- | --- | --- |
-| 本地活动版 B | 20261218T085513Z-bab092555f31 | activated，degraded；评估12-18：13留值＋2未知＋16冻结＝31受限 | [活动指针](<../发布产物/index.html>)；[result.json](<../._pipeline/runs/20261218T085513Z-bab092555f31/result.json>) |
-| 本地 Wave 2-B | 20261225T094040Z-b7f8a3daa39d | staged_only；05打回；未激活未部署，旧件保留 | [result.json](<../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/result.json>)；[05_Wave2独立验收报告.md](<05_Wave2独立验收报告.md>) |
-| 本地 Wave 3-B | 20261225T140022Z-1b2adb1b1982 | staged_only；06打回，剩2项P2；未激活未部署，旧件保留 | [result.json](<../._pipeline/runs/20261225T140022Z-1b2adb1b1982/result.json>)；[06_Wave3独立验收报告.md](<06_Wave3独立验收报告.md>) |
-| 本地 Wave 4-B | 20261225T151932Z-2309c6593eb8 | staged_only；07已技术签收，P0/P1/P2/P3均0；未激活未部署，38项数据受限 | [result.json](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/result.json>)；[07_Wave4独立验收报告.md](<07_Wave4独立验收报告.md>) |
-| 发布者线上自检 | B，2026-12-18 17:42:51北京时间 | 历史回执：524→568对象，44新增、1入口变更、0删除；45 HTTP对象匹配，36图解码；不是独验 | [gate_post.json](<../._pipeline/deploy_20261218T085513Z-bab092555f31/gate_post.json>) |
-| 独立线上验收 | 20261205T165704Z-e0395b31aae1，12-06历史验收 | 历史记录121/122，1项P1平台访问门槛；不能迁移为B或Wave 4线上签收 | [四态补注79–82行](<../docs/项目维护/优化续接与验收_20261218.md>)；[历史记录转引](<../看板案例研究/评估与指导方案_20261225/08_可执行总指导方案与开发路线图.md>) |
-| 当前现网 / B线上独验 | 12-25现网；12-18 B独立线上验收 | 均未执行/未核。本轮无联网，不确认当前构建号、可达性或缓存 | [现网未核声明](<../docs/项目维护/优化续接与验收_20261218.md>) |
+| 本地活动版 B | 20261218T085513Z-bab092555f31 | activated，degraded；评估12-18：13留值＋2未知＋16冻结＝31受限 | [活动指针](<../../../发布产物/index.html>)；[result.json](<../../../._pipeline/runs/20261218T085513Z-bab092555f31/result.json>) |
+| 本地 Wave 2-B | 20261225T094040Z-b7f8a3daa39d | staged_only；05打回；未激活未部署，旧件保留 | [result.json](<../../../._pipeline/runs/20261225T094040Z-b7f8a3daa39d/result.json>)；[05_Wave2独立验收报告.md](<05_Wave2独立验收报告.md>) |
+| 本地 Wave 3-B | 20261225T140022Z-1b2adb1b1982 | staged_only；06打回，剩2项P2；未激活未部署，旧件保留 | [result.json](<../../../._pipeline/runs/20261225T140022Z-1b2adb1b1982/result.json>)；[06_Wave3独立验收报告.md](<06_Wave3独立验收报告.md>) |
+| 本地 Wave 4-B | 20261225T151932Z-2309c6593eb8 | staged_only；07已技术签收，P0/P1/P2/P3均0；未激活未部署，38项数据受限 | [result.json](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/result.json>)；[07_Wave4独立验收报告.md](<07_Wave4独立验收报告.md>) |
+| 发布者线上自检 | B，2026-12-18 17:42:51北京时间 | 历史回执：524→568对象，44新增、1入口变更、0删除；45 HTTP对象匹配，36图解码；不是独验 | [gate_post.json](<../../../._pipeline/deploy_20261218T085513Z-bab092555f31/gate_post.json>) |
+| 独立线上验收 | 20261205T165704Z-e0395b31aae1，12-06历史验收 | 历史记录121/122，1项P1平台访问门槛；不能迁移为B或Wave 4线上签收 | [四态补注79–82行](<../../../docs/项目维护/优化续接与验收_20261218.md>)；[历史记录转引](<../../调研/看板案例研究/评估与指导方案_20261225/08_可执行总指导方案与开发路线图.md>) |
+| 当前现网 / B线上独验 | 12-25现网；12-18 B独立线上验收 | 均未执行/未核。本轮无联网，不确认当前构建号、可达性或缓存 | [现网未核声明](<../../../docs/项目维护/优化续接与验收_20261218.md>) |
 
 
 **历史证据上限：** 121/122取自本地补注及08的历史验收转引，本次未取得/重跑独立线上原始测试；12-18发布回执已实际读到。候选签收只覆盖本地文件，不把本地result、历史回执、历史独验混作今日线上状态。
@@ -223,8 +223,8 @@ flowchart TD
 
 | 口径 | 本轮直接核值 | 解释 |
 | --- | --- | --- |
-| 活跃顶层CSV | 79表 / 8,164数据行 | [活跃CSV目录](<../看板数据固化/CSV数据>)，不含表头/不递归历史归档 |
-| B及Wave 2/3/4有效快照 | 79表 / 8,062数据行 | [最终受控CSV目录](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据>)；三候选有效输入沿用同一口径 |
+| 活跃顶层CSV | 79表 / 8,164数据行 | [活跃CSV目录](<../../../看板数据固化/CSV数据>)，不含表头/不递归历史归档 |
+| B及Wave 2/3/4有效快照 | 79表 / 8,062数据行 | [最终受控CSV目录](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据>)；三候选有效输入沿用同一口径 |
 | 行数差 | 102行 / 9表 | 逐表计数见下表；不是丢失102次预测，也不擅自回写活跃资料 |
 | 结构计数 | 128注册键 / 87在板 / 79CSV / 79导出序列 | 四个分母互不替代；120卡＝104已建＋16规划，另10个仅数据M编号 |
 | 技术质量 | 335/335、10/10、131/131等本地通过 | 见第7节，重复轮次不重复扩充分母 |
@@ -235,15 +235,15 @@ flowchart TD
 
 | 受控表（链接最终原件） | 活跃行 | 快照行 | 差额 |
 | --- | --- | --- | --- |
-| [M021-大宗商品-P40-铝A00.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M021-大宗商品-P40-铝A00.csv>) | 290 | 284 | 6 |
-| [M022-大宗商品-P39-锡锭.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M022-大宗商品-P39-锡锭.csv>) | 290 | 263 | 27 |
-| [M025-大宗商品-P31-PVC现货价.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M025-大宗商品-P31-PVC现货价.csv>) | 287 | 269 | 18 |
-| [M026-大宗商品-P32-PP拉丝价.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M026-大宗商品-P32-PP拉丝价.csv>) | 287 | 269 | 18 |
-| [M027-大宗商品-P33-PA-PC工程塑料.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M027-大宗商品-P33-PA-PC工程塑料.csv>) | 464 | 440 | 24 |
-| [M029-大宗商品-P37-SCFI运价指数.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M029-大宗商品-P37-SCFI运价指数.csv>) | 18 | 14 | 4 |
-| [M042-产品品类-P58-存储芯片价格.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M042-产品品类-P58-存储芯片价格.csv>) | 10 | 8 | 2 |
-| [M052-产品品类-P72-价格带结构.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M052-产品品类-P72-价格带结构.csv>) | 10 | 8 | 2 |
-| [M121-大宗商品-P28-无氧铜杆.csv](<../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M121-大宗商品-P28-无氧铜杆.csv>) | 8 | 7 | 1 |
+| [M021-大宗商品-P40-铝A00.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M021-大宗商品-P40-铝A00.csv>) | 290 | 284 | 6 |
+| [M022-大宗商品-P39-锡锭.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M022-大宗商品-P39-锡锭.csv>) | 290 | 263 | 27 |
+| [M025-大宗商品-P31-PVC现货价.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M025-大宗商品-P31-PVC现货价.csv>) | 287 | 269 | 18 |
+| [M026-大宗商品-P32-PP拉丝价.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M026-大宗商品-P32-PP拉丝价.csv>) | 287 | 269 | 18 |
+| [M027-大宗商品-P33-PA-PC工程塑料.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M027-大宗商品-P33-PA-PC工程塑料.csv>) | 464 | 440 | 24 |
+| [M029-大宗商品-P37-SCFI运价指数.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M029-大宗商品-P37-SCFI运价指数.csv>) | 18 | 14 | 4 |
+| [M042-产品品类-P58-存储芯片价格.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M042-产品品类-P58-存储芯片价格.csv>) | 10 | 8 | 2 |
+| [M052-产品品类-P72-价格带结构.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M052-产品品类-P72-价格带结构.csv>) | 10 | 8 | 2 |
+| [M121-大宗商品-P28-无氧铜杆.csv](<../../../._pipeline/baselines/20261225T151932Z-2309c6593eb8/input/CSV数据/M121-大宗商品-P28-无氧铜杆.csv>) | 8 | 7 | 1 |
 
 
 ## 6. 体积与 gzip-9 压缩收益
@@ -253,14 +253,14 @@ flowchart TD
 
 | 候选文件 | 原始字节 | gzip-9字节 | 节省 |
 | --- | --- | --- | --- |
-| [data.js](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/data.js>) | 856359 | 122166 | 85.73% |
-| [design.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/design.html>) | 811875 | 207872 | 74.4% |
-| [hr.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/hr.html>) | 803305 | 204417 | 74.55% |
-| [index.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/index.html>) | 981303 | 234797 | 76.07% |
-| [manifest.json](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/manifest.json>) | 12818 | 3077 | 75.99% |
-| [marketing.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/marketing.html>) | 869448 | 217570 | 74.98% |
-| [product.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/product.html>) | 837396 | 213801 | 74.47% |
-| [数据看板-单文件版.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 12184239 | 5614455 | 53.92% |
+| [data.js](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/data.js>) | 856359 | 122166 | 85.73% |
+| [design.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/design.html>) | 811875 | 207872 | 74.4% |
+| [hr.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/hr.html>) | 803305 | 204417 | 74.55% |
+| [index.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/index.html>) | 981303 | 234797 | 76.07% |
+| [manifest.json](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/manifest.json>) | 12818 | 3077 | 75.99% |
+| [marketing.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/marketing.html>) | 869448 | 217570 | 74.98% |
+| [product.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/product.html>) | 837396 | 213801 | 74.47% |
+| [数据看板-单文件版.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 12184239 | 5614455 | 53.92% |
 
 
 这说明可压缩空间，不等于线上已省相同比例流量或首屏已提速。gzip是传输编码，不改变解压后的HTML内存/处理体积；离线HTML直接打开也不会自动吃到HTTP压缩收益。后续须经用户同意再核CloudBase/CDN `Content-Encoding`、缓存键和客户端兼容，不在本轮碰托管配置。
@@ -331,8 +331,8 @@ flowchart TD
 
 | 实际文件 | 字节 | SHA-256 |
 | --- | --- | --- |
-| [manifest.json](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/manifest.json>) | 12818 | 1881689c22244e6e81e307a74459eb0ce9e73db8644e62f905e59900a1364553 |
-| [data.js](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/data.js>) | 856359 | 29c24e9654284d0062425b4c8046732ac9f333dcf0469f5ac82ded7429c8b150 |
-| [数据看板-单文件版.html](<../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 12184239 | 014da38dcf9039ae3e0417f17af7505b6a11ddb2c0ffc5c45421e011eba7e503 |
-| [Wave4B_本地候选自检.md](<../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>) | 9387 | f30ddb10c2e68dd81a98e055b29cf841a88f20ef82a4e3d0ea3acadc35366e89 |
+| [manifest.json](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/manifest.json>) | 12818 | 1881689c22244e6e81e307a74459eb0ce9e73db8644e62f905e59900a1364553 |
+| [data.js](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/data.js>) | 856359 | 29c24e9654284d0062425b4c8046732ac9f333dcf0469f5ac82ded7429c8b150 |
+| [数据看板-单文件版.html](<../../../._pipeline/staging/20261225T151932Z-2309c6593eb8/数据看板-单文件版.html>) | 12184239 | 014da38dcf9039ae3e0417f17af7505b6a11ddb2c0ffc5c45421e011eba7e503 |
+| [Wave4B_本地候选自检.md](<../../../._pipeline/runs/20261225T151932Z-2309c6593eb8/Wave4B_本地候选自检.md>) | 9387 | f30ddb10c2e68dd81a98e055b29cf841a88f20ef82a4e3d0ea3acadc35366e89 |
 | [07_Wave4独立验收报告.md](<07_Wave4独立验收报告.md>) | 21636 | d767db5dc4c2d9acffcbb80298d830b39dfdc0053e0f564802381e21b5aa37a9 |
