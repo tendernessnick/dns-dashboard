@@ -74,6 +74,7 @@ def compile_packet():
  audit['observed']=sum(c['observed'] for c in packet['companies']);audit['included']=len(packet['rows'])
  assert len(set(r['id'] for r in packet['rows']+audit['held']))==audit['observed']==40
  for f,obj in [(OUT/'智联关联.json',packet),(AUD/'智联关联主体_隔离核对.json',audit)]:
+  f.parent.mkdir(parents=True,exist_ok=True)
   f.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf8')
  print([(c['name'],c['observed'],c['held'],c['included'],c['reasons']) for c in packet['companies']])
  print([(r['id'],r['title'],r['city']) for r in packet['rows']])

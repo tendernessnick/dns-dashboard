@@ -10,7 +10,7 @@ PROJ='DNS看板海外配件_'+BATCH
 PROJECT=ARCH/'按项目归档'/PROJ
 PROVIDER=ARCH/'按数据来源归档'/'Sorftime信息收集'/PROJ
 RAW=PROJECT/'json'
-OBS=ROOT/('优化实施_'+BATCH)/'Sorftime'
+OBS=ROOT/'看板数据固化/专项批次'/BATCH/'Sorftime'
 SITE_NAMES={'US':'美国','GB':'英国','DE':'德国','FR':'法国','IT':'意大利','ES':'西班牙','JP':'日本','CA':'加拿大'}
 LOCAL=dt.timezone(dt.timedelta(hours=8))
 def now():return dt.datetime.now(LOCAL).isoformat(timespec='seconds')

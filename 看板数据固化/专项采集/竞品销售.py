@@ -17,8 +17,8 @@ BOARD = ROOT / '看板'
 DATA = BOARD / '经营分析/资料'
 ARCHIVE = ROOT.parent / '研报数据整理/数据归档/按项目归档/DNS看板海外配件_20261227/json'
 TABLES = ROOT.parent / '工作资料/sorftime亚马逊/AAA细分产品数据收集'
-LOG = ROOT / '优化实施_20261227/Sorftime/查询记录.jsonl'
-REPORT = ROOT / '优化实施_20261227/竞品复核'
+LOG = ROOT / '看板数据固化/专项批次/20261227/Sorftime/查询记录.jsonl'
+REPORT = ROOT / '看板数据固化/专项批次/20261227/竞品'
 sys.path.insert(0, str(BOARD))
 from 竞品契约 import validate_rivals
 

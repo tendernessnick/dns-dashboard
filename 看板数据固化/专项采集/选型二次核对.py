@@ -3,12 +3,13 @@ from 选型规则 import REVISION,FAMILIES,evidence
 from 产品验证线索 import summarise
 from 品类底表 import *
 from decimal import Decimal as D
-QA=ROOT/'优化实施_20261227/测试'
+QA=ROOT/'看板数据固化/专项批次'/BATCH/'选型'
 def run():
  source=json.loads((SAVE/'产品线索.json').read_bytes())
  d={'schema':1,'asOf':source['asOf'],'nodes':[],'method':REVISION}
  asof=dt.date.fromisoformat(d['asOf'])
- issues=ROOT/'优化实施_20261227/OpenBot选型/data_audit/findings.jsonl'
+ QA.mkdir(parents=True,exist_ok=True)
+ issues=QA/'原件复核线索.jsonl'
  flagged={};rem=[];alternate=[];totals=Counter();sig_map=defaultdict(set);newmarks=[]
  if issues.is_file():
   for l in issues.read_text('utf8').splitlines():

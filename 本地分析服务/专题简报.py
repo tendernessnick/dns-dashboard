@@ -25,7 +25,7 @@ def make(folder):
  ast=next(r for r in reports if r['company']=='奥海科技' and r['term']=='2026半年报')
  ic=next(r for r in ast['products'] if r['label'].startswith('集成电路'))
  figures=ast['key']
- score=json.loads((ROOT/'优化实施_20261227/测试/回测复算.json').read_bytes());test=score['steps']['2']['counts']
+ score=json.loads((ROOT/'看板数据固化/专项批次/20261227/回测/回测复算.json').read_bytes());test=score['steps']['2']['counts']
  baseline=json.loads((folder/'dashboard/manifest.json').read_bytes())
  tests=sum(test.values())
  batch=next(r for r in market['nodes'] if r['site']=='DE' and r['sub']=='dock')

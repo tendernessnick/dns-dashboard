@@ -122,6 +122,6 @@ if __name__=='__main__':
  print(report,flush=True)
  if '--zip' in sys.argv:
   report.update(package(loc,info));print(report,flush=True)
- output=ROOT/'优化实施_20261227/测试/实测'/info['build'];output.mkdir(exist_ok=True,parents=True)
+ output=ROOT/'._pipeline/qa'/info['build']/'交付';output.mkdir(exist_ok=True,parents=True)
  (output/('便携试封.json' if trial else '交付封装.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
 

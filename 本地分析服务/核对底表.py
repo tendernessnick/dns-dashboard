@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv,re,hashlib,html,shutil,json,os
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'优化实施_20261227'
+SOURCE=ROOT/'看板数据固化/专项批次/20261227'
 TABLES=[
  ('七站类目核对',89,'先从这里找品类和节点。榜单、扩展池和分页结果分列。原币销额不能跨站直接相加。'),
  ('头部品牌与NOVOO',897,'按站点、节点和样本口径筛选，再核对品牌件数和分母。仅榜单内的估量，不能代表所有卖家。'),
@@ -22,7 +22,7 @@ def make(folder):
  loc.mkdir(exist_ok=True)
  pages=[];info={}
  for i,(source,count,note) in enumerate(TABLES,1):
-  src=SOURCE/('测试' if i>=10 else 'Sorftime')/(source+'.csv')
+  src=SOURCE/('回测' if i>=10 else 'Sorftime')/(source+'.csv')
   if src.resolve()!=src.absolute():raise ValueError('引用路径不能为链接')
   rows=list(csv.reader(src.open(encoding='utf-8-sig',newline='')))
   if len(rows)!=count+1 or len({len(r) for r in rows})!=1:raise ValueError('监管批次行数不同，请先复核 '+source)
