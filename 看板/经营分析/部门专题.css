@@ -1,4 +1,6 @@
 /* 复用工作区的字号、主题与焦点色。图中条长、竖线位置使用相同的 0–100% 刻度。 */
+#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:145px}
+@media(max-width:760px){#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:190px}}
 #dns-dash .card:has([data-local-topic]){min-width:0;overflow:visible;height:auto}
 #dns-dash .card:has([data-local-topic]) .topic-body{min-width:0;width:100%}
 #dns-dash .dept-observation:is([data-local-topic],.lt-launch){gap:12px;grid-template-columns:minmax(0,1fr);max-width:100%;container-type:inline-size;container-name:lt}

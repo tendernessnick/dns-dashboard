@@ -66,7 +66,7 @@
       overview.setAttribute('data-search-active', 'false');
     }
 
-    function jumpTo(entry) {
+    function jumpTo(entry, fromLink) {
       var card = entry.card;
       if (!card.isConnected) return;
       var panel = card.closest('[data-copanel]');
@@ -98,7 +98,7 @@
       window.requestAnimationFrame(function () {
         if (selectedCard !== card || !card.isConnected) return;
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+        card.scrollIntoView({ behavior: reduce || fromLink ? 'instant' : 'smooth', block: fromLink ? 'start' : 'center', inline: 'nearest' });
         card.focus({ preventScroll: true });
       });
     }
@@ -221,6 +221,20 @@
     });
     renderResults();
     input.setAttribute('data-workspace-search-ready', 'true');
+    // 项目导航与交接文档可以按 M 号打开原位，复用检索的公司切换和折叠区展开逻辑。
+    function openFromLink(){
+      var m=/^#module-(M\d{3})$/i.exec(location.hash);
+      if(!m)return;
+      var entry=entries.find(function(x){return x.number===m[1].toUpperCase()});
+      if(!entry)return;
+      if(window.DNSStudio?.getMode?.()==='briefing')window.DNSStudio.setMode('full');
+      var group=entry.card.closest('details');
+      if(group)group.open=true;
+      jumpTo(entry,true);
+    }
+    window.addEventListener('hashchange',openFromLink);
+    if(document.readyState==='complete')openFromLink();
+    else window.addEventListener('load',openFromLink,{once:true});
   }
 
   // 旧骨架在ENGINE之后补卡片DOM id；等页面初始化完毕再建索引，缺失新控件则安全退出。

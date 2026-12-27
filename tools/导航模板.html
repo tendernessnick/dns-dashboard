@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DNS 看板 · 项目导航</title>
+<style>
+:root{--ink:#172c2e;--muted:#58686b;--line:#d8dfde;--bg:#f6f8f7;--paper:#fff;--green:#056859;--soft:#e5f3ee;--brand:#a2202b;--warn:#854509;--gold:#fff0d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2a7bcb;outline-offset:3px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.frame{max-width:1420px;margin:auto;padding:0 clamp(18px,4.8vw,80px)}
+.head,.top,.tools,.rhead,.tabs,.fast,.history,.menu button,.count,.tagline,.dept,.footer,.target{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.head{min-height:75px;justify-content:space-between;padding-block:13px}
+.brand{display:flex;align-items:center;gap:18px;font-weight:650;font-size:16px;letter-spacing:.03em}.brand img{width:93px;height:auto}.brand span{border-left:1px solid var(--line);padding-left:18px}
+.fast{gap:22px}.fast a{font-size:13px;font-weight:600}.launch{background:var(--ink);color:white;padding:9px 15px;border-radius:6px}
+.top{justify-content:space-between;align-items:end;padding:36px 0 28px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,36px);line-height:1.25;letter-spacing:-.03em}h2{font-size:15px;line-height:1.5}
+.intro p{margin-top:10px;color:var(--muted)}.history{font-size:12px;color:var(--muted);gap:6px;flex-direction:column;align-items:end}
+.history code{font:12px "Cascadia Mono",Consolas,monospace}.version{display:flex;gap:8px;align-items:center}
+.status{color:var(--warn);background:var(--gold);padding:2px 8px;border-radius:4px;font-size:12px}.status.ok{background:var(--soft);color:var(--green)}
+.layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:32px;align-items:start}
+aside{position:sticky;top:16px}.menu{border-top:2px solid var(--ink);padding-top:12px}.menu h2{padding:5px 12px 10px}
+.menu button{justify-content:space-between;width:100%;text-align:left;font-weight:500;padding:9px 12px;border-radius:5px;margin-bottom:3px}
+.menu button:hover{background:#eaf0ee}.menu button[aria-pressed=true]{font-weight:700;color:var(--green);background:#dfefe9}
+.menu button span:last-child{font-size:13px;color:var(--muted)}.menu .sep{border-top:1px solid var(--line);margin:14px 0}
+.links{display:grid;gap:6px;padding:0 12px}.links a{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:3px 0}.links a:after{content:"↗";font-size:12px;opacity:.7}
+.help{margin:20px 12px 0;color:var(--muted);font-size:12px;line-height:1.75}
+main{min-width:0}.tools{display:grid;grid-template-columns:1fr auto;gap:12px}.search{display:flex;align-items:center;gap:10px;border:1px solid #b6c4c2;border-radius:6px;background:var(--paper);padding:8px 14px;min-width:0}
+.search:focus-within{outline:2px solid var(--green);outline-offset:1px}
+.search input{border:0;outline:none;background:none;flex:1;min-width:10px;line-height:28px}
+.search svg{height:19px;flex:none;stroke:var(--muted)}kbd{color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font:12px monospace}
+#reset{font-size:13px;color:var(--green);padding:7px 9px}
+.rhead{justify-content:space-between;margin:16px 0 0;border-bottom:1px solid #b9c5c4;gap:4px 15px}
+.tabs{gap:21px}.tabs button{color:var(--muted);font-size:13px;padding:7px 0 11px;border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--brand)}.tabs small{font-size:12px;margin-left:6px;opacity:.86}
+.count{font-size:12px;color:var(--muted);padding-bottom:7px;gap:10px}
+#list{background:var(--paper);border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px}
+.row{display:grid;grid-template-columns:50px minmax(200px,1.4fr) 88px minmax(125px,1fr) 60px;align-items:center;gap:13px;padding:16px 19px;border-top:1px solid #e4e9e8}
+.row:not(.heading):hover{background:#f8fcfa}.heading{border-top:0;font-size:12px;color:var(--muted);padding-block:11px;background:#eef2f1}
+.id{font:13px/1.6 "Cascadia Mono",Consolas,monospace;color:#536267}.name{font-weight:650;font-size:15px;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}.name:hover{color:var(--green)}
+.meta{display:block;font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere;line-height:1.6}
+.row .tip{font-size:12px;color:var(--muted);width:fit-content;white-space:nowrap}
+.tip.local,.tip.link,.tip.gap{padding:3px 8px;border-radius:4px}.tip.local{color:var(--green);background:var(--soft)}.tip.gap{color:var(--warn);background:var(--gold)}.tip.link{background:#eef1f4;color:#46596b}
+.target{gap:6px 13px}.target a,.cfg{font-size:13px;font-weight:550}.target a{white-space:nowrap}.row .cfg{color:var(--muted);justify-self:end}.empty{padding:45px 22px;color:var(--muted);text-align:center}
+.footer{padding:18px 0 36px;color:var(--muted);font-size:12px;justify-content:space-between}.paging{display:flex;align-items:center;gap:13px}.paging button{padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+@media(max-width:1010px){.frame{padding-inline:20px}.layout{gap:18px;grid-template-columns:158px 1fr}.row{grid-template-columns:44px minmax(150px,1fr) 76px minmax(116px,.7fr) 55px;gap:9px;padding-inline:12px}.tabs{gap:13px}}
+@media(max-width:810px){.layout{display:flex;flex-direction:column;align-items:stretch;gap:16px}aside{position:static}.menu{padding:9px 0 0}.menu h2,.menu .sep,.help{display:none}#depts,.links{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center}.menu button{width:auto;gap:6px;padding:6px 9px;font-size:13px}.menu button span:last-child{font-size:11px}.links{padding:5px 0 0;gap:7px 17px}.links a{gap:3px}.top{padding:23px 0 17px}.history{align-items:start;gap:3px}.fast{gap:12px}.head{gap:12px}.brand{font-size:15px}.brand img{width:78px}.row{grid-template-columns:49px minmax(165px,1.5fr) 78px minmax(122px,1fr) 56px}.tabs{gap:14px}}
+@media(max-width:610px){.frame{padding-inline:15px}.fast{width:100%;justify-content:space-between}.fast a{font-size:12px}.intro p{font-size:13px}.top{gap:13px}.row{grid-template-columns:44px 1fr auto;gap:7px 10px;padding:15px 12px}.heading{display:none}.target{grid-column:1/3}.cfg{grid-column:3}.target a{padding-block:3px}.name{font-size:14px}.row .tip{font-size:11px}.history code{font-size:11px}.tabs{gap:5px 15px}.tabs button{font-size:12px;padding-bottom:7px}.tabs small{margin-left:3px}.count{width:100%;padding:5px 0 8px}.search{padding:6px 10px}.search input{font-size:13px}kbd{display:none}.links a{font-size:12px}.version{gap:4px}.status{font-size:11px}.tools{gap:3px}.footer{align-items:start}.paging{margin-left:auto}.meta{font-size:11px}.row .id{font-size:12px}}
+@media print{header,.tools,aside,.footer,.tabs{display:none}.layout{display:block}.row{break-inside:avoid}.frame{padding:0}}
+</style></head>
+<body>
+<header><div class="frame head">
+  <div class="brand"><img src="看板/品牌/dns-logo.png" width="126" height="35" alt="DNS"><span>看板项目导航</span></div>
+  <nav class="fast" aria-label="看板入口"><a href="看板/数据看板-单文件版.html">离线单文件</a><a href="看板/marketing.html#work-rivals">竞品销售</a><a class="launch" href="看板/index.html">打开战略看板 ↗</a></nav>
+</div></header>
+<div class="frame">
+ <div class="top">
+  <div class="intro"><h1>模块目录</h1><p id="desc">按部门找到需要的模块，打开原卡或查看配置。</p></div>
+  <div class="history"><div class="version"><span id="asof"></span><span class="status" id="gate"></span></div><code id="build"></code></div>
+ </div>
+ <div class="layout">
+  <aside aria-label="部门与项目文件">
+   <nav class="menu"><h2>查看部门</h2><div id="depts"></div><div class="sep"></div><h2>项目维护</h2>
+    <div class="links">
+     <a href="README.md">使用与交接</a><a href="docs/项目维护/架构与迭代.md">架构与迭代</a><a href="CHANGELOG.md">版本记录</a><a href="项目档案/README.md">历史资料</a><a href="看板数据固化/模块编号映射.csv">模块登记表</a><a href="云端问答/预算试算.html">AI 费用试算</a>
+    </div>
+   </nav>
+   <p class="help">同一模块可被多个部门复用。点击部门名直达该页原卡。标有“原编号”的 P 号只用于追溯，不会触发采集。</p>
+  </aside>
+  <main>
+   <div class="tools">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></svg><input type="search" id="query" aria-label="检索模块" autocomplete="off" placeholder="名称、公司、M 或 P 编号"><kbd>/</kbd></label><button type="button" id="reset">清除筛选</button>
+   </div>
+   <div class="rhead"><div class="tabs" id="filters" aria-label="资料类型"></div><span class="count" id="count" aria-live="polite"></span></div>
+   <div id="list"></div>
+   <div class="footer"><span>读取仓库内的静态快照，评估日与数据采集日分别记录。</span><div class="paging"><button type="button" id="prev">上一页</button><span id="page"></span><button type="button" id="next">下一页</button></div></div>
+  </main>
+ </div>
+</div>
+<noscript>请启用浏览器脚本以筛选目录，也可从页首直接进入看板。</noscript>
+<script type="application/json" id="catalog"><!--CATALOG--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('catalog').textContent);
+const make=(tag,c,t)=>{const e=document.createElement(tag);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+const link=(href,c,t)=>{const a=make('a',c,t);a.href=href;return a};
+const types=[['all','全部',()=>true],['new','本地专题',m=>m.state==='本地专题'],['topics','全部专题',m=>m.kind==='topic'],['gaps','待补资料',m=>['缺资料','发布待核'].includes(m.state)],['links','原文入口',m=>m.state==='原文入口']];
+const index=new Map(data.pages.map(p=>[p.id,p])),priority={'本地专题':0,'竞品分析':1,'配置专题':2,'普通模块':3,'原文入口':4,'缺资料':5,'发布待核':6};
+const plan=data.status['发布待核']||0;
+$('desc').textContent=data.modules.length+' 个独立模块。已建 '+(data.modules.length-plan)+' 个，其中 '+(data.status['缺资料']||0)+' 个缺观测值。另有 '+plan+' 个新品发布模块待核。';
+$('asof').textContent='评估日 '+data.asOf;$('build').textContent='阅读副本 '+data.build;
+$('gate').textContent=data.quality==='pass'?'质量检查通过':data.quality==='degraded'?'部分数据待核':'待检查';
+if(data.quality==='pass')$('gate').classList.add('ok');
+let dept='all',mode='all',page=1;
+const size=12;
+function filterButton(group,id,name,n,chosen,select){
+ const b=make('button');b.type='button';b.dataset.value=id;b.setAttribute('aria-pressed',String(chosen));
+ b.append(make('span','',name),make(group==='depts'?'span':'small','',n));b.addEventListener('click',select);$(group).append(b);
+}
+function render(){
+ const active=document.activeElement,oldGroup=active?.parentElement?.id,oldValue=active?.dataset?.value;
+ $('depts').replaceChildren();$('filters').replaceChildren();
+ for(const p of [{id:'all',title:'全部部门',total:data.modules.length},...data.pages])filterButton('depts',p.id,p.title,p.total,p.id===dept,()=>{dept=p.id;mode='all';page=1;render()});
+ const rows=data.modules.filter(m=>dept==='all'||m.pages.includes(dept));
+ for(const [id,name,fn]of types)filterButton('filters',id,name,rows.filter(fn).length,id===mode,()=>{mode=id;page=1;render()});
+ const words=$('query').value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean),choose=types.find(t=>t[0]===mode)[2];
+ const matches=rows.filter(m=>choose(m)&&words.every(t=>{
+   if(/^[mp]\d+$/.test(t))return [m.id,...m.keys,m.old].filter(Boolean).some(v=>v[0].toLowerCase()===t[0]&&Number(v.slice(1))===Number(t.slice(1)));
+   return [m.id,m.title,m.note,m.state,...m.pages.map(k=>index.get(k).title),...m.keys,m.old].join(' ').toLowerCase().includes(t);
+ })).sort((a,b)=>priority[a.state]-priority[b.state]||a.id.localeCompare(b.id));
+ const last=Math.max(1,Math.ceil(matches.length/size));page=Math.min(last,page);
+ $('count').textContent=(dept==='all'?'全部部门':index.get(dept).title)+' · '+matches.length+' 个模块';
+ const list=$('list'),head=make('div','row heading');for(const title of ['编号','模块与依据','类型','打开所在部门','配置'])head.append(make('span','',title));
+ list.replaceChildren(head);
+ for(const m of matches.slice((page-1)*size,page*size)){
+   const row=make('article','row');row.dataset.module=m.id;
+   const ids=dept==='all'?m.pages:[dept],url=k=>'看板/'+index.get(k).file+'#module-'+m.id;
+   const name=make('div'),jump=link(url(ids[0]),'name',m.title);name.append(jump);
+   const detail=m.state==='发布待核'||m.state==='缺资料'?m.note:m.old?'原编号 '+m.old+(m.state==='本地专题'?' · 随本页筛选更新':''):m.state==='竞品分析'?'Sorftime 商品快照':m.keys.join(' · ');
+   if(detail)name.append(make('span','meta',detail));
+   const dest=make('div','target');
+   for(const k of ids)dest.append(link(url(k),'',index.get(k).title));
+   const state=m.kind==='topic'||m.state==='竞品分析'?'local':m.state==='原文入口'?'link':types[3][2](m)?'gap':'';
+   const conf=link(m.file,'cfg','JSON ↗');conf.setAttribute('aria-label','查看 '+m.id+' 配置');
+   row.append(make('span','id',m.id),name,make('span','tip '+state,m.state),dest,conf);list.append(row);
+ }
+ if(!matches.length)list.append(make('p','empty','没有匹配模块。请换个关键词，或清除部门与资料筛选。'));
+ $('prev').disabled=page===1;$('next').disabled=page===last;$('page').textContent=page+' / '+last;
+ if(['depts','filters'].includes(oldGroup)&&oldValue)Array.from($(oldGroup).children).find(b=>b.dataset.value===oldValue)?.focus({preventScroll:true});
+}
+function reset(){dept='all';page=1;mode='all';$('query').value='';render();$('query').focus()}
+$('query').addEventListener('input',()=>{page=1;render()});$('reset').onclick=reset;
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=delta;render();$('query').focus();$('query').scrollIntoView({block:'center'})};
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(e.key==='/'&&e.target!==$('query')){e.preventDefault();$('query').focus()}
+ if(e.key==='Escape')reset();
+ if(e.key==='Enter'&&e.target===$('query'))$('list').querySelector('.name')?.click();
+});
+render();
+</script>
+</body></html>
