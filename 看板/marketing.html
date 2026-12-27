@@ -5267,6 +5267,72 @@ body[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
  #dns-dash .rv-ranked-list .da-table :is(th,td){padding:8px 4px;font-size:11px;white-space:normal}
 }
 
+/* 复用工作区的字号、主题与焦点色。图中条长、竖线位置使用相同的 0–100% 刻度。 */
+#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:145px}
+@media(max-width:760px){#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:190px}}
+#dns-dash .card:has([data-local-topic]){min-width:0;overflow:visible;height:auto}
+#dns-dash .card:has([data-local-topic]) .topic-body{min-width:0;width:100%}
+#dns-dash .dept-observation:is([data-local-topic],.lt-launch){gap:12px;grid-template-columns:minmax(0,1fr);max-width:100%;container-type:inline-size;container-name:lt}
+#dns-dash .dept-observation :is(.lt-filters,.lt-measures,.lt-terms,.lt-org){display:grid;gap:10px;min-width:0}
+#dns-dash .dept-observation .lt-filters{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));align-items:end}
+#dns-dash .dept-observation .da-input{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;box-sizing:border-box}
+#dns-dash .dept-observation :is(.lt-scope,.lt-price-row,.lt-event){display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#dns-dash .dept-observation .lt-scope>.da-field{flex:0 1 210px}
+#dns-dash .dept-observation .lt-scope>span,#dns-dash .dept-observation .lt-event>span{font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-fact,#dns-dash .dept-observation .lt-next{margin:0;font-size:14px;line-height:1.72;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-next{border-inline-start:3px solid var(--da-teal);padding:6px 12px;background:var(--da-light)}
+#dns-dash .dept-observation .lt-measures{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:9px;border-block:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-measure{display:grid;gap:3px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-measure b{font-size:18px;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-measure:nth-child(2) b{color:var(--da-key)}
+#dns-dash .dept-observation .lt-terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#dns-dash .dept-observation .lt-terms details{padding:6px 0}
+#dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:26px}
+#dns-dash .dept-observation :is(.lt-annual,.lt-events,.lt-list,.lt-sample){min-width:0}
+#dns-dash .dept-observation :is(.lt-price-row,.lt-event){padding:10px 0;align-items:baseline;border-top:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-event{display:grid;padding:12px 0;gap:3px}
+#dns-dash .dept-observation .lt-events>strong{display:block;margin-bottom:10px}
+#dns-dash .dept-observation .lt-product{flex:1 1 180px;min-width:0;display:grid;justify-items:start;gap:1px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-product button{font-size:14px;text-align:left;line-height:1.5;max-width:100%}
+#dns-dash .dept-observation .lt-values{display:grid;justify-items:end;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-values b{color:var(--da-fg);font-size:14px;font-variant-numeric:tabular-nums}
+#dns-dash .dept-observation .lt-pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-pager button{padding:5px 10px;min-height:32px}
+#dns-dash .dept-observation .lt-band{display:grid;align-items:center;grid-template-columns:85px minmax(50px,1fr) 68px 68px;gap:6px;padding-block:10px;border-bottom:1px solid var(--da-line);font-size:13px}
+#dns-dash .dept-observation .lt-band>*:nth-last-child(-n+2){text-align:right}
+#dns-dash .dept-observation .lt-band b{color:var(--da-teal)}
+#dns-dash .dept-observation .lt-legend{padding-top:0;color:var(--da-muted);font-size:12px}
+#dns-dash .dept-observation .lt-rail{position:relative;height:9px;background:var(--da-sheet);border-radius:2px}
+#dns-dash .dept-observation .lt-rail i{display:block;background:var(--da-teal);height:100%;border-radius:2px}
+#dns-dash .dept-observation .lt-rail em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--da-key);outline:1px solid var(--da-surface)}
+#dns-dash .dept-observation .da-table :is(td,th){min-width:70px;padding:8px 10px}
+#dns-dash .dept-observation :is(button,a,summary,select):focus-visible{outline:2px solid var(--da-focus);outline-offset:3px}
+@container lt (max-width:825px){
+  #dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1fr);row-gap:20px}
+}
+@container lt (max-width:530px){
+  #dns-dash .dept-observation .lt-filters:not(.lt-hr){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr>.da-field:nth-child(2){grid-row:2;grid-column:1/-1}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:74px minmax(20px,1fr) 58px 58px;gap:4px;font-size:12px}
+  #dns-dash .dept-observation .lt-legend>span:nth-child(2){font-size:11px;line-height:1.4}
+}
+@container lt (max-width:395px){
+  #dns-dash .dept-observation .lt-price-row{display:grid;gap:3px}
+  #dns-dash .dept-observation .lt-values{justify-items:start}
+  #dns-dash .dept-observation .lt-measure b{font-size:15px}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:1fr 66px 66px;gap:3px}
+  #dns-dash .dept-observation .lt-band>:nth-child(2){grid-row:2;grid-column:1/-1;margin-block:4px}
+  #dns-dash .dept-observation .lt-measures{gap:5px}
+}
+@media print{
+  #dns-dash .dept-observation .lt-filters,#dns-dash .dept-observation .da-row{display:none!important}
+  #dns-dash .dept-observation .lt-rail{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #dns-dash .dept-observation .da-table-wrap{overflow:visible}
+  #dns-dash .dept-observation .lt-org{grid-template-columns:1fr}
+  #dns-dash .dept-observation :is(.lt-price-row,.lt-event,.lt-band,.lt-measures){break-inside:avoid}
+}
+
 </style></head>
 <body>
 <style>
@@ -13197,9 +13263,9 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
 </aside>
 <div class="workspace-stage">
 <section class="workspace-hero" id="workspaceOverview" aria-label="本页研究概览" tabindex="-1">
-  <div class="hero-topline"><span class="workbench-tag">市场研究</span><span class="hero-eyebrow" aria-hidden="true">MARKETING INTELLIGENCE</span><span class="hero-scope">51 个已建模块 · 2 个保留原规划的模块</span></div>
+  <div class="hero-topline"><span class="workbench-tag">市场研究</span><span class="hero-eyebrow" aria-hidden="true">MARKETING INTELLIGENCE</span><span class="hero-scope">53 个已建模块 · 0 个保留原规划的模块</span></div>
   <div class="hero-heading"><div><h1>市场情报</h1><p class="m-sub">品牌对比、热销款与渠道价格</p></div><div class="hero-date"><span>全库最新观测</span><b id="asof">—</b><small>各指标观测期见卡片</small></div></div>
-  <details class="coverage-summary"><summary>数据范围与说明</summary><p class="hero-description">在同站点、同细类中拆看竞争品牌的在售款、预估月销量和已知月销售额。</p><div class="workspace-metrics"><div class="workspace-metric"><span>来源词条</span><div><b>50</b><small>本页溯源范围</small></div></div><div class="workspace-metric"><span>已建模块</span><div><b>51</b><small>含原有受限项</small></div></div><div class="workspace-metric"><span>原规划位置</span><div><b>2</b><small>现有证据与缺口分列</small></div></div></div></details>
+  <details class="coverage-summary"><summary>数据范围与说明</summary><p class="hero-description">在同站点、同细类中拆看竞争品牌的在售款、预估月销量和已知月销售额。</p><div class="workspace-metrics"><div class="workspace-metric"><span>来源词条</span><div><b>50</b><small>本页溯源范围</small></div></div><div class="workspace-metric"><span>已建模块</span><div><b>53</b><small>含原有受限项</small></div></div><div class="workspace-metric"><span>原规划位置</span><div><b>0</b><small>现有证据与缺口分列</small></div></div></div></details>
 </section>
 <section id="dns-workbench" aria-label="经营分析与测算"></section>
 <section class="dept-lens" id="deptLens" aria-label="部门一分钟导读" hidden></section>
@@ -13356,8 +13422,8 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
 <section class="mod" id="mk6">
   <div class="sec-head"><div class="sec-no">06</div><div><h2>竞品价格与需求</h2><p>用同款两次价格观察和价位分布核对营销线索。正式发布日仍需品牌原文。</p></div><div class="sec-meta">同款量价 / 定价线索</div></div>
   <div class="row">
-    <div class="card c6 planned-card" style="grid-column:span 6;grid-row:1" data-card-kind="planned" data-mid="M113_竞品新品与价格变化" data-module-number="M113" data-legacy-mid="258_竞品新品与价格变化" data-module-status="planned" data-planned-id="P258"><div class="card-top"><span class="t">竞品新品与价格变化</span><div class="card-tools"><span class="plan-code-tag">M113 · P258</span><span class="chip c-planned">规划中</span><button type="button" class="plan-toggle-btn" aria-expanded="false">展开说明</button></div></div><p class="plan-purpose">帮助市场与产品团队识别竞品上新、规格调整及公开报价变化，安排后续关注。</p><p class="plan-content">按具体型号和版本整理公开新品信息，比较可核对的规格、上市时间及同渠道价格变化。</p><div class="plan-fields" aria-label="计划展示字段"><span>品牌与具体型号</span><span>发布日期与上市状态</span><span>主要规格变化</span><span>渠道及价格口径</span><span>价格观察时间</span><span>原文证据</span></div><details class="plan-details"><summary>候选来源与使用边界</summary><p><b>候选公开来源</b> 品牌官网新品与产品页面 / 官方电商店铺公开页面 / 公开发布会与产品公告</p><p><b>使用边界</b> 需区分标价、促销价、补贴价和不同套装；报价变化不能直接推断真实销量、利润或长期定价策略。</p></details><div class="foot plan-foot"><span class="plan-number">M113</span><span>尚未接入数据</span></div><div class="card-action-row"><button type="button" class="detail-open" data-detail-module="M113_竞品新品与价格变化">查看建设规划<span aria-hidden="true">↗</span></button></div></div>
-    <div class="card c6 planned-card" style="grid-column:span 6;grid-row:1" data-card-kind="planned" data-mid="M114_外部需求线索与产品机会" data-module-number="M114" data-legacy-mid="262_外部需求线索与产品机会" data-module-status="planned" data-planned-id="P262"><div class="card-top"><span class="t">外部需求线索与产品机会</span><div class="card-tools"><span class="plan-code-tag">M114 · P262</span><span class="chip c-planned">规划中</span><button type="button" class="plan-toggle-btn" aria-expanded="false">展开说明</button></div></div><p class="plan-purpose">帮助产品团队把分散的外部线索整理为待验证机会，选择优先研究的用户任务。</p><p class="plan-content">结合公开场景反馈、竞品变化及众筹信息，记录现有替代方案、机会假设和需要补充的证据。</p><div class="plan-fields" aria-label="计划展示字段"><span>目标场景与任务</span><span>需求线索</span><span>现有替代方案</span><span>机会假设</span><span>关键不确定性</span><span>下一步验证</span></div><details class="plan-details"><summary>候选来源与使用边界</summary><p><b>候选公开来源</b> 公开用户反馈与产品评测 / 品牌公开产品与新品信息 / 公开众筹项目与行业报告</p><p><b>使用边界</b> 讨论热度、榜单排名和众筹表现只构成需求线索，不据此估算真实市场规模或承诺产品收益。</p></details><div class="foot plan-foot"><span class="plan-number">M114</span><span>尚未接入数据</span></div><div class="card-action-row"><button type="button" class="detail-open" data-detail-module="M114_外部需求线索与产品机会">查看建设规划<span aria-hidden="true">↗</span></button></div></div>
+    <div class="card c6 topic-card topic-mode-price_watch" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M113_竞品新品与价格变化" data-module-number="M113" data-legacy-mid="258_竞品新品与价格变化" data-module-status="built" data-planned-id="P258" data-topic-mode="price_watch"><div class="card-top topic-card-top"><span class="t">竞品新品与价格变化</span><div class="card-tools"><span class="topic-code-tag">M113 · P258</span><span class="chip c-topic">同款比价</span></div></div><p class="topic-purpose desc">按站点和品牌查近 180 天上架款。美国站可对比同款两次页面价。站点与细类同步到价格带。</p><div class="topic-body"><div class="da-scope dept-observation" data-local-topic="price_watch"><p class="da-note">交互视图需启用脚本并加载本页资料。可展开下方说明核对统计范围。</p></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>Sorftime 商品快照、同站同节点的历史清洗表。只比较品牌、ASIN 和父体一致且两次价格有效的商品。</p><p><b>使用边界：</b>页面价可能包含套装与促销差异。记录日不等于正式发布日期，两次估量不代表自然月增长。</p></details><div class="foot topic-foot"><span class="topic-foot-meta">M113 · 随本页资料计算</span><button type="button" class="detail-open" data-detail-module="M113_竞品新品与价格变化">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
+    <div class="card c6 topic-card topic-mode-opportunity_check" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M114_外部需求线索与产品机会" data-module-number="M114" data-legacy-mid="262_外部需求线索与产品机会" data-module-status="built" data-planned-id="P262" data-topic-mode="opportunity_check"><div class="card-top topic-card-top"><span class="t">外部需求线索与产品机会</span><div class="card-tools"><span class="topic-code-tag">M114 · P262</span><span class="chip c-topic">价格带</span></div></div><p class="topic-purpose desc">比较全类目的款数占比和销量占比，确定优先核对的价位。站点与细类和同款比价同步。</p><div class="topic-body"><div class="da-scope dept-observation" data-local-topic="opportunity_check"><p class="da-note">交互视图需启用脚本并加载本页资料。可展开下方说明核对统计范围。</p></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>Sorftime 选型证据。按单个细类有效页面价的中位数计算相对价格指数，仅在有效覆盖足够时展示。</p><p><b>使用边界：</b>这是有价商品样本的销量分布，不能据此推断全市场需求、公司销量或建议零售价。</p></details><div class="foot topic-foot"><span class="topic-foot-meta">M114 · 随本页资料计算</span><button type="button" class="detail-open" data-detail-module="M114_外部需求线索与产品机会">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
   </div>
 </section>
 
@@ -13480,6 +13546,7 @@ var DEGRADED_REASON_TEXT={
   source_silent:'来源静默',
   retained_previous:'保留上期旧值',
   future_period_date:'所属期为未来日期',
+  period_after_collection:'待核记录的期末日晚于采集日，重建不能代替收盘核验',
   future_published_at:'发布日为未来日期',
   future_collected_at:'采集时间为未来日期',
   invalid_period_date:'所属期格式异常',
@@ -17084,7 +17151,7 @@ root.addEventListener('click',function(ev){
         });
       });
       var sourceLabel = pids.map(function (pid) { return pid.replace(/^p/, 'P'); }).join(' / ');
-      var detail = [sectionName, company, canonicalNumber, plannedPid ? '原规划 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
+      var detail = [sectionName, company, canonicalNumber, plannedPid ? (card.dataset.cardKind==='topic'?'专题 · 原编号 ':'规划 ') + plannedPid : sourceLabel].filter(Boolean).join(' · ');
       return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail, number: canonicalNumber,
         pids: pids, text: normalized([title, moduleId, oldId, canonicalNumber, sourceLabel, sectionName, company].join(' ')) };
     }).filter(function (entry) { return entry.id && entry.moduleId; });
@@ -17104,7 +17171,7 @@ root.addEventListener('click',function(ev){
       overview.setAttribute('data-search-active', 'false');
     }
 
-    function jumpTo(entry) {
+    function jumpTo(entry, fromLink) {
       var card = entry.card;
       if (!card.isConnected) return;
       var panel = card.closest('[data-copanel]');
@@ -17136,7 +17203,7 @@ root.addEventListener('click',function(ev){
       window.requestAnimationFrame(function () {
         if (selectedCard !== card || !card.isConnected) return;
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+        card.scrollIntoView({ behavior: reduce || fromLink ? 'instant' : 'smooth', block: fromLink ? 'start' : 'center', inline: 'nearest' });
         card.focus({ preventScroll: true });
       });
     }
@@ -17259,6 +17326,20 @@ root.addEventListener('click',function(ev){
     });
     renderResults();
     input.setAttribute('data-workspace-search-ready', 'true');
+    // 项目导航与交接文档可以按 M 号打开原位，复用检索的公司切换和折叠区展开逻辑。
+    function openFromLink(){
+      var m=/^#module-(M\d{3})$/i.exec(location.hash);
+      if(!m)return;
+      var entry=entries.find(function(x){return x.number===m[1].toUpperCase()});
+      if(!entry)return;
+      if(window.DNSStudio?.getMode?.()==='briefing')window.DNSStudio.setMode('full');
+      var group=entry.card.closest('details');
+      if(group)group.open=true;
+      jumpTo(entry,true);
+    }
+    window.addEventListener('hashchange',openFromLink);
+    if(document.readyState==='complete')openFromLink();
+    else window.addEventListener('load',openFromLink,{once:true});
   }
 
   // 旧骨架在ENGINE之后补卡片DOM id；等页面初始化完毕再建索引，缺失新控件则安全退出。
@@ -17837,13 +17918,34 @@ root.addEventListener('click',function(ev){
         prov: typeof PROV === 'undefined' ? [] : PROV };
     }
     function renderPlan(card) {
-      var plan = section('功能规划', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', '规划中'));
+      var observation=card.querySelector('.dept-observation');
+      if(observation){
+        var live=section('当前可以核对的资料');
+        paragraph(live,observation.dataset.reference,'detail-meta');
+        paragraph(live,observation.dataset.brief||textFrom(observation,'.da-note'));
+      }
+      var plan = section('正式发布记录的收录条件', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', textFrom(card,'.c-planned')||'规划中'));
       paragraph(plan, card.getAttribute('data-planned-id'), 'detail-meta');
       ['.plan-purpose', '.plan-content'].forEach(function (selector) { paragraph(plan, textFrom(card, selector)); });
       var fields = card.querySelectorAll('.plan-fields>span');
       if (fields.length) { var list = node('ul', 'detail-facts'); fields.forEach(function (field) { list.appendChild(node('li', '', field.textContent)); }); plan.appendChild(list); }
       card.querySelectorAll('.plan-details p').forEach(function (item) { paragraph(plan, item.textContent); });
-      paragraph(plan, '尚未接入数据 · 当前仅为功能预留。');
+      paragraph(plan, observation?'正式发布日、首发价与具体型号仍需品牌公开原文核实。':'尚未接入数据 · 当前仅为功能预留。');
+    }
+    function renderTopic(card) {
+      var local=card.querySelector('[data-local-topic]');
+      var intro=section(local?'当前筛选结果':'专题摘要');
+      paragraph(intro,local?.dataset.reference||textFrom(card,'.topic-cutoff-tag'),'detail-meta');
+      paragraph(intro,local?.dataset.brief||textFrom(card,'.topic-purpose'));
+      var scope=section('来源与适用范围');
+      card.querySelectorAll('.topic-boundary p,.topic-gaps li').forEach(function(item){paragraph(scope,item.textContent)});
+      var seen=new Set();
+      card.querySelectorAll('.topic-body a[href]').forEach(function(a){
+        if(seen.has(a.href)||a.closest('[hidden]')||seen.size>=10)return;
+        seen.add(a.href);
+        var row=a.closest('tr'), co=row&&row.querySelector('th');
+        link(scope,(co?co.textContent+' · ':'')+a.textContent.trim(),a.href);
+      });
     }
     function renderTable(parent, p, data) {
       var rows = data.rows, table = node('table', 'detail-table'); table.setAttribute('data-detail-table', p);
@@ -18164,6 +18266,7 @@ root.addEventListener('click',function(ev){
       title.dataset.number = card.dataset.moduleNumber || '';
       opener = trigger; activeCard = card; generation++; drawJobs = []; body.replaceChildren(); title.textContent = caption(card);
       if (card && card.getAttribute('data-module-status') === 'planned') renderPlan(card);
+      else if (card.getAttribute('data-card-kind') === 'topic') renderTopic(card);
       else {
         var pids = cardPids(card);
         if ([review, top, requested].some(function (p) { return p && pids.indexOf(p) < 0; })) return;
@@ -21379,7 +21482,7 @@ var root=document.getElementById('dns-dash');
 if(!root)throw new Error('dns-dash root missing');
 var PROV=[{"id": 17, "cat": "宏观数据", "sub": "新闻与政策", "title": "美国关税清单（301）动态", "source": "美国贸易代表办公室 USTR", "url": "https://ustr.gov/issue-areas/enforcement/section-301-investigations/section-301-china", "desc": "301调查及对华关税措施官方公告、清单修订与豁免动态", "freq": "事件驱动", "status": "静态维护", "locator": "在对华 301 专题中查 Tariff Actions，按清单、商品税号及生效日期核对公告或豁免。", "method": "人工维护"}, {"id": 18, "cat": "宏观数据", "sub": "新闻与政策", "title": "能效法规", "source": "美国能源部 DOE", "url": "https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program", "desc": "电器与设备能效标准法规制定、修订与合规要求", "freq": "事件驱动", "status": "静态维护", "locator": "在设备标准计划中按产品选择 External Power Supplies 或 Battery Chargers，核对适用范围、规则和执行日期。", "method": "人工维护"}, {"id": 41, "cat": "行业数据", "sub": "厂商动态", "title": "APPLE相关新闻", "source": "IT之家", "url": "https://www.ithome.com/rss/", "desc": "苹果生态相关新闻与图文", "freq": "事件驱动", "status": "成功", "locator": "按苹果、iPhone、iOS等关键词筛选苹果生态报道，再按文章标题和发布日期打开原文。", "method": "IT之家订阅源及文章页"}, {"id": 42, "cat": "行业数据", "sub": "厂商动态", "title": "手机厂家新品发布新闻", "source": "IT之家", "url": "https://www.ithome.com/rss/", "desc": "手机与快充新品相关新闻与图文", "freq": "事件驱动", "status": "成功", "locator": "核对手机型号与发布、上市、预售或新品线索。按原文日期展示，未证实的消息单独标注。", "method": "IT之家订阅源及文章页"}, {"id": 43, "cat": "行业数据", "sub": "出货量与格局", "title": "全球智能手机换机周期", "source": "Counterpoint Research", "url": "https://counterpointresearch.com/en/reports/smartphone-replacement-cycle-forecast-2016-2029", "desc": "全球智能手机换机周期历史与预测值", "freq": "事件驱动", "status": "成功", "locator": "查看 Smartphone Replacement Cycle Forecast 中的换机周期（月）。2029 年是预测目标期，需与历史观测分开。", "method": "专题报告摘要"}, {"id": 44, "cat": "行业数据", "sub": "出货量与格局", "title": "手机全球出货量", "source": "IDC 全球手机季度追踪", "url": "https://www.idc.com/resource-center/press-releases/smartphone-shipments-decline-3q26/", "desc": "全球智能手机季度出货量及同比", "freq": "每季", "status": "成功", "locator": "链接为 2026 年第三季度全球手机初步出货量原稿。按报告季度和发布版本核对，后续修订与历史转引可能有差异。", "method": "IDC 新闻稿检索及历史考证"}, {"id": 45, "cat": "行业数据", "sub": "出货量与格局", "title": "TWS销量同比预测", "source": "Counterpoint Research", "url": "https://counterpointresearch.com/en/insights/tws-market-entering-maturity-poised-for-moderate-growth-through-2028", "desc": "全球TWS销量同比预测；原始出货量历史已分表归档，不能跨机构或跨单位连线", "freq": "每年", "status": "成功", "locator": "查看文中针对 2025 年的全球 TWS 销量同比预测。预测值须与后续实际出货量分开核对。", "method": "专题文章"}, {"id": 46, "cat": "行业数据", "sub": "出货量与格局", "title": "腕戴设备出货量", "source": "IDC 全球可穿戴设备市场季度跟踪报告", "url": "https://www.idc.com/resource-center/blog/2026%E5%B9%B4%E4%BA%8C%E5%AD%A3%E5%BA%A6%E5%85%A8%E7%90%83%E8%85%95%E6%88%B4%E8%AE%BE%E5%A4%87%E5%B8%82%E5%9C%BA%E5%90%8C%E6%AF%94%E4%B8%8B%E6%BB%914-3%EF%BC%8C%E5%A2%9E%E9%95%BF%E5%8E%8B%E5%8A%9B/", "desc": "全球手表与手环季度出货量。其他可穿戴品类不纳入。", "freq": "每季", "status": "成功", "locator": "查 IDC 二季度全球腕戴市场报告首段。2026 年前三季度累计量与单季口径不同，未用于估算第三季度。历史转引或推算见备注。", "method": "IDC 新闻稿检索及历史考证"}, {"id": 47, "cat": "行业数据", "sub": "出货量与格局", "title": "PC出货量", "source": "IDC 全球个人计算设备季度追踪", "url": "https://www.idc.com/resource-center/press-releases/idc-pc-tracker-3q26/", "desc": "全球传统 PC 季度出货量及同比", "freq": "每季", "status": "成功", "locator": "链接为 2026 年第三季度初步出货量原稿。按季度核对全球传统 PC 出货总量和同比，排除平板。", "method": "IDC 新闻稿检索及历史考证"}, {"id": 48, "cat": "行业数据", "sub": "出货量与格局", "title": "平板出货量", "source": "IDC 全球个人计算设备季度追踪", "url": "https://www.idc.com/tech-market-trends/personal-computing-devices/#idcpc-s2", "desc": "全球平板电脑季度出货量及同比", "freq": "每季", "status": "成功", "locator": "在 Worldwide shipments by product 表内合计 Detachable Tablet 和 Slate Tablet 两列。同比按同版上年同季基数计算，旧版新闻稿可能尚未修订。", "method": "IDC 全球分产品台数表"}, {"id": 49, "cat": "行业数据", "sub": "出货量与格局", "title": "手机品牌份额变化", "source": "Counterpoint Research", "url": "https://www.counterpointresearch.com/en/insights/global-smartphone-share", "desc": "全球智能手机品牌份额季度追踪", "freq": "每季", "status": "成功", "locator": "查 Global Smartphone Shipments Market Share 的 2026 Q3 列。保留原始整数份额，合计有取整差异。", "method": "官方季度表，脚本及人工核对"}, {"id": 50, "cat": "行业数据", "sub": "展会日历", "title": "CES展会信息", "source": "CES（美国消费技术协会）", "url": "https://www.ces.tech/plan-your-visit/dates-and-hours/", "desc": "CES每年拉斯维加斯展期日期、展馆布局、参展商名录", "freq": "事件驱动", "status": "静态维护", "locator": "查 Dates and Hours，按届次和展馆核对开放时间，媒体日与普通展期分别列示。", "method": "人工维护"}, {"id": 51, "cat": "行业数据", "sub": "展会日历", "title": "MWC展会信息", "source": "MWC Barcelona（GSMA）", "url": "https://www.mwcbarcelona.com/about/location-venue", "desc": "MWC巴塞罗那展会日期、主题、参展与议程信息", "freq": "事件驱动", "status": "静态维护", "locator": "查看 MWC27 Barcelona 开馆日期和 Fira Gran Via 展馆位置。", "method": "人工维护"}, {"id": 53, "cat": "行业数据", "sub": "展会日历", "title": "广交会信息", "source": "深圳市商务局 · 第141届广交会组展通知", "url": "https://commerce.sz.gov.cn/szsswjwzgkml/szsswjwzgkml/qt/tzgg/content/post_13060858.html", "desc": "广交会各届三期展期日期、展区设置、参展指引", "freq": "事件驱动", "status": "静态维护", "locator": "通知第一节列出三期展览时间，附件 4 列出各展期对应展区。", "method": "人工核对展位申请通知"}, {"id": 56, "cat": "行业数据", "sub": "结构渗透率", "title": "Qi2磁吸无线充（WPC认证产品库监测）", "source": "无线充电联盟 WPC", "url": "https://jpsapi.wirelesspowerconsortium.com/products/qi", "desc": "Qi 产品库中的 Qi2 及 Qi2.2 认证数量，按采集日统计", "freq": "半年度", "status": "成功", "locator": "在 Qi Product Database 核对认证记录。看板按功率档 MPP 开头或版本 2.x 统计 Qi2，版本 2.2.x 另计。", "method": "WPC 认证库数据接口"}, {"id": 59, "cat": "产品品类", "sub": "充电器", "title": "充电头网早报", "source": "充电头网·新闻", "url": "https://www.chongdiantou.com/archives/category/news", "desc": "每日汇总全球充电行业资讯（新品、快充、芯片、无线充动态）", "freq": "每日", "status": "成功", "locator": "在新闻栏目按“早报”筛选标题，按发布日期查看原文。", "method": "分类页与文章页"}, {"id": 61, "cat": "产品品类", "sub": "充电器", "title": "苹果AVS相关新品/产品资讯", "source": "充电头网·新闻", "url": "https://www.chongdiantou.com/archives/category/news", "desc": "与苹果AVS（可调电压电源）协议相关的新品发布、产品资讯与拆解评测，充电头网AVS关键词监测", "freq": "事件驱动", "status": "成功", "locator": "在新闻栏目按“AVS”或“苹果”筛选，命中关键词的文章需再核对是否涉及 AVS 协议。", "method": "分类页与文章页"}, {"id": 66, "cat": "产品品类", "sub": "通用品类数据", "title": "Amazon Best Sellers（线材类）", "source": "Amazon 美国站线材畅销榜", "url": "https://www.amazon.com/Best-Sellers-Cell-Phones-Accessories/zgbs/wireless/21209107011?currency=USD&language=en_US", "desc": "美国站线材与转接头商品排名及价格快照", "freq": "每周", "status": "成功", "locator": "节点 21209107011，查前 30 名的排名、ASIN 和美元价格。2026 年 10 月 23 日为回退样本，此后按记录核对节点。", "method": "每周采集榜单快照"}, {"id": 68, "cat": "产品品类", "sub": "通用品类数据", "title": "Amazon 手机充电配件榜", "source": "Amazon 美国站手机充电器与电源适配器榜", "url": "https://www.amazon.com/Best-Sellers-Cell-Phones-Accessories/zgbs/wireless/2407761011?currency=USD&language=en_US", "desc": "美国站手机充电配件榜单前 30 名及美元价格", "freq": "每周", "status": "成功", "locator": "节点 2407761011。核对标题 Cell Phone Chargers & Power Adapters、USD 与 ASIN。含移动电源，旧版样本曾出现手机壳，不能视为单品类销量。", "method": "每周采集榜单快照"}, {"id": 69, "cat": "产品品类", "sub": "通用品类数据", "title": "美国电子及家电商店零售额", "source": "美国普查局（FRED RSEAS）", "url": "https://fred.stlouisfed.org/series/RSEAS", "desc": "美国电子及家电商店零售额（月度季调，百万美元）", "freq": "每月", "status": "成功", "locator": "查看 RSEAS 的月度季调数据，单位为百万美元。代表电子及家电商店行业大类，无法拆出纯线下或单个品牌。", "method": "FRED 序列下载和数据接口"}, {"id": 71, "cat": "产品品类", "sub": "通用品类数据", "title": "通讯器材类零售增速", "source": "国家统计局·社会消费品零售总额", "url": "https://www.stats.gov.cn/sj/zxfb/202611/t20261116_1965839.html", "desc": "限额以上单位通讯器材类零售额及同比（月度）", "freq": "每月", "status": "成功", "locator": "链接为 2026 年 10 月月报，查表内“通讯器材类”当月零售额及同比。其他月份按同题检索，1—2 月合并发布。", "method": "国家统计局月度发布稿"}, {"id": 72, "cat": "产品品类", "sub": "通用品类数据", "title": "价格带结构（价位段占比、均价）", "source": "Amazon 美国站 P66 和 P68 榜单", "url": "https://www.amazon.com/Best-Sellers-Cell-Phones-Accessories/zgbs/wireless/21209107011?currency=USD&language=en_US", "desc": "线材和手机充电配件两榜有价商品的均价与价格带分布", "freq": "每周", "status": "成功", "locator": "核对 21209107011 和 2407761011 两个节点同日榜单。按有价商品数分箱，区间左闭右开，未按销量加权。", "method": "每周汇总两份榜单快照"}, {"id": 76, "cat": "产品品类", "sub": "通用品类数据", "title": "差评关键词分析", "source": "Helium 10 Review Insights", "url": "https://kb.helium10.com/hc/en-us/articles/48006601967643-Review-Insights-Analyze-Customer-Feedback-with-Amazon-Data", "desc": "亚马逊商品评论聚合分析，提取差评关键词与反馈主题", "freq": "每月", "status": "入口/受限", "locator": "链接为 Review Insights 使用说明。实际分析需在工具内选择商品及评论范围，目前没有可公开核对的差评明细。", "method": "功能说明，需登录"}, {"id": 77, "cat": "产品品类", "sub": "通用品类数据", "title": "评论增速监测", "source": "Keepa 商品历史", "url": "https://keepa.com", "desc": "追踪亚马逊商品价格、销售排名与评论数历史走势", "freq": "每月", "status": "入口/受限", "locator": "按站点和 ASIN 在 Keepa 搜索商品，查看历史曲线中的评论数，比较同一商品两个日期。未指定固定 ASIN。", "method": "需选商品和访问权限"}, {"id": 78, "cat": "竞对同业数据", "sub": "上市公司", "title": "季度报（财报下载）", "source": "巨潮资讯·安克创新公告", "url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=gfbj0839473&stockCode=300866", "desc": "安克创新定期报告公告快照", "freq": "每季", "status": "成功", "locator": "在安克创新（300866）公告中选定期报告，按报告期查年报、半年报或季报。列表日期为披露日，原文以公告附件为准。", "method": "巨潮公告接口及标题筛选"}, {"id": 79, "cat": "竞对同业数据", "sub": "上市公司", "title": "分业务营收和毛利率拆分", "source": "安克创新年报（东方财富 F10）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/Index?type=web&code=SZ300866", "desc": "安克创新年报中充电储能类业务的收入、占比和毛利率", "freq": "每年", "status": "成功", "locator": "安克创新（300866）经营分析 → 主营构成 → 分产品。按年报查“充电储能”科目的营收、占比和毛利率。", "method": "东方财富 F10 主营构成数据"}, {"id": 84, "cat": "竞对同业数据", "sub": "上市公司", "title": "安克创新投资者问答", "source": "深交所互动易·安克创新", "url": "https://irm.cninfo.com.cn/ircs/search", "desc": "按安克创新证券代码检索的公开投资者问答", "freq": "每周", "status": "成功", "locator": "按证券代码 300866 筛选提问与回复，通过对应记录的原文链接核对。样本取第一页，最多 50 条。", "method": "互动易问答检索，按问题编号去重"}, {"id": 90, "cat": "竞对同业数据", "sub": "非上市公司", "title": "充电头网·拆解图文监测", "source": "充电头网·拆解", "url": "https://www.chongdiantou.com/archives/category/teardowns", "desc": "拆解报告图文（正文+关键照片），图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每周", "status": "成功", "locator": "按拆解报告的标题、品牌和发布日期打开图文原文，核对拆解照片与型号。", "method": "分类页与文章页"}, {"id": 91, "cat": "竞对同业数据", "sub": "非上市公司", "title": "我爱音频网·评测监测（耳机测评）", "source": "我爱音频网·耳机评测", "url": "https://www.52audio.com/archives/category/reviews/earphone", "desc": "耳机评测全文与关键照片，图文卡展示最近6篇（chips词条+摘要+整卡跳原文）", "freq": "每周", "status": "成功", "locator": "在耳机评测栏目按品牌、型号和日期定位文章，全文及照片以原文为准。", "method": "评测栏目及文章页"}, {"id": 93, "cat": "竞对同业数据", "sub": "非上市公司", "title": "Kickstarter众筹表现", "source": "Kickstarter 科技项目", "url": "https://www.kickstarter.com/discover/categories/technology", "desc": "Technology类目消费电子子类（Hardware/Gadgets/CE/Sound/Camera/Wearables）金额与支持人数", "freq": "每周", "status": "成功", "locator": "按 Technology 类目和 Magic 排序查看电子产品等子类，按项目页核对金额、币种和支持人数。", "method": "Kickstarter Discover 接口"}, {"id": 94, "cat": "竞对同业数据", "sub": "非上市公司", "title": "摩点众筹表现", "source": "摩点科技众筹榜", "url": "https://zhongchou.modian.com/technology/top_money/going", "desc": "科技类目消费电子众筹项目金额、达成率与支持人数（全站3C关键词补充）", "freq": "每周", "status": "成功", "locator": "选择科技、众筹中、金额最高，另从全站金额榜按电子配件关键词补充。按项目核对金额与支持人数。", "method": "众筹榜单和项目详情接口"}, {"id": 96, "cat": "竞对同业数据", "sub": "上市公司", "title": "互动易问答（四家）", "source": "深交所互动易", "url": "https://irm.cninfo.com.cn/ircs/search", "desc": "奥海/佳禾/海能/绿联四家互动易问答（股东户数、经营问询等），近多条注入卡面", "freq": "每周", "status": "成功", "locator": "分别检索奥海科技 002993、佳禾智能 300793、海能实业 300787、绿联科技 301606。打开原问答核对提问时间及公司回复。", "method": "互动易按公司查询"}, {"id": 99, "cat": "竞对同业数据", "sub": "非上市公司-个股", "title": "倍思 Baseus", "source": "倍思 Baseus 官网", "url": "https://www.baseus.com/collections/all", "desc": "倍思 Baseus 产品与品牌信息入口", "freq": "每月", "status": "静态维护", "locator": "链接为品牌海外产品目录。国内官网为动态站点，地区版本与型号须另行核对。同业新闻来自充电头网品牌关键词筛选。", "method": "人工维护官网目录入口"}, {"id": 100, "cat": "竞对同业数据", "sub": "非上市公司-个股", "title": "酷态科 CUKTECH", "source": "酷态科 CUKTECH 官网", "url": "https://cuktech.com.cn/products-lists/charger.html", "desc": "酷态科 CUKTECH 产品与品牌信息入口", "freq": "每月", "status": "静态维护", "locator": "链接为充电器目录，移动电源与线材需切换分类。同业新闻来自充电头网品牌关键词筛选。", "method": "人工维护官网目录入口"}, {"id": 101, "cat": "竞对同业数据", "sub": "非上市公司-个股", "title": "iWALK", "source": "iWALK 官网", "url": "https://www.iwalkmall.com/collections/all", "desc": "iWALK 产品与品牌信息入口", "freq": "每月", "status": "静态维护", "locator": "链接为品牌海外商城目录，按产品型号核对。新闻与实际售卖区域需分别确认。同业新闻来自充电头网品牌关键词筛选。", "method": "人工维护官网目录入口"}, {"id": 102, "cat": "竞对同业数据", "sub": "非上市公司-个股", "title": "Zendure征拓 / SHARGE闪极", "source": "Zendure 征拓 官网", "url": "https://zendure.com/collections/all", "desc": "Zendure 征拓 产品与品牌信息入口", "freq": "每月", "status": "静态维护", "locator": "链接仅覆盖 Zendure 产品，SHARGE 为独立品牌，需另查新闻原文。同业新闻来自充电头网品牌关键词筛选。", "method": "人工维护官网目录入口"}, {"id": 103, "cat": "竞对同业数据", "sub": "非上市公司-个股", "title": "威迅 Vention", "source": "威迅 Vention 官网", "url": "https://ventiontech.com/zh/collections/all", "desc": "威迅 Vention 产品与品牌信息入口", "freq": "每月", "status": "静态维护", "locator": "在中文产品目录中筛选连接线、扩展坞或充电器。同业新闻来自充电头网品牌关键词筛选。", "method": "人工维护官网目录入口"}, {"id": 201, "cat": "竞对同业", "sub": "上市公司", "title": "奥海科技·业绩（年初累计）", "source": "公司定期报告（东方财富）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code=SZ002993", "desc": "奥海科技自年初至报告期末的累计营业收入、归母净利润及累计同比", "freq": "每季", "status": "成功", "locator": "奥海科技（002993）财务分析 → 主要指标 → 按报告期。核对营业总收入、归母净利润及各自同比。年初累计值跨年重置。", "method": "东方财富业绩报表接口"}, {"id": 202, "cat": "竞对同业", "sub": "上市公司", "title": "佳禾智能·业绩（年初累计）", "source": "公司定期报告（东方财富）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code=SZ300793", "desc": "佳禾智能自年初至报告期末的累计营业收入、归母净利润及累计同比", "freq": "每季", "status": "成功", "locator": "佳禾智能（300793）财务分析 → 主要指标 → 按报告期。核对营业总收入、归母净利润及各自同比。年初累计值跨年重置。", "method": "东方财富业绩报表接口"}, {"id": 203, "cat": "竞对同业", "sub": "上市公司", "title": "海能实业·业绩（年初累计）", "source": "公司定期报告（东方财富）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code=SZ300787", "desc": "海能实业自年初至报告期末的累计营业收入、归母净利润及累计同比", "freq": "每季", "status": "成功", "locator": "海能实业（300787）财务分析 → 主要指标 → 按报告期。核对营业总收入、归母净利润及各自同比。年初累计值跨年重置。", "method": "东方财富业绩报表接口"}, {"id": 204, "cat": "竞对同业", "sub": "上市公司", "title": "绿联科技·业绩（年初累计）", "source": "公司定期报告（东方财富）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code=SZ301606", "desc": "绿联科技自年初至报告期末的累计营业收入、归母净利润及累计同比", "freq": "每季", "status": "成功", "locator": "绿联科技（301606）财务分析 → 主要指标 → 按报告期。核对营业总收入、归母净利润及各自同比。年初累计值跨年重置。", "method": "东方财富业绩报表接口"}, {"id": 205, "cat": "竞对同业", "sub": "上市公司", "title": "安克创新·业绩（年初累计）", "source": "公司定期报告（东方财富）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code=SZ300866", "desc": "安克创新自年初至报告期末的累计营业收入、归母净利润及累计同比", "freq": "每季", "status": "成功", "locator": "安克创新（300866）财务分析 → 主要指标 → 按报告期。核对营业总收入、归母净利润及各自同比。年初累计值跨年重置。", "method": "东方财富业绩报表接口"}, {"id": 221, "cat": "竞对同业", "sub": "上市公司", "title": "奥海科技·主营构成", "source": "公司定期报告（东方财富 F10）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/Index?type=web&code=SZ002993", "desc": "奥海科技半年报或年报的分产品营业收入占比", "freq": "半年度", "status": "成功", "locator": "奥海科技（002993）经营分析 → 主营构成 → 分产品。按最近半年报或年报核对各产品收入占比，按当期收入排序。", "method": "东方财富 F10 主营构成接口"}, {"id": 222, "cat": "竞对同业", "sub": "上市公司", "title": "佳禾智能·主营构成", "source": "公司定期报告（东方财富 F10）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/Index?type=web&code=SZ300793", "desc": "佳禾智能半年报或年报的分产品营业收入占比", "freq": "半年度", "status": "成功", "locator": "佳禾智能（300793）经营分析 → 主营构成 → 分产品。按最近半年报或年报核对各产品收入占比，按当期收入排序。", "method": "东方财富 F10 主营构成接口"}, {"id": 223, "cat": "竞对同业", "sub": "上市公司", "title": "海能实业·主营构成", "source": "公司定期报告（东方财富 F10）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/Index?type=web&code=SZ300787", "desc": "海能实业半年报或年报的分产品营业收入占比", "freq": "半年度", "status": "成功", "locator": "海能实业（300787）经营分析 → 主营构成 → 分产品。按最近半年报或年报核对各产品收入占比，按当期收入排序。", "method": "东方财富 F10 主营构成接口"}, {"id": 224, "cat": "竞对同业", "sub": "上市公司", "title": "绿联科技·主营构成", "source": "公司定期报告（东方财富 F10）", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/BusinessAnalysis/Index?type=web&code=SZ301606", "desc": "绿联科技半年报或年报的分产品营业收入占比", "freq": "半年度", "status": "成功", "locator": "绿联科技（301606）经营分析 → 主营构成 → 分产品。按最近半年报或年报核对各产品收入占比，按当期收入排序。", "method": "东方财富 F10 主营构成接口"}, {"id": 231, "cat": "竞对同业", "sub": "上市公司", "title": "奥海科技·最新公告", "source": "巨潮资讯·奥海科技公告", "url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=9900038941&stockCode=002993", "desc": "奥海科技近期公告标题、披露日期和原文快照", "freq": "每周", "status": "成功", "locator": "在奥海科技（002993）公告列表按披露日期和标题定位，再打开附件。快照只保留部分公告，按公告落款核对事件日期。", "method": "巨潮公告查询接口"}, {"id": 232, "cat": "竞对同业", "sub": "上市公司", "title": "佳禾智能·最新公告", "source": "巨潮资讯·佳禾智能公告", "url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=9900037230&stockCode=300793", "desc": "佳禾智能近期公告标题、披露日期和原文快照", "freq": "每周", "status": "成功", "locator": "在佳禾智能（300793）公告列表按披露日期和标题定位，再打开附件。快照只保留部分公告，按公告落款核对事件日期。", "method": "巨潮公告查询接口"}, {"id": 233, "cat": "竞对同业", "sub": "上市公司", "title": "海能实业·最新公告", "source": "巨潮资讯·海能实业公告", "url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=9900030659&stockCode=300787", "desc": "海能实业近期公告标题、披露日期和原文快照", "freq": "每周", "status": "成功", "locator": "在海能实业（300787）公告列表按披露日期和标题定位，再打开附件。快照只保留部分公告，按公告落款核对事件日期。", "method": "巨潮公告查询接口"}, {"id": 234, "cat": "竞对同业", "sub": "上市公司", "title": "绿联科技·最新公告", "source": "巨潮资讯·绿联科技公告", "url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=9900055793&stockCode=301606", "desc": "绿联科技近期公告标题、披露日期和原文快照", "freq": "每周", "status": "成功", "locator": "在绿联科技（301606）公告列表按披露日期和标题定位，再打开附件。快照只保留部分公告，按公告落款核对事件日期。", "method": "巨潮公告查询接口"}];
 var MODULE_NUMBERS={"P2": ["M001"], "P3": ["M001"], "P4": ["M001"], "P1": ["M002"], "P5": ["M003"], "P6": ["M004"], "P8": ["M005"], "P10": ["M006"], "P13": ["M007"], "P12": ["M008"], "P9": ["M009"], "P11": ["M010"], "P7": ["M011"], "P14": ["M012"], "P15": ["M013"], "P16": ["M014"], "P20": ["M015"], "P17": ["M016"], "P18": ["M017"], "P21": ["M018"], "P22": ["M018"], "P23": ["M018"], "P24": ["M018"], "P25": ["M018"], "P26": ["M019"], "P27": ["M020"], "P40": ["M021"], "P39": ["M022"], "P30": ["M023"], "P52": ["M024"], "P31": ["M025"], "P32": ["M026"], "P33": ["M027"], "P36": ["M028"], "P37": ["M029"], "P38": ["M030"], "P41": ["M031"], "P42": ["M032"], "P49": ["M033"], "P44": ["M034"], "P43": ["M035"], "P45": ["M036"], "P46": ["M037"], "P47": ["M038"], "P48": ["M039"], "P50": ["M040"], "P51": ["M040"], "P53": ["M040"], "P56": ["M041"], "P58": ["M042"], "P275": ["M043"], "P276": ["M043"], "P277": ["M043"], "P278": ["M043"], "P279": ["M043"], "P280": ["M044"], "P281": ["M044"], "P282": ["M044"], "P283": ["M044"], "P284": ["M044"], "P285": ["M044"], "P59": ["M045"], "P61": ["M046"], "P66": ["M047"], "P68": ["M048"], "P71": ["M049"], "P69": ["M050"], "P67": ["M051"], "P72": ["M052"], "P76": ["M053"], "P77": ["M054"], "P205": ["M055"], "P82": ["M056"], "P79": ["M057"], "P78": ["M058"], "P84": ["M059"], "P80": ["M060"], "P81": ["M061"], "P83": ["M062"], "P201": ["M064"], "P211": ["M065"], "P221": ["M066"], "P231": ["M067"], "P96": ["M068", "M076", "M084", "M092"], "P251": ["M069"], "P266": ["M070"], "P202": ["M072"], "P212": ["M073"], "P222": ["M074"], "P232": ["M075"], "P252": ["M077"], "P267": ["M078"], "P203": ["M080"], "P213": ["M081"], "P223": ["M082"], "P233": ["M083"], "P253": ["M085"], "P268": ["M086"], "P204": ["M088"], "P214": ["M089"], "P224": ["M090"], "P234": ["M091"], "P254": ["M093"], "P269": ["M094"], "P85": ["M096"], "P86": ["M097"], "P87": ["M098"], "P88": ["M099"], "P89": ["M100"], "P90": ["M101"], "P91": ["M102"], "P93": ["M103"], "P94": ["M104"], "P99": ["M105"], "P100": ["M106"], "P101": ["M107"], "P102": ["M108"], "P103": ["M109"], "P28": ["M121"], "P29": ["M122"], "P34": ["M123"], "P35": ["M124"], "P60": ["M125"], "P70": ["M126"], "P92": ["M127"], "P95": ["M128"], "P97": ["M129"], "P98": ["M130"]};
-var PAGE_INFO={"id": "marketing", "label": "市场部看板", "file": "marketing.html", "moduleCount": 53, "sourceCount": 50, "plannedCount": 2, "activeModuleCount": 51};
+var PAGE_INFO={"id": "marketing", "label": "市场部看板", "file": "marketing.html", "moduleCount": 53, "sourceCount": 50, "plannedCount": 0, "activeModuleCount": 53};
 var STATMAP={'入口/受限':['c-warn','入口/受限'],'暂停采集':['c-static','暂停采集'],'停显保留':['c-static','停显保留'],'成功':['c-ok','已接入'],'部分成功':['c-warn','部分成功'],'失败':['c-warn','失败'],'静态维护':['c-static','静态维护']};
 // 状态点 → 文字chip（支持 50_governance.js 下发的 data-status-tone 降级态，不制造重复 chip）
 root.querySelectorAll('span.dot.g,span.dot.y').forEach(function(d){
@@ -22732,6 +22835,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     var bad = st !== 'fresh' || retained || failed || reasons.length > 0;
     var stop = st === 'stale' || st === 'unknown' || failed ||
       reasons.indexOf('future_period_date') >= 0 ||
+      reasons.indexOf('period_after_collection') >= 0 ||
       reasons.indexOf('value_suspect') >= 0 ||
       reasons.indexOf('clock_unknown') >= 0;
     var parts = [];
@@ -22743,6 +22847,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if (retained) parts.push('留旧值');
     if (failed) parts.push('采集失败');
     if (reasons.indexOf('future_period_date') >= 0) parts.push('未来日期');
+    if (reasons.indexOf('period_after_collection') >= 0) parts.push('期末晚于采集日');
     if (reasons.indexOf('value_suspect') >= 0) parts.push('数值存疑');
     if (reasons.indexOf('collection_stale') >= 0) parts.push('采集超期');
     var ageText = (isFiniteNum(f.age_days) ? f.age_days + '天' : '—') +
@@ -23300,7 +23405,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       owner: '工业设计 / 体验研究',
       title: '拆解与公开评测核查：严防媒体好感样本冒充用户真实满意度',
       summary: 'M101/M102 覆盖头部新品拆解与音频评测，易偏重首发卖点；Qi2.2 在 Qi2 子集中占 ' + (q22s ? fmtPlainPct(q22s.value, 1) : '—') + '，仅说明认证结构而非实际磁吸温控口碑。',
-      change: '公开体验专题（M116）与待建特征取舍库（M115）当前均无大规模匿名用户差评加权数据（M053/M054 受限）。',
+      change: '公开体验专题（M116）与设计特征与取舍库（M115）当前均无大规模匿名用户差评加权数据（M053/M054 受限）。',
       evidence: [
         evFromMetric(data, 'A12.qi22.share', 'Qi2.2 子集占比', 'M041', 'design'),
         evFromPid(data, 'P56', 'Qi2 磁吸认证原表', 'M041', 'design')
@@ -32160,7 +32265,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       txt('按商品品牌分组，仅归并大小写和空格。子品牌与上市公司不合并，NOVOO 和 WIE 单独作为参照。商品检索、榜单前百、扩展池与店铺实绩口径各自独立。'),
       div('da-row',label('Amazon '+z.site+' · '+z.id),anchor('查看站内类目 ↗','https://'+m.domains[z.site]+'/b?node='+z.id),anchor('Sorftime ↗',m.provider)))));
   }
-  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard});
+  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard,rowCsv});
 })(window);
 
 
@@ -32928,6 +33033,15 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if(/安刻|营受|奥亥|海熊实业|佳合智能|録联/.test(q))return stop('公司或指标名称未能准确匹配。','请核对安克创新、奥海科技、佳禾智能、海能实业、绿联科技的名称，以及营收或利润口径。');
     if(/粘贴|本机输入|本地输入|我上传|自有销量|我公司销量|本公司销量|公司内部|刚才输入|私人数据|我输入|内部订单|个人信息|未公开|环境变量|我的文件/.test(q))return stop('对话不能读取本机粘贴、订单或私有输入，未用外部样本代替。','如需预测，请在自有销量回测中输入完整非负月销量。',['market','private','打开本机回测']);
     if(scope==='selected')return ctx.state.platform==='zhaopin'?stop('当前招聘来源为智联，未加载其他指标。','请先离开智联模式。'):metrics(q,ctx,false,ctx.state.selected||[]);
+    const topic=q.match(/^(?:请|查看|查询|解读|查|请看|帮我查看|请解读|看看|解释|分析|当前|本页|模块|专题|\s)*(M\d{3})(?:\s|的|数据|结论|情况|详情|内容|当前|筛选|结果|要点|观察|依据|来源|如何|怎么样|是什么|显示|什么|[?。！])*$/i);
+    if(topic&&ctx.state.platform!=='zhaopin'&&['page','all','content'].includes(scope)){
+      const id=topic[1].toUpperCase(),item=ctx.localBriefs?.get(id);
+      if(item){
+        const ref=id+' · '+item.source+' · '+item.date;
+        return result(item.title,[item.summary],[ref],{context:{group:'content'},localTopic:true,
+          chatDocs:[{title:item.title,ref,fact:item.summary,url:item.url||''}]});
+      }
+    }
     if((scope==='page'||scope==='all')&&ctx.state.platform!=='zhaopin'&&/本部门|部门导读|部门重点|看板概览|经营核查|整体情况|早间简报|今日简报|今天看什么|今天要看|哪些指标异常|数据质量|过期指标|数据过期|需要.*核实|数据降级/.test(q))return digest(q,ctx);
     if(/^(?:给我|提供|请给我)?(?:一[些个点条])?(?:建议|分析|推荐|结论|预测)(?:一下)?[？?。]*$/.test(q)||/^(?:这个|那个|它|这些|那)(?:怎么样|多少钱|如何|呢|是多少|什么价)[？?。]*$/.test(q)&&!prior?.group)return stop('信息不足，暂时无法判断所指对象。','请明确公司、品类、站点或指标编号。');
     if(/^(?:当前|刚才的?|上面这些|这些|上次的?|这组|本次|这份)?(?:数据|数字|结果|结论)?(?:的)?(?:来源|依据|出处|来自哪里|取自哪里|采集日期|什么时候采集|哪天采集)/.test(q)){
@@ -33161,6 +33275,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
+    if(hit.localTopic)return hit;
     if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
       return {...previous.hit,chatCarry:true};
     }
@@ -33268,7 +33383,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     net.title='允许本轮在授权的公开来源中补充资料，结果附原文和日期。个人表单不会上传。';
     let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
-    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,(ctx.state.selected||[]).join(','),
+    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
       ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other].join('|');
     function currentSelection(){
       if(!['all','market','page'].includes(ui.scope())||ctx.state.platform==='zhaopin'||!g.DNSRivals||
@@ -33789,6 +33904,384 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 })(window);
 
 
+/* 专题的纯计算层。只接受已通过构建校验的本地资料，不读 DOM、网络或浏览器存储。 */
+(function (g) {
+  'use strict';
+  const byName=(a,b)=>String(a).localeCompare(String(b),'zh-CN');
+  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const valid=n=>Number.isFinite(n)&&n>0;
+  const own=k=>['novoo','wie'].includes(norm(k));
+  const countBy=(items,label)=>{
+    const counts=new Map();
+    for(const item of items){const k=label(item);if(k)counts.set(k,(counts.get(k)||0)+1)}
+    return [...counts].sort((a,b)=>b[1]-a[1]||byName(a[0],b[0]));
+  };
+  const groupLabels=Object.freeze({
+    '多屏输出':['屏幕数量与带宽、发热的取舍','同时连接两台显示器，记录系统、刷新率与休眠唤醒结果。'],
+    '高速接口':['接口密度与传输稳定性','连接移动硬盘和显示器，同时传输大文件，观察掉速和温升。'],
+    '有线网络':['网口空间与机身厚度','比较插拔空间、侧边线缆干涉和连续传输稳定性。'],
+    '卡槽':['卡槽可达性与壳体强度','分别插入两种存储卡，检查盲插方向、取卡空间和误触。'],
+    '氮化镓':['体积与持续散热','固定环境温度，比较相近功率样机的满载温升与持续输出。'],
+    '多口':['端口间距与功率分配','同时接入宽插头和两台设备，观察互相遮挡和重新分配时的断充。'],
+    '高功率标示':['标称功率与连续使用','分别核对单口和多口功率，在持续负载下记录降功率时点。'],
+    '自带线':['收纳便利性与耐久性','核对线长、连接器收纳方式和弯折后的连接稳定性。'],
+    '磁吸':['定位力度与带壳使用','对比不同厚度保护壳的对位偏移、滑脱和充电温升。'],
+    '容量标示 ≥ 20,000 mAh':['续航与携带负担','在相同放电条件下比较可用能量、机身重量和握持舒适度。'],
+    '降噪':['隔音效果与佩戴压力','在可重复的噪声场景比较耳压、通透模式与通话表现。'],
+    '开放或夹耳':['开放听感与佩戴稳定性','对比不同耳形的夹持压力、运动滑移和近距离漏音。'],
+    '防水或防汗':['密封与日常维护','核对防护声明适用部位与检测报告，检查汗液接触后的清洁难度。'],
+    '可充电':['续航与补能便利性','比较充电触点、线材兼容性和低电量提醒。'],
+    '卡片形态':['厚度与抗弯能力','装入常用卡包，检查局部凸起、弯折和提示音遮挡。'],
+    '双生态':['跨系统兼容与配对流程','分开测试两套系统的配对、解绑和切换，记录是否支持同时使用。'],
+    '编织外被':['耐磨与柔韧性','按同线长对比收纳半径、回弹、接头应力和磨损。'],
+    '高速标示':['速率与线长、兼容性的关系','固定接口和设备，对比同线长样品的持续传输与发热。']
+  });
+  function recent(r,z){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(r[7]||'')||r[7]==='1970-01-01')return false;
+    const days=(Date.parse(z.date)-Date.parse(r[7]))/86400000;
+    return days>=0&&days<180;
+  }
+  function prices(z,brand='',kind='changed'){
+    const base=z.rows.filter(r=>!own(r[2]));
+    const brands=[...new Map(base.map(r=>[norm(r[2]),r[2]])).entries()].sort((a,b)=>byName(a[1],b[1]));
+    const candidates=brand?base.filter(r=>norm(r[2])===norm(brand)):base;
+    const comparable=candidates.filter(r=>z.previous&&z.previous<z.date&&r[9]&&valid(r[9][2])&&valid(r[6]));
+    const fresh=candidates.filter(r=>recent(r,z));
+    const up=comparable.filter(r=>r[6]>r[9][2]).length;
+    const down=comparable.filter(r=>r[6]<r[9][2]).length;
+    const rows=kind==='new'?fresh:comparable.filter(r=>kind==='all'||(kind==='up'?r[6]>r[9][2]:kind==='down'?r[6]<r[9][2]:r[6]!==r[9][2]));
+    rows.sort((a,b)=>(kind==='new'?b[7].localeCompare(a[7]):0)||b[4]-a[4]||byName(a[0],b[0]));
+    return {brands,rows,up,down,same:comparable.length-up-down,paired:comparable.length,
+      total:candidates.length,recent:fresh.length,knownDates:candidates.filter(r=>r[7]&&r[7]!=='1970-01-01'&&r[7]<=z.date).length};
+  }
+  function bands(z){
+    // 非美站只有站内相对指数。未提供美元中位价不影响已经核对过的分档。
+    if(!z?.bands?.length||!valid(z.base)||z.priceN<20||z.priceN/z.base<.8||!valid(z.priceVolume))return [];
+    return z.bands.map(b=>({...b,gap:100*(b.units/z.priceVolume-b.n/z.priceN)}));
+  }
+  function design(z){
+    return (z?.signals||[]).map(s=>({...s,trade:groupLabels[s.label]||['宣传表述与实际使用差异','保留原始标题，对比同类样机的声明与实测结果。']}));
+  }
+  function jobs(data){
+    const cols=Object.fromEntries(data.recordFields.map((f,i)=>[f,i]));
+    const fields=['company','title','function','scope','city','exp','edu','lo','hi','months','hlo','hhi'];
+    if(fields.some(f=>!Number.isInteger(cols[f])))throw Error('招聘字段不完整');
+    return data.records.map(row=>{
+      const code=f=>row[cols[f]], read=f=>data.dicts[f][code(f)];
+      const lo=code('lo'),hi=code('hi');
+      return {company:read('company'),title:read('title'),role:read('function'),city:read('city'),
+        scope:code('scope'),exp:read('exp'),edu:read('edu'),months:code('months'),lo,hi,
+        hourly:valid(code('hlo'))&&valid(code('hhi')),mid:valid(lo)&&valid(hi)&&hi>=lo?(lo+hi)/2:null,
+        terms:[...new Set((data.titleTerms[code('title')]||[]).map(i=>data.dicts.keywords[i]).filter(Boolean))]};
+    });
+  }
+  function quantile(sorted,p){
+    if(!sorted.length)return null;
+    const i=(sorted.length-1)*p,lo=Math.floor(i);
+    return sorted[lo]+(sorted[Math.ceil(i)]-sorted[lo])*(i-lo);
+  }
+  function jobProfile(rows,filter={}){
+    const chosen=rows.filter(r=>['company','role','city'].every(k=>!filter[k]||filter[k]===r[k]));
+    const monthly=chosen.filter(r=>r.mid!==null),mids=monthly.map(r=>r.mid).sort((a,b)=>a-b);
+    const terms=countBy(chosen.flatMap(r=>r.terms),t=>t);
+    const condition=countBy(monthly,r=>r.exp+' · '+r.edu);
+    return {chosen,monthly,terms,condition,hourly:chosen.filter(r=>r.hourly).length,
+      marked:monthly.filter(r=>valid(r.months)).length,official:chosen.filter(r=>r.scope===1).length,
+      inferred:chosen.filter(r=>r.scope===2).length,cross:chosen.filter(r=>r.scope===3).length,
+      pay:mids.length<10?null:[.25,.5,.75].map(p=>quantile(mids,p))};
+  }
+  function staffReports(reports){
+    // 只取同一年报口径；不同公司使用各自原有分类，半年报不补人数。
+    const annual=reports.filter(r=>r.staff&&/^\d{4}年报$/.test(r.term));
+    const term=annual.map(r=>r.term).sort().at(-1);
+    return annual.filter(r=>r.term===term);
+  }
+  function announcements(feeds,name,cutoff){
+    const key=name==='安克创新'?'安克公告':name+'公告',seen=new Set();
+    return (feeds[key]||[]).filter(row=>{
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(row.iso)||row.iso>cutoff||!/^https:\/\/(?:static\.cninfo\.com\.cn|disc\.static\.szse\.cn)\//i.test(row.url))return false;
+      if(!/聘任|任免|换届|辞职|离任|董事会秘书变更|人事调整|员工持股|股权激励|人员变更|补选|增补|人才激励|选举/.test(row.title)||seen.has(row.url))return false;
+      seen.add(row.url);return true;
+    }).sort((a,b)=>b.iso.localeCompare(a.iso));
+  }
+  const api=Object.freeze({prices,bands,design,jobs,jobProfile,staffReports,announcements,recent,norm});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else g.DNSLocalFacts=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* 只挂载当前页已登记的专题。所有原文和数值均来自与本页一起打包的公开资料。 */
+(function(g){
+  'use strict';
+  const {el,put,div,txt,btn,select,anchor,num,pct,table,summary,q}=g.DNSWorkbenchUI;
+  const R=g.DNSRivals,F=g.DNSLocalFacts;
+  const share=x=>num(x,x>0&&x<1?3:1,'%');
+  const keyOf=z=>z.site+'/'+z.sub;
+  const note=s=>txt(s,'lt-fact');
+  const action=(title,fn)=>btn(title,fn,'da-link');
+  const pill=(key,value)=>div('lt-measure',el('span','',key),el('b','',value));
+  const measures=(...pairs)=>div('lt-measures',...pairs.map(([k,v])=>pill(k,v)));
+  const rowsLimit=4;
+  const pages=ctx=>[ctx.page==='index'?'strategy':ctx.page];
+  const textTitle=host=>q('.card-top .t',host.closest('.card')).textContent;
+  function draw(mount,items){
+    const previous=q('select:focus',mount)?.id;
+    mount.replaceChildren(...items.filter(Boolean));
+    if(previous)q('#'+previous,mount)?.focus({preventScroll:true});
+  }
+  function attach(ctx,id,host,title,source,date,body,url=''){
+    const item={title,source,date,summary:body,url};
+    // 供详情、离线查数和用户主动开启的云端对话复用。没有表单和岗位明细。
+    host.dataset.brief=body;
+    host.dataset.reference=source+' · '+date;
+    ctx.localBriefs.set(id,item);
+    ctx.topicRevision=(ctx.topicRevision||0)+1;
+    g.DNSChatSources?.register({visibility:'public',id,title:textTitle(host),pages:pages(ctx),items:[item]});
+  }
+  function productLine(z,r,open){
+    return div('lt-product',action(r[2]+' '+r[0],()=>open(z,r[2],r[0])),el('span','',R.productName(r,z)));
+  }
+  function priceCard(ctx,host,z,controls,scope,redraw,open){
+    const data=F.prices(z,scope.brand,scope.view);
+    const brand=data.brands.find(x=>x[0]===scope.brand)?.[1]||'全部竞品';
+    const modes=[['changed','有变价'],['down','降价'],['up','涨价'],['all','全部可比'],['new','近 180 天上架']];
+    const set=(k,v)=>{scope[k]=v;scope.page=0;redraw()};
+    controls.append(select('竞品品牌',[['','全部竞品'],...data.brands],scope.brand,v=>set('brand',v),'lt-M113-brand'),
+      select('观察范围',modes,scope.view,v=>set('view',v),'lt-M113-view'));
+    const title=ctx.payload.market.sites[z.site]+' · '+z.label+' · '+brand;
+    const mode=modes.find(([k])=>k===scope.view)[1];
+    const fresh=scope.view==='new';
+    const top=data.rows[0], limit=num(data.rows.length);
+    const old=z.previous&&z.previous<z.date;
+    const fact=fresh?'有上架日期的 '+num(data.knownDates)+' 款中，近 180 天上架 '+num(data.recent)+' 款。':
+      !old?'该细类只有一次价格观察，无法判断价格涨跌。':
+      data.paired?z.previous+' 至 '+z.date+'，有 '+num(data.paired)+' 款两次价格可比。其中 '+num(data.down)+' 款降价、'+num(data.up)+' 款涨价，'+num(data.same)+' 款不变。':'没有两次页面价均有效的同款商品。';
+    const start=scope.page*rowsLimit;
+    const lines=data.rows.slice(start,start+rowsLimit).map(r=>{
+      const price=fresh?r[7]:R.money(r[9][2],z)+' → '+R.money(r[6],z);
+      const detail=fresh?'页面价 '+R.money(r[6],z):'已知月销额 '+R.money(r[5],z);
+      return div('lt-price-row',productLine(z,r,open),
+        div('lt-values',el('b','',price),el('span','',num(r[4])+' 件 · '+detail)));
+    });
+    const head=div('lt-scope',el('strong','',title),el('span','',z.date+' · '+R.unit(z)));
+    const brief=!top?'':fresh?top[2]+' '+top[0]+' 上架日 '+top[7]+'，预估月销 '+num(top[4])+' 件。':
+      top[2]+' '+top[0]+' 的页面价由 '+R.money(top[9][2],z)+' 变为 '+R.money(top[6],z)+'，本次预估月销 '+num(top[4])+' 件。';
+    const output=lines.length?div('lt-list',...lines):txt(!data.total?'本节点缺少有明确品牌和正销量的竞品，不能按零销量解读。':
+      !old&&!fresh?'可切换到近 180 天上架，或选择有两次样本的美国站细类。':'当前筛选没有匹配商品。可改看全部可比或切换品牌。','da-note');
+    const pager=data.rows.length>rowsLimit?div('lt-pager'):null;
+    if(pager){
+      const turn=(n,k)=>{
+        scope.page+=n;redraw();
+        (q('[data-turn="'+k+'"]:not(:disabled)',host)||q('.lt-pager button:not(:disabled)',host))?.focus({preventScroll:true});
+      };
+      const prev=btn('上一页',()=>turn(-1,'prev')),next=btn('下一页',()=>turn(1,'next'));
+      prev.dataset.turn='prev';next.dataset.turn='next';
+      prev.disabled=start===0;next.disabled=start+rowsLimit>=data.rows.length;
+      pager.append(prev,el('span','',num(start+1)+'–'+num(start+lines.length)+' / '+limit),next);
+    }
+    const actions=div('da-row',top?action('导出 '+limit+' 款',()=>R.rowCsv(z,data.rows,ctx.payload.market,'M113_'+mode)):null,
+      action('核对品牌商品',()=>open(z,brand==='全部竞品'?'':brand)));
+    draw(host,[controls,head,note(fact),top?txt(mode+' · '+limit+' 款，按'+(fresh?'上架日':'本次预估月销量')+'排序，点商品编号核对详情。','da-small'):null,output,pager,actions]);
+    attach(ctx,'M113',host,title+' · '+mode,'Sorftime · '+z.site+' '+z.id,z.date,
+      fact+brief+'页面价和上架日仅代表渠道记录，非公司正式发布或实际成交。');
+  }
+  function opportunityCard(ctx,host,z,s,controls,open){
+    const bands=F.bands(s),title=ctx.payload.market.sites[z.site]+' · '+z.label;
+    const volume=bands.slice().sort((a,b)=>b.units-a.units)[0];
+    const gap=bands.slice().sort((a,b)=>b.gap-a.gap)[0];
+    const label=b=>({'低于 75':'低于 75','75 至不足 100':'75 至 <100','100 至不足 150':'100 至 <150','150 及以上':'150 及以上'}[b.label]||b.label);
+    const line=volume?'指数“'+label(volume)+'”价位的样本销量最高，'+num(volume.n)+' 款贡献 '+share(volume.unitsPct)+' 的有价样本销量。':
+      '这组样本有 '+num(s?.priceN)+' 款价格可用，父体样本 '+num(s?.base)+' 款。未满足至少 20 款且覆盖 80% 的要求，暂不分价位。';
+    const median=z.site==='US'&&s?.medianUSD>0?'$'+num(s.medianUSD,Number.isInteger(s.medianUSD*100)?2:3):'';
+    const basis=volume?'本站本类中位价'+(median?' '+median:'')+'对应指数 100。覆盖全部品牌的有价样本 '+num(s.priceN)+' 款、'+num(s.priceVolume)+' 件。':'';
+    const bars=div('lt-bands');
+    for(const b of bands){
+      const bar=el('i');bar.style.width=Math.max(0,Math.min(100,b.unitsPct))+'%';
+      const dot=el('em');dot.style.left=Math.max(0,Math.min(100,b.nPct))+'%';
+      const rail=div('lt-rail',bar,dot);rail.setAttribute('aria-hidden','true');
+      bars.append(div('lt-band',el('span','',label(b)),rail,el('b','',share(b.unitsPct)),el('span','',share(b.nPct))));
+    }
+    const hint=gap?.gap>0.05?'指数“'+label(gap)+'”的销量占比比款数占比高 '+num(gap.gap,1)+' 个百分点。可先核对这个价位的套装数量和标题卖点。':'';
+    draw(host,[controls,div('lt-scope',el('strong','',title),el('span','',z.date)),note(line),
+      volume?txt(basis,'da-small'):null,
+      volume?div('lt-plot',div('lt-band lt-legend',el('span','','价格指数'),el('span','','色条为销量，竖线为款数'),el('span','','销量占比'),el('span','','款数占比')),bars):null,
+      hint?txt(hint,'lt-next'):null,
+      div('da-row',action('核对价格带与标题',()=>open(z,'','','opportunity')),action('查看类目回测',()=>open(z,'','','forecast')))]);
+    attach(ctx,'M114',host,title+' · 有价商品','Sorftime 选型证据 · '+z.site+' '+z.id,z.date,
+      line+basis+hint+'不能外推为全市场需求。');
+  }
+  function designCard(ctx,host,z,s,controls,state,redraw,open){
+    const signals=F.design(s);
+    const current=signals.find(r=>r.label===state.signal)||signals[0];
+    const title=ctx.payload.market.sites[z.site]+' · '+z.label;
+    if(!current){
+      const text='当前细类没有达到覆盖要求的设计标签，可查看具体商品，但不能据此判断设计特征不存在。';
+      draw(host,[controls,note(text),action('核对现有商品',()=>open(z))]);
+      attach(ctx,'M115',host,title,'Sorftime 标题样本 · '+z.id,z.date,text);return;
+    }
+    controls.append(select('设计特征',signals.map(x=>x.label),current.label,v=>{state.signal=v;redraw()},'lt-M115-signal'));
+    const proof=current.proof;
+    const row=z.rows.find(r=>r[0]===proof.asin&&F.norm(r[2])===F.norm(proof.brand));
+    const fact='有 '+num(current.n)+' / '+num(s.unitsN)+' 款标题提到“'+current.label+'”，对应 '+num(current.units)+' 件，约占该组有效销量的 '+share(current.unitsPct)+'。';
+    const prooftext=proof.brand+' '+proof.asin+' · '+proof.match;
+    const sample=div('lt-sample',row?productLine(z,row,open):el('strong','',prooftext),txt('标题片段　'+proof.title,'da-small'));
+    draw(host,[controls,div('lt-scope',el('strong','',current.trade[0]),el('span','',z.date)),note(fact),sample,
+      txt('样机核对　'+current.trade[1],'lt-next'),div('da-row',
+        action('打开设计取舍',()=>ctx.open('product')),action('核对同类证据',()=>open(z,'','','opportunity')))]);
+    attach(ctx,'M115',host,title+' · '+current.label,'Sorftime 标题样本 · '+z.id,z.date,
+      fact+prooftext+'。样机待核项：'+current.trade[1]+'标题不能证明性能。');
+  }
+  function marketTopics(ctx,hosts,open){
+    const db=ctx.data._rivals,pack=ctx.payload.opportunity;
+    if(!db||!pack||db.asOf!==pack.asOf){
+      hosts.forEach(host=>draw(host,[txt('商品与选型资料日期未对齐，本次暂停比较。','da-alert')]));return;
+    }
+    const evidence=new Map(pack.nodes.map(s=>[keyOf(s),s]));
+    const nodes=db.nodes.filter(r=>!r.archived&&r.date===db.asOf&&evidence.get(keyOf(r))?.id===r.id);
+    if(!nodes.length){hosts.forEach(h=>draw(h,[txt('没有同批次的类目记录。','da-alert')]));return}
+    let z=nodes.find(n=>n.site==='US'&&n.sub==='dock')||nodes[0];
+    const scope={brand:R.brands(z).has('anker')?'anker':'',view:'changed',signal:'',page:0};
+    function change(n){
+      z=n;scope.brand='';scope.view=z.previous?'changed':'new';scope.signal='';scope.page=0;paint();
+    }
+    function paint(){
+      const s=evidence.get(keyOf(z)),list=nodes.filter(n=>n.site===z.site);
+      for(const [id,host] of hosts){
+        const sites=Object.entries(ctx.payload.market.sites).filter(([site])=>nodes.some(n=>n.site===site));
+        const controls=div('lt-filters',select('站点',sites,z.site,k=>{
+          const choices=nodes.filter(n=>n.site===k);
+          change(choices.find(n=>n.sub===z.sub)||choices[0]);
+        },'lt-'+id+'-site'),select('细类',list.map(n=>[n.sub,n.label]),z.sub,k=>change(list.find(n=>n.sub===k)),'lt-'+id+'-sub'));
+        if(id==='M113')priceCard(ctx,host,z,controls,scope,paint,open);
+        if(id==='M114')opportunityCard(ctx,host,z,s,controls,open);
+        if(id==='M115')designCard(ctx,host,z,s,controls,scope,paint,open);
+      }
+    }
+    paint();
+  }
+  function hiring(ctx,hosts,go){
+    const source=q('#hr-talent-data');
+    if(!source){
+      hosts.forEach(h=>draw(h,[txt('没有通过核验的同批 BOSS 挂牌，暂不展示。','da-alert')]));return;
+    }
+    const data=JSON.parse(source.textContent),rows=F.jobs(data),state={company:'',role:'',city:''};
+    const fields=[['company','公司'],['role','职能'],['city','城市']];
+    const jump=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
+    function paint(){
+      const p=F.jobProfile(rows,state);
+      const range=Object.values(state).filter(Boolean).join(' · ')||'五家企业';
+      const scope='BOSS 直聘 · '+range;
+      const label='非实习挂牌 '+num(p.chosen.length)+' 条';
+      for(const [id,host] of hosts){
+        const controls=div('lt-filters lt-hr');
+        for(const [key,name] of fields){
+          const keys=[...new Set(rows.filter(r=>fields.slice(0,fields.findIndex(([k])=>k===key)).every(([k])=>!state[k]||state[k]===r[k])).map(r=>r[key]))];
+          controls.append(select(name,[['','全部'+name],...keys],state[key],v=>{
+            state[key]=v;if(key==='company')state.role='';if(key!=='city')state.city='';paint();
+          },'lt-'+id+'-'+key));
+        }
+        const header=div('lt-scope',el('strong','',scope),el('span','',data.cutoff_date));
+        if(id==='M118'){
+          const fact=label+'。平台技术板块 '+num(p.official)+' 条，按标题另识别 '+num(p.inferred)+' 条技术方向，跨板块线索 '+num(p.cross)+' 条单列。';
+          const terms=div('lt-terms');
+          for(const [k,n] of p.terms.slice(0,6)){
+            const examples=[...new Set(p.chosen.filter(r=>r.terms.includes(k)).map(r=>r.title))].slice(0,3);
+            terms.append(summary(k+' · '+num(n)+' 条',txt(examples.join('、'),'da-small')));
+          }
+          draw(host,[controls,header,note(fact),p.terms.length?txt('标题高频词，展开看岗位原题。词项有重叠。','da-small'):null,
+            p.terms.length?terms:txt('当前岗位标题没有命中已登记关键词，不能推断岗位无技能要求。'),
+            div('da-row',action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
+          attach(ctx,id,host,scope+' · 标题词','BOSS 直聘独立样本',data.cutoff_date,
+            fact+'标题词包括 '+p.terms.slice(0,6).map(([k,n])=>k+' '+n+' 条').join('、')+'。标题线索不能代替任职要求，挂牌不等于招聘人数。');
+        }else{
+          const n=p.monthly.length;
+          const fact=label+'，其中 '+num(n)+' 条有月薪，'+num(p.hourly)+' 条时薪单列。'+(p.pay?'月薪区间中点的中位数为 '+num(p.pay[1],2)+' 千元。':'月薪样本不足 10 条，仅列个例。');
+          const pay=p.pay?measures(...['下四分位','中位数','上四分位'].map((t,i)=>[t,num(p.pay[i],2)+' K'])):null;
+          const examples=p.monthly.slice(0,3).map(r=>[r.title,r.lo+'–'+r.hi+' K'+(r.months?' · '+r.months+' 薪':''),r.exp+' · '+r.edu]);
+          const conditions=p.condition.slice(0,3).map(([k,c])=>[k,num(c)+' 条',pct(c,n)]);
+          draw(host,[controls,header,note(fact),pay,n>0&&n<30?txt('样本偏少，请逐条确认岗位级别与工作地点。','da-small'):null,
+            p.pay?table(['经验与学历','月薪挂牌','占比'],conditions,'月薪挂牌中最常见的经验与学历条件'):null,
+            examples.length?summary('核对岗位原题和薪酬区间',table(['标题','挂牌月薪','任职条件'],examples,'本次筛选的月薪示例'),!p.pay):null,
+            txt('其中 '+num(p.marked)+' 条明确薪数，其余不推算年薪。K 表示千元/月。','da-small'),
+            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('打开岗位探索器',()=>go(q('#hr-explorer'))))]);
+          attach(ctx,id,host,scope+' · 挂牌月薪','BOSS 直聘独立样本',data.cutoff_date,
+            fact+(p.pay?'月薪中点的上下四分位为 '+num(p.pay[0],2)+'、'+num(p.pay[2],2)+' 千元。常见条件为 '+p.condition[0][0]+'。':'')+'薪资仅为公开挂牌。');
+        }
+      }
+    }
+    paint();
+  }
+  function organization(ctx,host){
+    const staff=F.staffReports(ctx.payload.filings.reports);
+    const feeds=typeof NEWS==='object'?NEWS:(ctx.data._news||{});
+    const cutoff=ctx.data._snapshot?.as_of||'';
+    if(!staff.length){draw(host,[txt('没有可核对的同一年度人员页。','da-alert')]);return}
+    const events=staff.flatMap(r=>F.announcements(feeds,r.company,cutoff).map(e=>({...e,company:r.company}))).sort((x,y)=>y.iso.localeCompare(x.iso));
+    let company='';
+    function paint(){
+      const selected=staff.filter(r=>!company||r.company===company);
+      const titles=events.filter(e=>!company||e.company===company);
+      const pick=select('披露公司',[['','全部公司'],...staff.map(r=>r.company)],company,k=>{company=k;paint()},'lt-M120-company');
+      const rows=selected.map(r=>{
+        const tech=r.staff.roles['技术人员'];
+        return [r.company,num(r.staff.total),num(tech),pct(tech,r.staff.total),anchor('第 '+r.staff.page+' 页 ↗',r.source+'#page='+r.staff.page)];
+      });
+      const list=div('lt-events',el('strong','','已收录的人事公告'));
+      if(!titles.length)list.append(txt('所选公司暂无匹配的公告标题。不能据此判断没有人事变动。'));
+      for(const e of titles.slice(0,5))list.append(div('lt-event',el('span','',e.company+' · '+e.iso),anchor(e.title+' ↗',e.url)));
+      const detail=company?txt(Object.entries(selected[0].staff.roles).map(([name,n])=>name+' '+num(n)+' 人').join('，'),'da-note'):null;
+      const year=staff[0].term;
+      draw(host,[div('lt-scope',el('strong','',year+'期末人员'),pick),div('lt-org',
+        div('lt-annual',table(['企业','员工总数','技术人员','技术占比','年报原文'],rows,year+'各公司披露人数与技术人员占比'),detail),list),
+        div('da-row',action('查看年报人员与学历结构',()=>ctx.open('reports','staff')))]);
+      const msg=selected.map(r=>r.company+' '+num(r.staff.total)+' 人（第 '+r.staff.page+' 页）').join('，');
+      attach(ctx,'M120',host,year+'期末人员与人事公告','年报及巨潮公告标题',cutoff,
+        msg+'。'+titles.slice(0,2).map(e=>e.company+' '+e.iso+' '+e.title).join('。')+'。标题不代表变更生效，未匹配不代表没有变动。',company?selected[0].source:'');
+    }
+    paint();
+  }
+  function launches(ctx,card,open){
+    for(const [id,brand] of [['M063','Anker'],['M095','UGREEN']]){
+      const root=card(id);
+      if(!root)continue;
+      const nodes=ctx.data._rivals.nodes.filter(z=>!z.archived&&z.site==='US'&&R.brands(z).has(F.norm(brand)));
+      if(!nodes.length)continue;
+      let z=nodes.find(n=>n.sub==='dock')||nodes[0];
+      const host=div('da-scope dept-observation lt-launch');root.classList.add('dept-observed');
+      q('.card-top',root).after(host);
+      q('.c-planned',root).textContent='正式发布待核';
+      q('.plan-foot span:last-child',root).textContent='渠道上架日不能替代品牌发布日期';
+      function paint(){
+        const p=F.prices(z,brand,'new');
+        const title=brand+' · 美国站'+z.label;
+        const choice=select('美国站细类',nodes.map(n=>[n.sub,n.label]),z.sub,v=>{z=nodes.find(n=>n.sub===v);paint()},'lt-'+id+'-sub');
+        const fact='收录 '+num(p.total)+' 款，其中 '+num(p.knownDates)+' 款有上架日，近 180 天上架 '+num(p.recent)+' 款。';
+        const tableRows=p.rows.slice(0,3).map(r=>[action(r[0],()=>open(z,r[2],r[0])),r[7],num(r[4]),R.money(r[5],z)]);
+        draw(host,[div('lt-scope',el('strong','',title+' · 上架线索'),choice),note(fact),
+          tableRows.length?table(['商品编号','上架日','预估月销（件）','已知月销额（美元）'],tableRows,'按渠道上架日倒序列出最多三款'):txt('没有命中该时间范围的上架样本，不能推断品牌没有发布新品。'),
+          div('da-row',action('查看渠道商品',()=>open(z,brand,'','rivals',p.rows.length?{filter:'new',sort:'new'}:{})))]);
+        attach(ctx,id,host,title+'渠道上架线索','Sorftime · '+z.id,z.date,fact+'仅有渠道上架线索，未核实品牌正式发布日期或首发价。');
+      }
+      paint();
+    }
+  }
+  function mount(ctx,{show,go,card}){
+    ctx.localBriefs=new Map();
+    const hosts=ids=>new Map(ids.map(id=>[id,card(id)?.querySelector('[data-local-topic]')]).filter(([,h])=>h));
+    function render(group,fn){
+      if(!group.size)return;
+      try{fn(group)}catch(e){
+        group.forEach((h,id)=>{ctx.localBriefs.delete(id);draw(h,[txt('本专题的资料未通过读取检查。请查看来源和范围。','da-alert')])});
+        console.error('专题载入失败',[...group.keys()].join(' '),e);
+      }
+    }
+    render(hosts(['M113','M114','M115']),h=>marketTopics(ctx,h,show));
+    render(hosts(['M118','M119']),h=>hiring(ctx,h,go));
+    render(hosts(['M120']),h=>organization(ctx,h.get('M120')));
+    if(ctx.page==='index'&&ctx.data._rivals)launches(ctx,card,show);
+  }
+  g.DNSLocalTopics=Object.freeze({mount});
+})(window);
+
 /* 每个部门独立复用本页资料。计划说明仍可查看，能回答的部分直接链接已有证据。 */
 (function(global){
   'use strict';
@@ -33871,12 +34364,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         else global.DNSOpenRivals();
       });
     }
-    function install(id,title,statement,actions,tag='已有观察'){
+    function pendingDisclosure(id,title,statement,actions,tag){
       const c=card(id);if(!c)return;
       c.classList.add('dept-observed');
       const marker=c.querySelector('.c-planned');if(marker)marker.textContent=tag;
-      const code=c.querySelector('.plan-code-tag');if(code)code.title='保留原规划编号，以下为本页现有证据';
-      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='原规划范围另列，可用证据见上方';
+      const code=c.querySelector('.plan-code-tag');if(code)code.title='型号与日期需核对品牌原文';
+      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='仅有公告入口，缺少具体型号与正式发布日';
       const slot=div('da-scope dept-observation',el('strong','',title),txt(statement),div('da-row',...actions));
       c.querySelector('.card-top')?.after(slot);
       const detail=c.querySelector('[data-detail-module]');
@@ -33912,60 +34405,14 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
           div('da-row',own?btn('与 Anker 对照',()=>show(dock,'Anker','','rivals',{other:'novoo'})):null,
             btn('查看 NOVOO 月度记录',()=>ctx.open('market','portfolio')),btn('查看榜单份额',()=>show(dock,'','','brand')))));
       }
-      const withPrice=dock.rows.filter(r=>r[9]?.[2]&&r[6]&&r[9][2]!==r[6]&&!['novoo','wie'].includes(R.norm(r[2])));
-      const example=withPrice[0];
-      if(example)install('M113','美国站扩展坞 · 同款页面价变化',
-        example[2]+' '+example[0]+' 在 '+dock.previous+' 和 '+dock.date+' 的页面价分别为 '+R.money(example[9][2],dock)+' 和 '+R.money(example[6],dock)+'。这是两次页面观察，无法识别所有促销与套装变化。',
-        [btn('核对同款量价',()=>show(dock,example[2],example[0])),btn('查看近半年上架款',()=>show(dock,example[2],'','rivals',{filter:'new',sort:'new'}))]);
-      const signal=ctx.payload.opportunity.nodes.find(a=>a.site==='US'&&a.sub==='dock');
-      if(signal?.bands?.length){
-        const band=signal.bands.slice().sort((a,b)=>b.units-a.units)[0];
-        const cheap=band.label==='低于 75'?'低于样本中位价 75% 的商品':'相对价格指数为“'+band.label+'”的商品';
-        install('M114','美国站扩展坞 · 需求集中在哪个价位',
-          cheap+'有 '+num(band.n)+' 款，贡献有价样本销量的 '+num(band.unitsPct,1,'%')+'。样本中位价为 '+R.money(Math.round(signal.medianUSD*100),dock)+'，不代表建议定价。',
-          [btn('展开价位与标题证据',()=>show(dock,'','','opportunity')),btn('核对类目预测误差',()=>show(dock,'','','forecast'))]);
-      }
-      if(signal?.signals?.length){
-        const hint=signal.signals[0], item=hint.proof;
-        install('M115','美国站扩展坞 · '+hint.label,
-          num(hint.n)+' / '+num(signal.unitsN)+' 个有效商品的标题出现此类表述。可从 '+item.brand+' '+item.asin+' 核对兼容性声明，再用样机验证。',
-          [btn('查看样品量价',()=>show(dock,item.brand,item.asin)),btn('打开设计取舍',()=>ctx.open('product'))]);
-      }
-      for(const [id,brand] of [['M063','Anker'],['M095','UGREEN']]){
-        const edge=new Date(Date.parse(dock.date)-180*86400000).toISOString().slice(0,10);
-        const hits=R.brands(dock).get(R.norm(brand))?.rows.filter(r=>r[7]&&r[7]>edge)||[];
-        const r=hits[0];
-        if(r)install(id,brand+' · 美国站扩展坞上架线索',
-          '近 180 天有 '+hits.length+' 款具备上架记录。'+r[0]+' 上架日 '+r[7]+'，预估月销 '+num(r[4])+' 件。上架时间不能当作公司正式发布日期。',
-          [btn('查看上架商品',()=>show(dock,brand,'','rivals',{filter:'new',sort:'new'}))],'渠道线索');
-        else if(R.brands(dock).has(R.norm(brand)))install(id,brand+' · 美国站扩展坞',
-          '当前未核到近 180 天上架的有效样本。可查看已收录商品，不能推断公司没有发布新品。',
-          [btn('核对在售样本',()=>show(dock,brand))],'发布待核');
-      }
       for(const [id,brand] of [['M105','Baseus'],['M106','CUKTECH'],['M107','iWALK'],['M108','SHARGE'],['M109','Vention']]){
         peer(id,brand,['wall','bank','usb','dock','usb_hub']);
       }
     }
     for(const [id,source,name] of [['M071','M067','奥海科技'],['M079','M075','佳禾智能'],['M087','M083','海能实业']]){
-      if(card(source))install(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
+      if(card(source))pendingDisclosure(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
     }
-    if(ctx.page==='hr'){
-      const raw=q('#hr-talent-data');
-      if(raw){
-        const data=JSON.parse(raw.textContent), t=data.totals, all=data.all;
-        const other=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
-        install('M118','BOSS 直聘 · '+data.cutoff_date,
-          '五家企业共 '+num(t.n)+' 条非实习挂牌。技术方向中，平台明确标注 '+num(t.officialTech)+' 条，另有 '+num(t.inferredTech)+' 条按标题推断。',
-          [btn('查看技术方向',()=>go(q('#hr-tech-matrix'))),btn('单独查看智联',other)]);
-        install('M119','BOSS 直聘 · 挂牌月薪',
-          num(t.monthly)+' 条月薪岗位的区间中点中位数为 '+num(all.mid[1],1)+' 千元。另有 '+t.hourly+' 条时薪岗位不参加月薪统计。',
-          [btn('查看条件分布',()=>go(q('#hr-profile-charts'))),btn('检索具体岗位',()=>go(q('#hr-explorer')))]);
-      }
-      const staff=ctx.payload.filings.reports.filter(r=>r.staff&&r.term==='2025年报');
-      if(staff.length)install('M120','2025 年报 · 各公司人员构成',
-        staff.map(r=>r.company+' '+num(r.staff.total)+' 人').join('，')+'。年报人数与平台挂牌分开核对，无法据此判断净增人员。',
-        [btn('查看人员结构与年报原页',()=>ctx.open('reports','staff'))],'年报观察');
-    }
+    global.DNSLocalTopics.mount(ctx,{show,go,card});
     // 原目录和检索 ID 不变，避免同一页重复展示计划索引、计划卡和跳转按钮。
     const roadmap=q('.roadmap-overview-panel');
     if(roadmap&&q('.dept-observed'))roadmap.remove();

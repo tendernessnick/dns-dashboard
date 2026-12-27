@@ -5267,6 +5267,72 @@ body[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
  #dns-dash .rv-ranked-list .da-table :is(th,td){padding:8px 4px;font-size:11px;white-space:normal}
 }
 
+/* 复用工作区的字号、主题与焦点色。图中条长、竖线位置使用相同的 0–100% 刻度。 */
+#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:145px}
+@media(max-width:760px){#dns-dash [data-module-number].workspace-highlight{scroll-margin-block-start:190px}}
+#dns-dash .card:has([data-local-topic]){min-width:0;overflow:visible;height:auto}
+#dns-dash .card:has([data-local-topic]) .topic-body{min-width:0;width:100%}
+#dns-dash .dept-observation:is([data-local-topic],.lt-launch){gap:12px;grid-template-columns:minmax(0,1fr);max-width:100%;container-type:inline-size;container-name:lt}
+#dns-dash .dept-observation :is(.lt-filters,.lt-measures,.lt-terms,.lt-org){display:grid;gap:10px;min-width:0}
+#dns-dash .dept-observation .lt-filters{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));align-items:end}
+#dns-dash .dept-observation .da-input{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;box-sizing:border-box}
+#dns-dash .dept-observation :is(.lt-scope,.lt-price-row,.lt-event){display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#dns-dash .dept-observation .lt-scope>.da-field{flex:0 1 210px}
+#dns-dash .dept-observation .lt-scope>span,#dns-dash .dept-observation .lt-event>span{font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-fact,#dns-dash .dept-observation .lt-next{margin:0;font-size:14px;line-height:1.72;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-next{border-inline-start:3px solid var(--da-teal);padding:6px 12px;background:var(--da-light)}
+#dns-dash .dept-observation .lt-measures{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:9px;border-block:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-measure{display:grid;gap:3px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-measure b{font-size:18px;color:var(--da-fg)}
+#dns-dash .dept-observation .lt-measure:nth-child(2) b{color:var(--da-key)}
+#dns-dash .dept-observation .lt-terms{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+#dns-dash .dept-observation .lt-terms details{padding:6px 0}
+#dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:26px}
+#dns-dash .dept-observation :is(.lt-annual,.lt-events,.lt-list,.lt-sample){min-width:0}
+#dns-dash .dept-observation :is(.lt-price-row,.lt-event){padding:10px 0;align-items:baseline;border-top:1px solid var(--da-line)}
+#dns-dash .dept-observation .lt-event{display:grid;padding:12px 0;gap:3px}
+#dns-dash .dept-observation .lt-events>strong{display:block;margin-bottom:10px}
+#dns-dash .dept-observation .lt-product{flex:1 1 180px;min-width:0;display:grid;justify-items:start;gap:1px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-product button{font-size:14px;text-align:left;line-height:1.5;max-width:100%}
+#dns-dash .dept-observation .lt-values{display:grid;justify-items:end;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-values b{color:var(--da-fg);font-size:14px;font-variant-numeric:tabular-nums}
+#dns-dash .dept-observation .lt-pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--da-muted)}
+#dns-dash .dept-observation .lt-pager button{padding:5px 10px;min-height:32px}
+#dns-dash .dept-observation .lt-band{display:grid;align-items:center;grid-template-columns:85px minmax(50px,1fr) 68px 68px;gap:6px;padding-block:10px;border-bottom:1px solid var(--da-line);font-size:13px}
+#dns-dash .dept-observation .lt-band>*:nth-last-child(-n+2){text-align:right}
+#dns-dash .dept-observation .lt-band b{color:var(--da-teal)}
+#dns-dash .dept-observation .lt-legend{padding-top:0;color:var(--da-muted);font-size:12px}
+#dns-dash .dept-observation .lt-rail{position:relative;height:9px;background:var(--da-sheet);border-radius:2px}
+#dns-dash .dept-observation .lt-rail i{display:block;background:var(--da-teal);height:100%;border-radius:2px}
+#dns-dash .dept-observation .lt-rail em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--da-key);outline:1px solid var(--da-surface)}
+#dns-dash .dept-observation .da-table :is(td,th){min-width:70px;padding:8px 10px}
+#dns-dash .dept-observation :is(button,a,summary,select):focus-visible{outline:2px solid var(--da-focus);outline-offset:3px}
+@container lt (max-width:825px){
+  #dns-dash .dept-observation .lt-org{grid-template-columns:minmax(0,1fr);row-gap:20px}
+}
+@container lt (max-width:530px){
+  #dns-dash .dept-observation .lt-filters:not(.lt-hr){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .dept-observation .lt-hr>.da-field:nth-child(2){grid-row:2;grid-column:1/-1}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:74px minmax(20px,1fr) 58px 58px;gap:4px;font-size:12px}
+  #dns-dash .dept-observation .lt-legend>span:nth-child(2){font-size:11px;line-height:1.4}
+}
+@container lt (max-width:395px){
+  #dns-dash .dept-observation .lt-price-row{display:grid;gap:3px}
+  #dns-dash .dept-observation .lt-values{justify-items:start}
+  #dns-dash .dept-observation .lt-measure b{font-size:15px}
+  #dns-dash .dept-observation .lt-band{grid-template-columns:1fr 66px 66px;gap:3px}
+  #dns-dash .dept-observation .lt-band>:nth-child(2){grid-row:2;grid-column:1/-1;margin-block:4px}
+  #dns-dash .dept-observation .lt-measures{gap:5px}
+}
+@media print{
+  #dns-dash .dept-observation .lt-filters,#dns-dash .dept-observation .da-row{display:none!important}
+  #dns-dash .dept-observation .lt-rail{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #dns-dash .dept-observation .da-table-wrap{overflow:visible}
+  #dns-dash .dept-observation .lt-org{grid-template-columns:1fr}
+  #dns-dash .dept-observation :is(.lt-price-row,.lt-event,.lt-band,.lt-measures){break-inside:avoid}
+}
+
 </style></head>
 <body>
 <style>
@@ -13469,11 +13535,11 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 
 <section class="mod" id="m6">
   <div class="sec-head"><div class="sec-no">06</div><div><h2>外部研究专题</h2><p>基于外部公开信息与同页受控面板联动；独立于 12-18 受控快照，不绑定冻结源</p></div><div class="sec-meta">3 个已建成专题 · 仅使用外部公开信息</div></div>
   <div class="row">
-    <div class="card c6 topic-card topic-mode-events_timeline" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M110_本周外部重要变化" data-module-number="M110" data-legacy-mid="255_本周外部重要变化" data-module-status="built" data-planned-id="P255" data-topic-mode="events_timeline"><div class="card-top topic-card-top"><span class="t">本周外部重要变化</span><div class="card-tools"><span class="topic-code-tag">M110 · P255</span><span class="topic-cutoff-tag">截至 2026-12-26</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">本周跟进欧洲央行利率生效、充电宝乘机规定征求意见和五家同行公告。保留此前发布、仍需跟进的事项，日期按公告与后续节点分列。</p><div class="topic-body"><div class="topic-filter-bar" role="group" aria-label="按确认状态筛选"><div class="topic-pill-group"><button type="button" class="topic-pill is-active" data-topic-filter="all" data-filter-group="status" aria-pressed="true">全部 <b>15</b></button><button type="button" class="topic-pill" data-topic-filter="已确认事实" data-filter-group="status" aria-pressed="false">已确认事实 <b>11</b></button><button type="button" class="topic-pill" data-topic-filter="预告" data-filter-group="status" aria-pressed="false">预告 <b>2</b></button><button type="button" class="topic-pill" data-topic-filter="待核实" data-filter-group="status" aria-pressed="false">待核实 <b>2</b></button></div><span class="topic-filter-count" aria-live="polite">显示 15 / 15 项</span></div><div class="topic-event-groups"><div class="topic-event-group" data-topic-status-group="已确认事实"><div class="topic-group-head is-fact"><span class="topic-group-dot" aria-hidden="true"></span><strong>已确认事实</strong><small>11 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-25</span><span class="topic-cat-tag">同行公告-佳禾智能</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">佳禾智能（300793）：拟 3.3 亿元现金收购华泽电子 55% 股权切入汽车智能座舱</h4><p class="topic-item-body">公告编号 2026-091：拟以现金 3.3 亿元收购东莞市华泽电子科技有限公司 55% 股权（整体估值 6 亿元），交易完成后纳入合并报表。业绩承诺 2026–2028 年扣非净利分别不低于 5,400/5,700/6,000 万元（三年累计 ≥1.71 亿元）。</p><p class="topic-item-follow"><b>跟进/增量：</b>已披露收购方案，交割及并表情况待后续公告确认。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784505" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-24 · 节点 2026-12-22</span><span class="topic-cat-tag">同行公告-绿联科技</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">绿联科技（301606）：董秘变更（落实兼任新规）及 545.30 万元募集资金置换</h4><p class="topic-item-body">财务负责人不再兼任董事会秘书。12 月 22 日董事会通过以募集资金等额置换 545.30 万元已支付的募投人员费用（2026-065），并审议 2027 年度综合授信及不超过 3.2 亿元的担保额度（2026-064）。此前公司已于 12 月 11 日披露董事兼副总经理辞任。</p><p class="topic-item-follow"><b>跟进/增量：</b>人员变动、募集资金置换及授信担保分项披露；担保额度为计划上限。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=301606&amp;id=12778401" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=301606&amp;id=12778400" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-23</span><span class="topic-cat-tag">行业监管</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">中国民航局就旅客携带充电宝乘机规定公开征求意见（12-24 截止）</h4><p class="topic-item-body">征求意见稿拟衔接移动电源新国标 GB 47372-2026，明确仅限随身/手提携带、严禁托运、机上禁用且带开关应保持关闭、每名旅客限带 ≤2 个（≤100Wh 免批，100–160Wh 须航司批准），禁止无 3C 或缺陷/召回产品。意见征集已截止，草案中的携带数量、容量与使用限制仍待正式文件确认。</p><p class="topic-item-follow"><b>跟进/增量：</b>已确认的是征求意见公告，12 月 24 日已截止收集意见。正式条文与施行日待公布。</p><div class="topic-item-links"><a class="topic-source-link" href="http://finance.people.com.cn/n1/2026/1223/c1004-40856101.html" target="_blank" rel="noopener noreferrer">人民网财经 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-23</span><span class="topic-cat-tag">同行公告-安克创新</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">安克创新（300866/00668.HK）：临时股东会通过外汇套保额度上调及章程修订</h4><p class="topic-item-body">2026年第四次临时股东会（公告编号 2026-099）审议通过增加 2026 年度外汇套期保值业务额度、修改《公司章程》（含注册资本变更、战略委员会更名）及多项治理制度，无否决议案。另 12-14 披露 2025 限制性股票预留授予归属上市（不调整可转债转股价）。</p><p class="topic-item-follow"><b>跟进/增量：</b>核对获批额度与实际套保执行情况，二者分开看。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300866&amp;id=12778896" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告（同步港交所公告） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.hkexnews.hk/listedco/listconews/sehk/2026/1204/2026120402564.pdf" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-21</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">中国 12 月 LPR 维持不变：1 年期 3.0%、5 年期以上 3.5%</h4><p class="topic-item-body">央行授权全国银行间同业拆借中心于 2026-12-21 公布：1 年期 LPR 报 3.0%，5 年期以上 LPR 报 3.5%，均与上月持平（连续 19 个月按兵不动）。</p><p class="topic-item-follow"><b>跟进/增量：</b>此次为 12 月报价，后续按月核对。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.stcn.com/article/detail/4388818.html" target="_blank" rel="noopener noreferrer">证券时报网 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-20</span><span class="topic-cat-tag">行业拆解-快充</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">充电头网 12 月发布绿联 22.5W 20000mAh 等多款新国标移动电源拆解</h4><p class="topic-item-body">充电头网 12 月中下旬发布多篇移动电源拆解，涉及绿联 22.5W 20000mAh、iQOO 66W、传应磁吸和倍思磁吸等产品。此前本地收录截至 12 月 5 日。</p><p class="topic-item-follow"><b>跟进/增量：</b>已见拆解文章；证书统计仅有索引摘要，数量待原统计页核实。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.chongdiantou.com/archives/1798109853639.html" target="_blank" rel="noopener noreferrer">充电头网 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-18 · 节点 2026-12-21</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">日本央行加息 25bp 至约 1.50%（7-2 投票，创 31 年新高）</h4><p class="topic-item-body">日本央行 12-18 决定将政策利率由 1.25% 上调至约 1.50%（12-21 生效），为 1995 年以来最高水平，投票结果 7-2，系 2026 年第三次加息。</p><p class="topic-item-follow"><b>跟进/增量：</b>12 月 21 日起执行。利率及表决细节来自公开报道。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.heygotrade.com/en/news/boj-rate-decision-december-2026/" target="_blank" rel="noopener noreferrer">HeyGoTrade / CNBC（财经新闻.json） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-17 · 节点 2026-12-23</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">欧洲央行加息 25bp 决议已于 2026-12-23 正式生效</h4><p class="topic-item-body">ECB 管委会 12-17 决议并自 2026-12-23 起正式执行：存款便利利率 2.75%（+25bp）、主要再融资利率 2.90%（+25bp）、边际借贷利率 3.15%（+25bp）；APP 与 PEPP 资产组合继续被动缩减。下次议息 2027-02-03/04。</p><p class="topic-item-follow"><b>跟进/增量：</b>12 月 18 日快照仍为预告。按欧洲央行公告，三档利率已自 12 月 23 日起执行。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html" target="_blank" rel="noopener noreferrer">European Central Bank 官方新闻稿 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-09 · 节点 2026-12-10</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">美联储 FOMC 加息 25bp 至 4.00%–4.25%（12-0 一致通过）</h4><p class="topic-item-body">FOMC 以 12-0 投票上调联邦基金利率目标区间 25bp 至 4.00%–4.25%；同步上调准备金利率（IORB）至 4.15%、隔夜常备回购（SRF）4.25%、隔夜逆回购（ON RRP）4.0%（单对手上限 1,600 亿美元）、贴现率 4.25%，均于 2026-12-10 生效。下次议息 2027-01-26/27。</p><p class="topic-item-follow"><b>跟进/增量：</b>下次议息定于 2027-01-26 至 01-27，届时复核利率区间。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" target="_blank" rel="noopener noreferrer">Federal Reserve Board 官方声明 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-05 · 节点 2026-12-04</span><span class="topic-cat-tag">同行公告-奥海科技</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">奥海科技（002993）：拟回购 4,000–8,000 万元股份并获专项贷款承诺函</h4><p class="topic-item-body">公告编号 2026-052：12 月 4 日董事会通过集中竞价回购方案，资金 4,000 至 8,000 万元，价格上限 39 元/股，用于股权激励或员工持股。公司取得不超过 7,200 万元的专项贷款承诺函，12 月 9 日披露前十名股东持股。</p><p class="topic-item-follow"><b>跟进/增量：</b>董事会已通过回购方案。贷款承诺与拟回购金额均不代表实际支出。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=002993&amp;id=12742403" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=002993&amp;id=12748732" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-01 · 节点 2026-11-30</span><span class="topic-cat-tag">同行公告-海能实业</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">海能实业（300787）：回购进展披露，累计回购 2.00% 股份约 5,992.55 万元</h4><p class="topic-item-body">月度进展公告披露（方案 5,000 万–1 亿元、上限 15.50 元/股）：截至 2026-11-30 累计回购 6,274,312 股（占总股本 2.00%），最高 11.00 元/股、最低 8.21 元/股，累计支付约 59,925,510.28 元（不含交易费用）。12 月暂未见新重大重组公告。</p><p class="topic-item-follow"><b>跟进/增量：</b>披露日为 12 月 1 日，累计数量截至 11 月 30 日。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300787&amp;id=12735814" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300787&amp;id=12721009" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article></div></div><div class="topic-event-group" data-topic-status-group="预告"><div class="topic-group-head is-preview"><span class="topic-group-dot" aria-hidden="true"></span><strong>预告</strong><small>2 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="预告"><div class="topic-event-meta"><span class="topic-date">2026-12-25 · 节点 2027-01-01</span><span class="topic-cat-tag">同行公告-佳禾智能</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">佳禾智能（300793）：2027 年度拟开展 ≤8 亿元外汇套保及 ≤14 亿元现金管理</h4><p class="topic-item-body">第四届董事会第十一次会议审议通过：2027-01-01 至 2027-12-31 开展总额度不超过 8 亿元人民币或等值外币外汇套期保值业务，并审议通过 ≤14 亿元闲置自有资金现金管理议案。</p><p class="topic-item-follow"><b>跟进/增量：</b>董事会已审议通过，2027 年度额度不代表实际交易额。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784504" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784502" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="预告"><div class="topic-event-meta"><span class="topic-date">2026-11-10 · 节点 2027-01-09</span><span class="topic-cat-tag">关税贸易</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">美 USTR 301 条款 178 项排除延长至 2027-01-09（91 FR 72610）</h4><p class="topic-item-body">美国贸易代表办公室发布 FR Doc. 2026-22925，将 178 项对华 301 排除（164 项工业/制造产品 HTSUS 9903.88.69 + 14 项光伏设备 9903.88.70）有效期自 2026-11-09 延长至 2027-01-09 23:59 EST。常规充电器/消费电子仍主要适用 List 3/4A 及其他叠加关税，具体 SKU 需按 10 位 HTSUS 逐项核查。</p><p class="topic-item-follow"><b>跟进/增量：</b>延期公告已发布。2027-01-09 23:59（美国东部标准时间）为到期复核节点，后续是否续期、具体商品能否适用均待查。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.federalregister.gov/documents/2026/11/10/2026-22925/notice-of-product-exclusion-extensions-chinas-acts-policies-and-practices-related-to-technology" target="_blank" rel="noopener noreferrer">Federal Register 官方 API（FR Doc. 2026-22925） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.federalregister.gov/api/v1/documents/2026-22925.json" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article></div></div><div class="topic-event-group" data-topic-status-group="待核实"><div class="topic-group-head is-pending"><span class="topic-group-dot" aria-hidden="true"></span><strong>待核实</strong><small>2 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="待核实"><div class="topic-event-meta"><span class="topic-date">2026-12-25</span><span class="topic-cat-tag">行业动态-快充/新国标</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">绿联推出新国标充电宝以旧换新补贴；安克回应多款已获新版 3C 认证</h4><p class="topic-item-body">媒体报道显示，伴随民航局征求意见稿引发关注，绿联 12-25 宣布推出新国标充电宝以旧换新计划（30–500 元优惠券），并称官方线上在售已切换新国标产品；安克回应已有多个型号取得新版 3C 认证。</p><p class="topic-item-follow"><b>跟进/增量：</b>属厂商宣传，原报道直链待复核。补充出处为拆解资料，不能据此确认全部型号获证。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.chongdiantou.com/archives/1798109853639.html" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="待核实"><div class="topic-event-meta"><span class="topic-date">2026-12-10</span><span class="topic-cat-tag">宏观政策</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">2026 年中央经济工作会议定调 2027 适度宽松货币与优化以旧换新</h4><p class="topic-item-body">会议于 2026-12-09 至 12-10 在京举行，提出实施适度宽松的货币政策、更加积极有效的财政政策，要求“优化消费品以旧换新政策”，并推动人工智能+与新质生产力发展。公开报道引用 2026 年前 11 个月以旧换新带动销售超 2.2 万亿元。</p><p class="topic-item-follow"><b>跟进/增量：</b>仅有多源报道摘要，待补权威原文；不据此测算补贴额度。</p><div class="topic-item-links"><span class="topic-source-plain">公开主流财经与新华社报道汇总（直链待核）</span></div></article></div></div></div><p class="topic-no-match" hidden>当前筛选条件下无匹配事件。</p></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>央行和监管机构公告、上市公司披露及公开报道。来源标签沿用采集记录；事件状态另按截至日、直链完整性和事项进度区分。</p><p><b>使用边界：</b>公告发布只确认披露行为。草案未生效，计划金额不代表实际支出，厂商表态仍需逐型号核实。</p><div class="topic-gaps"><b>已知缺口：</b><ul><li>部分中文媒体报道（如中央经济工作会议新华社通稿、绿联以旧换新媒体稿、充电头网 119 张证书汇总页）的原跳转链接在 HEAD/GET 检查返回 404，已按诚实原则不挂未验证死链，标注需后续人工复核直链。</li><li>未对 USTR 178 项排除的具体 10 位 HTSUS 清单做逐 SKU 关税试算（仅完成 FR Doc. 2026-22925 节点核验）。</li></ul></div></details><div class="foot topic-foot"><span class="topic-foot-meta">M110 · 专题配置：看板/分析配置/专题模块.json</span><button type="button" class="detail-open" data-detail-module="M110_本周外部重要变化">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
-    <div class="card c6 topic-card topic-mode-embed_peer_matrix" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M111_同口径竞对对标" data-module-number="M111" data-legacy-mid="257_同口径竞对对标" data-module-status="built" data-planned-id="P257" data-topic-mode="embed_peer_matrix"><div class="card-top topic-card-top"><span class="t">同口径竞对对标</span><div class="card-tools"><span class="topic-code-tag">M111 · P257</span><span class="topic-cutoff-tag">截至 2026-12-18</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">五家公司按固定顺序展示。先选累计、单季或近四季，再到同一张矩阵查看原值和证据。</p><div class="topic-body"><div class="topic-peer-shell"><div class="topic-peer-summary"><div class="topic-peer-period"><span class="topic-meta-k">同报告期口径</span><strong>2026 年三季报（截至 09-30）｜2025 年报周转与前五大客户占比｜主营构成分列 2025 年报和 2026 半年报</strong></div><div class="topic-entity-strip" aria-label="五强固定顺序"><span class="topic-entity-chip">安克创新 300866</span><span class="topic-entity-chip">奥海科技 002993</span><span class="topic-entity-chip">佳禾智能 300793</span><span class="topic-entity-chip">海能实业 300787</span><span class="topic-entity-chip">绿联科技 301606</span></div><ul class="topic-highlight-list"><li><b>累计收入与利润</b><span>五家营收均同比增长。安克和绿联归母净利同比增长，海能从上年同期盈利转为亏损。</span><small>2026 年前三季</small></li><li><b>换个期间看利润</b><span>奥海前三季累计盈利，第三季度单季亏损。佳禾前三季累计盈利，近四季合计亏损。</span><small>截至 2026-09-30</small></li><li><b>年报单独对照</b><span>存货和应收周转天数按 365 天除以对应周转率；CR5 指前五大客户合计销售占比。</span><small>2025 年报</small></li><li><b>主营构成分开读</b><span>安克采用 2025 年报充电储能分部，其余四家采用 2026 半年报各自披露的产品分类，不能横向排名。</span><small>2025 年报 / 2026 半年报</small></li></ul></div><div class="topic-peer-bases" aria-label="三套时间基础快捷联动"><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="ytd"><span class="topic-basis-kicker">年初累计 · 2026 年前三季</span><span class="topic-basis-desc">1 至 9 月累计营收和归母净利，与上年同期对照。盈利与亏损相互转换时看金额变化。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="quarter"><span class="topic-basis-kicker">单季 · 2026 年第三季度</span><span class="topic-basis-desc">用前三季累计减去同年上半年累计，还原 7 至 9 月。同比比较上年第三季度。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="ttm"><span class="topic-basis-kicker">近四季 · 2025 年 10 月至 2026 年 9 月</span><span class="topic-basis-desc">2025 全年加 2026 年前三季，再减 2025 年前三季，覆盖连续十二个月。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button></div><div class="topic-link-cta-row"><button type="button" class="topic-jump-btn" data-topic-jump="peerMatrix">聚焦上方五强同口径矩阵 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="annual">跳至 2025 年报周转与 CR5 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="segment">跳至 2026H1 主营构成 ↑</button></div></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>读取同一受控快照的五强财报序列和既有分析矩阵。金额由累计披露值复核，单季差分可能受披露精度影响。</p><p><b>使用边界：</b>原指标未做独立财报核验，仅作固定顺序描述。合并范围和业务结构不同，年度周转、客户集中度与分部口径各自独立，不混排。</p></details><div class="foot topic-foot"><span class="topic-foot-meta">M111 · 专题配置：看板/分析配置/专题模块.json</span><button type="button" class="detail-open" data-detail-module="M111_同口径竞对对标">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
+    <div class="card c6 topic-card topic-mode-events_timeline" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M110_本周外部重要变化" data-module-number="M110" data-legacy-mid="255_本周外部重要变化" data-module-status="built" data-planned-id="P255" data-topic-mode="events_timeline"><div class="card-top topic-card-top"><span class="t">本周外部重要变化</span><div class="card-tools"><span class="topic-code-tag">M110 · P255</span><span class="topic-cutoff-tag">截至 2026-12-26</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">本周跟进欧洲央行利率生效、充电宝乘机规定征求意见和五家同行公告。保留此前发布、仍需跟进的事项，日期按公告与后续节点分列。</p><div class="topic-body"><div class="topic-filter-bar" role="group" aria-label="按确认状态筛选"><div class="topic-pill-group"><button type="button" class="topic-pill is-active" data-topic-filter="all" data-filter-group="status" aria-pressed="true">全部 <b>15</b></button><button type="button" class="topic-pill" data-topic-filter="已确认事实" data-filter-group="status" aria-pressed="false">已确认事实 <b>11</b></button><button type="button" class="topic-pill" data-topic-filter="预告" data-filter-group="status" aria-pressed="false">预告 <b>2</b></button><button type="button" class="topic-pill" data-topic-filter="待核实" data-filter-group="status" aria-pressed="false">待核实 <b>2</b></button></div><span class="topic-filter-count" aria-live="polite">显示 15 / 15 项</span></div><div class="topic-event-groups"><div class="topic-event-group" data-topic-status-group="已确认事实"><div class="topic-group-head is-fact"><span class="topic-group-dot" aria-hidden="true"></span><strong>已确认事实</strong><small>11 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-25</span><span class="topic-cat-tag">同行公告-佳禾智能</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">佳禾智能（300793）：拟 3.3 亿元现金收购华泽电子 55% 股权切入汽车智能座舱</h4><p class="topic-item-body">公告编号 2026-091：拟以现金 3.3 亿元收购东莞市华泽电子科技有限公司 55% 股权（整体估值 6 亿元），交易完成后纳入合并报表。业绩承诺 2026–2028 年扣非净利分别不低于 5,400/5,700/6,000 万元（三年累计 ≥1.71 亿元）。</p><p class="topic-item-follow"><b>跟进/增量：</b>已披露收购方案，交割及并表情况待后续公告确认。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784505" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-24 · 节点 2026-12-22</span><span class="topic-cat-tag">同行公告-绿联科技</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">绿联科技（301606）：董秘变更（落实兼任新规）及 545.30 万元募集资金置换</h4><p class="topic-item-body">财务负责人不再兼任董事会秘书。12 月 22 日董事会通过以募集资金等额置换 545.30 万元已支付的募投人员费用（2026-065），并审议 2027 年度综合授信及不超过 3.2 亿元的担保额度（2026-064）。此前公司已于 12 月 11 日披露董事兼副总经理辞任。</p><p class="topic-item-follow"><b>跟进/增量：</b>人员变动、募集资金置换及授信担保分项披露；担保额度为计划上限。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=301606&amp;id=12778401" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=301606&amp;id=12778400" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-23</span><span class="topic-cat-tag">行业监管</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">中国民航局就旅客携带充电宝乘机规定公开征求意见（12-24 截止）</h4><p class="topic-item-body">征求意见稿拟衔接移动电源新国标 GB 47372-2026，明确仅限随身/手提携带、严禁托运、机上禁用且带开关应保持关闭、每名旅客限带 ≤2 个（≤100Wh 免批，100–160Wh 须航司批准），禁止无 3C 或缺陷/召回产品。意见征集已截止，草案中的携带数量、容量与使用限制仍待正式文件确认。</p><p class="topic-item-follow"><b>跟进/增量：</b>已确认的是征求意见公告，12 月 24 日已截止收集意见。正式条文与施行日待公布。</p><div class="topic-item-links"><a class="topic-source-link" href="http://finance.people.com.cn/n1/2026/1223/c1004-40856101.html" target="_blank" rel="noopener noreferrer">人民网财经 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-23</span><span class="topic-cat-tag">同行公告-安克创新</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">安克创新（300866/00668.HK）：临时股东会通过外汇套保额度上调及章程修订</h4><p class="topic-item-body">2026年第四次临时股东会（公告编号 2026-099）审议通过增加 2026 年度外汇套期保值业务额度、修改《公司章程》（含注册资本变更、战略委员会更名）及多项治理制度，无否决议案。另 12-14 披露 2025 限制性股票预留授予归属上市（不调整可转债转股价）。</p><p class="topic-item-follow"><b>跟进/增量：</b>核对获批额度与实际套保执行情况，二者分开看。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300866&amp;id=12778896" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告（同步港交所公告） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.hkexnews.hk/listedco/listconews/sehk/2026/1204/2026120402564.pdf" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-21</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">中国 12 月 LPR 维持不变：1 年期 3.0%、5 年期以上 3.5%</h4><p class="topic-item-body">央行授权全国银行间同业拆借中心于 2026-12-21 公布：1 年期 LPR 报 3.0%，5 年期以上 LPR 报 3.5%，均与上月持平（连续 19 个月按兵不动）。</p><p class="topic-item-follow"><b>跟进/增量：</b>此次为 12 月报价，后续按月核对。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.stcn.com/article/detail/4388818.html" target="_blank" rel="noopener noreferrer">证券时报网 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-20</span><span class="topic-cat-tag">行业拆解-快充</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">充电头网 12 月发布绿联 22.5W 20000mAh 等多款新国标移动电源拆解</h4><p class="topic-item-body">充电头网 12 月中下旬发布多篇移动电源拆解，涉及绿联 22.5W 20000mAh、iQOO 66W、传应磁吸和倍思磁吸等产品。此前本地收录截至 12 月 5 日。</p><p class="topic-item-follow"><b>跟进/增量：</b>已见拆解文章；证书统计仅有索引摘要，数量待原统计页核实。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.chongdiantou.com/archives/1798109853639.html" target="_blank" rel="noopener noreferrer">充电头网 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-18 · 节点 2026-12-21</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">日本央行加息 25bp 至约 1.50%（7-2 投票，创 31 年新高）</h4><p class="topic-item-body">日本央行 12-18 决定将政策利率由 1.25% 上调至约 1.50%（12-21 生效），为 1995 年以来最高水平，投票结果 7-2，系 2026 年第三次加息。</p><p class="topic-item-follow"><b>跟进/增量：</b>12 月 21 日起执行。利率及表决细节来自公开报道。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.heygotrade.com/en/news/boj-rate-decision-december-2026/" target="_blank" rel="noopener noreferrer">HeyGoTrade / CNBC（财经新闻.json） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-17 · 节点 2026-12-23</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">欧洲央行加息 25bp 决议已于 2026-12-23 正式生效</h4><p class="topic-item-body">ECB 管委会 12-17 决议并自 2026-12-23 起正式执行：存款便利利率 2.75%（+25bp）、主要再融资利率 2.90%（+25bp）、边际借贷利率 3.15%（+25bp）；APP 与 PEPP 资产组合继续被动缩减。下次议息 2027-02-03/04。</p><p class="topic-item-follow"><b>跟进/增量：</b>12 月 18 日快照仍为预告。按欧洲央行公告，三档利率已自 12 月 23 日起执行。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html" target="_blank" rel="noopener noreferrer">European Central Bank 官方新闻稿 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-09 · 节点 2026-12-10</span><span class="topic-cat-tag">央行利率</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">美联储 FOMC 加息 25bp 至 4.00%–4.25%（12-0 一致通过）</h4><p class="topic-item-body">FOMC 以 12-0 投票上调联邦基金利率目标区间 25bp 至 4.00%–4.25%；同步上调准备金利率（IORB）至 4.15%、隔夜常备回购（SRF）4.25%、隔夜逆回购（ON RRP）4.0%（单对手上限 1,600 亿美元）、贴现率 4.25%，均于 2026-12-10 生效。下次议息 2027-01-26/27。</p><p class="topic-item-follow"><b>跟进/增量：</b>下次议息定于 2027-01-26 至 01-27，届时复核利率区间。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" target="_blank" rel="noopener noreferrer">Federal Reserve Board 官方声明 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-05 · 节点 2026-12-04</span><span class="topic-cat-tag">同行公告-奥海科技</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">奥海科技（002993）：拟回购 4,000–8,000 万元股份并获专项贷款承诺函</h4><p class="topic-item-body">公告编号 2026-052：12 月 4 日董事会通过集中竞价回购方案，资金 4,000 至 8,000 万元，价格上限 39 元/股，用于股权激励或员工持股。公司取得不超过 7,200 万元的专项贷款承诺函，12 月 9 日披露前十名股东持股。</p><p class="topic-item-follow"><b>跟进/增量：</b>董事会已通过回购方案。贷款承诺与拟回购金额均不代表实际支出。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=002993&amp;id=12742403" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=002993&amp;id=12748732" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="已确认事实"><div class="topic-event-meta"><span class="topic-date">2026-12-01 · 节点 2026-11-30</span><span class="topic-cat-tag">同行公告-海能实业</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">海能实业（300787）：回购进展披露，累计回购 2.00% 股份约 5,992.55 万元</h4><p class="topic-item-body">月度进展公告披露（方案 5,000 万–1 亿元、上限 15.50 元/股）：截至 2026-11-30 累计回购 6,274,312 股（占总股本 2.00%），最高 11.00 元/股、最低 8.21 元/股，累计支付约 59,925,510.28 元（不含交易费用）。12 月暂未见新重大重组公告。</p><p class="topic-item-follow"><b>跟进/增量：</b>披露日为 12 月 1 日，累计数量截至 11 月 30 日。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300787&amp;id=12735814" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300787&amp;id=12721009" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article></div></div><div class="topic-event-group" data-topic-status-group="预告"><div class="topic-group-head is-preview"><span class="topic-group-dot" aria-hidden="true"></span><strong>预告</strong><small>2 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="预告"><div class="topic-event-meta"><span class="topic-date">2026-12-25 · 节点 2027-01-01</span><span class="topic-cat-tag">同行公告-佳禾智能</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">佳禾智能（300793）：2027 年度拟开展 ≤8 亿元外汇套保及 ≤14 亿元现金管理</h4><p class="topic-item-body">第四届董事会第十一次会议审议通过：2027-01-01 至 2027-12-31 开展总额度不超过 8 亿元人民币或等值外币外汇套期保值业务，并审议通过 ≤14 亿元闲置自有资金现金管理议案。</p><p class="topic-item-follow"><b>跟进/增量：</b>董事会已审议通过，2027 年度额度不代表实际交易额。</p><div class="topic-item-links"><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784504" target="_blank" rel="noopener noreferrer">新浪财经上市公司公告 <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300793&amp;id=12784502" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="预告"><div class="topic-event-meta"><span class="topic-date">2026-11-10 · 节点 2027-01-09</span><span class="topic-cat-tag">关税贸易</span><span class="topic-verify is-official">官方来源</span></div><h4 class="topic-item-title">美 USTR 301 条款 178 项排除延长至 2027-01-09（91 FR 72610）</h4><p class="topic-item-body">美国贸易代表办公室发布 FR Doc. 2026-22925，将 178 项对华 301 排除（164 项工业/制造产品 HTSUS 9903.88.69 + 14 项光伏设备 9903.88.70）有效期自 2026-11-09 延长至 2027-01-09 23:59 EST。常规充电器/消费电子仍主要适用 List 3/4A 及其他叠加关税，具体 SKU 需按 10 位 HTSUS 逐项核查。</p><p class="topic-item-follow"><b>跟进/增量：</b>延期公告已发布。2027-01-09 23:59（美国东部标准时间）为到期复核节点，后续是否续期、具体商品能否适用均待查。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.federalregister.gov/documents/2026/11/10/2026-22925/notice-of-product-exclusion-extensions-chinas-acts-policies-and-practices-related-to-technology" target="_blank" rel="noopener noreferrer">Federal Register 官方 API（FR Doc. 2026-22925） <span aria-hidden="true">↗</span></a><a class="topic-source-link" href="https://www.federalregister.gov/api/v1/documents/2026-22925.json" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article></div></div><div class="topic-event-group" data-topic-status-group="待核实"><div class="topic-group-head is-pending"><span class="topic-group-dot" aria-hidden="true"></span><strong>待核实</strong><small>2 条</small></div><div class="topic-event-list"><article class="topic-event-item" data-status="待核实"><div class="topic-event-meta"><span class="topic-date">2026-12-25</span><span class="topic-cat-tag">行业动态-快充/新国标</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">绿联推出新国标充电宝以旧换新补贴；安克回应多款已获新版 3C 认证</h4><p class="topic-item-body">媒体报道显示，伴随民航局征求意见稿引发关注，绿联 12-25 宣布推出新国标充电宝以旧换新计划（30–500 元优惠券），并称官方线上在售已切换新国标产品；安克回应已有多个型号取得新版 3C 认证。</p><p class="topic-item-follow"><b>跟进/增量：</b>属厂商宣传，原报道直链待复核。补充出处为拆解资料，不能据此确认全部型号获证。</p><div class="topic-item-links"><a class="topic-source-link" href="https://www.chongdiantou.com/archives/1798109853639.html" target="_blank" rel="noopener noreferrer">补充出处 <span aria-hidden="true">↗</span></a></div></article><article class="topic-event-item" data-status="待核实"><div class="topic-event-meta"><span class="topic-date">2026-12-10</span><span class="topic-cat-tag">宏观政策</span><span class="topic-verify is-public">公开来源</span></div><h4 class="topic-item-title">2026 年中央经济工作会议定调 2027 适度宽松货币与优化以旧换新</h4><p class="topic-item-body">会议于 2026-12-09 至 12-10 在京举行，提出实施适度宽松的货币政策、更加积极有效的财政政策，要求“优化消费品以旧换新政策”，并推动人工智能+与新质生产力发展。公开报道引用 2026 年前 11 个月以旧换新带动销售超 2.2 万亿元。</p><p class="topic-item-follow"><b>跟进/增量：</b>仅有多源报道摘要，待补权威原文；不据此测算补贴额度。</p><div class="topic-item-links"><span class="topic-source-plain">公开主流财经与新华社报道汇总（直链待核）</span></div></article></div></div></div><p class="topic-no-match" hidden>当前筛选条件下无匹配事件。</p></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>央行和监管机构公告、上市公司披露及公开报道。来源标签沿用采集记录；事件状态另按截至日、直链完整性和事项进度区分。</p><p><b>使用边界：</b>公告发布只确认披露行为。草案未生效，计划金额不代表实际支出，厂商表态仍需逐型号核实。</p><div class="topic-gaps"><b>已知缺口：</b><ul><li>部分中文媒体报道（如中央经济工作会议新华社通稿、绿联以旧换新媒体稿、充电头网 119 张证书汇总页）的原跳转链接在 HEAD/GET 检查返回 404，已按诚实原则不挂未验证死链，标注需后续人工复核直链。</li><li>未对 USTR 178 项排除的具体 10 位 HTSUS 清单做逐 SKU 关税试算（仅完成 FR Doc. 2026-22925 节点核验）。</li></ul></div></details><div class="foot topic-foot"><span class="topic-foot-meta">M110 · 已收录的专题资料</span><button type="button" class="detail-open" data-detail-module="M110_本周外部重要变化">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
+    <div class="card c6 topic-card topic-mode-embed_peer_matrix" style="grid-column:span 6;grid-row:1" data-card-kind="topic" data-mid="M111_同口径竞对对标" data-module-number="M111" data-legacy-mid="257_同口径竞对对标" data-module-status="built" data-planned-id="P257" data-topic-mode="embed_peer_matrix"><div class="card-top topic-card-top"><span class="t">同口径竞对对标</span><div class="card-tools"><span class="topic-code-tag">M111 · P257</span><span class="topic-cutoff-tag">截至 2026-12-18</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">五家公司按固定顺序展示。先选累计、单季或近四季，再到同一张矩阵查看原值和证据。</p><div class="topic-body"><div class="topic-peer-shell"><div class="topic-peer-summary"><div class="topic-peer-period"><span class="topic-meta-k">同报告期口径</span><strong>2026 年三季报（截至 09-30）｜2025 年报周转与前五大客户占比｜主营构成分列 2025 年报和 2026 半年报</strong></div><div class="topic-entity-strip" aria-label="五强固定顺序"><span class="topic-entity-chip">安克创新 300866</span><span class="topic-entity-chip">奥海科技 002993</span><span class="topic-entity-chip">佳禾智能 300793</span><span class="topic-entity-chip">海能实业 300787</span><span class="topic-entity-chip">绿联科技 301606</span></div><ul class="topic-highlight-list"><li><b>累计收入与利润</b><span>五家营收均同比增长。安克和绿联归母净利同比增长，海能从上年同期盈利转为亏损。</span><small>2026 年前三季</small></li><li><b>换个期间看利润</b><span>奥海前三季累计盈利，第三季度单季亏损。佳禾前三季累计盈利，近四季合计亏损。</span><small>截至 2026-09-30</small></li><li><b>年报单独对照</b><span>存货和应收周转天数按 365 天除以对应周转率；CR5 指前五大客户合计销售占比。</span><small>2025 年报</small></li><li><b>主营构成分开读</b><span>安克采用 2025 年报充电储能分部，其余四家采用 2026 半年报各自披露的产品分类，不能横向排名。</span><small>2025 年报 / 2026 半年报</small></li></ul></div><div class="topic-peer-bases" aria-label="三套时间基础快捷联动"><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="ytd"><span class="topic-basis-kicker">年初累计 · 2026 年前三季</span><span class="topic-basis-desc">1 至 9 月累计营收和归母净利，与上年同期对照。盈利与亏损相互转换时看金额变化。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="quarter"><span class="topic-basis-kicker">单季 · 2026 年第三季度</span><span class="topic-basis-desc">用前三季累计减去同年上半年累计，还原 7 至 9 月。同比比较上年第三季度。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button><button type="button" class="topic-basis-card" data-topic-jump="peerMatrix" data-peer-tab="income" data-peer-basis="ttm"><span class="topic-basis-kicker">近四季 · 2025 年 10 月至 2026 年 9 月</span><span class="topic-basis-desc">2025 全年加 2026 年前三季，再减 2025 年前三季，覆盖连续十二个月。</span><span class="topic-basis-go">切换并聚焦 ↑</span></button></div><div class="topic-link-cta-row"><button type="button" class="topic-jump-btn" data-topic-jump="peerMatrix">聚焦上方五强同口径矩阵 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="annual">跳至 2025 年报周转与 CR5 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="peerMatrix" data-peer-tab="segment">跳至 2026H1 主营构成 ↑</button></div></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>读取同一受控快照的五强财报序列和既有分析矩阵。金额由累计披露值复核，单季差分可能受披露精度影响。</p><p><b>使用边界：</b>原指标未做独立财报核验，仅作固定顺序描述。合并范围和业务结构不同，年度周转、客户集中度与分部口径各自独立，不混排。</p></details><div class="foot topic-foot"><span class="topic-foot-meta">M111 · 已收录的专题资料</span><button type="button" class="detail-open" data-detail-module="M111_同口径竞对对标">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
   </div>
   <div class="row">
-    <div class="card c12 topic-card topic-mode-cost_pressure" style="grid-column:span 12;grid-row:1" data-card-kind="topic" data-mid="M112_行业成本压力观察" data-module-number="M112" data-legacy-mid="256_行业成本压力观察" data-module-status="built" data-planned-id="P256" data-topic-mode="cost_pressure"><div class="card-top topic-card-top"><span class="t">行业成本压力观察</span><div class="card-tools"><span class="topic-code-tag">M112 · P256</span><span class="topic-cutoff-tag">截至 2026-12-26</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">分开看汇率、原料和能源报价。表中百分比是相对各自快照末值的算术差，口径不同时只作参考。过期留值和缺少本地基准的品种不显示涨跌。</p><div class="topic-body"><div class="topic-cost-layout"><aside class="topic-cost-side"><span class="topic-ref-badge">外部最新参考（2026-12-23～12-26）· 独立于 12-18 受控快照</span><h4 class="topic-side-title">外盘折算 / 波动比 / 期现覆盖联动</h4><ul class="topic-side-list"><li><b>Brent 2 月近月结算</b>：12 月 24 日 90.80 美元/桶（Trading Economics）。无同月基准，单独列示，不与 3 月合约计算涨跌。</li><li><b>Brent 3 月报价</b>：12 月 25 日 87.908 美元/桶。表中只与快照差价合约日线作参考对照，不能视为同合约回报。</li><li><b>汇率和材料</b>：美元报价乘以人民币中间价可观察折算方向。中间价、即期价与实际结汇价存在差异。</li><li><b>伦敦金属交易所（LME）</b>：圣诞休市，官方结算停在 12 月 23 日。铜取三个月报价，铝取现货报价；电子盘另外标明。</li><li><b>铝价留值</b>：沪铝期货和现货沿用历史值，两者日期不同。生意社 18,683.33 元/吨待核实，不计算当期期现价差。</li></ul><div class="topic-side-actions"><button type="button" class="topic-jump-btn" data-topic-jump="fxCostPanel">聚焦上方外盘折算与期现诊断 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="fxCostPanel" data-fx-horizon="7d">切换 7 日历日对照 ↑</button></div></aside><div class="topic-cost-table-side"><div class="topic-table-head"><strong>最新公开商品与汇率参考对照表</strong><small>共 17 项 · 与 12-18 受控快照严格隔离</small></div><div class="topic-table-wrap" tabindex="0" role="region" aria-label="最新公开商品与汇率参考对照表"><table class="topic-table"><thead><tr><th>品种 / 报价类型</th><th>最新参考值</th><th>报价日</th><th>较 12-18 快照</th><th>核验与公开来源</th></tr></thead><tbody><tr><td><strong>USD/CNY 人民币中间价</strong><small class="topic-cell-sub">美元兑人民币中间价，较低表示每美元折合人民币减少。</small></td><td class="topic-num"><b>6.7004</b> <small>人民币/美元</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.08%</span><small class="topic-base-note">基准 6.706（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>离岸 USD/CNH</strong><small class="topic-cell-sub">离岸即期；周五尾盘，快照末值为 12 月 17 日。</small></td><td class="topic-num"><b>6.6845</b> <small>人民币/美元</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-down">▼ -0.41%</span><small class="topic-base-note">基准 6.7122（2026-12-17）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=fx_susdcnh" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (fx_susdcnh) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>美元指数 DXY</strong><small class="topic-cell-sub">指数尾盘；原值 106.1201，基准 105.988。</small></td><td class="topic-num"><b>106.12</b> <small>点</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.12%</span><small class="topic-base-note">基准 105.99（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=DINIW" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (DINIW) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>EUR/CNY 人民币中间价</strong><small class="topic-cell-sub">中间价对快照即期价，仅作跨口径差值。</small></td><td class="topic-num"><b>7.1619</b> <small>人民币/欧元</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.40%</span><small class="topic-base-note">基准 7.1907（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>GBP/CNY 人民币中间价</strong><small class="topic-cell-sub">中间价对快照计算价，仅作跨口径差值。</small></td><td class="topic-num"><b>8.5541</b> <small>人民币/英镑</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.41%</span><small class="topic-base-note">基准 8.5896（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>LME 铜（官方结算）</strong><small class="topic-cell-sub">三个月官方报价，现货 11,843；对照为新浪伦铜差价合约日线，非官方结算。</small></td><td class="topic-num"><b>11,911</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-23</td><td><span class="topic-delta is-down">▼ -0.43%</span><small class="topic-base-note">基准 11,962（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.westmetall.com/en/markdaten.php?action=table&amp;field=LME_Cu_cash" target="_blank" rel="noopener noreferrer">Westmetall（LME 官方结算表） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>LME 伦铜电子盘（hf_CAD）</strong><small class="topic-cell-sub">电子盘对照新浪差价合约日线，与官方结算分开。</small></td><td class="topic-num"><b>12,000.81</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-up">▲ +0.32%</span><small class="topic-base-note">基准 11,962（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_CAD" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_CAD) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪铜主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 01:00；快照末值为 12 月 17 日。</small></td><td class="topic-num"><b>93,590</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.53%</span><small class="topic-base-note">基准 93,100（2026-12-17）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_CU0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_CU0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪铝主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 01:00；快照沿用 12 月 10 日 19,710，已过期。</small></td><td class="topic-num"><b>18,230</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AL0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AL0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>铝 A00 现货代理（生意社参考）</strong><small class="topic-cell-sub">仅为索引摘要，未核实。快照沿用 12 月 5 日 22,393.33，已过期且存疑。</small></td><td class="topic-num"><b>18,683.33</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-unverified">待核实</span><span class="topic-source-plain">生意社（100ppi.com 搜索索引，直抓因反爬跳过）</span></td></tr><tr><td><strong>LME 铝（官方结算 / 电子盘）</strong><small class="topic-cell-sub">现货结算；三个月报价 2,669。12 月 18 日外部现货 2,925（相差 -5.30%），本地无同项。</small></td><td class="topic-num"><b>2,770</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-23</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.westmetall.com/en/markdaten.php?action=table&amp;field=LME_Al_cash" target="_blank" rel="noopener noreferrer">Westmetall（LME 官方结算表）+ 新浪 hf_AHD <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>布伦特原油期货（Brent，hf_OIL / 3月合约口）</strong><small class="topic-cell-sub">3 月合约原值 87.908；快照为差价合约日线 87.472，仅作跨口径差值。</small></td><td class="topic-num"><b>87.91</b> <small>美元/桶</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-up">▲ +0.50%</span><small class="topic-base-note">基准 87.47（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_OIL" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_OIL) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>WTI 纽约原油（hf_CL）</strong><small class="topic-cell-sub">纽约原油原值 80.599；没有同品种基准。</small></td><td class="topic-num"><b>80.60</b> <small>美元/桶</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_CL" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_CL) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪金主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 02:30；两端行情供应商不同。</small></td><td class="topic-num"><b>787.50</b> <small>元/克</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-down">▼ -0.83%</span><small class="topic-base-note">基准 794.08（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AU0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AU0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>伦敦金现货（XAU/USD）</strong><small class="topic-cell-sub">伦敦金现货，不能与人民币计价的沪金主连直接比较。</small></td><td class="topic-num"><b>3,636.76</b> <small>美元/盎司</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_XAU" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_XAU / hf_GC) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪银主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 02:30；两端行情供应商不同。</small></td><td class="topic-num"><b>10,281</b> <small>元/千克</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.64%</span><small class="topic-base-note">基准 10,216（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AG0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AG0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>伦敦银现货（XAG/USD）</strong><small class="topic-cell-sub">伦敦银现货，不能与人民币计价的沪银主连直接比较。</small></td><td class="topic-num"><b>42.62</b> <small>美元/盎司</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_XAG" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_XAG / hf_SI) <span aria-hidden="true">↗</span></a></td></tr></tbody></table></div></div></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>中国货币网、公开行情、Westmetall 转列的交易所报价及 Trading Economics。基准取 12 月 18 日受控版各列最后一个非空值，未替换原表。</p><p><b>使用边界：</b>报价日期和合约期限按来源分别标识。夜盘并非日盘结算，美元计价与人民币计价不直接相减。外部报价不含采购权重、运费和套保，无法据此推断公司成本或毛利。</p><div class="topic-gaps"><b>已知缺口：</b><ul><li>LME 官方结算受圣诞休市影响，最新官方结算日为 2026-12-23（12-24/25 缺失）；已同步补充新浪电子盘 12-25 数据并区分口径。</li><li>生意社（100ppi.com）直连遇 JS Cookie 挑战（HW_CHECK），按红线未绕过，P40 生意社 12-25 值 18,683.33 仅源自公开搜索索引并标 unverified。</li><li>2026-12-25 上期所（SHFE）法定官方结算参数表尚未直接解析（本轮已采新浪 nf_* 夜盘/最新价并注明与日盘结算价口径区别）。</li><li>本地没有 LME 铝现货、WTI、伦敦金银现货及 Brent 2 月同合约的可比基准。</li></ul></div></details><div class="foot topic-foot"><span class="topic-foot-meta">M112 · 专题配置：看板/分析配置/专题模块.json</span><button type="button" class="detail-open" data-detail-module="M112_行业成本压力观察">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
+    <div class="card c12 topic-card topic-mode-cost_pressure" style="grid-column:span 12;grid-row:1" data-card-kind="topic" data-mid="M112_行业成本压力观察" data-module-number="M112" data-legacy-mid="256_行业成本压力观察" data-module-status="built" data-planned-id="P256" data-topic-mode="cost_pressure"><div class="card-top topic-card-top"><span class="t">行业成本压力观察</span><div class="card-tools"><span class="topic-code-tag">M112 · P256</span><span class="topic-cutoff-tag">截至 2026-12-26</span><span class="chip c-topic">专题已建成</span></div></div><p class="topic-purpose desc">分开看汇率、原料和能源报价。表中百分比是相对各自快照末值的算术差，口径不同时只作参考。过期留值和缺少本地基准的品种不显示涨跌。</p><div class="topic-body"><div class="topic-cost-layout"><aside class="topic-cost-side"><span class="topic-ref-badge">外部最新参考（2026-12-23～12-26）· 独立于 12-18 受控快照</span><h4 class="topic-side-title">外盘折算 / 波动比 / 期现覆盖联动</h4><ul class="topic-side-list"><li><b>Brent 2 月近月结算</b>：12 月 24 日 90.80 美元/桶（Trading Economics）。无同月基准，单独列示，不与 3 月合约计算涨跌。</li><li><b>Brent 3 月报价</b>：12 月 25 日 87.908 美元/桶。表中只与快照差价合约日线作参考对照，不能视为同合约回报。</li><li><b>汇率和材料</b>：美元报价乘以人民币中间价可观察折算方向。中间价、即期价与实际结汇价存在差异。</li><li><b>伦敦金属交易所（LME）</b>：圣诞休市，官方结算停在 12 月 23 日。铜取三个月报价，铝取现货报价；电子盘另外标明。</li><li><b>铝价留值</b>：沪铝期货和现货沿用历史值，两者日期不同。生意社 18,683.33 元/吨待核实，不计算当期期现价差。</li></ul><div class="topic-side-actions"><button type="button" class="topic-jump-btn" data-topic-jump="fxCostPanel">聚焦上方外盘折算与期现诊断 ↑</button><button type="button" class="topic-jump-btn is-secondary" data-topic-jump="fxCostPanel" data-fx-horizon="7d">切换 7 日历日对照 ↑</button></div></aside><div class="topic-cost-table-side"><div class="topic-table-head"><strong>最新公开商品与汇率参考对照表</strong><small>共 17 项 · 与 12-18 受控快照严格隔离</small></div><div class="topic-table-wrap" tabindex="0" role="region" aria-label="最新公开商品与汇率参考对照表"><table class="topic-table"><thead><tr><th>品种 / 报价类型</th><th>最新参考值</th><th>报价日</th><th>较 12-18 快照</th><th>核验与公开来源</th></tr></thead><tbody><tr><td><strong>USD/CNY 人民币中间价</strong><small class="topic-cell-sub">美元兑人民币中间价，较低表示每美元折合人民币减少。</small></td><td class="topic-num"><b>6.7004</b> <small>人民币/美元</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.08%</span><small class="topic-base-note">基准 6.706（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>离岸 USD/CNH</strong><small class="topic-cell-sub">离岸即期；周五尾盘，快照末值为 12 月 17 日。</small></td><td class="topic-num"><b>6.6845</b> <small>人民币/美元</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-down">▼ -0.41%</span><small class="topic-base-note">基准 6.7122（2026-12-17）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=fx_susdcnh" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (fx_susdcnh) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>美元指数 DXY</strong><small class="topic-cell-sub">指数尾盘；原值 106.1201，基准 105.988。</small></td><td class="topic-num"><b>106.12</b> <small>点</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.12%</span><small class="topic-base-note">基准 105.99（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=DINIW" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (DINIW) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>EUR/CNY 人民币中间价</strong><small class="topic-cell-sub">中间价对快照即期价，仅作跨口径差值。</small></td><td class="topic-num"><b>7.1619</b> <small>人民币/欧元</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.40%</span><small class="topic-base-note">基准 7.1907（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>GBP/CNY 人民币中间价</strong><small class="topic-cell-sub">中间价对快照计算价，仅作跨口径差值。</small></td><td class="topic-num"><b>8.5541</b> <small>人民币/英镑</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-down">▼ -0.41%</span><small class="topic-base-note">基准 8.5896（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" target="_blank" rel="noopener noreferrer">中国货币网（CFETS 官方 JSON） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>LME 铜（官方结算）</strong><small class="topic-cell-sub">三个月官方报价，现货 11,843；对照为新浪伦铜差价合约日线，非官方结算。</small></td><td class="topic-num"><b>11,911</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-23</td><td><span class="topic-delta is-down">▼ -0.43%</span><small class="topic-base-note">基准 11,962（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.westmetall.com/en/markdaten.php?action=table&amp;field=LME_Cu_cash" target="_blank" rel="noopener noreferrer">Westmetall（LME 官方结算表） <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>LME 伦铜电子盘（hf_CAD）</strong><small class="topic-cell-sub">电子盘对照新浪差价合约日线，与官方结算分开。</small></td><td class="topic-num"><b>12,000.81</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-up">▲ +0.32%</span><small class="topic-base-note">基准 11,962（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_CAD" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_CAD) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪铜主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 01:00；快照末值为 12 月 17 日。</small></td><td class="topic-num"><b>93,590</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.53%</span><small class="topic-base-note">基准 93,100（2026-12-17）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_CU0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_CU0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪铝主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 01:00；快照沿用 12 月 10 日 19,710，已过期。</small></td><td class="topic-num"><b>18,230</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AL0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AL0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>铝 A00 现货代理（生意社参考）</strong><small class="topic-cell-sub">仅为索引摘要，未核实。快照沿用 12 月 5 日 22,393.33，已过期且存疑。</small></td><td class="topic-num"><b>18,683.33</b> <small>元/吨</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-unverified">待核实</span><span class="topic-source-plain">生意社（100ppi.com 搜索索引，直抓因反爬跳过）</span></td></tr><tr><td><strong>LME 铝（官方结算 / 电子盘）</strong><small class="topic-cell-sub">现货结算；三个月报价 2,669。12 月 18 日外部现货 2,925（相差 -5.30%），本地无同项。</small></td><td class="topic-num"><b>2,770</b> <small>美元/吨</small></td><td class="topic-date-cell">2026-12-23</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-official">官方来源</span><a class="topic-table-link" href="https://www.westmetall.com/en/markdaten.php?action=table&amp;field=LME_Al_cash" target="_blank" rel="noopener noreferrer">Westmetall（LME 官方结算表）+ 新浪 hf_AHD <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>布伦特原油期货（Brent，hf_OIL / 3月合约口）</strong><small class="topic-cell-sub">3 月合约原值 87.908；快照为差价合约日线 87.472，仅作跨口径差值。</small></td><td class="topic-num"><b>87.91</b> <small>美元/桶</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-up">▲ +0.50%</span><small class="topic-base-note">基准 87.47（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_OIL" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_OIL) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>WTI 纽约原油（hf_CL）</strong><small class="topic-cell-sub">纽约原油原值 80.599；没有同品种基准。</small></td><td class="topic-num"><b>80.60</b> <small>美元/桶</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_CL" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_CL) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪金主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 02:30；两端行情供应商不同。</small></td><td class="topic-num"><b>787.50</b> <small>元/克</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-down">▼ -0.83%</span><small class="topic-base-note">基准 794.08（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AU0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AU0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>伦敦金现货（XAU/USD）</strong><small class="topic-cell-sub">伦敦金现货，不能与人民币计价的沪金主连直接比较。</small></td><td class="topic-num"><b>3,636.76</b> <small>美元/盎司</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_XAU" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_XAU / hf_GC) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>沪银主连（SHFE）</strong><small class="topic-cell-sub">12 月 25 日夜盘，次日 02:30；两端行情供应商不同。</small></td><td class="topic-num"><b>10,281</b> <small>元/千克</small></td><td class="topic-date-cell">2026-12-26</td><td><span class="topic-delta is-up">▲ +0.64%</span><small class="topic-base-note">基准 10,216（2026-12-18）</small></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=nf_AG0" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (nf_AG0) <span aria-hidden="true">↗</span></a></td></tr><tr><td><strong>伦敦银现货（XAG/USD）</strong><small class="topic-cell-sub">伦敦银现货，不能与人民币计价的沪银主连直接比较。</small></td><td class="topic-num"><b>42.62</b> <small>美元/盎司</small></td><td class="topic-date-cell">2026-12-25</td><td><span class="topic-delta is-flat">无同口径基准</span></td><td class="topic-src-cell"><span class="topic-verify is-public">公开来源</span><a class="topic-table-link" href="https://hq.sinajs.cn/list=hf_XAG" target="_blank" rel="noopener noreferrer">新浪财经 hq.sinajs.cn (hf_XAG / hf_SI) <span aria-hidden="true">↗</span></a></td></tr></tbody></table></div></div></div></div><details class="topic-boundary"><summary>来源说明与使用边界</summary><p><b>来源说明：</b>中国货币网、公开行情、Westmetall 转列的交易所报价及 Trading Economics。基准取 12 月 18 日受控版各列最后一个非空值，未替换原表。</p><p><b>使用边界：</b>报价日期和合约期限按来源分别标识。夜盘并非日盘结算，美元计价与人民币计价不直接相减。外部报价不含采购权重、运费和套保，无法据此推断公司成本或毛利。</p><div class="topic-gaps"><b>已知缺口：</b><ul><li>LME 官方结算受圣诞休市影响，最新官方结算日为 2026-12-23（12-24/25 缺失）；已同步补充新浪电子盘 12-25 数据并区分口径。</li><li>生意社（100ppi.com）直连遇 JS Cookie 挑战（HW_CHECK），按红线未绕过，P40 生意社 12-25 值 18,683.33 仅源自公开搜索索引并标 unverified。</li><li>2026-12-25 上期所（SHFE）法定官方结算参数表尚未直接解析（本轮已采新浪 nf_* 夜盘/最新价并注明与日盘结算价口径区别）。</li><li>本地没有 LME 铝现货、WTI、伦敦金银现货及 Brent 2 月同合约的可比基准。</li></ul></div></details><div class="foot topic-foot"><span class="topic-foot-meta">M112 · 已收录的专题资料</span><button type="button" class="detail-open" data-detail-module="M112_行业成本压力观察">查看专题详情与边界<span aria-hidden="true">↗</span></button></div></div>
   </div>
 </section>
 
@@ -13596,6 +13662,7 @@ var DEGRADED_REASON_TEXT={
   source_silent:'来源静默',
   retained_previous:'保留上期旧值',
   future_period_date:'所属期为未来日期',
+  period_after_collection:'待核记录的期末日晚于采集日，重建不能代替收盘核验',
   future_published_at:'发布日为未来日期',
   future_collected_at:'采集时间为未来日期',
   invalid_period_date:'所属期格式异常',
@@ -17200,7 +17267,7 @@ root.addEventListener('click',function(ev){
         });
       });
       var sourceLabel = pids.map(function (pid) { return pid.replace(/^p/, 'P'); }).join(' / ');
-      var detail = [sectionName, company, canonicalNumber, plannedPid ? '原规划 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
+      var detail = [sectionName, company, canonicalNumber, plannedPid ? (card.dataset.cardKind==='topic'?'专题 · 原编号 ':'规划 ') + plannedPid : sourceLabel].filter(Boolean).join(' · ');
       return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail, number: canonicalNumber,
         pids: pids, text: normalized([title, moduleId, oldId, canonicalNumber, sourceLabel, sectionName, company].join(' ')) };
     }).filter(function (entry) { return entry.id && entry.moduleId; });
@@ -17220,7 +17287,7 @@ root.addEventListener('click',function(ev){
       overview.setAttribute('data-search-active', 'false');
     }
 
-    function jumpTo(entry) {
+    function jumpTo(entry, fromLink) {
       var card = entry.card;
       if (!card.isConnected) return;
       var panel = card.closest('[data-copanel]');
@@ -17252,7 +17319,7 @@ root.addEventListener('click',function(ev){
       window.requestAnimationFrame(function () {
         if (selectedCard !== card || !card.isConnected) return;
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+        card.scrollIntoView({ behavior: reduce || fromLink ? 'instant' : 'smooth', block: fromLink ? 'start' : 'center', inline: 'nearest' });
         card.focus({ preventScroll: true });
       });
     }
@@ -17375,6 +17442,20 @@ root.addEventListener('click',function(ev){
     });
     renderResults();
     input.setAttribute('data-workspace-search-ready', 'true');
+    // 项目导航与交接文档可以按 M 号打开原位，复用检索的公司切换和折叠区展开逻辑。
+    function openFromLink(){
+      var m=/^#module-(M\d{3})$/i.exec(location.hash);
+      if(!m)return;
+      var entry=entries.find(function(x){return x.number===m[1].toUpperCase()});
+      if(!entry)return;
+      if(window.DNSStudio?.getMode?.()==='briefing')window.DNSStudio.setMode('full');
+      var group=entry.card.closest('details');
+      if(group)group.open=true;
+      jumpTo(entry,true);
+    }
+    window.addEventListener('hashchange',openFromLink);
+    if(document.readyState==='complete')openFromLink();
+    else window.addEventListener('load',openFromLink,{once:true});
   }
 
   // 旧骨架在ENGINE之后补卡片DOM id；等页面初始化完毕再建索引，缺失新控件则安全退出。
@@ -17953,13 +18034,34 @@ root.addEventListener('click',function(ev){
         prov: typeof PROV === 'undefined' ? [] : PROV };
     }
     function renderPlan(card) {
-      var plan = section('功能规划', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', '规划中'));
+      var observation=card.querySelector('.dept-observation');
+      if(observation){
+        var live=section('当前可以核对的资料');
+        paragraph(live,observation.dataset.reference,'detail-meta');
+        paragraph(live,observation.dataset.brief||textFrom(observation,'.da-note'));
+      }
+      var plan = section('正式发布记录的收录条件', 'detail-planned'); plan.appendChild(node('span', 'chip c-planned', textFrom(card,'.c-planned')||'规划中'));
       paragraph(plan, card.getAttribute('data-planned-id'), 'detail-meta');
       ['.plan-purpose', '.plan-content'].forEach(function (selector) { paragraph(plan, textFrom(card, selector)); });
       var fields = card.querySelectorAll('.plan-fields>span');
       if (fields.length) { var list = node('ul', 'detail-facts'); fields.forEach(function (field) { list.appendChild(node('li', '', field.textContent)); }); plan.appendChild(list); }
       card.querySelectorAll('.plan-details p').forEach(function (item) { paragraph(plan, item.textContent); });
-      paragraph(plan, '尚未接入数据 · 当前仅为功能预留。');
+      paragraph(plan, observation?'正式发布日、首发价与具体型号仍需品牌公开原文核实。':'尚未接入数据 · 当前仅为功能预留。');
+    }
+    function renderTopic(card) {
+      var local=card.querySelector('[data-local-topic]');
+      var intro=section(local?'当前筛选结果':'专题摘要');
+      paragraph(intro,local?.dataset.reference||textFrom(card,'.topic-cutoff-tag'),'detail-meta');
+      paragraph(intro,local?.dataset.brief||textFrom(card,'.topic-purpose'));
+      var scope=section('来源与适用范围');
+      card.querySelectorAll('.topic-boundary p,.topic-gaps li').forEach(function(item){paragraph(scope,item.textContent)});
+      var seen=new Set();
+      card.querySelectorAll('.topic-body a[href]').forEach(function(a){
+        if(seen.has(a.href)||a.closest('[hidden]')||seen.size>=10)return;
+        seen.add(a.href);
+        var row=a.closest('tr'), co=row&&row.querySelector('th');
+        link(scope,(co?co.textContent+' · ':'')+a.textContent.trim(),a.href);
+      });
     }
     function renderTable(parent, p, data) {
       var rows = data.rows, table = node('table', 'detail-table'); table.setAttribute('data-detail-table', p);
@@ -18280,6 +18382,7 @@ root.addEventListener('click',function(ev){
       title.dataset.number = card.dataset.moduleNumber || '';
       opener = trigger; activeCard = card; generation++; drawJobs = []; body.replaceChildren(); title.textContent = caption(card);
       if (card && card.getAttribute('data-module-status') === 'planned') renderPlan(card);
+      else if (card.getAttribute('data-card-kind') === 'topic') renderTopic(card);
       else {
         var pids = cardPids(card);
         if ([review, top, requested].some(function (p) { return p && pids.indexOf(p) < 0; })) return;
@@ -22848,6 +22951,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     var bad = st !== 'fresh' || retained || failed || reasons.length > 0;
     var stop = st === 'stale' || st === 'unknown' || failed ||
       reasons.indexOf('future_period_date') >= 0 ||
+      reasons.indexOf('period_after_collection') >= 0 ||
       reasons.indexOf('value_suspect') >= 0 ||
       reasons.indexOf('clock_unknown') >= 0;
     var parts = [];
@@ -22859,6 +22963,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if (retained) parts.push('留旧值');
     if (failed) parts.push('采集失败');
     if (reasons.indexOf('future_period_date') >= 0) parts.push('未来日期');
+    if (reasons.indexOf('period_after_collection') >= 0) parts.push('期末晚于采集日');
     if (reasons.indexOf('value_suspect') >= 0) parts.push('数值存疑');
     if (reasons.indexOf('collection_stale') >= 0) parts.push('采集超期');
     var ageText = (isFiniteNum(f.age_days) ? f.age_days + '天' : '—') +
@@ -23416,7 +23521,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       owner: '工业设计 / 体验研究',
       title: '拆解与公开评测核查：严防媒体好感样本冒充用户真实满意度',
       summary: 'M101/M102 覆盖头部新品拆解与音频评测，易偏重首发卖点；Qi2.2 在 Qi2 子集中占 ' + (q22s ? fmtPlainPct(q22s.value, 1) : '—') + '，仅说明认证结构而非实际磁吸温控口碑。',
-      change: '公开体验专题（M116）与待建特征取舍库（M115）当前均无大规模匿名用户差评加权数据（M053/M054 受限）。',
+      change: '公开体验专题（M116）与设计特征与取舍库（M115）当前均无大规模匿名用户差评加权数据（M053/M054 受限）。',
       evidence: [
         evFromMetric(data, 'A12.qi22.share', 'Qi2.2 子集占比', 'M041', 'design'),
         evFromPid(data, 'P56', 'Qi2 磁吸认证原表', 'M041', 'design')
@@ -32276,7 +32381,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       txt('按商品品牌分组，仅归并大小写和空格。子品牌与上市公司不合并，NOVOO 和 WIE 单独作为参照。商品检索、榜单前百、扩展池与店铺实绩口径各自独立。'),
       div('da-row',label('Amazon '+z.site+' · '+z.id),anchor('查看站内类目 ↗','https://'+m.domains[z.site]+'/b?node='+z.id),anchor('Sorftime ↗',m.provider)))));
   }
-  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard});
+  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard,rowCsv});
 })(window);
 
 
@@ -33044,6 +33149,15 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if(/安刻|营受|奥亥|海熊实业|佳合智能|録联/.test(q))return stop('公司或指标名称未能准确匹配。','请核对安克创新、奥海科技、佳禾智能、海能实业、绿联科技的名称，以及营收或利润口径。');
     if(/粘贴|本机输入|本地输入|我上传|自有销量|我公司销量|本公司销量|公司内部|刚才输入|私人数据|我输入|内部订单|个人信息|未公开|环境变量|我的文件/.test(q))return stop('对话不能读取本机粘贴、订单或私有输入，未用外部样本代替。','如需预测，请在自有销量回测中输入完整非负月销量。',['market','private','打开本机回测']);
     if(scope==='selected')return ctx.state.platform==='zhaopin'?stop('当前招聘来源为智联，未加载其他指标。','请先离开智联模式。'):metrics(q,ctx,false,ctx.state.selected||[]);
+    const topic=q.match(/^(?:请|查看|查询|解读|查|请看|帮我查看|请解读|看看|解释|分析|当前|本页|模块|专题|\s)*(M\d{3})(?:\s|的|数据|结论|情况|详情|内容|当前|筛选|结果|要点|观察|依据|来源|如何|怎么样|是什么|显示|什么|[?。！])*$/i);
+    if(topic&&ctx.state.platform!=='zhaopin'&&['page','all','content'].includes(scope)){
+      const id=topic[1].toUpperCase(),item=ctx.localBriefs?.get(id);
+      if(item){
+        const ref=id+' · '+item.source+' · '+item.date;
+        return result(item.title,[item.summary],[ref],{context:{group:'content'},localTopic:true,
+          chatDocs:[{title:item.title,ref,fact:item.summary,url:item.url||''}]});
+      }
+    }
     if((scope==='page'||scope==='all')&&ctx.state.platform!=='zhaopin'&&/本部门|部门导读|部门重点|看板概览|经营核查|整体情况|早间简报|今日简报|今天看什么|今天要看|哪些指标异常|数据质量|过期指标|数据过期|需要.*核实|数据降级/.test(q))return digest(q,ctx);
     if(/^(?:给我|提供|请给我)?(?:一[些个点条])?(?:建议|分析|推荐|结论|预测)(?:一下)?[？?。]*$/.test(q)||/^(?:这个|那个|它|这些|那)(?:怎么样|多少钱|如何|呢|是多少|什么价)[？?。]*$/.test(q)&&!prior?.group)return stop('信息不足，暂时无法判断所指对象。','请明确公司、品类、站点或指标编号。');
     if(/^(?:当前|刚才的?|上面这些|这些|上次的?|这组|本次|这份)?(?:数据|数字|结果|结论)?(?:的)?(?:来源|依据|出处|来自哪里|取自哪里|采集日期|什么时候采集|哪天采集)/.test(q)){
@@ -33277,6 +33391,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
+    if(hit.localTopic)return hit;
     if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
       return {...previous.hit,chatCarry:true};
     }
@@ -33384,7 +33499,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     net.title='允许本轮在授权的公开来源中补充资料，结果附原文和日期。个人表单不会上传。';
     let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
-    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,(ctx.state.selected||[]).join(','),
+    const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
       ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other].join('|');
     function currentSelection(){
       if(!['all','market','page'].includes(ui.scope())||ctx.state.platform==='zhaopin'||!g.DNSRivals||
@@ -33905,6 +34020,384 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 })(window);
 
 
+/* 专题的纯计算层。只接受已通过构建校验的本地资料，不读 DOM、网络或浏览器存储。 */
+(function (g) {
+  'use strict';
+  const byName=(a,b)=>String(a).localeCompare(String(b),'zh-CN');
+  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+  const valid=n=>Number.isFinite(n)&&n>0;
+  const own=k=>['novoo','wie'].includes(norm(k));
+  const countBy=(items,label)=>{
+    const counts=new Map();
+    for(const item of items){const k=label(item);if(k)counts.set(k,(counts.get(k)||0)+1)}
+    return [...counts].sort((a,b)=>b[1]-a[1]||byName(a[0],b[0]));
+  };
+  const groupLabels=Object.freeze({
+    '多屏输出':['屏幕数量与带宽、发热的取舍','同时连接两台显示器，记录系统、刷新率与休眠唤醒结果。'],
+    '高速接口':['接口密度与传输稳定性','连接移动硬盘和显示器，同时传输大文件，观察掉速和温升。'],
+    '有线网络':['网口空间与机身厚度','比较插拔空间、侧边线缆干涉和连续传输稳定性。'],
+    '卡槽':['卡槽可达性与壳体强度','分别插入两种存储卡，检查盲插方向、取卡空间和误触。'],
+    '氮化镓':['体积与持续散热','固定环境温度，比较相近功率样机的满载温升与持续输出。'],
+    '多口':['端口间距与功率分配','同时接入宽插头和两台设备，观察互相遮挡和重新分配时的断充。'],
+    '高功率标示':['标称功率与连续使用','分别核对单口和多口功率，在持续负载下记录降功率时点。'],
+    '自带线':['收纳便利性与耐久性','核对线长、连接器收纳方式和弯折后的连接稳定性。'],
+    '磁吸':['定位力度与带壳使用','对比不同厚度保护壳的对位偏移、滑脱和充电温升。'],
+    '容量标示 ≥ 20,000 mAh':['续航与携带负担','在相同放电条件下比较可用能量、机身重量和握持舒适度。'],
+    '降噪':['隔音效果与佩戴压力','在可重复的噪声场景比较耳压、通透模式与通话表现。'],
+    '开放或夹耳':['开放听感与佩戴稳定性','对比不同耳形的夹持压力、运动滑移和近距离漏音。'],
+    '防水或防汗':['密封与日常维护','核对防护声明适用部位与检测报告，检查汗液接触后的清洁难度。'],
+    '可充电':['续航与补能便利性','比较充电触点、线材兼容性和低电量提醒。'],
+    '卡片形态':['厚度与抗弯能力','装入常用卡包，检查局部凸起、弯折和提示音遮挡。'],
+    '双生态':['跨系统兼容与配对流程','分开测试两套系统的配对、解绑和切换，记录是否支持同时使用。'],
+    '编织外被':['耐磨与柔韧性','按同线长对比收纳半径、回弹、接头应力和磨损。'],
+    '高速标示':['速率与线长、兼容性的关系','固定接口和设备，对比同线长样品的持续传输与发热。']
+  });
+  function recent(r,z){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(r[7]||'')||r[7]==='1970-01-01')return false;
+    const days=(Date.parse(z.date)-Date.parse(r[7]))/86400000;
+    return days>=0&&days<180;
+  }
+  function prices(z,brand='',kind='changed'){
+    const base=z.rows.filter(r=>!own(r[2]));
+    const brands=[...new Map(base.map(r=>[norm(r[2]),r[2]])).entries()].sort((a,b)=>byName(a[1],b[1]));
+    const candidates=brand?base.filter(r=>norm(r[2])===norm(brand)):base;
+    const comparable=candidates.filter(r=>z.previous&&z.previous<z.date&&r[9]&&valid(r[9][2])&&valid(r[6]));
+    const fresh=candidates.filter(r=>recent(r,z));
+    const up=comparable.filter(r=>r[6]>r[9][2]).length;
+    const down=comparable.filter(r=>r[6]<r[9][2]).length;
+    const rows=kind==='new'?fresh:comparable.filter(r=>kind==='all'||(kind==='up'?r[6]>r[9][2]:kind==='down'?r[6]<r[9][2]:r[6]!==r[9][2]));
+    rows.sort((a,b)=>(kind==='new'?b[7].localeCompare(a[7]):0)||b[4]-a[4]||byName(a[0],b[0]));
+    return {brands,rows,up,down,same:comparable.length-up-down,paired:comparable.length,
+      total:candidates.length,recent:fresh.length,knownDates:candidates.filter(r=>r[7]&&r[7]!=='1970-01-01'&&r[7]<=z.date).length};
+  }
+  function bands(z){
+    // 非美站只有站内相对指数。未提供美元中位价不影响已经核对过的分档。
+    if(!z?.bands?.length||!valid(z.base)||z.priceN<20||z.priceN/z.base<.8||!valid(z.priceVolume))return [];
+    return z.bands.map(b=>({...b,gap:100*(b.units/z.priceVolume-b.n/z.priceN)}));
+  }
+  function design(z){
+    return (z?.signals||[]).map(s=>({...s,trade:groupLabels[s.label]||['宣传表述与实际使用差异','保留原始标题，对比同类样机的声明与实测结果。']}));
+  }
+  function jobs(data){
+    const cols=Object.fromEntries(data.recordFields.map((f,i)=>[f,i]));
+    const fields=['company','title','function','scope','city','exp','edu','lo','hi','months','hlo','hhi'];
+    if(fields.some(f=>!Number.isInteger(cols[f])))throw Error('招聘字段不完整');
+    return data.records.map(row=>{
+      const code=f=>row[cols[f]], read=f=>data.dicts[f][code(f)];
+      const lo=code('lo'),hi=code('hi');
+      return {company:read('company'),title:read('title'),role:read('function'),city:read('city'),
+        scope:code('scope'),exp:read('exp'),edu:read('edu'),months:code('months'),lo,hi,
+        hourly:valid(code('hlo'))&&valid(code('hhi')),mid:valid(lo)&&valid(hi)&&hi>=lo?(lo+hi)/2:null,
+        terms:[...new Set((data.titleTerms[code('title')]||[]).map(i=>data.dicts.keywords[i]).filter(Boolean))]};
+    });
+  }
+  function quantile(sorted,p){
+    if(!sorted.length)return null;
+    const i=(sorted.length-1)*p,lo=Math.floor(i);
+    return sorted[lo]+(sorted[Math.ceil(i)]-sorted[lo])*(i-lo);
+  }
+  function jobProfile(rows,filter={}){
+    const chosen=rows.filter(r=>['company','role','city'].every(k=>!filter[k]||filter[k]===r[k]));
+    const monthly=chosen.filter(r=>r.mid!==null),mids=monthly.map(r=>r.mid).sort((a,b)=>a-b);
+    const terms=countBy(chosen.flatMap(r=>r.terms),t=>t);
+    const condition=countBy(monthly,r=>r.exp+' · '+r.edu);
+    return {chosen,monthly,terms,condition,hourly:chosen.filter(r=>r.hourly).length,
+      marked:monthly.filter(r=>valid(r.months)).length,official:chosen.filter(r=>r.scope===1).length,
+      inferred:chosen.filter(r=>r.scope===2).length,cross:chosen.filter(r=>r.scope===3).length,
+      pay:mids.length<10?null:[.25,.5,.75].map(p=>quantile(mids,p))};
+  }
+  function staffReports(reports){
+    // 只取同一年报口径；不同公司使用各自原有分类，半年报不补人数。
+    const annual=reports.filter(r=>r.staff&&/^\d{4}年报$/.test(r.term));
+    const term=annual.map(r=>r.term).sort().at(-1);
+    return annual.filter(r=>r.term===term);
+  }
+  function announcements(feeds,name,cutoff){
+    const key=name==='安克创新'?'安克公告':name+'公告',seen=new Set();
+    return (feeds[key]||[]).filter(row=>{
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(row.iso)||row.iso>cutoff||!/^https:\/\/(?:static\.cninfo\.com\.cn|disc\.static\.szse\.cn)\//i.test(row.url))return false;
+      if(!/聘任|任免|换届|辞职|离任|董事会秘书变更|人事调整|员工持股|股权激励|人员变更|补选|增补|人才激励|选举/.test(row.title)||seen.has(row.url))return false;
+      seen.add(row.url);return true;
+    }).sort((a,b)=>b.iso.localeCompare(a.iso));
+  }
+  const api=Object.freeze({prices,bands,design,jobs,jobProfile,staffReports,announcements,recent,norm});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else g.DNSLocalFacts=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* 只挂载当前页已登记的专题。所有原文和数值均来自与本页一起打包的公开资料。 */
+(function(g){
+  'use strict';
+  const {el,put,div,txt,btn,select,anchor,num,pct,table,summary,q}=g.DNSWorkbenchUI;
+  const R=g.DNSRivals,F=g.DNSLocalFacts;
+  const share=x=>num(x,x>0&&x<1?3:1,'%');
+  const keyOf=z=>z.site+'/'+z.sub;
+  const note=s=>txt(s,'lt-fact');
+  const action=(title,fn)=>btn(title,fn,'da-link');
+  const pill=(key,value)=>div('lt-measure',el('span','',key),el('b','',value));
+  const measures=(...pairs)=>div('lt-measures',...pairs.map(([k,v])=>pill(k,v)));
+  const rowsLimit=4;
+  const pages=ctx=>[ctx.page==='index'?'strategy':ctx.page];
+  const textTitle=host=>q('.card-top .t',host.closest('.card')).textContent;
+  function draw(mount,items){
+    const previous=q('select:focus',mount)?.id;
+    mount.replaceChildren(...items.filter(Boolean));
+    if(previous)q('#'+previous,mount)?.focus({preventScroll:true});
+  }
+  function attach(ctx,id,host,title,source,date,body,url=''){
+    const item={title,source,date,summary:body,url};
+    // 供详情、离线查数和用户主动开启的云端对话复用。没有表单和岗位明细。
+    host.dataset.brief=body;
+    host.dataset.reference=source+' · '+date;
+    ctx.localBriefs.set(id,item);
+    ctx.topicRevision=(ctx.topicRevision||0)+1;
+    g.DNSChatSources?.register({visibility:'public',id,title:textTitle(host),pages:pages(ctx),items:[item]});
+  }
+  function productLine(z,r,open){
+    return div('lt-product',action(r[2]+' '+r[0],()=>open(z,r[2],r[0])),el('span','',R.productName(r,z)));
+  }
+  function priceCard(ctx,host,z,controls,scope,redraw,open){
+    const data=F.prices(z,scope.brand,scope.view);
+    const brand=data.brands.find(x=>x[0]===scope.brand)?.[1]||'全部竞品';
+    const modes=[['changed','有变价'],['down','降价'],['up','涨价'],['all','全部可比'],['new','近 180 天上架']];
+    const set=(k,v)=>{scope[k]=v;scope.page=0;redraw()};
+    controls.append(select('竞品品牌',[['','全部竞品'],...data.brands],scope.brand,v=>set('brand',v),'lt-M113-brand'),
+      select('观察范围',modes,scope.view,v=>set('view',v),'lt-M113-view'));
+    const title=ctx.payload.market.sites[z.site]+' · '+z.label+' · '+brand;
+    const mode=modes.find(([k])=>k===scope.view)[1];
+    const fresh=scope.view==='new';
+    const top=data.rows[0], limit=num(data.rows.length);
+    const old=z.previous&&z.previous<z.date;
+    const fact=fresh?'有上架日期的 '+num(data.knownDates)+' 款中，近 180 天上架 '+num(data.recent)+' 款。':
+      !old?'该细类只有一次价格观察，无法判断价格涨跌。':
+      data.paired?z.previous+' 至 '+z.date+'，有 '+num(data.paired)+' 款两次价格可比。其中 '+num(data.down)+' 款降价、'+num(data.up)+' 款涨价，'+num(data.same)+' 款不变。':'没有两次页面价均有效的同款商品。';
+    const start=scope.page*rowsLimit;
+    const lines=data.rows.slice(start,start+rowsLimit).map(r=>{
+      const price=fresh?r[7]:R.money(r[9][2],z)+' → '+R.money(r[6],z);
+      const detail=fresh?'页面价 '+R.money(r[6],z):'已知月销额 '+R.money(r[5],z);
+      return div('lt-price-row',productLine(z,r,open),
+        div('lt-values',el('b','',price),el('span','',num(r[4])+' 件 · '+detail)));
+    });
+    const head=div('lt-scope',el('strong','',title),el('span','',z.date+' · '+R.unit(z)));
+    const brief=!top?'':fresh?top[2]+' '+top[0]+' 上架日 '+top[7]+'，预估月销 '+num(top[4])+' 件。':
+      top[2]+' '+top[0]+' 的页面价由 '+R.money(top[9][2],z)+' 变为 '+R.money(top[6],z)+'，本次预估月销 '+num(top[4])+' 件。';
+    const output=lines.length?div('lt-list',...lines):txt(!data.total?'本节点缺少有明确品牌和正销量的竞品，不能按零销量解读。':
+      !old&&!fresh?'可切换到近 180 天上架，或选择有两次样本的美国站细类。':'当前筛选没有匹配商品。可改看全部可比或切换品牌。','da-note');
+    const pager=data.rows.length>rowsLimit?div('lt-pager'):null;
+    if(pager){
+      const turn=(n,k)=>{
+        scope.page+=n;redraw();
+        (q('[data-turn="'+k+'"]:not(:disabled)',host)||q('.lt-pager button:not(:disabled)',host))?.focus({preventScroll:true});
+      };
+      const prev=btn('上一页',()=>turn(-1,'prev')),next=btn('下一页',()=>turn(1,'next'));
+      prev.dataset.turn='prev';next.dataset.turn='next';
+      prev.disabled=start===0;next.disabled=start+rowsLimit>=data.rows.length;
+      pager.append(prev,el('span','',num(start+1)+'–'+num(start+lines.length)+' / '+limit),next);
+    }
+    const actions=div('da-row',top?action('导出 '+limit+' 款',()=>R.rowCsv(z,data.rows,ctx.payload.market,'M113_'+mode)):null,
+      action('核对品牌商品',()=>open(z,brand==='全部竞品'?'':brand)));
+    draw(host,[controls,head,note(fact),top?txt(mode+' · '+limit+' 款，按'+(fresh?'上架日':'本次预估月销量')+'排序，点商品编号核对详情。','da-small'):null,output,pager,actions]);
+    attach(ctx,'M113',host,title+' · '+mode,'Sorftime · '+z.site+' '+z.id,z.date,
+      fact+brief+'页面价和上架日仅代表渠道记录，非公司正式发布或实际成交。');
+  }
+  function opportunityCard(ctx,host,z,s,controls,open){
+    const bands=F.bands(s),title=ctx.payload.market.sites[z.site]+' · '+z.label;
+    const volume=bands.slice().sort((a,b)=>b.units-a.units)[0];
+    const gap=bands.slice().sort((a,b)=>b.gap-a.gap)[0];
+    const label=b=>({'低于 75':'低于 75','75 至不足 100':'75 至 <100','100 至不足 150':'100 至 <150','150 及以上':'150 及以上'}[b.label]||b.label);
+    const line=volume?'指数“'+label(volume)+'”价位的样本销量最高，'+num(volume.n)+' 款贡献 '+share(volume.unitsPct)+' 的有价样本销量。':
+      '这组样本有 '+num(s?.priceN)+' 款价格可用，父体样本 '+num(s?.base)+' 款。未满足至少 20 款且覆盖 80% 的要求，暂不分价位。';
+    const median=z.site==='US'&&s?.medianUSD>0?'$'+num(s.medianUSD,Number.isInteger(s.medianUSD*100)?2:3):'';
+    const basis=volume?'本站本类中位价'+(median?' '+median:'')+'对应指数 100。覆盖全部品牌的有价样本 '+num(s.priceN)+' 款、'+num(s.priceVolume)+' 件。':'';
+    const bars=div('lt-bands');
+    for(const b of bands){
+      const bar=el('i');bar.style.width=Math.max(0,Math.min(100,b.unitsPct))+'%';
+      const dot=el('em');dot.style.left=Math.max(0,Math.min(100,b.nPct))+'%';
+      const rail=div('lt-rail',bar,dot);rail.setAttribute('aria-hidden','true');
+      bars.append(div('lt-band',el('span','',label(b)),rail,el('b','',share(b.unitsPct)),el('span','',share(b.nPct))));
+    }
+    const hint=gap?.gap>0.05?'指数“'+label(gap)+'”的销量占比比款数占比高 '+num(gap.gap,1)+' 个百分点。可先核对这个价位的套装数量和标题卖点。':'';
+    draw(host,[controls,div('lt-scope',el('strong','',title),el('span','',z.date)),note(line),
+      volume?txt(basis,'da-small'):null,
+      volume?div('lt-plot',div('lt-band lt-legend',el('span','','价格指数'),el('span','','色条为销量，竖线为款数'),el('span','','销量占比'),el('span','','款数占比')),bars):null,
+      hint?txt(hint,'lt-next'):null,
+      div('da-row',action('核对价格带与标题',()=>open(z,'','','opportunity')),action('查看类目回测',()=>open(z,'','','forecast')))]);
+    attach(ctx,'M114',host,title+' · 有价商品','Sorftime 选型证据 · '+z.site+' '+z.id,z.date,
+      line+basis+hint+'不能外推为全市场需求。');
+  }
+  function designCard(ctx,host,z,s,controls,state,redraw,open){
+    const signals=F.design(s);
+    const current=signals.find(r=>r.label===state.signal)||signals[0];
+    const title=ctx.payload.market.sites[z.site]+' · '+z.label;
+    if(!current){
+      const text='当前细类没有达到覆盖要求的设计标签，可查看具体商品，但不能据此判断设计特征不存在。';
+      draw(host,[controls,note(text),action('核对现有商品',()=>open(z))]);
+      attach(ctx,'M115',host,title,'Sorftime 标题样本 · '+z.id,z.date,text);return;
+    }
+    controls.append(select('设计特征',signals.map(x=>x.label),current.label,v=>{state.signal=v;redraw()},'lt-M115-signal'));
+    const proof=current.proof;
+    const row=z.rows.find(r=>r[0]===proof.asin&&F.norm(r[2])===F.norm(proof.brand));
+    const fact='有 '+num(current.n)+' / '+num(s.unitsN)+' 款标题提到“'+current.label+'”，对应 '+num(current.units)+' 件，约占该组有效销量的 '+share(current.unitsPct)+'。';
+    const prooftext=proof.brand+' '+proof.asin+' · '+proof.match;
+    const sample=div('lt-sample',row?productLine(z,row,open):el('strong','',prooftext),txt('标题片段　'+proof.title,'da-small'));
+    draw(host,[controls,div('lt-scope',el('strong','',current.trade[0]),el('span','',z.date)),note(fact),sample,
+      txt('样机核对　'+current.trade[1],'lt-next'),div('da-row',
+        action('打开设计取舍',()=>ctx.open('product')),action('核对同类证据',()=>open(z,'','','opportunity')))]);
+    attach(ctx,'M115',host,title+' · '+current.label,'Sorftime 标题样本 · '+z.id,z.date,
+      fact+prooftext+'。样机待核项：'+current.trade[1]+'标题不能证明性能。');
+  }
+  function marketTopics(ctx,hosts,open){
+    const db=ctx.data._rivals,pack=ctx.payload.opportunity;
+    if(!db||!pack||db.asOf!==pack.asOf){
+      hosts.forEach(host=>draw(host,[txt('商品与选型资料日期未对齐，本次暂停比较。','da-alert')]));return;
+    }
+    const evidence=new Map(pack.nodes.map(s=>[keyOf(s),s]));
+    const nodes=db.nodes.filter(r=>!r.archived&&r.date===db.asOf&&evidence.get(keyOf(r))?.id===r.id);
+    if(!nodes.length){hosts.forEach(h=>draw(h,[txt('没有同批次的类目记录。','da-alert')]));return}
+    let z=nodes.find(n=>n.site==='US'&&n.sub==='dock')||nodes[0];
+    const scope={brand:R.brands(z).has('anker')?'anker':'',view:'changed',signal:'',page:0};
+    function change(n){
+      z=n;scope.brand='';scope.view=z.previous?'changed':'new';scope.signal='';scope.page=0;paint();
+    }
+    function paint(){
+      const s=evidence.get(keyOf(z)),list=nodes.filter(n=>n.site===z.site);
+      for(const [id,host] of hosts){
+        const sites=Object.entries(ctx.payload.market.sites).filter(([site])=>nodes.some(n=>n.site===site));
+        const controls=div('lt-filters',select('站点',sites,z.site,k=>{
+          const choices=nodes.filter(n=>n.site===k);
+          change(choices.find(n=>n.sub===z.sub)||choices[0]);
+        },'lt-'+id+'-site'),select('细类',list.map(n=>[n.sub,n.label]),z.sub,k=>change(list.find(n=>n.sub===k)),'lt-'+id+'-sub'));
+        if(id==='M113')priceCard(ctx,host,z,controls,scope,paint,open);
+        if(id==='M114')opportunityCard(ctx,host,z,s,controls,open);
+        if(id==='M115')designCard(ctx,host,z,s,controls,scope,paint,open);
+      }
+    }
+    paint();
+  }
+  function hiring(ctx,hosts,go){
+    const source=q('#hr-talent-data');
+    if(!source){
+      hosts.forEach(h=>draw(h,[txt('没有通过核验的同批 BOSS 挂牌，暂不展示。','da-alert')]));return;
+    }
+    const data=JSON.parse(source.textContent),rows=F.jobs(data),state={company:'',role:'',city:''};
+    const fields=[['company','公司'],['role','职能'],['city','城市']];
+    const jump=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
+    function paint(){
+      const p=F.jobProfile(rows,state);
+      const range=Object.values(state).filter(Boolean).join(' · ')||'五家企业';
+      const scope='BOSS 直聘 · '+range;
+      const label='非实习挂牌 '+num(p.chosen.length)+' 条';
+      for(const [id,host] of hosts){
+        const controls=div('lt-filters lt-hr');
+        for(const [key,name] of fields){
+          const keys=[...new Set(rows.filter(r=>fields.slice(0,fields.findIndex(([k])=>k===key)).every(([k])=>!state[k]||state[k]===r[k])).map(r=>r[key]))];
+          controls.append(select(name,[['','全部'+name],...keys],state[key],v=>{
+            state[key]=v;if(key==='company')state.role='';if(key!=='city')state.city='';paint();
+          },'lt-'+id+'-'+key));
+        }
+        const header=div('lt-scope',el('strong','',scope),el('span','',data.cutoff_date));
+        if(id==='M118'){
+          const fact=label+'。平台技术板块 '+num(p.official)+' 条，按标题另识别 '+num(p.inferred)+' 条技术方向，跨板块线索 '+num(p.cross)+' 条单列。';
+          const terms=div('lt-terms');
+          for(const [k,n] of p.terms.slice(0,6)){
+            const examples=[...new Set(p.chosen.filter(r=>r.terms.includes(k)).map(r=>r.title))].slice(0,3);
+            terms.append(summary(k+' · '+num(n)+' 条',txt(examples.join('、'),'da-small')));
+          }
+          draw(host,[controls,header,note(fact),p.terms.length?txt('标题高频词，展开看岗位原题。词项有重叠。','da-small'):null,
+            p.terms.length?terms:txt('当前岗位标题没有命中已登记关键词，不能推断岗位无技能要求。'),
+            div('da-row',action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
+          attach(ctx,id,host,scope+' · 标题词','BOSS 直聘独立样本',data.cutoff_date,
+            fact+'标题词包括 '+p.terms.slice(0,6).map(([k,n])=>k+' '+n+' 条').join('、')+'。标题线索不能代替任职要求，挂牌不等于招聘人数。');
+        }else{
+          const n=p.monthly.length;
+          const fact=label+'，其中 '+num(n)+' 条有月薪，'+num(p.hourly)+' 条时薪单列。'+(p.pay?'月薪区间中点的中位数为 '+num(p.pay[1],2)+' 千元。':'月薪样本不足 10 条，仅列个例。');
+          const pay=p.pay?measures(...['下四分位','中位数','上四分位'].map((t,i)=>[t,num(p.pay[i],2)+' K'])):null;
+          const examples=p.monthly.slice(0,3).map(r=>[r.title,r.lo+'–'+r.hi+' K'+(r.months?' · '+r.months+' 薪':''),r.exp+' · '+r.edu]);
+          const conditions=p.condition.slice(0,3).map(([k,c])=>[k,num(c)+' 条',pct(c,n)]);
+          draw(host,[controls,header,note(fact),pay,n>0&&n<30?txt('样本偏少，请逐条确认岗位级别与工作地点。','da-small'):null,
+            p.pay?table(['经验与学历','月薪挂牌','占比'],conditions,'月薪挂牌中最常见的经验与学历条件'):null,
+            examples.length?summary('核对岗位原题和薪酬区间',table(['标题','挂牌月薪','任职条件'],examples,'本次筛选的月薪示例'),!p.pay):null,
+            txt('其中 '+num(p.marked)+' 条明确薪数，其余不推算年薪。K 表示千元/月。','da-small'),
+            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('打开岗位探索器',()=>go(q('#hr-explorer'))))]);
+          attach(ctx,id,host,scope+' · 挂牌月薪','BOSS 直聘独立样本',data.cutoff_date,
+            fact+(p.pay?'月薪中点的上下四分位为 '+num(p.pay[0],2)+'、'+num(p.pay[2],2)+' 千元。常见条件为 '+p.condition[0][0]+'。':'')+'薪资仅为公开挂牌。');
+        }
+      }
+    }
+    paint();
+  }
+  function organization(ctx,host){
+    const staff=F.staffReports(ctx.payload.filings.reports);
+    const feeds=typeof NEWS==='object'?NEWS:(ctx.data._news||{});
+    const cutoff=ctx.data._snapshot?.as_of||'';
+    if(!staff.length){draw(host,[txt('没有可核对的同一年度人员页。','da-alert')]);return}
+    const events=staff.flatMap(r=>F.announcements(feeds,r.company,cutoff).map(e=>({...e,company:r.company}))).sort((x,y)=>y.iso.localeCompare(x.iso));
+    let company='';
+    function paint(){
+      const selected=staff.filter(r=>!company||r.company===company);
+      const titles=events.filter(e=>!company||e.company===company);
+      const pick=select('披露公司',[['','全部公司'],...staff.map(r=>r.company)],company,k=>{company=k;paint()},'lt-M120-company');
+      const rows=selected.map(r=>{
+        const tech=r.staff.roles['技术人员'];
+        return [r.company,num(r.staff.total),num(tech),pct(tech,r.staff.total),anchor('第 '+r.staff.page+' 页 ↗',r.source+'#page='+r.staff.page)];
+      });
+      const list=div('lt-events',el('strong','','已收录的人事公告'));
+      if(!titles.length)list.append(txt('所选公司暂无匹配的公告标题。不能据此判断没有人事变动。'));
+      for(const e of titles.slice(0,5))list.append(div('lt-event',el('span','',e.company+' · '+e.iso),anchor(e.title+' ↗',e.url)));
+      const detail=company?txt(Object.entries(selected[0].staff.roles).map(([name,n])=>name+' '+num(n)+' 人').join('，'),'da-note'):null;
+      const year=staff[0].term;
+      draw(host,[div('lt-scope',el('strong','',year+'期末人员'),pick),div('lt-org',
+        div('lt-annual',table(['企业','员工总数','技术人员','技术占比','年报原文'],rows,year+'各公司披露人数与技术人员占比'),detail),list),
+        div('da-row',action('查看年报人员与学历结构',()=>ctx.open('reports','staff')))]);
+      const msg=selected.map(r=>r.company+' '+num(r.staff.total)+' 人（第 '+r.staff.page+' 页）').join('，');
+      attach(ctx,'M120',host,year+'期末人员与人事公告','年报及巨潮公告标题',cutoff,
+        msg+'。'+titles.slice(0,2).map(e=>e.company+' '+e.iso+' '+e.title).join('。')+'。标题不代表变更生效，未匹配不代表没有变动。',company?selected[0].source:'');
+    }
+    paint();
+  }
+  function launches(ctx,card,open){
+    for(const [id,brand] of [['M063','Anker'],['M095','UGREEN']]){
+      const root=card(id);
+      if(!root)continue;
+      const nodes=ctx.data._rivals.nodes.filter(z=>!z.archived&&z.site==='US'&&R.brands(z).has(F.norm(brand)));
+      if(!nodes.length)continue;
+      let z=nodes.find(n=>n.sub==='dock')||nodes[0];
+      const host=div('da-scope dept-observation lt-launch');root.classList.add('dept-observed');
+      q('.card-top',root).after(host);
+      q('.c-planned',root).textContent='正式发布待核';
+      q('.plan-foot span:last-child',root).textContent='渠道上架日不能替代品牌发布日期';
+      function paint(){
+        const p=F.prices(z,brand,'new');
+        const title=brand+' · 美国站'+z.label;
+        const choice=select('美国站细类',nodes.map(n=>[n.sub,n.label]),z.sub,v=>{z=nodes.find(n=>n.sub===v);paint()},'lt-'+id+'-sub');
+        const fact='收录 '+num(p.total)+' 款，其中 '+num(p.knownDates)+' 款有上架日，近 180 天上架 '+num(p.recent)+' 款。';
+        const tableRows=p.rows.slice(0,3).map(r=>[action(r[0],()=>open(z,r[2],r[0])),r[7],num(r[4]),R.money(r[5],z)]);
+        draw(host,[div('lt-scope',el('strong','',title+' · 上架线索'),choice),note(fact),
+          tableRows.length?table(['商品编号','上架日','预估月销（件）','已知月销额（美元）'],tableRows,'按渠道上架日倒序列出最多三款'):txt('没有命中该时间范围的上架样本，不能推断品牌没有发布新品。'),
+          div('da-row',action('查看渠道商品',()=>open(z,brand,'','rivals',p.rows.length?{filter:'new',sort:'new'}:{})))]);
+        attach(ctx,id,host,title+'渠道上架线索','Sorftime · '+z.id,z.date,fact+'仅有渠道上架线索，未核实品牌正式发布日期或首发价。');
+      }
+      paint();
+    }
+  }
+  function mount(ctx,{show,go,card}){
+    ctx.localBriefs=new Map();
+    const hosts=ids=>new Map(ids.map(id=>[id,card(id)?.querySelector('[data-local-topic]')]).filter(([,h])=>h));
+    function render(group,fn){
+      if(!group.size)return;
+      try{fn(group)}catch(e){
+        group.forEach((h,id)=>{ctx.localBriefs.delete(id);draw(h,[txt('本专题的资料未通过读取检查。请查看来源和范围。','da-alert')])});
+        console.error('专题载入失败',[...group.keys()].join(' '),e);
+      }
+    }
+    render(hosts(['M113','M114','M115']),h=>marketTopics(ctx,h,show));
+    render(hosts(['M118','M119']),h=>hiring(ctx,h,go));
+    render(hosts(['M120']),h=>organization(ctx,h.get('M120')));
+    if(ctx.page==='index'&&ctx.data._rivals)launches(ctx,card,show);
+  }
+  g.DNSLocalTopics=Object.freeze({mount});
+})(window);
+
 /* 每个部门独立复用本页资料。计划说明仍可查看，能回答的部分直接链接已有证据。 */
 (function(global){
   'use strict';
@@ -33987,12 +34480,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         else global.DNSOpenRivals();
       });
     }
-    function install(id,title,statement,actions,tag='已有观察'){
+    function pendingDisclosure(id,title,statement,actions,tag){
       const c=card(id);if(!c)return;
       c.classList.add('dept-observed');
       const marker=c.querySelector('.c-planned');if(marker)marker.textContent=tag;
-      const code=c.querySelector('.plan-code-tag');if(code)code.title='保留原规划编号，以下为本页现有证据';
-      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='原规划范围另列，可用证据见上方';
+      const code=c.querySelector('.plan-code-tag');if(code)code.title='型号与日期需核对品牌原文';
+      const foot=c.querySelector('.plan-foot span:last-child');if(foot)foot.textContent='仅有公告入口，缺少具体型号与正式发布日';
       const slot=div('da-scope dept-observation',el('strong','',title),txt(statement),div('da-row',...actions));
       c.querySelector('.card-top')?.after(slot);
       const detail=c.querySelector('[data-detail-module]');
@@ -34028,60 +34521,14 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
           div('da-row',own?btn('与 Anker 对照',()=>show(dock,'Anker','','rivals',{other:'novoo'})):null,
             btn('查看 NOVOO 月度记录',()=>ctx.open('market','portfolio')),btn('查看榜单份额',()=>show(dock,'','','brand')))));
       }
-      const withPrice=dock.rows.filter(r=>r[9]?.[2]&&r[6]&&r[9][2]!==r[6]&&!['novoo','wie'].includes(R.norm(r[2])));
-      const example=withPrice[0];
-      if(example)install('M113','美国站扩展坞 · 同款页面价变化',
-        example[2]+' '+example[0]+' 在 '+dock.previous+' 和 '+dock.date+' 的页面价分别为 '+R.money(example[9][2],dock)+' 和 '+R.money(example[6],dock)+'。这是两次页面观察，无法识别所有促销与套装变化。',
-        [btn('核对同款量价',()=>show(dock,example[2],example[0])),btn('查看近半年上架款',()=>show(dock,example[2],'','rivals',{filter:'new',sort:'new'}))]);
-      const signal=ctx.payload.opportunity.nodes.find(a=>a.site==='US'&&a.sub==='dock');
-      if(signal?.bands?.length){
-        const band=signal.bands.slice().sort((a,b)=>b.units-a.units)[0];
-        const cheap=band.label==='低于 75'?'低于样本中位价 75% 的商品':'相对价格指数为“'+band.label+'”的商品';
-        install('M114','美国站扩展坞 · 需求集中在哪个价位',
-          cheap+'有 '+num(band.n)+' 款，贡献有价样本销量的 '+num(band.unitsPct,1,'%')+'。样本中位价为 '+R.money(Math.round(signal.medianUSD*100),dock)+'，不代表建议定价。',
-          [btn('展开价位与标题证据',()=>show(dock,'','','opportunity')),btn('核对类目预测误差',()=>show(dock,'','','forecast'))]);
-      }
-      if(signal?.signals?.length){
-        const hint=signal.signals[0], item=hint.proof;
-        install('M115','美国站扩展坞 · '+hint.label,
-          num(hint.n)+' / '+num(signal.unitsN)+' 个有效商品的标题出现此类表述。可从 '+item.brand+' '+item.asin+' 核对兼容性声明，再用样机验证。',
-          [btn('查看样品量价',()=>show(dock,item.brand,item.asin)),btn('打开设计取舍',()=>ctx.open('product'))]);
-      }
-      for(const [id,brand] of [['M063','Anker'],['M095','UGREEN']]){
-        const edge=new Date(Date.parse(dock.date)-180*86400000).toISOString().slice(0,10);
-        const hits=R.brands(dock).get(R.norm(brand))?.rows.filter(r=>r[7]&&r[7]>edge)||[];
-        const r=hits[0];
-        if(r)install(id,brand+' · 美国站扩展坞上架线索',
-          '近 180 天有 '+hits.length+' 款具备上架记录。'+r[0]+' 上架日 '+r[7]+'，预估月销 '+num(r[4])+' 件。上架时间不能当作公司正式发布日期。',
-          [btn('查看上架商品',()=>show(dock,brand,'','rivals',{filter:'new',sort:'new'}))],'渠道线索');
-        else if(R.brands(dock).has(R.norm(brand)))install(id,brand+' · 美国站扩展坞',
-          '当前未核到近 180 天上架的有效样本。可查看已收录商品，不能推断公司没有发布新品。',
-          [btn('核对在售样本',()=>show(dock,brand))],'发布待核');
-      }
       for(const [id,brand] of [['M105','Baseus'],['M106','CUKTECH'],['M107','iWALK'],['M108','SHARGE'],['M109','Vention']]){
         peer(id,brand,['wall','bank','usb','dock','usb_hub']);
       }
     }
     for(const [id,source,name] of [['M071','M067','奥海科技'],['M079','M075','佳禾智能'],['M087','M083','海能实业']]){
-      if(card(source))install(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
+      if(card(source))pendingDisclosure(id,name+' · 发布待核','尚无可同时核对品牌归属、具体型号和正式发布日期的清单。可从本公司的原始披露核实。',[jump(source,'查看公司公告')],'缺型号证据');
     }
-    if(ctx.page==='hr'){
-      const raw=q('#hr-talent-data');
-      if(raw){
-        const data=JSON.parse(raw.textContent), t=data.totals, all=data.all;
-        const other=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
-        install('M118','BOSS 直聘 · '+data.cutoff_date,
-          '五家企业共 '+num(t.n)+' 条非实习挂牌。技术方向中，平台明确标注 '+num(t.officialTech)+' 条，另有 '+num(t.inferredTech)+' 条按标题推断。',
-          [btn('查看技术方向',()=>go(q('#hr-tech-matrix'))),btn('单独查看智联',other)]);
-        install('M119','BOSS 直聘 · 挂牌月薪',
-          num(t.monthly)+' 条月薪岗位的区间中点中位数为 '+num(all.mid[1],1)+' 千元。另有 '+t.hourly+' 条时薪岗位不参加月薪统计。',
-          [btn('查看条件分布',()=>go(q('#hr-profile-charts'))),btn('检索具体岗位',()=>go(q('#hr-explorer')))]);
-      }
-      const staff=ctx.payload.filings.reports.filter(r=>r.staff&&r.term==='2025年报');
-      if(staff.length)install('M120','2025 年报 · 各公司人员构成',
-        staff.map(r=>r.company+' '+num(r.staff.total)+' 人').join('，')+'。年报人数与平台挂牌分开核对，无法据此判断净增人员。',
-        [btn('查看人员结构与年报原页',()=>ctx.open('reports','staff'))],'年报观察');
-    }
+    global.DNSLocalTopics.mount(ctx,{show,go,card});
     // 原目录和检索 ID 不变，避免同一页重复展示计划索引、计划卡和跳转按钮。
     const roadmap=q('.roadmap-overview-panel');
     if(roadmap&&q('.dept-observed'))roadmap.remove();
