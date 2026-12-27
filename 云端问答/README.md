@@ -28,6 +28,8 @@
 
 ## 成本与用量
 
+在维护电脑上双击 [查看看板AI用量.cmd](查看看板AI用量.cmd) 可读取最近七天的汇总。它不查询提问内容，也不触发模型。可核对每日剩余轮数、外部证据数、输入和输出 token、待核请求、已计时的函数计算点数。此读数不包含所有通信和外部费用。
+
 打开 [预算试算.html](预算试算.html) 可离线调整。使用 2026 年 12 月 27 日的[智谱定价](https://docs.bigmodel.cn/cn/guide/start/pricing)、[云函数价格](https://docs.cloudbase.net/cloud-function/v2)、[网关价格](https://docs.cloudbase.net/changelog/announcement/http-gateway-traffic-billing)和[云开发资源点标准](https://buy.cloud.tencent.com/price/tcb)估算。
 
 | 场景 | 每天轮数 | 每轮输入 / 输出 token | 云函数时长 | 新增资源点 / 天 | GLM-5.4 / 天 | GLM-5.3-Flash / 天 |
