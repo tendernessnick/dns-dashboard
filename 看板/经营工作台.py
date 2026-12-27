@@ -15,7 +15,7 @@ ASSETS={
  '报告研读':{'reports.js','reports.css'},
  '预测复盘':{'ledger.js','ledger.css'},
  '选型线索':{'opportunity.js','opportunity.css'},
- '经营分析':{'公共.js','预测.js','曲线.js','海外.js','海运.js','招聘.js','报价复核.js','查数.js','问答.js','总控.js','工作区.css','问答.css'},
+ '经营分析':{'公共.js','预测.js','曲线.js','海外.js','海运.js','招聘.js','报价复核.js','查数.js','问答.js','总控.js','工作区.css','问答.css','竞品.js','竞品.css','部门整理.js'},
 }
 PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json'}
 def require(ok,reason):
@@ -167,7 +167,8 @@ def embed(html,view):
  if view in ('product','design'):
   styles.append('产品验证/product.css');js.append('产品验证/product.js')
  if view=='hr':js.append('经营分析/招聘.js')
- js+=['经营分析/查数.js','经营分析/问答.js','经营分析/总控.js']
+ styles.append('经营分析/竞品.css')
+ js+=['经营分析/竞品.js','经营分析/查数.js','经营分析/问答.js','经营分析/部门整理.js','经营分析/总控.js']
  anchor='<section class="dept-lens" id="deptLens"'
  require(html.count(anchor)==1 and html.count('</body>')==1 and html.count('</head>')==1,'骨架位置异常')
  targets='<section id="dns-workbench" aria-label="经营分析与测算"></section>'

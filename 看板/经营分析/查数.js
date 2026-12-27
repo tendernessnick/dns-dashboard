@@ -68,6 +68,7 @@
     if(/财报|年报|中报|半年报|半年|净利|归母|经营现金|利润|在职员工|员工人数|技术人员|人效|研发人员|人员结构|学历占比|营业收入|营收|毛利|费用率|研发费|销售费|财务费用|管理费用/.test(q)&&!/(销量|新品|订单|实收)/.test(q))return 'reports';
     if(/锁单|下单|交期|提交单|货期|订单|利润测算|人均产值|汇率换算|多少人民币|在途|库存|库存周转天数|备货|补货|签收率/.test(q))return 'tools';
     if(/\b[PpMm]\d{1,4}\b|汇率|人民币|美金|美元指数|铜价|伦铜|沪铜|LME铜|铝价|PVC|拉丝级|原油|运价|SCFI|制造业|CPI|PMI|通胀|利率|关税|宏观|出货量/i.test(q))return 'metrics';
+    if(/竞品销售|热销款|走量款|卖多少|哪款卖|主力款|销量|月销|销售额|卖了多少件|卖出多少件/i.test(q))return 'market';
     if(/评测|拆解|设计|用户反馈|标准|法规|新闻|公告|新品|众筹|产品验证|评论|差评|口碑|投诉/.test(q))return 'content';
     if(subkeys.some(([test])=>test.test(q))||/销量|市场份额|市占|品类|NOVO|销量额|Anker|UGREEN|亚马逊|品牌|热销|销售额|销额|榜单|Sorftime/i.test(q))return 'market';
     if(prior?.group&&(/呢|相比|上次|再说|继续|还有|换成|那|这些|它|误差|风险|为什么|来源|哪个|对比/.test(q)||/^(?:改成|改为|换成|换到|再看|换|上个月|上月|下个月|下月|\d{1,2}月$)/.test(q)))return prior.group;
@@ -103,6 +104,10 @@
     }
     const additional=[...q.matchAll(/\b[A-Za-z][A-Za-z0-9]{2,}\b/g)].map(x=>x[0].toLowerCase()).filter(x=>!/^(usb|lightning|thunderbolt|cable|hubs?|power|banks?|charger|docking|station|dock|top\d*|novoo?|sorftime|softtime|amazon|sales|asin|gbp|jpy|cny|usd|eur|tws|tracker|earbuds?|headphones?|typec|gan|hdmi|ddata|m\d+|p\d+)$/.test(x));
     for(const x of additional)if(!specified.includes(x))specified.push(x);
+    if(global.DNSRivalQuery&&(!selectedBrand||specified.length&&/\bNOVOO\b/i.test(q))){
+      const rival=global.DNSRivalQuery(q,ctx,prior,sites,matched,specified,explicit);
+      if(rival)return rival;
+    }
     const named=selectedBrand||specified.length>0||/某品牌|这个品牌|该品牌|这个牌子|这个产品|自有销量/.test(q);
     const asksNumeric=/销量|销售额|销额|月销|预测|预估|回测|金额|市占|品牌份额|卖了|几件|多少件|卖出/.test(q);
     const requestedSignals=[...new Set((ctx.payload.opportunity?.nodes||[]).flatMap(t=>t.signals.map(a=>a.label)))].filter(label=>q.replace(/降噪耳机|开放式耳机/g,'').includes(label));
@@ -307,7 +312,7 @@
       facts.push(phrase);
     }
     const title=combined?catalog.groups[active.group]+' · 同站跨节点去重样本':active.label+(paged?' · 子类目分页样本':ext?' · 周度扩展商品池':' · 近月榜单前 100');
-    const allMissing=facts.every(s=>/未取得|不发布份额|没有可|未出现在|未单列可核/.test(s));
+    const allMissing=facts.every(s=>/未取得|不发布份额|没有可|未出现在|未单列可核/.test(s)&&!/估量 [\d,]+ 件|[\d,]+ 件，占/.test(s));
     return result(title,facts,refs,{context,stop:allMissing,action:['market','brand','核对品牌与分母']});
   }
   function reports(q,ctx,prior){

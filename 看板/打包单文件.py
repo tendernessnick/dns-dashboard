@@ -94,7 +94,9 @@ ROUTER = r"""
   var byId=new Map(payload.pages.map(function(page){return [page.id,page]}));
   var frame=document.querySelector('[data-dashboard-frame]'),activeId=null;
   function decode(value){
-    return new TextDecoder('utf-8').decode(Uint8Array.from(atob(value),function(ch){return ch.charCodeAt(0)}));
+    var binary=atob(value), bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
   }
   var data=decode(payload.data);
   function selectedId(){

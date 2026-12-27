@@ -18,13 +18,13 @@
   }
   function find(m,s,sub){return m.nodes.find(x=>x.site===s&&x.sub===sub)}
   function formatPeriod(m){return m.asOf.slice(0,10)}
-  function mount(root,ctx,initial='overview'){
+  function mount(root,ctx,initial='rivals'){
     const market=ctx.payload.market,flag=ctx.state.market,area=div('da-stack'),controls=div('da-filters'),modeRow=div('da-tabs');
     const actions=div('da-row'),tabButtons=new Map();let mode=initial;
     if(!market?.nodes?.length){root.append(txt('无可核实的渠道数据。'));return}
-    const modes=[['overview','七站对照'],['brand','品牌份额'],['portfolio','NOVOO 总览'],['own','单品核对'],['forecast','销量预测'],['private','自有销量回测']];
+    const modes=[['rivals','竞品销售'],['brand','榜单份额'],['overview','七站对照'],['portfolio','NOVOO 月报'],['own','NOVOO 单品'],['forecast','类目回测'],['private','自有销量回测']];
     let insight=null,privateSheet=null;
-    if(global.DNSOpportunity&&ctx.payload.opportunity)modes.splice(2,0,['opportunity','价格与选型']);
+    if(global.DNSOpportunity&&ctx.payload.opportunity)modes.splice(1,0,['opportunity','价格与选型']);
     if(!modes.some(r=>r[0]===mode))mode='overview';
     const record=()=>find(market,flag.site,flag.sub);
     const getGroup=()=>market.sub[flag.sub]?.[0]||'hub';
@@ -42,9 +42,20 @@
     const viewTitle=el('h2','da-title','海外销量与竞争格局');
     const head=div('da-split',viewTitle,actions);
     function pick(name,scroll=false){
-      mode=name;
-      tabButtons.forEach((b,key)=>b.setAttribute('aria-pressed',String(key===mode)));
-      render();if(scroll)head.scrollIntoView({block:'start'});
+      const wasArchived=flag.archiveSub&&mode==='rivals'&&name!=='rivals';
+      if(wasArchived)flag.archiveSub='';
+      if(mode==='rivals'&&name!=='rivals')fillControls();
+      mode=name;root.dataset.view=mode;
+      const forecasting=['forecast','private'].includes(mode);
+      head.hidden=mode==='rivals';
+      viewTitle.textContent=forecasting?'销量预测与回测':'海外销量与竞争格局';
+      tabButtons.forEach((b,key)=>{
+        b.hidden=['forecast','private'].includes(key)!==forecasting;
+        b.setAttribute('aria-pressed',String(key===mode));
+      });
+      render();
+      if(wasArchived)area.prepend(txt('11 月补充类目只有商品快照。当前已切换到 '+market.sites[flag.site]+' · '+market.sub[flag.sub][1]+'，请按上方范围核对。','da-alert'));
+      if(scroll)root.scrollIntoView({block:'start'});
     }
     modes.forEach(([k,l])=>{const b=btn(l,()=>pick(k));b.dataset.marketView=k;tabButtons.set(k,b);modeRow.append(b)});
     modeRow.setAttribute('role','group');modeRow.setAttribute('aria-label','海外分析视角');
@@ -96,7 +107,7 @@
         const v=z.history.at(-1),vv=z.history.at(-2);
         const valid=vv&&vv[1]>0&&Number.isFinite(v[1])&&global.DNSForecast.inc(vv[0],1)===v[0];
         const change=valid?(v[1]/vv[1]-1)*100:null;
-        area.append(div('da-split',el('h3','da-sub','完整自然月走势'),btn('查看预测与回测',()=>pick('forecast',true))),
+        area.append(div('da-split',el('h3','da-sub','完整自然月走势'),btn('查看预测与回测',()=>ctx.open('forecast'))),
           txt(v[0]+' 历史趋势口径 '+n(v[1])+' 件'+(valid?'，环比 '+(change>=0?'+':'')+num(change,1,'%'):'')+'。未结束月不参与回测。'),
           chart(z.history,null,current));
       }
@@ -111,6 +122,8 @@
       const key=div('da-stack');
       if(t){
         key.append(el('h3','da-sub','榜单前 100 · '+z.label),txt('份额分母为同一份类目报告中的 '+n(t.volume)+' 件。按销量重排品牌，突出 NOVOO。'),leaders(t));
+        const separate=global.DNSRivals.current(ctx.data._rivals,z.site,z.sub);
+        if(separate?.ranked?.length)key.append(global.DNSRivals.rankedBoard(separate,market));
         if(t.missingBrandUnits>0)key.append(txt('有 '+n(t.missingBrandUnits)+' 件未拆到可识别品牌，仍计入分母。','da-alert'));
       }
       if(u){
@@ -226,7 +239,8 @@
     function render(){
       const z=record();
       if(insight){global.DNSOpportunity.unmount(insight);insight=null;}
-      area.replaceChildren();controls.hidden=mode==='private'||mode==='portfolio';actions.replaceChildren();
+      area.replaceChildren();controls.hidden=mode==='private'||mode==='portfolio'||mode==='rivals';actions.replaceChildren();
+      if(mode==='rivals'){global.DNSRivals.mount(area,ctx,pick);return}
       if(mode==='private'){
         if(!privateSheet)privateSheet=privatePanel(ctx);
         area.append(privateSheet);return;

@@ -1,0 +1,22 @@
+{
+  "build": "20261227T044203Z-10b89a20f37a",
+  "sourceSHA256": "e72085e49560fcca384d3a6fb421f060ed72a8eee5e2c65aa5c7fafbf5fe79bb",
+  "counts": {
+    "currentRaw": 42245,
+    "currentPages": 2148,
+    "historicalPages": 1119,
+    "historicalRaw": 22143,
+    "independentLeaderboardBrandRows": 4332,
+    "extBrandRows": 111,
+    "displayed": 32582,
+    "usableAmount": 26754,
+    "previous": 4613,
+    "缺额": 5721,
+    "金额存疑": 47,
+    "负码": 60,
+    "extra": 2449,
+    "siteAsins": 31856,
+    "mismatches": 0
+  },
+  "exceptions": []
+}

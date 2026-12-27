@@ -28,6 +28,8 @@
       var moduleId = card.getAttribute('data-mid') || '';
       var titleNode = card.querySelector('.card-top .t,.cn');
       var title = (titleNode ? titleNode.textContent : moduleId.replace(/^M\d+_/, '')).trim();
+      var liveTitle = {'M043':'竞品销售 · 类目走量品牌与销售额','M044':'NOVOO 与同类商品对照'};
+      if (liveTitle[card.dataset.moduleNumber] && typeof DDATA !== 'undefined' && DDATA._rivals) title=liveTitle[card.dataset.moduleNumber];
       var section = card.closest('.mod');
       var sectionTitle = section && section.querySelector('.sec-head h2');
       var sectionName = sectionTitle ? sectionTitle.textContent.trim() : '本页模块';
@@ -44,7 +46,7 @@
         });
       });
       var sourceLabel = pids.map(function (pid) { return pid.replace(/^p/, 'P'); }).join(' / ');
-      var detail = [sectionName, company, canonicalNumber, plannedPid ? '规划预留 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
+      var detail = [sectionName, company, canonicalNumber, plannedPid ? '原规划 ' + plannedPid : sourceLabel].filter(Boolean).join(' · ');
       return { card: card, id: card.id, moduleId: moduleId, title: title, detail: detail, number: canonicalNumber,
         pids: pids, text: normalized([title, moduleId, oldId, canonicalNumber, sourceLabel, sectionName, company].join(' ')) };
     }).filter(function (entry) { return entry.id && entry.moduleId; });
@@ -129,7 +131,19 @@
         ? '找到 ' + matches.length + ' 个模块' + (matches.length > maxResults ? '，显示前 ' + maxResults + ' 项；继续输入可缩小范围。' : '。')
         : '未找到匹配模块，请尝试卡名、编号或板块名称。';
       results.appendChild(summary);
-      if (!matches.length) return;
+      if (!matches.length) {
+        if (typeof window.DNSFindRival === 'function' && !/^[mp]\d+$/i.test(query)) {
+          var pick = window.DNSFindRival(query);
+          if (pick) {
+            summary.textContent='发现相符的竞品销售记录。';
+            var jump=document.createElement('button');
+            jump.className='workspace-search-result';jump.type='button';jump.textContent=pick.title;
+            jump.addEventListener('click',function(){collapseResults();pick.open();});
+            results.appendChild(jump);
+          }
+        }
+        return;
+      }
 
       var list = document.createElement('ul');
       list.className = 'workspace-search-list';
@@ -178,6 +192,15 @@
     input.addEventListener('compositionend', function () { composing = false; renderResults(); });
     input.addEventListener('input', function (event) {
       if (!composing && !event.isComposing) renderResults();
+    });
+    input.addEventListener('keydown', function (event) {
+      if (composing || event.isComposing || event.keyCode===229 || results.hidden) return;
+      var first=results.querySelector('.workspace-search-result');
+      if (!first) return;
+      if (event.key==='Enter' || event.key==='ArrowDown') {
+        event.preventDefault();
+        if(event.key==='Enter')first.click();else first.focus();
+      }
     });
     clearButton.addEventListener('click', function () { clearSearch(true); });
     document.addEventListener('keydown', function (event) {

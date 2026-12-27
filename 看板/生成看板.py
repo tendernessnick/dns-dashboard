@@ -1398,11 +1398,17 @@ def build_page(page):
                   + '<span class="nav-label">' + escape(section['meta']['标题']) + '</span>'
                   + '<span class="nav-count" title="本板块模块数（含规划）">'
                   + str(sum(row['类型'] == 'C' for row in section['body'])) + '</span></a>' for section in sections)
+    if (Path(BASE) / '经营工作台.py').is_file():
+        entry = {'strategy':'品牌与商品对照','marketing':'竞品销售','product':'竞品量价',
+                 'design':'设计取舍','hr':'招聘平台与画像'}.get(page['ID'],'部门工具')
+        target = 'dns-hr-channel' if page['ID']=='hr' else 'dns-workbench'
+        nav = ('<a class="tlink dept-entry" href="#'+target+'"><span class="nav-no">↑</span>'
+               '<span class="nav-label">'+entry+'</span><span class="nav-count"></span></a>')+nav
     metrics = ''.join('<div class="workspace-metric"><span>' + label + '</span><div><b>'
                       + str(value) + '</b><small>' + note + '</small></div></div>'
                       for label, value, note in [('来源词条', len(sources), '本页溯源范围'),
                                                  ('已建模块', active_count, '含原有受限项'),
-                                                 ('规划预留', planned_count, '尚未接入数据')])
+                                                 ('原规划位置', planned_count, '现有证据与缺口分列')])
     focus_map = {
         'strategy': [('M019_伦铜CFD', 'series', 'P26', '原材料', '伦铜价格', '伦铜 CFD 日线，单位见图'),
                      ('M018_汇率横条', 'series', 'P21', '汇率', '美元兑人民币', '人民币中间价'),
@@ -1441,7 +1447,7 @@ def build_page(page):
         '<!--__PAGE_SUBTITLE__-->': escape(page['副标题']),
         '<!--__PAGE_EYEBROW__-->': escape(page['眉标']),
         '<!--__PAGE_TAG__-->': escape(page['定位']),
-        '<!--__PAGE_SCOPE__-->': str(active_count) + ' 个已建模块 · ' + str(planned_count) + ' 个规划预留',
+        '<!--__PAGE_SCOPE__-->': str(active_count) + ' 个已建模块 · ' + str(planned_count) + ' 个保留原规划的模块',
         '<!--__PAGE_DESCRIPTION__-->': escape(page['说明']),
         '<!--__PAGE_METRICS__-->': metrics,
         '<!--__FEATURED__-->': featured,

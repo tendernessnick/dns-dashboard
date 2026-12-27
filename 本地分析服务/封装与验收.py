@@ -2,6 +2,7 @@
 from pathlib import Path
 from 制作便携版 import ROOT,BASE,SPEC,VERSION,FILE_CHECKS,RUNTIME,PY,digest
 from 核对底表 import TABLES
+from 竞品底表 import NAMES
 import json,re,hashlib,zipfile,os,sys,time
 from datetime import datetime
 static=['经营晨读.html','打开离线看板.html','启动本地AI看板.cmd','使用说明.md','使用说明.txt','来源与运行组件.txt',
@@ -24,6 +25,7 @@ def collect(loc):
  conf=readjson(loc/'service/本地版本.json');tag=conf['build']
  verify(re.fullmatch('[0-9]{8}T[0-9]{6}Z-[a-z0-9]{12}',tag),'标识错误')
  stage=ROOT/'._pipeline/staging'/tag
+ if not stage.exists():stage=ROOT/'发布产物/releases'/tag
  manifest=readjson(stage/'manifest.json')
  verify(manifest['gate_level'] in ('degraded','pass') and manifest['build_id']==tag,'不允许封装此版本')
  verify(digest(stage/'manifest.json')==conf['manifest_sha256']==digest(loc/'dashboard/manifest.json'),'看板清单不相符')
@@ -31,7 +33,9 @@ def collect(loc):
  known={'dashboard/'+k:v for k,v in manifest['files_sha256'].items()}
  t=readjson(loc/'核对底表/底表清单.json')
  verify(t['build']==tag,'底表与看板版本不一致')
- verify(set(t['files'])=={str(i).zfill(2)+'_'+name+'.csv' for i,(name,_,_) in enumerate(TABLES,1)},'意外底表')
+ names=[a[0] for a in TABLES]
+ if '12_'+NAMES[0]+'.csv' in t['files']:names+=NAMES
+ verify(set(t['files'])=={str(i).zfill(2)+'_'+name+'.csv' for i,name in enumerate(names,1)},'意外底表')
  known.update({'核对底表/'+k:v['sha256'] for k,v in t['files'].items()})
  for name,(_,n,h) in SPEC.items():
   known['runtime/ai/'+name]=h
@@ -79,7 +83,7 @@ def collect(loc):
  pc.write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding='utf8')
  return receipt
 def package(loc,info):
- name='DNS经营看板_20261227'
+ name='DNS经营看板_竞品版_20261227' if loc.name=='DNS经营看板_竞品版_20261227' else 'DNS经营看板_20261227'
  target=loc.parent/(name+'_Windows便携版.zip')
  tmp=target.with_suffix('.zip.partial')
  verify(not tmp.exists() and target.absolute()==target.resolve(),'先处理上一次未完成的归档')
@@ -109,6 +113,8 @@ def package(loc,info):
 if __name__=='__main__':
  trial='--deliver' not in sys.argv
  loc=(ROOT/('._pipeline/overnight_20261227/便携验证' if trial else '本地交付/DNS经营看板_20261227'))
+ if '--rivals' in sys.argv:
+  loc=ROOT/('._pipeline/competitor_review/便携验证' if trial else '本地交付/DNS经营看板_竞品版_20261227')
  verify(loc.is_dir() and loc.resolve()==loc.absolute(),'找不到便携目录')
  info=collect(loc)
  report={k:v for k,v in info.items() if k!='files'}

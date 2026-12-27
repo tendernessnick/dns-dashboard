@@ -3,14 +3,14 @@
   'use strict';
   const {el,div,txt,put,btn,select,summary,badge,anchor,csv,num}=g.DNSWorkbenchUI;
   const sample={
-    market:['德国扩展坞的头部品牌与 NOVOO 份额？','预测美国充电宝下一完整月销量','意大利和西班牙 NOVOO 扩展坞同款环比？'],
+    market:['美国扩展坞 Anker 和 UGREEN 的销量与销售额？','美国 Anker 扩展坞哪款销售额最高？','德国扩展坞的头部品牌与 NOVOO 份额？','预测美国充电宝下一完整月销量'],
     reports:['奥海半年报营收和利润为什么不同步？','五家公司技术人员占比怎么样？','看海能半年报的现金流和利润'],
     hr:['海能的岗位和薪资如何？','奥海有哪些岗位？','能把两个平台的岗位数相加吗？'],
     weather:['华南到洛杉矶要复核哪些海况？','纽约港的公报到几点？','横滨海区有没有可用的预报？'],
     metrics:['美元兑人民币最近一次中间价？','沪铜报价波动的历史情景如何？','SCFI 运价可以用来判断方向吗？'],
     selected:['仅核对所选指标的数值和时间','这些指标中哪些需要重新核实？','自选数据最近怎么变化？'],
     content:['有什么关于降噪耳机的评测？','有哪些充电器拆解资料？','看最近的新品和众筹'],
-    all:['本部门有哪些经营核查事项？','预测美国扩展坞下一完整月销量','德国 USB 集线器的 NOVOO 份额？','奥海半年报增收后利润也涨了吗？']
+    all:['美国扩展坞 Anker 和 UGREEN 的销量与销售额？','本部门有哪些经营核查事项？','预测美国扩展坞下一完整月销量','奥海半年报增收后利润也涨了吗？']
   };
   const labels={all:'全板公开资料',page:'当前部门',selected:'自选指标',market:'海外市场',reports:'财报与人员',hr:'招聘 · 当前平台',metrics:'行情与指标',content:'评测与资讯',weather:'航线气象'};
   function mount(ctx){
@@ -113,14 +113,14 @@
     model.addEventListener('change',updateFlag);
     function suggestions(){
       const guide=scope==='page'?({index:'all',hr:'hr',marketing:'market',product:'content',design:'content'}[ctx.page]):scope;
-      const a=ctx.state.platform==='zhaopin'&&scope!=='reports'?(ctx.state.jobScope==='affiliate'?['海盈智联的岗位有哪些？','志泽科技在惠州有多少岗位？','可以和母公司一起算吗？']:sample.hr):(sample[guide]||sample.all);
+      const a=ctx.state.platform==='zhaopin'&&scope!=='reports'?(ctx.state.jobScope==='affiliate'?['海盈智联的岗位有哪些？','志泽科技在惠州有多少岗位？','可以和母公司一起算吗？']:sample.hr):(sample[guide==='all'&&ctx.page==='hr'?'hr':guide]||sample.all);
       choices.replaceChildren();
       for(const s of a.slice(0,history.length?2:4)){const b=btn(s,()=>{input.value=s;askNow()},'da-suggestion');b.disabled=active;choices.append(b)}
     }
     function meters(){
       const s=ctx.state.market,p=ctx.payload.market;
       region.textContent=scope==='selected'?(ctx.state.selected.map(k=>ctx.payload.directory.series[k][0]).join('、')||'只读选中项，未选择时不返回全板结果。'):
-        scope==='market'?'默认采用 '+p.sites[s.site]+' · '+p.sub[s.sub][1]+'，可在提问中另行指定。':
+        scope==='market'?'默认采用 '+p.sites[s.site]+' · '+(s.archiveSub?g.DNSRivals.current(ctx.data._rivals,s.site,s.archiveSub)?.label+'（11 月样本）':p.sub[s.sub][1])+'，可在提问中另行指定。':
         scope==='hr'?'独立招聘来源　'+(ctx.state.platform==='zhaopin'?'智联招聘 · '+(ctx.state.jobScope==='affiliate'?'控股公司单列':'同业对照主体'):'BOSS 直聘'):
         scope==='page'?ctx.department+' · 本部门卡片与所挂工具':
         '基础看板截至 '+(ctx.data._snapshot?.as_of||'各项标示日')+'。新资料按各自日期。';
@@ -167,6 +167,11 @@
       }
       if(a.context?.site){
         const m=ctx.state.market;m.site=a.context.site;m.sub=a.context.sub;
+        if(mode==='rivals'&&a.context.rivalBrands){
+          const [brand,other]=a.context.rivalBrands;
+          m.archiveSub=a.context.rivalSub!==m.sub?a.context.rivalSub:'';
+          m.rivalUI={metric:'qty',sort:'qty',page:1,brand,other:other||'',filter:'',query:'',listPage:0,linkAsin:a.context.asin||'',route:true};
+        }else m.archiveSub='';
         if(a.horizon)m.horizon=a.horizon;
         if(mode==='own'||mode==='portfolio'){m.month=a.context.month||ctx.payload.own?.last;m.asin=a.context.asin||''}
       }

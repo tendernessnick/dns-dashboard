@@ -347,6 +347,8 @@ function revealTargetCard(card){
     var pd=card.querySelector('details.plan-details');
     if(pd)pd.open=true;
   }
+  var limited=card.closest('details.dept-restricted');
+  if(limited)limited.open=true;
   var hrBand=card.closest('.hr-paused-band');
   if(hrBand&&hrBand.classList.contains('is-collapsed')){
     hrBand.classList.remove('is-collapsed');

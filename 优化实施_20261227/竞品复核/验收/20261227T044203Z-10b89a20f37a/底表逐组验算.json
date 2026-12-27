@@ -1,0 +1,39 @@
+{
+  "build": "20261227T044203Z-10b89a20f37a",
+  "tables": 15,
+  "rows": 35031,
+  "brandGroups": 15695,
+  "matched": 4613,
+  "nodes": 99,
+  "amountAndQuantityMismatch": 0,
+  "duplicateParents": 0,
+  "originalSeriesUnchanged": 84,
+  "legacyRegression": {
+    "prior": [
+      "Ran 347 tests in 42.412s"
+    ],
+    "current": [
+      "Ran 356 tests in 48.933s"
+    ],
+    "unchanged": {
+      "ERROR": 3,
+      "FAIL": 32
+    }
+  },
+  "sameGateReasons": {
+    "future_period_date": 6,
+    "data_stale": 15,
+    "collection_failed": 9,
+    "value_suspect": 7
+  },
+  "files": {
+    "DNS经营看板_竞品版_20261227_Windows便携版.zip": [
+      1206834022,
+      "a6ba83ed137d81afda79539ef6d394422b1820003612caeb6684bc373e526783"
+    ],
+    "DNS竞品看板_轻量版_20261227.zip": [
+      24952168,
+      "d9811b8d3c5ed5f63861a1caa1b1d2a9452851693414a3b9ba21e82955710cbe"
+    ]
+  }
+}

@@ -39,6 +39,10 @@ def make(folder):
   os.replace(tmp,target)
   info[target.name]={'records':count,'sha256':sha(target)}
   pages.append(f'<section><b>{i:02d}</b><div><h2><a href="{target.name}" download>{html.escape(source)}</a></h2><p>{html.escape(note)}</p></div><span>{count:,} 行</span></section>')
+ from 竞品底表 import render
+ rival_info,rival_panels=render(folder,len(TABLES))
+ info.update(rival_info)
+ pages=rival_panels+pages
  tag=json.loads((loc.parent/'dashboard/manifest.json').read_bytes())['build_id']
  (loc/'底表清单.json').write_text(json.dumps({'build':tag,'files':info},ensure_ascii=False,indent=2),encoding='utf8')
  doc="""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +51,7 @@ def make(folder):
 h2{font-size:17px;font-weight:600;margin:0}p{margin:5px 0 0}a{color:#005e53;text-underline-offset:4px}a:hover{color:#8b2026}p,footer,span{color:#505857}section{display:grid;grid-template-columns:28px 1fr auto;padding:17px 2px;gap:18px;border-bottom:1px solid #bcbfba}b{font:600 15px/2 'Segoe UI';color:#8b212b}span{font:600 14px/2 'Segoe UI','Microsoft YaHei UI',sans-serif}aside{border-left:3px solid #28655f;background:#e8ede8;padding:14px 19px;margin:22px 0 10px}footer{margin-top:22px;font-size:13px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid #10528e;outline-offset:3px}
 @media(max-width:520px){main{padding:14px}section{grid-template-columns:24px 1fr;gap:4px 12px}span{grid-column:2;font-weight:400}h2{font-size:16px}}</style>
 <main><nav><strong>深圳和宏　/　内部研究</strong><a href="../经营晨读.html">返回经营晨读</a></nav>
-<h1>市场与回测底表</h1><p>2026 年 12 月 27 日取数批次。点击表名打开或保存 CSV。所有数据来自本批市场样本和回测，未收录个人手填信息。</p>
+<h1>竞品销售、市场与回测底表</h1><p>先看品牌、商品与同款观察。主批采集于 2026 年 12 月 27 日，10 个额外细类为美国站 11 月归档。点击表名打开或保存 CSV。</p>
 <aside>查品牌份额时，先固定站点和细分类目，再核对样本口径及分母。榜单、扩展池、分页检索和品牌月快照都不能互相相除。百分比列已经乘以 100。按文本导入节点、ASIN 与月份，可保留原始写法。</aside>
 """ + ''.join(pages)+f'<footer>US 美国　 GB 英国　 DE 德国　 FR 法国　 IT 意大利　 ES 西班牙　 JP 日本<br>来源为 Sorftime 第三方估量，不能代替店铺净订单。所有表均可离线打开。<br>对应看板 {tag}</footer></main></html>'
  (loc/'打开底表索引.html').write_text(doc,encoding='utf8')

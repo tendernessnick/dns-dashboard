@@ -13,6 +13,10 @@
 
   function collectItems() {
     var out = [];
+    if(typeof window.DNSOpenRivals==='function' && PAGE_INFO.id!=='hr'){
+      out.push({kind:'action',id:'act-rivals',title:'竞品销售 · 按品牌和商品核对',meta:'本部门 · Sorftime',
+        kw:'竞对 竞争对手 竞品 品牌 单品 销量 销售额 月销 量价 商品 asin anker ugreen 安克 绿联',run:function(){window.DNSOpenRivals()}});
+    }
     // 1. 高频快捷指令
     out.push({ kind: 'action', id: 'act-brief', title: '切换高管 1 屏简报 / 全景底稿', meta: '工作台视图', kw: '简报 briefing 高管 总览 模式 切换', run: function () { S().setMode(S().getMode() === 'briefing' ? 'full' : 'briefing'); } });
     out.push({ kind: 'action', id: 'act-cmp-cost', title: '多指标叠加：和宏成本传导（铜 × 汇率 × 原油 × 运价）', meta: '对比沙盘预设', kw: '对比 compare 成本 铜 汇率 原油 运价 叠加', run: function () { if (S().openComparePreset) S().openComparePreset('cost'); } });
@@ -38,6 +42,7 @@
       var mid = card.getAttribute('data-mid') || '';
       var tNode = card.querySelector('.card-top .t, .cn');
       var title = tNode ? tNode.textContent.trim() : mid;
+      if(card.classList.contains('da-replaced'))title=card.querySelector('.da-inline h3')?.textContent||title;
       var sec = card.closest('.mod');
       var secTitle = sec && sec.querySelector('.sec-head h2') ? sec.querySelector('.sec-head h2').textContent.trim() : '本页模块';
       var panel = card.closest('[data-copanel]');

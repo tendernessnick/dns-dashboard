@@ -415,7 +415,7 @@
         '<div class="hrt-head-main">' +
           '<span class="hrt-kicker">TALENT DEEP DIVE · INDEPENDENT ANALYSIS</span>' +
           '<h2 class="hrt-title">同行人才需求深度分析</h2>' +
-          '<p class="hrt-subtitle">拆解五家同业全部 10 大职能域、技术双轴（专业域 × 2025 年报推断业务线）、任职条件与薪酬分布、30 张代表岗位卡及 ' + esc(fmtInt(totals.n || records.length)) + ' 条离线可筛挂牌。独立分析区保留原 M118/M119/M120 规划位，待补齐职位正文与组织公告后再升格。</p>' +
+          '<p class="hrt-subtitle">五家同业共 ' + esc(fmtInt(totals.n || records.length)) + ' 条非实习挂牌。按职能、技术方向和任职条件筛选，薪酬取公开区间，职位标题推断与平台标注分开显示。</p>' +
         '</div>' +
         '<div class="hrt-head-meta">' +
           '<strong>采集日 ' + esc(hr.cutoff_date || '—') + '</strong>' +

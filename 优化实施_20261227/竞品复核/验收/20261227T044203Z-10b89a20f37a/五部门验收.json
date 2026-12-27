@@ -1,0 +1,1130 @@
+{
+  "checks": [
+    {
+      "name": "分页面 · index 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · index 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · index 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 112,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · index 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · index 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同类双品牌独立销量及金额",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 商品看板两张旧预留已接实值",
+      "pass": true
+    },
+    {
+      "name": "分页面 · NOVOO 与同细类核对",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 底部速查回到指定细类",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 简报不混入完整销售区",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 回到原筛选",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 走量款和销售额冠军分列",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同款量额各自配对",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 逐款两次原值",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 按销售额重排商品",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 切品牌不串数",
+      "pass": true
+    },
+    {
+      "name": "分页面 · CSV 导出全品牌非当前页",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "分页面 · 双品牌明细共 49 款",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 商品翻页",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同款筛选按品牌独立生效",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同款变化可核",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 精确 ASIN 直达商品",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 中文品牌检索",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同品牌换细类与旧批标注",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 空结果不复用上一品牌",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 跨站切换缺细类有提示",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 日本站异常额隔离、不标美元",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 缺量保留空状态",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 空样本独立报告不补金额",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 独立报告可按品牌查找",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 德国扩展池独立币种",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 榜单和商品分母分开",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 完整榜单品牌可查",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 选型视图",
+      "pass": true
+    },
+    {
+      "name": "分页面 · NOVOO 月度留存",
+      "pass": true
+    },
+    {
+      "name": "分页面 · NOVOO 单品入口可用",
+      "pass": true
+    },
+    {
+      "name": "分页面 · product 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · product 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · product 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 31,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · product 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · product 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 产品页默认墙充",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 同款量价跳到原始商品",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 产品需求跳转回测",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 复盘档案展开",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 自有回测未丢失",
+      "pass": true
+    },
+    {
+      "name": "分页面 · product 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "分页面 · review 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "分页面 · operations 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "分页面 · reports 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marine 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 合并导读可展开",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 原卡检索可展开评论缺口",
+      "pass": true
+    },
+    {
+      "name": "分页面 · design 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · design 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · design 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 16,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · design 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · design 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 设计入口直达双款",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 设计样品直达同号商品",
+      "pass": true
+    },
+    {
+      "name": "分页面 · hr 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · hr 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · hr 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 12,
+        "road": 0,
+        "jobs": true,
+        "rt": true,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · hr 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · hr 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 人力不默认展开销售",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 人力三个原规划区已有实际核对",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 智联正文隔离",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 智联关联法人另列",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 返回 BOSS",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 看板问答返回量价和覆盖数",
+      "pass": true,
+      "detail": "美国站 · 笔记本扩展坞 · Anker 与 UGREEN · 商品快照\n\nAnker 的 23 款商品预估月销 68,346 件。其中 22 款有金额，已知月销售额 $3,686,560.40。\n\n走量款 B0DXJQT19B（集线器 · 7 合 1 · 4K@60H"
+    },
+    {
+      "name": "分页面 · 问答可返回双品牌",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 单品牌查询",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 追问换品牌",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 新问题不继承品牌",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 不给未知牌子回填大盘",
+      "pass": true
+    },
+    {
+      "name": "分页面 · ASIN 量价问答",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 问答回到单款",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 暗色切换",
+      "pass": true
+    },
+    {
+      "name": "分页面 · 无横向溢出 1280",
+      "pass": true,
+      "detail": [
+        1280,
+        1280,
+        1231
+      ]
+    },
+    {
+      "name": "分页面 · 无横向溢出 1024",
+      "pass": true,
+      "detail": [
+        1024,
+        1024,
+        986.203125
+      ]
+    },
+    {
+      "name": "分页面 · 无横向溢出 768",
+      "pass": true,
+      "detail": [
+        768,
+        768,
+        741
+      ]
+    },
+    {
+      "name": "分页面 · 无横向溢出 390",
+      "pass": true,
+      "detail": [
+        390,
+        390,
+        365
+      ]
+    },
+    {
+      "name": "分页面 · 无横向溢出 320",
+      "pass": true,
+      "detail": [
+        320,
+        320,
+        295
+      ]
+    },
+    {
+      "name": "分页面 · 窄屏双品牌",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "99 个站点细类的可见数值全部对齐",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "历史节点链接",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "走量/销额具体链接",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "分页面 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "分页面 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "并排链接",
+      "pass": true
+    },
+    {
+      "name": "单文件 · index 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · index 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · index 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 112,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · index 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · index 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同类双品牌独立销量及金额",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 商品看板两张旧预留已接实值",
+      "pass": true
+    },
+    {
+      "name": "单文件 · NOVOO 与同细类核对",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 底部速查回到指定细类",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 简报不混入完整销售区",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 回到原筛选",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 走量款和销售额冠军分列",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同款量额各自配对",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 逐款两次原值",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 按销售额重排商品",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 切品牌不串数",
+      "pass": true
+    },
+    {
+      "name": "单文件 · CSV 导出全品牌非当前页",
+      "pass": true,
+      "detail": 27
+    },
+    {
+      "name": "单文件 · 双品牌明细共 49 款",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 商品翻页",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同款筛选按品牌独立生效",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同款变化可核",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 精确 ASIN 直达商品",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 中文品牌检索",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同品牌换细类与旧批标注",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 空结果不复用上一品牌",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 跨站切换缺细类有提示",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 日本站异常额隔离、不标美元",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 缺量保留空状态",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 空样本独立报告不补金额",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 独立报告可按品牌查找",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 德国扩展池独立币种",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 榜单和商品分母分开",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 完整榜单品牌可查",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 选型视图",
+      "pass": true
+    },
+    {
+      "name": "单文件 · NOVOO 月度留存",
+      "pass": true
+    },
+    {
+      "name": "单文件 · NOVOO 单品入口可用",
+      "pass": true
+    },
+    {
+      "name": "单文件 · product 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · product 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · product 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 31,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · product 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · product 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 产品页默认墙充",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 同款量价跳到原始商品",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 产品需求跳转回测",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 复盘档案展开",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 自有回测未丢失",
+      "pass": true
+    },
+    {
+      "name": "单文件 · product 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "单文件 · review 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "单文件 · operations 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "单文件 · reports 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marine 原功能可达",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 合并导读可展开",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 原卡检索可展开评论缺口",
+      "pass": true
+    },
+    {
+      "name": "单文件 · design 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · design 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · design 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 16,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · design 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · design 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 设计入口直达双款",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 设计样品直达同号商品",
+      "pass": true
+    },
+    {
+      "name": "单文件 · hr 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · hr 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · hr 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 12,
+        "road": 0,
+        "jobs": true,
+        "rt": true,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · hr 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · hr 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 人力不默认展开销售",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 人力三个原规划区已有实际核对",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 智联正文隔离",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 智联关联法人另列",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 返回 BOSS",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 看板问答返回量价和覆盖数",
+      "pass": true,
+      "detail": "美国站 · 笔记本扩展坞 · Anker 与 UGREEN · 商品快照\n\nAnker 的 23 款商品预估月销 68,346 件。其中 22 款有金额，已知月销售额 $3,686,560.40。\n\n走量款 B0DXJQT19B（集线器 · 7 合 1 · 4K@60H"
+    },
+    {
+      "name": "单文件 · 问答可返回双品牌",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 单品牌查询",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 追问换品牌",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 新问题不继承品牌",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 不给未知牌子回填大盘",
+      "pass": true
+    },
+    {
+      "name": "单文件 · ASIN 量价问答",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 问答回到单款",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门准确",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 部门有独立工作台",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 模块无重复且保留原模块",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "n": 53,
+        "road": 0,
+        "jobs": false,
+        "rt": false,
+        "one": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "单文件 · marketing 招聘原始数据仅限人力",
+      "pass": true
+    },
+    {
+      "name": "单文件 · marketing 导读合并、无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 暗色切换",
+      "pass": true
+    },
+    {
+      "name": "单文件 · 无横向溢出 1280",
+      "pass": true,
+      "detail": [
+        1280,
+        1280,
+        1231
+      ]
+    },
+    {
+      "name": "单文件 · 无横向溢出 1024",
+      "pass": true,
+      "detail": [
+        1024,
+        1024,
+        986.203125
+      ]
+    },
+    {
+      "name": "单文件 · 无横向溢出 768",
+      "pass": true,
+      "detail": [
+        768,
+        768,
+        741
+      ]
+    },
+    {
+      "name": "单文件 · 无横向溢出 390",
+      "pass": true,
+      "detail": [
+        390,
+        390,
+        365
+      ]
+    },
+    {
+      "name": "单文件 · 无横向溢出 320",
+      "pass": true,
+      "detail": [
+        320,
+        320,
+        295
+      ]
+    },
+    {
+      "name": "单文件 · 窄屏双品牌",
+      "pass": true
+    },
+    {
+      "name": "离线无外发请求",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "无 JS 与控制台错误",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "issues": [],
+  "exceptions": [],
+  "network": []
+}

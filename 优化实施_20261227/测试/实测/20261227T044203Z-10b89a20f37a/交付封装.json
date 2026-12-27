@@ -1,0 +1,11 @@
+{
+  "build": "20261227T044203Z-10b89a20f37a",
+  "kind": "internal_windows_x64",
+  "gate": "degraded",
+  "scope": "local",
+  "total_bytes": 1304298569,
+  "checked": 150,
+  "zip": "DNS经营看板_竞品版_20261227_Windows便携版.zip",
+  "bytes": 1206834022,
+  "sha256": "a6ba83ed137d81afda79539ef6d394422b1820003612caeb6684bc373e526783"
+}

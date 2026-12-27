@@ -756,6 +756,13 @@ def build_data(*, base_dir=None, data_dir=None, output_path=None, media_dir=None
                 raise ValueError('output_parent_must_exist')
             stage = Path(tempfile.mkdtemp(prefix='.媒体_stage_', dir=media.parent))
         payload = builder.build(str(stage) if stage else None, enable_analytics=enable_analytics)
+        # 逐款明细只随共享 data.js 保存一份。部门页不各自重复嵌入，历史无工作台版本不受影响。
+        contract_path = base / '竞品契约.py'
+        if '_analytics' in payload['DDATA'] and (contract_path.is_file() or (base / '经营分析/资料/竞品销售.json').exists()):
+            spec = importlib.util.spec_from_file_location('_rival_contract', contract_path)
+            rival_contract = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(rival_contract)
+            payload['DDATA']['_rivals'] = rival_contract.load_rivals(base)
         text = render_data_js(payload)  # Validate full JSON before touching released media.
         if write:
             _write_artifacts(output, media, stage, text)

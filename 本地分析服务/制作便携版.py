@@ -8,13 +8,15 @@ PY='python-3.14.11-embed-amd64.zip'
 FILE_CHECKS={PY:'52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964',
              'llama-cpp-LICENSE.txt':'94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d',
              'Qwen-LICENSE.txt':'832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e'}
-def make(tag,trial=True):
+def make(tag,trial=True,*,rivals=False):
  if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}',tag):raise ValueError('版本标识无效')
  source=ROOT/'._pipeline/staging'/tag
+ if not source.exists():source=ROOT/'发布产物/releases'/tag
  check_root(source)
  manifest=json.loads((source/'manifest.json').read_bytes())
  if manifest['build_id']!=tag or manifest['gate_level']=='blocked':raise ValueError('候选未通过')
  loc=ROOT/('._pipeline/overnight_20261227/便携验证' if trial else '本地交付/DNS经营看板_20261227')
+ if rivals:loc=ROOT/('._pipeline/competitor_review/便携验证' if trial else '本地交付/DNS经营看板_竞品版_20261227')
  if loc.exists() and not (loc/'service'/'本地版本.json').is_file():raise FileExistsError('已有非本工具目录')
  if loc.resolve()!=loc.absolute():raise ValueError('交付目录不能是链接')
  def cp(file,dst):
@@ -69,5 +71,5 @@ def make(tag,trial=True):
  print('便携目录',loc)
  print('文件数',sum(x.is_file() for x in loc.rglob('*')),'静态清单',len(manifest['files_sha256']),'本地组件',VERSION)
  return loc
-if __name__=='__main__':make(sys.argv[1],trial='--deliver' not in sys.argv)
+if __name__=='__main__':make(sys.argv[1],trial='--deliver' not in sys.argv,rivals='--rivals' in sys.argv)
 

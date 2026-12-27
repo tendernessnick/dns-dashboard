@@ -150,10 +150,11 @@ def prepare_workspace(root, build_id):
         '预测复盘': {'ledger.js', 'ledger.css'},
         '选型线索': {'opportunity.js', 'opportunity.css'},
         '经营分析': {'公共.js', '预测.js', '曲线.js', '海外.js', '海运.js', '招聘.js',
-                   '报价复核.js', '查数.js', '问答.js', '总控.js', '工作区.css', '问答.css'},
+                   '报价复核.js', '查数.js', '问答.js', '总控.js', '工作区.css', '问答.css',
+                   '竞品.js', '竞品.css', '部门整理.js'},
     }
     research_data = {'海外渠道.json', '同业报告.json', '海运天气.json', '智联招聘.json', '智联关联.json',
-                     '自有品牌.json', '选型证据.json'}
+                     '自有品牌.json', '选型证据.json', '竞品销售.json'}
 
     def board_source(rel):
         if rel.parts[0] in research_files:
@@ -398,7 +399,8 @@ def _pointer_html(pointer):
             '<script>(function(){var p=JSON.parse(document.getElementById("' + POINTER_ID + '").textContent);'
             'var q=new URLSearchParams(location.search),n=q.get("department")||"strategy";'
             'var m={strategy:"index.html",marketing:"marketing.html",design:"design.html",product:"product.html",hr:"hr.html"};'
-            'location.replace(p.relative_release+"/"+(m[n]||m.strategy)+location.hash)})();</script>'
+            'q.delete("department");var qs=q.toString();'
+            'location.replace(p.relative_release+"/"+(m[n]||m.strategy)+(qs?"?"+qs:"")+location.hash)})();</script>'
             '<noscript><a href="' + html.escape(pointer['relative_release'] + '/index.html', quote=True)
             + '">打开数据看板</a></noscript></body></html>\n')
 

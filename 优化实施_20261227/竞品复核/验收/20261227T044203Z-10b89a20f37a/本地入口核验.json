@@ -1,0 +1,12 @@
+{
+  "previous": "20261227T042826Z-6eb1eac20a14",
+  "original": "20261227T004220Z-d0b32d6d6253",
+  "active": "20261227T044203Z-10b89a20f37a",
+  "scope": "local",
+  "entry": "发布产物/index.html",
+  "status": "activated",
+  "gate": "degraded",
+  "manifestSHA256": "14cb0b157caf4583c5ba7e1a995bcdf4ec2e6c1fc83cd851ab3c8f4028c62024",
+  "reasonsUnchanged": true,
+  "legacyFailuresUnchanged": true
+}

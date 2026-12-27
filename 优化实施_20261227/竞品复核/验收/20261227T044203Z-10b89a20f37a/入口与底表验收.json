@@ -1,0 +1,698 @@
+{
+  "checks": [
+    [
+      "晨读链接都指向同包文件",
+      true
+    ],
+    [
+      "晨读宽度 1420",
+      true
+    ],
+    [
+      "竞品表格在容器内完整可读 1420",
+      true
+    ],
+    [
+      "晨读七站 1420 GB",
+      true
+    ],
+    [
+      "晨读七站 1420 DE",
+      true
+    ],
+    [
+      "晨读七站 1420 FR",
+      true
+    ],
+    [
+      "晨读七站 1420 IT",
+      true
+    ],
+    [
+      "晨读七站 1420 ES",
+      true
+    ],
+    [
+      "晨读七站 1420 JP",
+      true
+    ],
+    [
+      "晨读七站 1420 US",
+      true
+    ],
+    [
+      "晨读宽度 1024",
+      true
+    ],
+    [
+      "竞品表格在容器内完整可读 1024",
+      true
+    ],
+    [
+      "晨读七站 1024 GB",
+      true
+    ],
+    [
+      "晨读七站 1024 DE",
+      true
+    ],
+    [
+      "晨读七站 1024 FR",
+      true
+    ],
+    [
+      "晨读七站 1024 IT",
+      true
+    ],
+    [
+      "晨读七站 1024 ES",
+      true
+    ],
+    [
+      "晨读七站 1024 JP",
+      true
+    ],
+    [
+      "晨读七站 1024 US",
+      true
+    ],
+    [
+      "晨读宽度 768",
+      true
+    ],
+    [
+      "竞品表格在容器内完整可读 768",
+      true
+    ],
+    [
+      "晨读七站 768 GB",
+      true
+    ],
+    [
+      "晨读七站 768 DE",
+      true
+    ],
+    [
+      "晨读七站 768 FR",
+      true
+    ],
+    [
+      "晨读七站 768 IT",
+      true
+    ],
+    [
+      "晨读七站 768 ES",
+      true
+    ],
+    [
+      "晨读七站 768 JP",
+      true
+    ],
+    [
+      "晨读七站 768 US",
+      true
+    ],
+    [
+      "晨读宽度 390",
+      true
+    ],
+    [
+      "竞品表格在容器内完整可读 390",
+      true
+    ],
+    [
+      "晨读七站 390 GB",
+      true
+    ],
+    [
+      "晨读七站 390 DE",
+      true
+    ],
+    [
+      "晨读七站 390 FR",
+      true
+    ],
+    [
+      "晨读七站 390 IT",
+      true
+    ],
+    [
+      "晨读七站 390 ES",
+      true
+    ],
+    [
+      "晨读七站 390 JP",
+      true
+    ],
+    [
+      "晨读七站 390 US",
+      true
+    ],
+    [
+      "晨读宽度 320",
+      true
+    ],
+    [
+      "竞品表格在容器内完整可读 320",
+      true
+    ],
+    [
+      "晨读七站 320 GB",
+      true
+    ],
+    [
+      "晨读七站 320 DE",
+      true
+    ],
+    [
+      "晨读七站 320 FR",
+      true
+    ],
+    [
+      "晨读七站 320 IT",
+      true
+    ],
+    [
+      "晨读七站 320 ES",
+      true
+    ],
+    [
+      "晨读七站 320 JP",
+      true
+    ],
+    [
+      "晨读七站 320 US",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Anker&asin=",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Anker&asin=",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Anker&asin=",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=UGREEN&asin=",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=UGREEN&asin=",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=UGREEN&asin=",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Dell&asin=",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Dell&asin=",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Dell&asin=",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Acer&asin=",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Acer&asin=",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Acer&asin=",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=NOVOO&asin=",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=NOVOO&asin=",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=NOVOO&asin=",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Anker&asin=B0DXJQT19B",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Anker&asin=B0DXJQT19B",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Anker&asin=B0DXJQT19B",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Anker&asin=B0FCLC1RMM",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Anker&asin=B0FCLC1RMM",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Anker&asin=B0FCLC1RMM",
+      true
+    ],
+    [
+      "工具链接 rivals ?site=US&category=dock&brand=Anker&compare=UGREEN",
+      true
+    ],
+    [
+      "品牌参数 ?site=US&category=dock&brand=Anker&compare=UGREEN",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock&brand=Anker&compare=UGREEN",
+      true
+    ],
+    [
+      "工具链接 own ?site=IT&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=DE&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=FR&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=GB&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=ES&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=US&category=dock",
+      true
+    ],
+    [
+      "工具链接 own ?site=JP&category=dock",
+      true
+    ],
+    [
+      "工具链接 portfolio ",
+      true
+    ],
+    [
+      "工具链接 opportunity ?site=US&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=dock",
+      true
+    ],
+    [
+      "工具链接 forecast ",
+      true
+    ],
+    [
+      "工具链接 reports ",
+      true
+    ],
+    [
+      "平台链接 #jobs-zhaopin",
+      true
+    ],
+    [
+      "平台链接 #jobs-zhaopin-affiliate",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=US&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=US&category=tag",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=GB&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=GB&category=tag",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=DE&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=DE&category=tag",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=FR&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=FR&category=tag",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=IT&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=IT&category=tag",
+      true
+    ],
+    [
+      "工具链接 brand ?site=ES&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=ES&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=ES&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=ES&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=ES&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=ES&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=ES&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=ES&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=bank",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=bank",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=in_ear",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=in_ear",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=usb",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=usb",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=dock",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=dock",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=wall",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=wall",
+      true
+    ],
+    [
+      "工具链接 brand ?site=JP&category=tag",
+      true
+    ],
+    [
+      "类目参数 ?site=JP&category=tag",
+      true
+    ],
+    [
+      "工具链接 product ",
+      true
+    ],
+    [
+      "工具链接 product ",
+      true
+    ],
+    [
+      "工具链接 orders ",
+      true
+    ],
+    [
+      "工具链接 marine ",
+      true
+    ],
+    [
+      "工具链接 fx ",
+      true
+    ],
+    [
+      "工具链接 people ",
+      true
+    ],
+    [
+      "15 张底表全部可用",
+      true
+    ],
+    [
+      "核对底表顺序先展示竞品",
+      true
+    ],
+    [
+      "页面无外发请求",
+      true
+    ]
+  ],
+  "errors": [],
+  "network": []
+}
