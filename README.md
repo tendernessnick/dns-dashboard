@@ -2,7 +2,7 @@
 
 [项目导航](项目导航.html)　[战略看板](看板/index.html)　[市场竞品](看板/marketing.html#work-rivals)　[离线单文件](看板/数据看板-单文件版.html)　[版本记录](CHANGELOG.md)
 
-**2026 年 12 月 28 日 · 数据更新版**　[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [市场部竞品](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [本次数据与上线复核](docs/项目维护/数据更新_20261228.md)
+**2026 年 12 月 28 日 · 人力岗位与薪酬版**　[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [人力部岗位与薪酬](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=hr) · [市场部竞品](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [招聘数据口径和猎聘交接](docs/项目维护/人力岗位与平台隔离_20261228.md)
 
 五个部门共用 120 个独立模块。115 个已建模块中有 3 个缺少观测数据，另有 5 个正式新品发布模块待核。按部门计有 224 个展示位置。同一模块被复用时只维护一份配置。
 
@@ -19,7 +19,7 @@
 | 市场 | [M113 同款比价](看板/marketing.html#module-M113) · [M114 价格带](看板/marketing.html#module-M114) | 按站点和品牌筛选涨价、降价与上架款，导出命中商品，比较销量与款数分布 |
 | 产品 | [M113 价格观察](看板/product.html#module-M113) · [M114 需求线索](看板/product.html#module-M114) | 从同一细类进入标题证据、价位与预测回测 |
 | 设计 | [M115 设计取舍](看板/design.html#module-M115) | 选择设计特征，回到商品原题与样机验证事项 |
-| 人力 | [M118 岗位技能](看板/hr.html#module-M118) · [M119 薪酬条件](看板/hr.html#module-M119) · [M120 人事披露](看板/hr.html#module-M120) | 联动筛选公司、职能与城市，单列时薪和小样本，回查年报页码与公告 |
+| 人力 | [岗位与薪酬](看板/hr.html#hr-explorer) · [上新跟踪](看板/hr.html#hr-watch) · [历史 JD](看板/hr.html#hr-jd) · [M120 人事披露](看板/hr.html#module-M120) | BOSS 直聘按公司、重点方向和工作地查薪酬及岗位原题。智联单列，猎聘待采集。历史 JD 只在原采集窗口内查阅 |
 
 **数据边界**　基础指标最新观测日为 2026 年 12 月 28 日，各卡分别标注实际日期。Sorftime 竞品库保留 12 月 27 日批次，美国 Amazon 两张公开榜单另按 12 月 28 日样本统计。航空货运、IDC 腕戴设备单季序列和 Kickstarter 仍有超期提示，详见[本次复核](docs/项目维护/数据更新_20261228.md)。销量和销售额是第三方样本估计，不可跨细类、站点或币种直接相加。
 
