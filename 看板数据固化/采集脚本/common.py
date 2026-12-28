@@ -921,6 +921,15 @@ def sina_global_kline(symbol, days=365):
             if a.get('date', '') >= cut and a.get('close')]
 
 
+def completed_closes(klines, kind, now=None):
+    """剔除未完成的日线。交易日按北京时间判断，外汇日线等跨日后再核。"""
+    tz = datetime.timezone(datetime.timedelta(hours=8))
+    now = (now or datetime.datetime.now(tz)).astimezone(tz)
+    today = now.date().isoformat()
+    settled = kind == 'fut' and now.weekday() < 5 and now.time() >= datetime.time(15, 0)
+    return [(d, v) for d, v in klines if d < today or (d == today and settled)]
+
+
 def collect_series(csv_path, *, primary='sina', kind='fx', sina_sym='', em_secid='',
                    column='数值', unit='', note='', fill_empty_only=True, rework_days=2):
     """行情日K五件套（v18.9样板收敛）：主通道取日K→备用通道自动降级→bulk_backfill一次落库→
@@ -981,8 +990,10 @@ def collect_series(csv_path, *, primary='sina', kind='fx', sina_sym='', em_secid
                     raise RuntimeError(f'东财({em_err}) / 新浪({sina_err})') from None
     except Exception as e:  # noqa: BLE001
         return '失败', f'双通道均失败: {e}'
+    if kl and note.endswith('收盘'):
+        kl = completed_closes(kl, kind)
     if not kl:
-        return '失败', '日K为空'
+        return '失败', '日K为空或尚无已收盘的观测'
     n_new, n_rw = bulk_backfill(csv_path, kl, column, unit=unit,
                                 source=src, note=note,
                                 fill_empty_only=fill_empty_only, rework_days=rework_days)

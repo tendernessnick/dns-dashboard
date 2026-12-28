@@ -35,6 +35,13 @@ function applyBind(pid, el, valEl, subEl){
     subEl.textContent=subEl.getAttribute('data-sub-template').replace(/\{([^}]+)\}/g,function(_,k){
       return Object.prototype.hasOwnProperty.call(parts,k)?parts[k]:(templateValue(pid,k,last) ?? '');
     }).replace(/—\s*(?:%|元\/吨|亿元|次\/年)/g,'—');
+    var timing=(DDATA._freshness||{})[pid];
+    if(timing&&timing.freshness_status==='pending'&&timing.next_release){
+      var next=document.createElement('span');
+      next.style.display='inline-block';
+      next.textContent='下次发布 '+timing.next_release;
+      subEl.append(document.createTextNode(' '),next);
+    }
   }
   if(valEl){
     valEl.innerHTML='<span class="vnum"></span>'+(b[0]?'<span class="unit">'+b[0]+'</span>':'');

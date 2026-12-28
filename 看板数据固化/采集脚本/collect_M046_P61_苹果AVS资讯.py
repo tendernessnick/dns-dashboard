@@ -40,7 +40,12 @@ def run():
     items = parse_ctw(fetch_ctw('/archives/category/news'))
     home = parse_ctw(fetch_ctw('/'))  # 首页合并提高覆盖
     seen, merged = set(), []
-    for it in items + home:
+    # 苹果 AVS 的测评与拆解常不在新闻分类或首页。按原文日期合并，失败时仍使用已取得的两页。
+    try:
+        teardowns = parse_ctw(fetch_ctw('/archives/category/teardowns'))
+    except (OSError, RuntimeError, ValueError):
+        teardowns = []
+    for it in sorted(items + home + teardowns, key=lambda x: x[0], reverse=True):
         if it[2] not in seen:
             seen.add(it[2])
             merged.append(it)

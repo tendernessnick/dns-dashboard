@@ -452,6 +452,9 @@ class _Builder:
                 if keep.get('input_materialized') is not True:
                     raise ValueError('retained_input_not_materialized: ' + pid)
             status = self.contract.evaluate_freshness(row, ev, self.ctx['as_of'], verification=pair, retained=keep)
+            if ('waiting_source_publication' in status['degraded_reasons']
+                    and self.contract.parse_date(ev.get('waiting_until'))):
+                status['next_release'] = self.contract.parse_date(ev['waiting_until']).isoformat()
             if pid in suspects and 'value_suspect' not in status['degraded_reasons']:
                 status['degraded_reasons'].append('value_suspect')
             result[pid] = status

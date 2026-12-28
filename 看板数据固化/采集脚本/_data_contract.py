@@ -257,7 +257,12 @@ def evaluate_freshness(registry_row, evidence, as_of, *, verification=None, reta
     elif not ev.get('has_payload'):
         status = 'pending'
         reasons.append('no_payload')
-    elif ev.get('waiting_source') is True and ev.get('waiting_evidence'):
+    elif (ev.get('waiting_source') is True and ev.get('waiting_evidence')
+          and (not ('waiting_until' in ev or 'waiting_period' in ev)
+               or (ev.get('waiting_period') == clocks['period_date']
+                   and (parse_date(ev.get('waiting_until')) or day) > day
+                   and cday and cday <= day and collect == 'success'
+                   and not collection_stale and anchor and anchor <= day))):
         status = 'pending'
         reasons.append('waiting_source_publication')
     elif overdue or collection_stale:

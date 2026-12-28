@@ -19,6 +19,21 @@ for(const name of ['公共.js','预测.js','曲线.js','海运.js','报价复核
 }
 vm.runInContext(fs.readFileSync(path.join(root,'看板/渲染器/02_analytics.js'),'utf8'),c);
 const things=JSON.parse(fs.readFileSync(path.join(__dirname,'问答基准.json'),'utf8'));
+// “最新值”随批次变化。独立读取该版已经核对的输入，避免拿今天的汇率验昨天的页面。
+function expectedParity(){
+ const base=path.join(root,'._pipeline','baselines',tag);
+ const file='CSV数据/M018-大宗商品-P21-人民币中间价.csv';
+ const index=JSON.parse(fs.readFileSync(path.join(base,'input.sha256.json'),'utf8'));
+ const bytes=fs.readFileSync(path.join(base,'input',file));
+ if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==index[file])throw Error('P21 底表与本版清单不符');
+ const lines=bytes.toString('utf8').replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ if(!lines.shift().startsWith('数据日期,中间价,'))throw Error('P21 表头变动');
+ const values=lines.map(s=>/^(\d{4}-\d\d-\d\d),(\d+(?:\.\d+)?),/.exec(s));
+ if(!values.length||values.some(v=>!v||Number(v[2])<=0))throw Error('P21 底表存在未解析记录');
+ const latest=values.sort((a,b)=>b[1].localeCompare(a[1]))[0];
+ return {day:latest[1],value:Number(latest[2])};
+}
+const parity=expectedParity();
 // 首轮参照完整留在原报告。第二版隔离了近义职称，查“采购”严格使用智联标题或公开标签。
 if(selected.jobs.ruleVersion==='2026-12-27.2'){
  things.held.expected='海能实业企业页可见 38 条 / 本版纳入 30 条 / 奥海科技企业页可见 22 条 / 本版纳入 8 条 / 11.25 K / 16.25 K';
@@ -154,8 +169,11 @@ for(const [k,v] of Object.entries(things)){
  else if(k==='han')good=t.includes('15.66%');
  else if(k==='date')good=t.includes('191,910');
  else if(k==='source')good=/Sorftime.*USB 集线器/.test(t)&&/category_report/.test(t);
+ else if(k==='p21'){
+   const m=/中间价）在 (\d{4}-\d\d-\d\d) 为 ([\d.]+) 元\/美元/.exec(t);
+   good=!!m&&m[1]===parity.day&&Number(m[2])===parity.value&&t.includes('中国货币网');
+ }
  else if(v.expected?.includes(' / '))good=v.expected.split(' / ').every(s=>t.includes(s));
- else if(k==='p21')good=t.includes('6.7004');
  else if(k==='knownYear')good=t.includes('305.14');
  else good=false;
  if(!good)console.log('REVIEW',k,v.q,t.slice(0,160));else ok++;

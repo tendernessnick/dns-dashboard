@@ -135,10 +135,12 @@
         info.appendChild(title);
         var meta=node('div','rmeta');
         if(it.tag)meta.appendChild(node('span','rtag',it.tag));
-        if(it.date)meta.appendChild(node('span','rdate',it.date));
+        var campaign=pid==='P93'||pid==='P94';
+        if(it.date)meta.appendChild(node('span','rdate',campaign?'快照 '+(it.iso||it.date):it.date));
         if(meta.childNodes.length)info.appendChild(meta);
         if(Array.isArray(it.chips)&&it.chips.length){
           var chips=node('div','rchips');it.chips.slice(0,6).forEach(function(chip,i){
+            if(campaign)chip=String(chip).replace(/^剩\s*(\d+(?:\.\d+)?)\s*天$/,'快照时剩 $1 天');
             chips.appendChild(node('span','rchip'+(i===0?' hot':''),chip));
           });info.appendChild(chips);
         }

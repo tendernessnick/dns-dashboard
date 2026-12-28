@@ -13,8 +13,11 @@
  "卡片样式": "",
  "脚注": [
   {
-   "标签": "span",
-   "文本": "Eurostat sts_trtu_m"
+   "标签": "a",
+   "文本": "Eurostat 发布预告 ↗",
+   "href": "https://ec.europa.eu/eurostat/web/products-euro-indicators/w/4-04122026-ap",
+   "target": "_blank",
+   "rel": "noopener"
   },
   {
    "标签": "span",
@@ -24,6 +27,7 @@
  "面板": "",
  "数值占位": "107.1<span class=\"unit\">指数</span>",
  "副标题": "Eurostat · 零售量定基指数",
+ "动态副标题": "{期间} · 零售量指数（2021=100）",
  "图表组": [
   {
    "P": "P10",

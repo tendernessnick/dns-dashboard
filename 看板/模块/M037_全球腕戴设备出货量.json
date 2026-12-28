@@ -7,18 +7,24 @@
  ],
  "主数据": "P46",
  "关联数据": [],
- "标题提示": "仅含手表和手环。缺季不插值，历史推算见来源说明。",
+ "标题提示": "主图只用 IDC 单季手表与手环数据。下方另列 IDC 累计值和 Omdia 单季估算，机构口径不同，不能相减或拼接。",
  "状态点": "g",
  "状态说明": "已接入：IDC",
  "卡片样式": "",
  "脚注": [
   {
-   "标签": "span",
-   "文本": "IDC"
+   "标签": "a",
+   "文本": "IDC 2026 前三季累计 1.543 亿台，−1.3% ↗",
+   "href": "https://www.idc.com/resource-center/blog/%E5%85%A8%E7%90%83%E8%85%95%E6%88%B4%E5%B8%82%E5%9C%BA%E5%89%8D%E4%B8%89%E5%AD%A3%E5%BA%A6%E5%87%BA%E8%B4%A71-5%E4%BA%BF%E5%8F%B0%E5%90%8C%E6%AF%94%E4%B8%8B%E6%BB%911-3%EF%BC%9A%E6%96%B0%E5%93%81/",
+   "target": "_blank",
+   "rel": "noopener"
   },
   {
-   "标签": "span",
-   "文本": "每季"
+   "标签": "a",
+   "文本": "Omdia 三季度 5,620 万台，+2.9% ↗",
+   "href": "https://omdia.tech.informa.com/pr/2026/dec/global-wearable-band-shipments-rebound-in-3q26-as-asps-hit-record-highs",
+   "target": "_blank",
+   "rel": "noopener"
   }
  ],
  "面板": "",
@@ -32,6 +38,6 @@
  ],
  "ID": "M037_全球腕戴设备出货量",
  "模块编号": "M037",
- "动态副标题": "{期间} · 手表与手环 · 同比 {字段:同比%}%",
+ "动态副标题": "IDC {期间} · 单季手表与手环 · 同比 {字段:同比%}%",
  "显示前值变化": false
 }

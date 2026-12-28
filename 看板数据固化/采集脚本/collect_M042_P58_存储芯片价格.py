@@ -3,6 +3,8 @@
 DDR4 8Gb、DDR4 16Gb、DDR5 16Gb 与 NAND 256Gb/512Gb TLC 的当日Session Average。
 固定页可得性：/price/dram/dram_spot 与 /price/flash/flash_spot 即官方公开固定页（无RSS），
 2026-10-27验证两页均含全部5个品类条目。"""
+import csv
+import datetime
 import os
 import re
 import sys
@@ -45,28 +47,59 @@ def _session_avg(html, item_pat):
     return float(cells[-1])  # 列序: Daily High,Daily Low,Session High,Session Low,Session Average
 
 
+def parse_quotes(dram_html, nand_html, today):
+    """同一页有多张表。每项只使用其所属表上方的报价日期。"""
+    as_of = datetime.date.fromisoformat(today)
+    groups, dates = {}, {}
+    for col, pat, lo, hi in ITEMS:
+        group = 'DRAM' if col.startswith('DDR') else 'NAND'
+        html = dram_html if group == 'DRAM' else nand_html
+        hit = re.search(pat, html)
+        if not hit:
+            raise ValueError(f'{col} 未找到报价')
+        start = html.rfind('<table', 0, hit.start())
+        previous = html.rfind('</table>', 0, hit.start())
+        if start < 0 or start <= previous:
+            raise ValueError(f'{col} 缺少报价表')
+        stamps = re.findall(r'Last\s+Update\s+(\d{4}-\d{2}-\d{2})\s+\d{2}:\d{2}\s*\(GMT\+8\)',
+                            html[previous + 8 if previous >= 0 else 0:start], re.I)
+        if len(stamps) != 1 or datetime.date.fromisoformat(stamps[0]) > as_of:
+            raise ValueError(f'{col} 报价日期缺失、冲突或尚未到达')
+        day = stamps[0]
+        if dates.setdefault(group, day) != day:
+            raise ValueError(f'{group} 组内报价日不一致')
+        v = _session_avg(html, pat)
+        if not lo < v < hi:
+            raise ValueError(f'{col} 数值超量级: {v}')
+        groups.setdefault(day, {})[col] = v
+    return groups
+
+
+def quote_rows(groups, existing):
+    """不同报价日分行。重跑某一组时保留同日其他已知字段。"""
+    rows = []
+    for day, values in sorted(groups.items()):
+        row = dict.fromkeys(COLS, '')
+        row.update(existing.get(day, {}))
+        row.update(values)
+        row.update({'数据日期': day, '单位': '美元', '数据来源': 'TrendForce 现货价 dram_spot/flash_spot',
+                    '备注': '按每个现货表的 Last Update（北京时间）记录 Session Average。空栏表示该日无对应报价。'})
+        rows.append(row)
+    return rows
+
+
 def run():
     try:
         dram_html = common.http_get(DRAM_URL)
         time.sleep(1)
         nand_html = common.http_get(NAND_URL)
-        vals = {}
-        parts = []
-        for col, pat, lo, hi in ITEMS:
-            html = dram_html if col.startswith('DDR') else nand_html
-            v = _session_avg(html, pat)
-            if not (lo < v < hi):
-                raise RuntimeError(f'{col} 数值超量级: {v}')
-            vals[col] = v
-            parts.append(f'{col}=${v}')
-        common.save_row(CSV, common.TODAY, {
-            **vals,
-            '数据来源': 'TrendForce 现货价 dram_spot/flash_spot',
-            '备注': '各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、'
-                    'DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot',
-        }, COLS)
-        detail = ', '.join(parts)
-        return '成功', detail
+        groups = parse_quotes(dram_html, nand_html, common.TODAY)
+        existing = {}
+        if os.path.exists(CSV):
+            with open(CSV, encoding='utf-8-sig', newline='') as stream:
+                existing = {r['数据日期']: r for r in csv.DictReader(stream, strict=True)}
+        common.save_batch(CSV, quote_rows(groups, existing), COLS)
+        return '成功', '、'.join(f'{day} {len(values)} 项现货报价' for day, values in sorted(groups.items()))
     except Exception as e:  # noqa: BLE001
         return '失败', str(e)
 

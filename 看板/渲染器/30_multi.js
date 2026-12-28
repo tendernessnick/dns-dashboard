@@ -40,10 +40,24 @@ root.querySelectorAll('[data-multi]').forEach(function(el){
     if(html)el.innerHTML=html;
   }else{
     var note=el.querySelector('[data-multi-note]');
-    for(var j=1;j<=d.cols.length&&j<last.length;j++){var v2=last[j];
+    for(var j=1;j<=d.cols.length&&j<last.length;j++){
+      // DRAM 和 NAND 分表发布，各规格按自己的最近有效报价日显示。
+      var quote=last;
+      if(pid==='P58'){
+        for(var q=d.rows.length-1;q>=0;q--){
+          if(d.rows[q][j]!=null){quote=d.rows[q];break}
+        }
+      }
+      var v2=quote[j];
       if(v2===null||v2===undefined)continue;
       var sc=document.createElement('div');sc.className='sc';
-      sc.innerHTML='<span class="k">'+escH(d.cols[j-1])+'</span><span class="v"><span class="vnum">'+fmtN(v2,b[1])+'</span>'+(unit?'<small>'+escH(unit)+'</small>':'')+'</span><span class="s">'+escH(last[0])+'</span>';
+      var quoteDate=quote[0],spec=d.cols[j-1];
+      if(pid==='P58'){
+        spec=spec.replace(/均价USD$/,'').replace(/_/g,' ');
+        var sla=((DDATA._freshness||{}).P58||{}).sla_days,asOf=(DDATA._snapshot||{}).as_of;
+        if(sla>0&&asOf&&Date.parse(asOf)-Date.parse(quote[0])>sla*86400000)quoteDate+=' · 超期';
+      }
+      sc.innerHTML='<span class="k">'+escH(spec)+'</span><span class="v"><span class="vnum">'+fmtN(v2,b[1])+'</span>'+(unit?'<small>'+escH(unit)+'</small>':'')+'</span><span class="s">'+escH(quoteDate)+'</span>';
       el.insertBefore(sc,note||null);}
   }
 });

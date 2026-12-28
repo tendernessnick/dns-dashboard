@@ -290,6 +290,24 @@ def evaluate_due(pid_key, reg_row, prev_entry, today=None, mode='all', force=Fal
     data_dt = _parse_iso_date(latest)
     data_age = (today - data_dt).days if data_dt else 999
 
+    # 季报等低频快照也要按已登记的采集期限复查，不能只看报告所属季度。
+    row = reg_row or {}
+    evidence = (prev_entry or {}).get('execution_evidence') or {}
+    checked = _parse_iso_date(evidence.get('collected_at') or (prev_entry or {}).get('collected_at'))
+    if row.get('状态') == '在板' and run_age >= 1:
+        limit = str(row.get('采集SLA天') or '').strip()
+        if limit.isdigit() and int(limit) > 0 and (not checked or (today - checked).days > int(limit)):
+            return True, '已超过采集期限，重新核对来源'
+        if freq in ('每月', '每季') and row.get('新鲜度依据') == 'period_date' and data_dt:
+            next_release = _parse_iso_date(evidence.get('waiting_until'))
+            if (evidence.get('waiting_source') is True and evidence.get('waiting_evidence')
+                    and evidence.get('waiting_period') == latest and next_release
+                    and evidence.get('collect_status') == 'success' and checked and checked <= today < next_release):
+                return False, f'已核对原站，下一发布日期 {next_release.isoformat()}'
+            limit = str(row.get('新鲜度SLA天') or '').strip()
+            if limit.isdigit() and 0 < int(limit) < data_age:
+                return True, f'观测期已超期，核对最新发布（数据至{latest}）'
+
     if freq == '每周':
         if min(run_age, data_age) >= 5:
             return True, f'周频到期(距上次{min(run_age, data_age)}天)'

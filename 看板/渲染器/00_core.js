@@ -147,6 +147,9 @@ function classifyFreshness(pid){
     return{level:'neutral',tone:null,shortLabel:'豁免',appendixLabel:'',appendixCls:'',isDegraded:false,kind:'exempt',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
   }
   if(fs==='pending'){
+    if(codes.indexOf('waiting_source_publication')>=0&&cs!=='failed'){
+      return{level:'neutral',tone:'c-static',shortLabel:'待源站发布',appendixLabel:'待源站发布',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'pending',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
+    }
     return{level:'neutral',tone:'c-static',shortLabel:'待更新',appendixLabel:'待接入',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'pending',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
   }
   if(cs==='failed'){
