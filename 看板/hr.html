@@ -15547,6 +15547,9 @@ function classifyFreshness(pid){
     return{level:'neutral',tone:null,shortLabel:'豁免',appendixLabel:'',appendixCls:'',isDegraded:false,kind:'exempt',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
   }
   if(fs==='pending'){
+    if(codes.indexOf('waiting_source_publication')>=0&&cs!=='failed'){
+      return{level:'neutral',tone:'c-static',shortLabel:'待源站发布',appendixLabel:'待源站发布',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'pending',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
+    }
     return{level:'neutral',tone:'c-static',shortLabel:'待更新',appendixLabel:'待接入',appendixCls:'ovd ovd-muted',isDegraded:false,kind:'pending',clocksText:clocks.join(' · '),reasonText:reasonText,tooltip:detail,raw:f};
   }
   if(cs==='failed'){
@@ -17951,10 +17954,24 @@ root.querySelectorAll('[data-multi]').forEach(function(el){
     if(html)el.innerHTML=html;
   }else{
     var note=el.querySelector('[data-multi-note]');
-    for(var j=1;j<=d.cols.length&&j<last.length;j++){var v2=last[j];
+    for(var j=1;j<=d.cols.length&&j<last.length;j++){
+      // DRAM 和 NAND 分表发布，各规格按自己的最近有效报价日显示。
+      var quote=last;
+      if(pid==='P58'){
+        for(var q=d.rows.length-1;q>=0;q--){
+          if(d.rows[q][j]!=null){quote=d.rows[q];break}
+        }
+      }
+      var v2=quote[j];
       if(v2===null||v2===undefined)continue;
       var sc=document.createElement('div');sc.className='sc';
-      sc.innerHTML='<span class="k">'+escH(d.cols[j-1])+'</span><span class="v"><span class="vnum">'+fmtN(v2,b[1])+'</span>'+(unit?'<small>'+escH(unit)+'</small>':'')+'</span><span class="s">'+escH(last[0])+'</span>';
+      var quoteDate=quote[0],spec=d.cols[j-1];
+      if(pid==='P58'){
+        spec=spec.replace(/均价USD$/,'').replace(/_/g,' ');
+        var sla=((DDATA._freshness||{}).P58||{}).sla_days,asOf=(DDATA._snapshot||{}).as_of;
+        if(sla>0&&asOf&&Date.parse(asOf)-Date.parse(quote[0])>sla*86400000)quoteDate+=' · 超期';
+      }
+      sc.innerHTML='<span class="k">'+escH(spec)+'</span><span class="v"><span class="vnum">'+fmtN(v2,b[1])+'</span>'+(unit?'<small>'+escH(unit)+'</small>':'')+'</span><span class="s">'+escH(quoteDate)+'</span>';
       el.insertBefore(sc,note||null);}
   }
 });
@@ -18024,6 +18041,13 @@ function applyBind(pid, el, valEl, subEl){
     subEl.textContent=subEl.getAttribute('data-sub-template').replace(/\{([^}]+)\}/g,function(_,k){
       return Object.prototype.hasOwnProperty.call(parts,k)?parts[k]:(templateValue(pid,k,last) ?? '');
     }).replace(/—\s*(?:%|元\/吨|亿元|次\/年)/g,'—');
+    var timing=(DDATA._freshness||{})[pid];
+    if(timing&&timing.freshness_status==='pending'&&timing.next_release){
+      var next=document.createElement('span');
+      next.style.display='inline-block';
+      next.textContent='下次发布 '+timing.next_release;
+      subEl.append(document.createTextNode(' '),next);
+    }
   }
   if(valEl){
     valEl.innerHTML='<span class="vnum"></span>'+(b[0]?'<span class="unit">'+b[0]+'</span>':'');
@@ -18876,10 +18900,12 @@ root.addEventListener('click',function(ev){
         info.appendChild(title);
         var meta=node('div','rmeta');
         if(it.tag)meta.appendChild(node('span','rtag',it.tag));
-        if(it.date)meta.appendChild(node('span','rdate',it.date));
+        var campaign=pid==='P93'||pid==='P94';
+        if(it.date)meta.appendChild(node('span','rdate',campaign?'快照 '+(it.iso||it.date):it.date));
         if(meta.childNodes.length)info.appendChild(meta);
         if(Array.isArray(it.chips)&&it.chips.length){
           var chips=node('div','rchips');it.chips.slice(0,6).forEach(function(chip,i){
+            if(campaign)chip=String(chip).replace(/^剩\s*(\d+(?:\.\d+)?)\s*天$/,'快照时剩 $1 天');
             chips.appendChild(node('span','rchip'+(i===0?' hot':''),chip));
           });info.appendChild(chips);
         }
@@ -36582,6 +36608,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if(/人均(?:产值|产出|利润|营收)|人效计算/.test(q)&&!getCompanies(q).length&&!/同业|年报|哪家|五家/.test(q))return 'tools';
     if(/财报|年报|中报|半年报|半年|净利|归母|经营现金|利润|在职员工|员工人数|技术人员|人效|研发人员|人员结构|学历占比|营业收入|营收|毛利|费用率|研发费|销售费|财务费用|管理费用/.test(q)&&!/(销量|新品|订单|实收)/.test(q))return 'reports';
     if(/锁单|下单|交期|提交单|货期|订单|利润测算|人均产值|汇率换算|多少人民币|在途|库存|库存周转天数|备货|补货|签收率/.test(q))return 'tools';
+    if(/存储芯片|DRAM|NAND|DDR[45]|欧元区零售|航空货运需求|腕戴设备出货/i.test(q))return 'metrics';
     if(/\b[PpMm]\d{1,4}\b|汇率|人民币|美金|美元指数|铜价|伦铜|沪铜|LME铜|铝价|PVC|拉丝级|原油|运价|SCFI|制造业|CPI|PMI|通胀|利率|关税|宏观|出货量/i.test(q))return 'metrics';
     if(/竞品销售|热销款|走量款|卖多少|哪款卖|主力款|销量|月销|销售额|卖了多少件|卖出多少件/i.test(q))return 'market';
     if(/评测|拆解|设计|用户反馈|标准|法规|新闻|公告|新品|众筹|产品验证|评论|差评|口碑|投诉/.test(q))return 'content';
@@ -37053,7 +37080,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       if(!pids.length)pids=accepted.slice();
     }
     if(!pids.length){
-      const direct=queries.find(r=>r[0].test(q));
+      const direct=[[/存储芯片|DRAM|NAND|DDR[45]/i,'P58'],[/欧元区零售/,'P10'],[/航空货运需求|CTK/i,'P38'],[/腕戴设备出货/,'P46'],...queries].find(r=>r[0].test(q));
       if(direct)pids=[direct[1]];
       else pids=Object.entries(u.series).filter(([pid,row])=>hit(q,row[0])).map(x=>x[0]);
     }
@@ -37067,6 +37094,31 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       if(!m)continue;
       const scope=p+' '+m[0];
       if(!d?.rows?.length){facts.push(scope+'没有可核算的时序。');continue}
+      if(!range&&f?.freshness_status==='pending'&&f.next_release){
+        facts.push(scope+' 最新可见所属期为 '+f.period_date+'，下次发布 '+f.next_release+'。待原站公布后再核对新值。');
+        refs.push(p+' · '+m[4]+' · '+f.period_date);
+        continue;
+      }
+      if(p==='P58'){
+        const families=q.match(/DDR4|DDR5|NAND|DRAM/ig)?.map(s=>s.toUpperCase())||[];
+        const capacities=[...q.matchAll(/(\d+)\s*G(?:b)?(?![a-z])/ig)].map(m=>m[1]);
+        const groups=[],missing=[];
+        for(const [i,key] of d.cols.entries()){
+          const label=key.replace(/均价USD$/,'').replace(/_/g,' '),family=label.split(' ')[0];
+          if(families.length&&!families.includes(family)&&!(families.includes('DRAM')&&family.startsWith('DDR')))continue;
+          if(capacities.length&&!capacities.includes(label.match(/ (\d+)Gb/i)?.[1]))continue;
+          const row=d.rows.findLast(r=>(!range||String(r[0]).startsWith(range))&&Number.isFinite(r[i+1]));
+          if(!row){missing.push(label);continue}
+          const late=Number.isFinite(f?.sla_days)&&Date.parse(ctx.data._snapshot?.as_of)-Date.parse(row[0])>f.sla_days*86400000;
+          const stale=!valid||f?.retained_previous||late;
+          groups.push(label+' · '+row[0]+' · '+num(row[i+1],3)+' 美元'+(stale?'（历史报价，时效待核）':''));
+          if(!stale)answered++;
+        }
+        if(groups.length)facts.push('P58 现货均价按各规格报价日列出。'+groups.join('，')+'。');
+        if(missing.length||!groups.length)facts.push((missing.join('、')||scope)+' 在指定范围内没有可核实的报价，未用其他日期或规格代替。');
+        refs.push('P58 · TrendForce · DRAM 与 NAND 现货表');
+        continue;
+      }
       const rowIndex=range?d.rows.findLastIndex(r=>String(r[0]).startsWith(range)):d.rows.length-1;
       if(rowIndex<0){facts.push(scope+' 在 '+range+' 无对应观察值，未用其他日期代替。');refs.push(p+' · '+m[4]);continue}
       const latest=d.rows[rowIndex],prev=d.rows[rowIndex-1],cutoff=latest[0];
