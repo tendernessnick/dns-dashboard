@@ -2,10 +2,13 @@
 
 [项目导航](项目导航.html)　[战略看板](看板/index.html)　[市场竞品](看板/marketing.html#work-rivals)　[离线单文件](看板/数据看板-单文件版.html)　[版本记录](CHANGELOG.md)
 
-**2026 年 12 月 28 日 · 本地专题版**　五个部门共用 120 个独立模块。115 个已建模块中有 3 个缺少观测数据，另有 5 个正式新品发布模块待核。按部门计有 224 个展示位置。同一模块被复用时只维护一份配置。
+**2026 年 12 月 28 日 · 部门专题版**　[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [市场部竞品](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [上线复核](docs/项目维护/上线复核_20261228.md)
+
+五个部门共用 120 个独立模块。115 个已建模块中有 3 个缺少观测数据，另有 5 个正式新品发布模块待核。按部门计有 224 个展示位置。同一模块被复用时只维护一份配置。
 
 ## 快速使用
 
+- 在线访问时，腾讯云测试域名首次打开可能显示「页面访问提示」。确认域名后点击「确定访问」即可进入。已打开旧版的访客可重新打开上方看板首页。
 - 打开根目录的 **项目导航.html**。可按部门、模块名、公司或 M / P 编号筛选。按 `/` 聚焦搜索，回车定位首个匹配模块。点部门名称进入指定页面，点 JSON 查看模块配置。
 - 只想离线阅读时，打开 [数据看板-单文件版.html](看板/数据看板-单文件版.html)。离线版的本地查数不消耗模型额度。文件较大，请使用桌面浏览器。
 - 本机正式入口为 `发布产物/index.html`，会转入当前已启用版本。新检出的仓库直接使用[仓库阅读副本](看板/index.html)或单文件。线上站点和已发出的便携包需单独发布。
