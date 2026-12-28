@@ -17,7 +17,9 @@ const results={navigation:[],errors:[],failures:[],network:[],direct:[],widths:[
   assert.equal(index.modules.length,new Set(index.modules.map(m=>m.id)).size);
   for(const m of index.modules)assert.ok(fs.existsSync(path.join(root,m.file)),m.file);
   const anchors=await p.locator('a[href]').evaluateAll(links=>links.map(a=>a.href));
-  for(const link of anchors){const target=fileURLToPath(new URL(link));assert.ok(target.startsWith(root+path.sep)&&fs.existsSync(target),target)}
+  for(const link of anchors){
+    if(link==='http://127.0.0.1:8791/')continue;
+    const target=fileURLToPath(new URL(link));assert.ok(target.startsWith(root+path.sep)&&fs.existsSync(target),target)}
   for(const w of [1360,960,390,360]){
     await p.setViewportSize({width:w,height:920});
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -30,14 +32,14 @@ const results={navigation:[],errors:[],failures:[],network:[],direct:[],widths:[
   await search.fill('P258');assert.equal(await p.locator('article.row').count(),1);
   assert.equal(await p.locator('article.row').getAttribute('data-module'),'M113');
   await p.keyboard.press('Escape');await p.locator('#filters [data-value="new"]').click();
-  assert.equal(await p.locator('article.row').count(),6);
+  assert.equal(await p.locator('article.row').count(),7);
   await p.locator('#filters [data-value="gaps"]').click();assert.equal(await p.locator('article.row').count(),8);
   await p.locator('#depts [data-value="hr"]').click();assert.equal(await p.locator('article.row').count(),12);
   await search.fill('M119');await search.press('Enter');
   await p.locator('[data-module-number="M119"].workspace-highlight').waitFor({state:'visible',timeout:15000});
   assert.equal(await p.evaluate(()=>PAGE_INFO.id),'hr');
   assert.equal(await p.evaluate(()=>DDATA._snapshot.build_id),index.build);
-  await p.goto(url('项目导航.html'));await p.locator('#next').click();assert.equal(await p.locator('#page').textContent(),'2 / 10');
+  await p.goto(url('项目导航.html'));await p.locator('#next').click();assert.equal(await p.locator('#page').textContent(),'2 / 11');
   await p.locator('#prev').click();await search.fill('不存在的模块__');assert.equal(await p.locator('article').count(),0);
   await p.locator('#reset').click();
   for(const info of index.pages){

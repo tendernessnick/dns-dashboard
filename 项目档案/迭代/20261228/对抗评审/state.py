@@ -1,0 +1,21 @@
+from tasks import *
+with browser_context() as b:
+    p=page(b,w=1280,h=720)
+    p.keyboard.press('Alt+q');p.locator('#daTalkScope').select_option('metrics')
+    p.locator('#daTalkBox textarea').fill('美元兑人民币');p.locator('#daTalkBox textarea').press('Enter')
+    p.locator('#daTalkBox textarea').fill('前一周呢？');p.keyboard.press('Escape');p.wait_for_timeout(100);p.keyboard.press('Alt+q');p.wait_for_timeout(200)
+    print('scope',p.locator('#daTalkScope').input_value(),'draft',p.locator('#daTalkBox textarea').input_value(),'turns',p.locator('.da-turn').count(),flush=True)
+    p.keyboard.press('Escape');p.wait_for_timeout(100);p.keyboard.press('Control+k');s=p.locator('.pal-input')
+    s.fill('P22');p.locator('[data-pal-cmp]').click();p.wait_for_timeout(170)
+    print('compare',p.locator('dialog[open]').inner_text()[:340],flush=True)
+    snapshot(p,'compare_P22')
+    p.close()
+    for w,h in [(390,844),(320,568),(844,390)]:
+        p=page(b,w=w,h=h);p.keyboard.press('Control+k');s=p.locator('.pal-input')
+        s.fill('竞对同业数据');p.wait_for_timeout(100)
+        for _ in range(12):s.press('ArrowDown')
+        print('nav',w,p.evaluate(r'''()=>[...document.querySelectorAll('.pal-list,.pal-item.on,.pal-preview')].map(e=>[e.className,e.getBoundingClientRect().y,e.offsetHeight,e.scrollHeight,e.offsetWidth,e.scrollWidth,e.scrollTop])'''),flush=True)
+        snapshot(p,f'long_list_{w}')
+        p.keyboard.press('Escape');p.wait_for_timeout(110);p.keyboard.press('Alt+q');p.locator('#daTalkScope').select_option('selected');p.wait_for_timeout(140)
+        print('watch',w,p.evaluate(r'''()=>[...document.querySelectorAll('dialog[open] :is(.da-talk-feed,.da-compose,.da-watch-items,.da-context,textarea,button[type=submit])')].filter(e=>e.offsetWidth).map(e=>[e.className,e.getBoundingClientRect().y,e.offsetHeight,e.scrollHeight,e.offsetWidth,e.scrollWidth])'''),flush=True)
+        snapshot(p,f'watch_{w}');p.close()

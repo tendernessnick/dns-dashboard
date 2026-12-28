@@ -33,7 +33,7 @@ const main=async()=>{
      failed:document.querySelectorAll('.dept-observation .da-alert').length,hr:!!DDATA._hrTalent}));
    report.pages[tag]=snap;
    check(tag+' 入口版本和范围',snap.id===page&&snap.hr===(page==='hr')&&snap.planned===(page==='strategy'?5:0)&&!snap.failed);
-   const expected={strategy:[],marketing:['M113','M114'],design:['M115'],product:['M113','M114'],hr:['M118','M119','M120']};
+   const expected={strategy:[],marketing:['M113','M114','M131'],design:['M115'],product:['M113','M114'],hr:['M118','M119','M120']};
    check(tag+' 挂载且编号唯一',JSON.stringify(snap.local)===JSON.stringify(expected[page]));
    if(!single)await card(page==='strategy'?'M063':snap.local[0]).evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}));
  };

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>登录看板｜深圳和宏</title>
+<link rel="stylesheet" href="/auth/ui.css">
+<script src="/auth/ui.js" defer></script>
+</head>
+<body>
+<header><div class="head"><img src="/auth/logo.png" width="99" height="28" alt="DNS"><strong>深圳和宏</strong><span>市场与竞对情报</span></div></header>
+<main>
+  <section class="intro" aria-label="深圳和宏经营看板">
+    <h1>市场与竞对观察</h1>
+    <p>跟进市场变化，核对品牌销量、成本与物流风险。</p>
+    <img class="illustration" src="/auth/coast.svg" alt="">
+  </section>
+  <section class="entry" aria-labelledby="title">
+    <h2 id="title">登录看板</h2>
+    <p id="detail" class="subtitle">使用在这台电脑上登记的账号。</p>
+    <noscript>请在浏览器中启用 JavaScript 后重新打开看板。</noscript>
+    <form id="gate" method="post" action="/api/login" hidden>
+      <label class="field"><span>账号</span><input name="account" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="输入账号" aria-describedby="accountHint"></label>
+      <p id="accountHint" class="subnote" hidden>3 至 32 位，以字母或数字开头。可用点、下划线和短横线。</p>
+      <div id="personal" hidden>
+        <div class="pair">
+          <label class="field"><span>姓名</span><input name="name" type="text" autocomplete="name" required maxlength="32" placeholder="填写姓名"></label>
+          <label class="field"><span>所属部门</span><select name="department" required autocomplete="organization"><option value="">选择部门</option></select></label>
+        </div>
+        <label class="field" id="otherLine" hidden><span>部门名称</span><input name="otherDepartment" maxlength="24" placeholder="填写所在部门全称" disabled></label>
+        <fieldset><legend>职位</legend><div id="roles" class="pair"></div></fieldset>
+      </div>
+      <label class="field"><span>密码</span><span class="secret"><input name="password" type="password" minlength="12" maxlength="128" required autocomplete="current-password" placeholder="输入密码">
+        <button class="reveal" type="button" aria-label="显示密码" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3 21 21"/></svg>
+        </button></span></label>
+      <p id="passwordHint" class="subnote" hidden>请使用 12 到 128 个字符，可以输入一句好记的话。</p>
+      <label id="confirmLine" class="field" hidden><span>确认密码</span><input name="confirm" type="password" required autocomplete="new-password" maxlength="128" placeholder="再次输入密码"></label>
+      <p id="warning" role="alert" hidden></p>
+      <button class="primary" type="submit" id="submit">登录看板</button>
+      <p id="live" role="status" aria-live="polite"></p>
+    </form>
+    <dl id="profile" hidden></dl>
+    <a class="primary" id="home" hidden>返回看板</a>
+    <button class="muted" id="logout" type="button" hidden>退出登录</button>
+    <p class="swap" hidden><span id="question">第一次使用？</span><a id="switch" href="/register">注册账号</a></p>
+    <p id="info" class="policy"></p>
+    <p id="general" role="alert" hidden></p>
+  </section>
+</main>
+<footer>仅供内部使用。请在离开共用电脑前退出登录。</footer>
+</body></html>

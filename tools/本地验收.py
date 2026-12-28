@@ -69,6 +69,11 @@ def main(argv=None):
             ('稀疏类目',[node,'tests/竞品/稀疏类目验收.cjs',str(folder),str(out/'稀疏类目')]),
             ('对话模拟',[node,'tests/ai_chat_browser.cjs',str(folder),str(out/'对话模拟')]),
             ('五部门交互',[node,'tests/竞品/五部门验收.cjs',str(folder),str(out/'五部门交互')]),
+            ('全局查找与对话体验',[node,'tests/verify_discovery.cjs',str(folder),str(out/'查找与对话')]),
+            ('五类市场与问答',[node,'tests/verify_five_markets.cjs',str(folder),str(out/'五类市场')]),
+            ('气象历史与履约',py+['-m','unittest','discover','-s','tests/气象','-p','test_*.py']),
+            ('物流气象规则',[node,'--test','tests/气象/test_weather.cjs']),
+            ('物流气象展示',[node,'tests/气象/verify_weather.cjs',str(folder),str(out/'物流气象')]),
             ('分页面及单文件',[node,'tests/verify_department_dashboards.cjs'])])
         current=release.read_active(ROOT)
         if current and current['build_id']==tag:

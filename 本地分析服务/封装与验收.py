@@ -1,6 +1,6 @@
 """封装本次便携交付。显式核对组件和表格，逐项读回压缩包。原入口、用户笔记和采集证据不参加打包。"""
 from pathlib import Path
-from 制作便携版 import ROOT,BASE,SPEC,VERSION,FILE_CHECKS,RUNTIME,PY,digest
+from 制作便携版 import ROOT,BASE,SPEC,VERSION,FILE_CHECKS,RUNTIME,PY,digest,portable_folder
 from 核对底表 import TABLES
 from 竞品底表 import NAMES
 import json,re,hashlib,zipfile,os,sys,time
@@ -83,7 +83,8 @@ def collect(loc):
  pc.write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding='utf8')
  return receipt
 def package(loc,info):
- name='DNS经营看板_竞品版_20261227' if loc.name=='DNS经营看板_竞品版_20261227' else 'DNS经营看板_20261227'
+ verify(bool(re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}',info['build'])),'打包版本标识异常')
+ name=('DNS经营看板_竞品版_' if '竞品版' in loc.name or loc.parent.name=='competitor_review' else 'DNS经营看板_')+info['build']
  target=loc.parent/(name+'_Windows便携版.zip')
  tmp=target.with_suffix('.zip.partial')
  verify(not tmp.exists() and target.absolute()==target.resolve(),'先处理上一次未完成的归档')
@@ -112,9 +113,7 @@ def package(loc,info):
   if tmp.exists() and tmp.resolve()==tmp.absolute():tmp.unlink()
 if __name__=='__main__':
  trial='--deliver' not in sys.argv
- loc=(ROOT/('._pipeline/overnight_20261227/便携验证' if trial else '本地交付/DNS经营看板_20261227'))
- if '--rivals' in sys.argv:
-  loc=ROOT/('._pipeline/competitor_review/便携验证' if trial else '本地交付/DNS经营看板_竞品版_20261227')
+ loc=portable_folder(trial,'--rivals' in sys.argv)
  verify(loc.is_dir() and loc.resolve()==loc.absolute(),'找不到便携目录')
  info=collect(loc)
  report={k:v for k,v in info.items() if k!='files'}

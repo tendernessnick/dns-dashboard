@@ -12,7 +12,7 @@ if(useSource)for(const [f,k] of [['智联招聘','jobs'],['智联关联','jobAff
 const c=vm.createContext({document:{querySelectorAll:()=>[],querySelector:()=>null}},{codeGeneration:{strings:false,wasm:false}});
 vm.runInContext('this.window=this;'+fs.readFileSync(path.join(dir,'data.js'),'utf8')+';this.actual=DDATA;',c);
 c.actual._hrTalent=profile;
-for(const name of ['公共.js','预测.js','曲线.js','海运.js','报价复核.js','竞品.js','查数.js']){
+for(const name of ['公共.js','预测.js','曲线.js','海运.js','报价复核.js','竞品.js','五类市场.js','五类问答.js','查数.js']){
  let code=fs.readFileSync(path.join(src,name),'utf8').trim();
  if(!useSource&&!raw.replace(/\r\n/g,'\n').includes(code.replace(/\r\n/g,'\n')))throw Error(name+' 与内联版本不符');
  vm.runInContext(code,c,{timeout:2000});

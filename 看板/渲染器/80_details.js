@@ -135,10 +135,15 @@
     }
     function renderSeries(card, p, data, state) {
       if (!data || !Array.isArray(data.rows) || !data.rows.length) return;
-      var group = section(p + ' · 趋势与数据'), dates = data.rows.map(function (row) { return String(row[0] || ''); }).filter(Boolean).sort();
-      var meta = state.meta[p] || {}, unit = (state.bind[p] || [])[0];
+      var once=window.DNSReadings?.isSnapshot(p);
+      var group = section(p + (once?' · 快照记录':' · 趋势与数据')), dates = data.rows.map(function (row) { return String(row[0] || ''); }).filter(Boolean).sort();
+      var meta = state.meta[p] || {}, unit = window.DNSReadings?.unit(p) || (state.bind[p] || [])[0];
       paragraph(group, '已保存 ' + data.rows.length + ' 行 · ' + (dates[0] || '—') + ' 至 ' + (dates[dates.length - 1] || '—'), 'detail-meta');
       paragraph(group, [meta.k, unit ? '主指标单位：' + unit + '；各列以列名标注为准' : '单位以各列名称和已有口径说明为准'].filter(Boolean).join(' · '));
+      if(once){
+        var digest=window.DNSReadings.snapshot(p);
+        paragraph(group,digest.text);renderTable(group,p,data);return;
+      }
       var snapshot = state.tops[p], noTrend = card && card.getAttribute('data-trend') === 'none';
       var forecast = /预测|forecast/i.test((meta.k || '') + caption(card));
       if (!snapshot && !noTrend && !forecast && typeof drawChart === 'function') {
@@ -450,6 +455,13 @@
       if (!dialog.open) dialog.showModal(); body.scrollTop = 0; close.focus();
       var token = generation; requestAnimationFrame(function () { if (token === generation) drawJobs.forEach(function (draw) { draw(); }); });
     }
+    // 供顶栏预览精确进入合并卡的某一条资料，复用原有来源归属检查。
+    window.DNSOpenMetricDetail=function(card,key){
+      if(!card||!host.contains(card)||!cardPids(card).includes(key))return;
+      var trigger=document.createElement('button');
+      trigger.dataset.detailModule=card.dataset.mid;trigger.dataset.detailPid=key;
+      openDetails(trigger);
+    };
     function shut() { if (dialog.open) dialog.close(); }
     close.addEventListener('click', shut); bottomClose.addEventListener('click', shut);
     dialog.addEventListener('keydown', function (event) {

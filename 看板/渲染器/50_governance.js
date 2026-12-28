@@ -11,14 +11,14 @@
       }
     }
   }
-  var seenPagePids=Object.create(null);
+  var seenPagePids=Object.create(null),issuesOnPage=[];
   var pageCounts={stale:0,failed:0,deviation:0,suspect:0,silent:0,other:0,total:0};
   function countPagePid(pid){
     if(!pid||seenPagePids[pid])return;
     seenPagePids[pid]=true;
     var info=typeof classifyFreshness==='function'?classifyFreshness(pid):null;
     if(!info||!info.isDegraded)return;
-    pageCounts.total++;
+    pageCounts.total++;issuesOnPage.push(pid);
     var raw=info.raw||{};
     var reasons=Array.isArray(raw.degraded_reasons)?raw.degraded_reasons:[];
     var matched=false;
@@ -126,6 +126,7 @@
   // P0 页头轻量降级提示条（不修改 .workspace-metric 三格，仅在降级快照或本页存在降级项时展示）
   var hero=document.getElementById('workspaceOverview');
   var isDegradedSnap=!!(SNAPSHOT&&SNAPSHOT.gate_level==='degraded');
+  root.dataset.issuePids=issuesOnPage.join(' ');
   if(hero&&(pageCounts.total>0||isDegradedSnap)&&!hero.querySelector('.snapshot-degraded-banner')){
     var parts=[];
     if(pageCounts.failed)parts.push(pageCounts.failed+' 项采集异常');
@@ -143,9 +144,14 @@
     banner.setAttribute('role','status');
     var icon=document.createElement('span');icon.className='degraded-banner-icon';icon.setAttribute('aria-hidden','true');icon.textContent='⚠';
     var copy=document.createElement('span');copy.className='degraded-banner-text';
-    copy.textContent='基础指标 · '+evalDay+' 降级快照　'+summaryText;
+    var note=document.createElement('span'),detail=document.createElement('span');
+    note.textContent='基础指标截至 '+evalDay+'　'+(pageCounts.total?'本页 '+pageCounts.total+' 项需核对':'本页未发现异常，全库有留值或超期项');
+    detail.className='degraded-explain';
+    detail.textContent=parts.length?'（'+parts.join('、')+(parts.length>1?'，原因可重叠':'')+'）':'';
+    copy.append(note,detail);copy.title=evalDay+' 降级快照 · '+summaryText;
     var action=document.createElement('button');action.type='button';action.className='degraded-banner-btn';
-    action.setAttribute('data-open-degraded','1');action.textContent='查看异常明细 ↓';
+    if(pageCounts.total){action.setAttribute('data-open-degraded','1');action.textContent='查看明细';action.title='仅列出本页 '+pageCounts.total+' 项需要核对的基础指标';}
+    else {action.textContent='查看本页来源';action.addEventListener('click',function(){document.getElementById('provbtn')?.click()});}
     banner.appendChild(icon);banner.appendChild(copy);banner.appendChild(action);
     var cov=hero.querySelector('.coverage-summary');
     if(cov&&cov.parentNode===hero)hero.insertBefore(banner,cov.nextSibling);

@@ -4,6 +4,10 @@
 var root=document.getElementById('dns-dash');
 if(!root)throw new Error('root missing');
 var BIND=DDATA._bind||{};delete DDATA._bind;
+// 报价在首屏、指标卡、趋势图和查数中保留同一精度，不改动观测值。
+[['P26',2],['P36',3]].forEach(function(pair){
+  var key=pair[0];if(BIND[key])BIND[key]=[BIND[key][0],pair[1]];
+});
 // 显示窗口：每词条默认截取最近N点（WIN），工具栏「周期」选择器可临时覆盖
 var WIN=DDATA._win||{};delete DDATA._win;
 var PSEL=null;

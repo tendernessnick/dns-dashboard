@@ -864,6 +864,20 @@ def main(argv=None, *, project_root=None, step_runner=None):
                     elif result['activation'] not in ('restored_previous', 'rollback_failed'):
                         result['activation'] = 'kept_previous' if active else 'not_started'
                 print(write_health_report(result, root=root))
+                # 正式切换回执成功后登记历史。SQLite 为可重建的本地查询副本，
+                # 登记失败要可见且能补录，不能反向改变已提交的发布事务。
+                if (result.get('exit_code') in (0, 1) and result.get('activation') in ('activated','rolled_back','rollback')
+                        and (Path(root)/'数据治理/历史.py').is_file()):
+                    try:
+                        from 数据治理.历史 import active_receipt
+                        active_receipt(root,result)
+                    except Exception as archive_error:
+                        print('本地历史登记失败，可用 tools/数据治理.py 历史补录 恢复。'+type(archive_error).__name__,file=sys.stderr)
+                        try:
+                            runtime.atomic_write_json(Path(root)/'._pipeline'/'runs'/bid/'history_pending.json',
+                                {'build_id':result.get('active_build_id'),'error':type(archive_error).__name__})
+                        except OSError:
+                            pass
             except Exception as exc:
                 result.update(gate_level='blocked', exit_code=2)
                 result['degraded_reasons'].append(_reason('report_or_recovery_failed', detail=runtime.redact(str(exc))))

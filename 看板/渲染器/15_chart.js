@@ -143,7 +143,8 @@ function syncFewBulletTrack(el,key,colName){
   lbl.textContent='历史分位 · '+winLabel+fieldNote;
   var stat=document.createElement('span');
   stat.className='few-bullet-stat';
-  stat.textContent='H '+hVal.toFixed(1)+'% · '+(zVal!==null?('Z '+(zVal>=0?'+':'')+zVal.toFixed(2)+'σ'):'Z —')+' · n='+pct.h.sample_n+' · 截至 '+asOfStr.slice(5)+(pct.h.quality_flag==='not_checked'?' · 未核':'');
+  var position=hVal>=75?'偏高':hVal<=25?'偏低':'居中';
+  stat.textContent=position+'，处于第 '+hVal.toFixed(1)+' 百分位'+(pct.h.quality_flag==='not_checked'?' · 未双源核验':'');
   head.appendChild(lbl);
   head.appendChild(stat);
 
@@ -164,6 +165,14 @@ function syncFewBulletTrack(el,key,colName){
 
   existing.appendChild(head);
   existing.appendChild(track);
+  var explain=document.createElement('details'),summary=document.createElement('summary'),description=document.createElement('p');
+  explain.className='few-explain';
+  summary.textContent=(pct.window_kind==='closes'?'合格收盘截至 ':'统计截至 ')+asOfStr+' · '+pct.h.sample_n+' 个样本 · 如何读图';
+  description.textContent='刻度由低到高，中央竖线是中位数，色带是中间一半样本。百分位按历史位置计算，相同值取中间名次。下四分之一标为偏低，上四分之一标为偏高。'+
+    (pct.window_kind==='closes'?'仅使用已收盘的有效记录，截止日可能早于上方报价日。':'')+
+    (cp?'比较区间为 '+cp.start+' 至 '+cp.end+'。':'')+
+    (zVal!==null?'与历史均值相差 '+Math.abs(zVal).toFixed(2)+' 个标准差（Z = '+zVal.toFixed(2)+'）。':'');
+  explain.append(summary,description);existing.appendChild(explain);
 }
 
 // FE-B1：图下事件与预告参考注脚条（主卡挂载；对同行按底线对齐的 .material-quote / .financial-kpi 置于图前，保持同行 .chart/.foot 零像素错位）

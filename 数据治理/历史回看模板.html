@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>历史回看 · 深圳和宏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#172a3a;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#fff;border-bottom:1px solid #dbe3eb}header div,main{max-width:1160px;margin:auto;padding:18px 24px}header div,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header img{max-width:90px;vertical-align:middle;margin-right:16px}header a{color:#a82032}h1{font-size:30px;letter-spacing:-.03em;margin:12px 0 2px}h2{margin:0;font-size:20px}small,p,label{color:#506579}p{margin:6px 0 14px}a{text-decoration:none;color:#086960;font-weight:600}a:hover{text-decoration:underline}section{border:1px solid #d6e0e8;background:white;border-radius:11px;margin:16px 0;padding:20px}select,input{font:inherit;min-width:0;display:block;width:100%;color:#172a3a;background:white;border-radius:6px;margin:5px 0;padding:8px;border:1px solid #bacbd9}form,article{display:grid;grid-template-columns:1fr 1fr 1fr .85fr;gap:18px}form>*{min-width:0}article{grid-template-columns:1fr 1fr}article>div{border-left:3px solid #9fb2c2;padding:0 15px;min-width:0;overflow-wrap:anywhere}article>div+div{border-color:#08796c}strong{display:block;font-size:24px;line-height:1.5}#note{background:#eff6f5;padding:10px 14px;color:#145c54;margin-top:18px;border-radius:5px}nav{justify-content:flex-start;gap:8px 15px;font-size:14px}table{width:100%;border-collapse:collapse;text-align:left}th,td{font-size:14px;padding:11px 10px;border-bottom:1px solid #e2e9ef}th{background:#f3f7f9}tr:last-child td{border-bottom:0}.scroll{overflow:auto}code{font:12px/1.45 Consolas,monospace;color:#5b6d7e}a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #08796c;outline-offset:2px}@media(max-width:720px){main,header div{padding:10px 12px}h1{font-size:24px}form,article{grid-template-columns:minmax(0,1fr);gap:10px}section{padding:13px}header img{max-width:64px;margin-right:8px}table{min-width:710px}article>div{padding-inline:10px}strong{font-size:20px}}
+</style>
+<header><div><b><img src="../看板/品牌/dns-logo.png" alt="DNS">本机历史回看</b><a href="../看板/index.html">返回当前看板 ↗</a></div></header>
+<main>
+<h1>对照两个版本当时能看到的资料</h1>
+<p id="range"></p>
+<section>
+<nav aria-label="回看类型" id="tabs">
+<label>回看内容<select id="mode"><option value="series">指标与日期</option><option value="module">模块与部门</option><option value="market">亚马逊五类市场</option></select></label>
+</nav>
+<form onsubmit="return false" id="selectors">
+<label id="seriesPick">指标<select id="metric"></select></label>
+<label id="modulePick" hidden>模块<select id="mid"></select></label>
+<label id="sitePick" hidden>站点<select id="site"></select></label>
+<label>版本一<select id="old"></select></label><label>版本二<select id="new"></select></label>
+<label id="datePick">对照日期<select id="when"></select></label>
+<label id="filterPick" hidden>搜索名称、编号或公司<input id="lookup" type="search" placeholder="如 M131、安克、P22"></label>
+<label id="groupPick" hidden>品类<select id="category"></select></label>
+</form>
+<p id="title"></p>
+<article id="pair" aria-live="polite"></article>
+<div id="note">同一观测日的差别可能来自数据修订。不同观测日的差别也可能来自取样变化。未注明类型的旧记录、排名和财报序号请回原版核对。</div>
+</section>
+<section>
+<h2>按构建时间查找</h2>
+<p>点击部门可打开该版完整页面。日期按北京时间显示，构建时间和正式启用时间可能不同。表中资料状态沿用该版记录。</p>
+<div class="scroll"><table><thead><tr><th>构建时间与编号</th><th>首次启用记录</th><th>评估日</th><th>模块 / 序列</th><th>资料状态</th><th>查看原版</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<small>此页只用于维护电脑。恢复原有界面需要保留对应的发布目录。历史表格和来源另存于本地 SQLite。</small>
+</main>
+<script type="application/json" id="records"><!--RECORDS--></script>
+<script>
+const $=id=>document.getElementById(id),D=JSON.parse($('records').textContent),V=D.versions;
+function text(tag,body){const e=document.createElement(tag);e.textContent=body;return e}
+function stamp(t){return new Date(t).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false})}
+function original(v,page,label,suffix=''){
+ const a=text('a',label);a.target='_blank';a.rel='noopener';
+ a.href='../发布产物/releases/'+v.build_id+'/'+page+'.html'+suffix;return a;
+}
+const departments={index:'战略',marketing:'市场',product:'产品',design:'设计',hr:'人力'};
+function links(v,ids=Object.keys(departments),mid=''){
+ const nav=document.createElement('nav');
+ for(const id of ids)if(departments[id])nav.append(original(v,id,departments[id],mid&&v.anchors?'#module-'+mid:''));
+ return nav;
+}
+function modules(){
+ const input=$('lookup').value.toLowerCase().trim(),old=$('mid').value;
+ const items=Object.entries(D.cards).filter(([k,t])=>!input||(k+' '+t).toLowerCase().includes(input)||
+    (input.startsWith('p')&&V.some(v=>D.modules[v.build_id]?.[k]?.[1].some(id=>id.toLowerCase()===input))));
+ $('mid').replaceChildren(...items.map(([k,t])=>new Option(k+' · '+t,k)));
+ if(items.some(([k])=>k===old))$('mid').value=old;
+}
+modules();if(D.cards.M018)$('mid').value='M018';
+const markets=V.map(v=>D.market[D.topics[v.build_id]]).filter(Boolean);
+const positions=Object.assign({},...markets.slice().reverse().map(m=>m.sites));
+const families=Object.assign({},...markets.slice().reverse().map(m=>m.names));
+for(const [k,loc]of Object.entries(positions))$('site').add(new Option(loc.join(' · '),k));
+for(const k of ['bank','audio','cable','hub','charger'])if(families[k])$('category').add(new Option(families[k],k));
+if(positions.US)$('site').value='US';
+if(!markets.length)$('mode').querySelector('[value="market"]').disabled=true;
+const number=n=>Number.isFinite(n)?n.toLocaleString('zh-CN',{maximumFractionDigits:2}):'未提供';
+function moduleCard(col,v){
+ const key=$('mid').value,m=D.modules[v.build_id]?.[key];
+ if(!key){col.append(text('strong','未找到匹配模块'));return}
+ if(!m){col.append(text('strong','该版没有此模块'));return}
+ col.append(text('strong',key+' · '+D.cards[key]),text('p',v.anchors?'点击部门直接定位卡片。':'本版仅支持打开部门页，可在页内查找模块名称。'),links(v,m[0],key));
+ const available=m[1].filter(pid=>D.metrics[v.build_id]?.[pid]);
+ if(!available.length){col.append(text('p',m[1].length?'该版未归档可读数值序列，请从原页核对。':'专题、资讯和外部资料请打开当时的部门原页。'));return}
+ const refs=document.createElement('nav');refs.setAttribute('aria-label','切换至指标对照');
+ for(const pid of available){
+   const a=text('a',pid+' '+D.labels[pid]);a.href='#'+pid;
+   a.addEventListener('click',e=>{e.preventDefault();$('metric').value=pid;$('mode').value='series';dates(true);paint();$('metric').focus()});refs.append(a)
+ }
+ col.append(text('p','按原版配置关联的指标'),refs);
+}
+function marketCard(col,v){
+ const m=D.market[D.topics[v.build_id]],site=$('site').value,group=$('category').value,z=m?.groups[site+'/'+group];
+ if(!z){col.append(text('strong','该版没有这组五类市场资料'),text('p','保留空白，未用其他版次补数。'));return}
+ const code=m.sites[site][1];
+ col.append(text('strong',number(z.units)+' 件 · '+number(z.n)+' 款'),
+   text('p',m.asOf+' 畅销榜样本，规则 '+m.revision+'。共 '+number(z.priceN)+' 款有价，中位 '+number(z.prices?.[2])+' '+code+'。'));
+ if(!z.ok||z.main==null)col.append(text('p','覆盖或样本不足，暂不判断主力价带。'));
+ const items=document.createElement('div');
+ z.bands.forEach(([lo,hi,n,units,share],i)=>{
+    const label=hi==null?number(lo)+' 及以上':!lo?'低于 '+number(hi):number(lo)+' 至 '+number(hi);
+    items.append(text('div',label+' · '+number(n)+' 款 · '+number(units)+' 件'+(share==null?'':' · '+number(share)+'%')+(i===z.main?'（主力）':'')));
+ });
+ col.append(items);
+ for(const [title,brands]of [['榜单品牌',z.leads],['参照样本',z.peers]]){
+   if(!brands?.length)continue;
+   const d=document.createElement('details');d.append(text('summary',title+' · '+brands.length+' 个'));
+   if(title==='参照样本')d.append(text('p',z.day+' · '+z.origin+' · '+({same:'同站同类',thin:'自有仅一款',market:'市场中段',transfer:'跨类规模'}[z.basis]||'证据有限')));
+   for(const [name,n,u,id]of brands)d.append(text('div',name+' · '+number(n)+' 款 · '+number(u)+' 件 · 代表款 '+id));
+   col.append(d)
+ }
+ if(z.watch?.length){
+   const d=document.createElement('details');d.append(text('summary','重点款二次核对 · '+z.watch.length+' 款'));
+   d.append(text('p','样本量与详情量的差异不表示涨跌。缺少正销量时不参与差异比较。'));
+   for(const [brand,id,pool,day,value,checked,confirmed,gap,first,second] of z.watch){
+     const line=text('p',brand+' · '+id);
+     line.append(document.createElement('br'),pool+' '+day+' · '+number(value)+' 件',
+       document.createElement('br'),checked?'详情 '+checked+' · '+(confirmed==null?'缺正销量':number(confirmed)+' 件，差异 '+number(gap)+'%'):'没有匹配详情',
+       document.createElement('br'),text('small','来源 '+first+(second?' / '+second:'')));
+     d.append(line)
+   }
+   col.append(d);
+ }
+ col.append(original(v,'marketing','回到该版五类市场 ↗','?site='+encodeURIComponent(site)+'&group='+encodeURIComponent(group)+'#work-five'));
+}
+for(const k of Object.keys(D.labels).sort((a,b)=>a.slice(1)-b.slice(1)))$('metric').add(new Option(k+' · '+D.labels[k].slice(0,22),k));
+$('metric').value=D.labels.P22?'P22':Object.keys(D.labels)[0];
+for(const v of V){
+ for(const id of ['old','new'])$(id).add(new Option(stamp(v.made_at)+' · '+v.build_id.slice(-5),v.build_id));
+ const tr=document.createElement('tr'),first=text('td',stamp(v.made_at));first.append(document.createElement('br'),text('code',v.build_id));
+ const last=document.createElement('td');last.append(links(v));
+ tr.append(first,text('td',v.receipt?stamp(v.receipt):'未留回执'),text('td',v.as_of),text('td',v.modules+' / '+v.series),text('td',v.gate==='pass'?'通过':'有待核项'),last);$('rows').append(tr)
+}
+$('range').textContent='本机共留存 '+V.length+' 个正式版本，构建于 '+stamp(V.at(-1).made_at).slice(0,10)+' 至 '+stamp(V[0].made_at).slice(0,10)+'。默认展示各版最后一条记录，选择具体日期可查同一观测期后续是否修订。';
+$('old').value=(V.find(v=>v.as_of!==V[0].as_of)||V.at(-1)).build_id;
+function dates(reset=false){
+ const id=$('metric').value,box=$('when'),old=reset?'':box.value;
+ const keys=new Set();
+ for(const tag of [$('old').value,$('new').value]){
+  const k=D.series[tag]?.[id];for(const a of D.rows[k]||[])keys.add(a[0]);
+ }
+ box.replaceChildren(new Option('各版最后一条',''));
+ for(const key of [...keys].sort().reverse())box.add(new Option(key,key));
+ if(keys.has(old))box.value=old;
+}
+const defaultNote=$('note').textContent;
+function paint(){
+ const mode=$('mode').value,pid=$('metric').value;
+ for(const [field,present]of Object.entries({seriesPick:'series',datePick:'series',modulePick:'module',filterPick:'module',sitePick:'market',groupPick:'market'}))$(field).hidden=mode!==present;
+ $('title').textContent=mode==='module'?'按当时的部门分配查找模块':mode==='market'?positions[$('site').value]?.[0]+'站 · '+families[$('category').value]:pid+' · '+D.labels[pid];
+ $('note').textContent=mode==='module'?'编号和名称按维护表展示，出现部门和关联指标来自当时的页面。资料是否更新请回到该版核对。':
+   mode==='market'?'按站点原币、整套包装价统计，价带含下界不含上界。占比只用有价样本。两版可能是同一批次或不同规则，不能直接作为市场增幅或店铺实收。':defaultNote;
+ $('pair').replaceChildren();
+ for(const id of ['old','new']){
+  const v=V.find(o=>o.build_id===$(id).value),col=document.createElement('div');
+  let r=D.metrics[v.build_id]?.[pid];
+  const chosen=$('when').value;
+  $('pair').append(col);col.append(text('small',stamp(v.made_at)+' 构建'));
+  if(mode==='module'){moduleCard(col,v);continue}
+  if(mode==='market'){marketCard(col,v);continue}
+  if(r&&chosen){
+    const matches=(D.rows[D.series[v.build_id]?.[pid]]||[]).filter(a=>a[0]===chosen);
+    r=matches.length?[chosen,matches[0].slice(1),r[2],r[3],r[4],matches.length]:null;
+  }
+  if(!r){col.append(text('strong',chosen?'本版无此日记录':'本版无此序列'),links(v));continue}
+  const snapshot=r[4]==='快照'||r[5]>1;
+  col.append(text('strong',snapshot?'快照 · 同键 '+r[5]+' 行':r[1].map((num,i)=>(r[2][i]||'观测')+' '+(num===null?'缺值':num)).join(' · ')),text('p','记录键 '+r[0]+'，'+r[4]+'。'+(r[3]||'来源请查原版')),links(v));
+ }
+}
+$('lookup').addEventListener('input',()=>{modules();paint()});
+$('mode').addEventListener('change',paint);
+$('selectors').addEventListener('change',e=>{
+ // 查找框在 input 事件中已更新。失焦时再次重画会移除刚按下的指标链接。
+ if(e.target.id==='lookup')return;
+ if(['old','new','metric'].includes(e.target.id))dates(e.target.id==='metric');
+ paint();
+});
+const target=location.hash.slice(1);
+if(D.cards[target]){$('mode').value='module';$('mid').value=target}
+else if(D.labels[target])$('metric').value=target;
+else if(target==='market'&&markets.length)$('mode').value='market';
+dates();paint()
+</script>
+</html>

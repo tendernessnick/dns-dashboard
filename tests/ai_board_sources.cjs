@@ -103,3 +103,37 @@ test('查数到接口同一套字段，数据包不会包含整板或交互草�
     assert.doesNotMatch(JSON.stringify(req),/_rivals|_snapshot|cookie|localStorage|file:|https:/);
   }
 });
+
+test('追问商品样本时保留对象，改站或更换提问主体后不复用上一站证据',()=>{
+  const original=ask('德国扩展坞 UGREEN 和 Anker 的销量与销售额？');
+  const money=ask('只看销售额','all',original);
+  assert.match(money.text,/币种待核/);assert.match(money.text,/UGREEN/);assert.doesNotMatch(money.text,/榜单前 100/);
+  const us=ask('换到美国站看看','all',original);
+  assert.match(us.text,/68,346/);assert.match(us.text,/26,540/);assert.doesNotMatch(us.text,/9,479|13,120|195,758/);
+  const missing=ask('比较两家全部品类销量','all',original);
+  assert.ok(missing.hit.stop&&!missing.docs.length);
+  for(const q of ['海能和奥海哪家销量多？','换成亚马逊自有品牌','店铺实际销量是多少？','这款的真实销售额呢？']){
+    const next=ask(q,'all',original);
+    assert.equal(next.docs.length,0,q);
+    assert.doesNotMatch(next.hit.facts.join(' '),/9,479|13,120|UGREEN/);
+  }
+});
+
+test('店铺结算与实销不能从公开商品估量补齐，查样本金额仍有效',()=>{
+  const old=ask('德国扩展坞 UGREEN 和 Anker 的销量与销售额？');
+  const requests=['店铺实收金额呢？','店铺实付金额有多少？','商家收到的实际回款金额是多少？','扣完平台费用后的到手金额呢？',
+    '店铺净回款有多少？','实际到账多少？','实际收入多少？','本店实际卖了多少件？','实际卖出了多少件？',
+    '只要平台后台的结算金额','实收销售额是多少？','扣掉平台佣金后销售额是多少？','门店的订单实收是多少？'];
+  for(const q of requests){
+    const reply=ask(q,'all',old);
+    assert.ok(reply.guardStop&&!reply.canWeb&&!reply.docs.length&&!reply.follow,q);
+    assert.match(reply.hit.facts.join(' '),/订单.*结算单/);
+    assert.doesNotMatch(reply.hit.facts.join(' '),/766,761|581,887|9,479|13,120|前 100/);
+  }
+  for(const q of ['那两家的销售额是多少？','按现有样本估算的销售额？']){
+    const reply=ask(q,'all',old);
+    assert.match(reply.text,/币种待核/);
+    assert.match(reply.text,/766,761/);
+    assert.match(reply.text,/581,887/);
+  }
+});

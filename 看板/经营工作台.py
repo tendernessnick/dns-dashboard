@@ -1,5 +1,6 @@
 """仅从受控白名单组装经营研究区。公司、招聘、渠道三个口径在前端数据中物理分键。"""
 from pathlib import Path
+import datetime as dt
 from collections import Counter
 import json,csv,re,math,hashlib
 from urllib.parse import urlsplit
@@ -8,7 +9,7 @@ F=ROOT/'经营分析'
 SOURCE=F/'资料'
 FIX=ROOT.parent/'看板数据固化'
 HR={'P83','P266','P267','P268','P269'}
-PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json','BOSS历史岗位.json'}
+PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json','BOSS历史岗位.json','物流气象.json'}
 def require(ok,reason):
  if not ok:raise ValueError('经营分析 / '+reason)
 def precise(value):raise ValueError('无效数字 '+value)
@@ -127,7 +128,18 @@ def shared_directory():
  mapping=table('模块编号映射.csv')
  modules=[(a['模块编号'],a['模块名称'],a['数据键'].split()) for a in mapping]
  owners={a['模块编号']:a['所属公司'] for a in mapping if a.get('所属公司')}
- return {'series':metas,'modules':modules,'chatOwners':owners}
+ # 跨部门只共享模块位置。招聘明细、专题快照等仍由所属页面装配。
+ from 页面配置 import load_pages
+ pages=load_pages(str(ROOT))[1]
+ by_id={a['模块ID']:a['模块编号'] for a in mapping}
+ locations={}
+ for page in pages:
+  with (ROOT/page['布局']).open(encoding='utf-8-sig',newline='') as stream:
+   for row in csv.DictReader(stream):
+    if row['类型']=='C':
+     number=by_id[row['引用']]
+     locations.setdefault(number,[]).append(page['ID'])
+ return {'series':metas,'modules':modules,'chatOwners':owners,'locations':locations}
 def resources(view):
  # 隔离复制与页面注入共用声明顺序，资料仍使用独立白名单，不允许从浏览器选择路径。
  spec=json.loads((ROOT/'工作台资源.json').read_text('utf-8-sig'),object_pairs_hook=unique)
@@ -174,9 +186,44 @@ def add_boss(data):
          len(watch['rows'])==len(profile['records']),'BOSS 原表与当期画像不符')
  data['bossWatch']=watch
 
+def merge_marine(previous,current):
+ # 两个受控来源逐海区比较真实签发时刻。新批遗漏或倒退时保留有据的旧值和提示。
+ def stamp(v):
+  try:
+   x=dt.datetime.fromisoformat(v)
+   if x.tzinfo and x.utcoffset() is not None:return x.astimezone(dt.timezone.utc)
+  except (ValueError,TypeError):pass
+  return None
+ allowed={'HKO','PZZ655','PZZ530','ANZ338','EGRR','RJTD'}
+ table={};failed=set(current.get('failed',[]))
+ for batch in (previous,current):
+  seen=set()
+  for item in batch.get('items',[]):
+   key=item['code'];require(key in allowed and key not in seen,'海区编号无效或重复')
+   seen.add(key)
+   require(item['url'].startswith(('https://data.weather.gov.hk/openData/','https://tgftp.nws.noaa.gov/data/')),'未允许的海运公报')
+   issued=stamp(item.get('issued'))
+   if not issued:continue
+   earlier=table.get(key)
+   if earlier is None or issued>=stamp(earlier['issued']):table[key]=item
+ for key,row in list(table.items()):
+  if not any(x['code']==key and x is row for x in current.get('items',[])):
+   table[key]={**row,'retained':True};failed.add(key)
+ failed.update(allowed-set(table))
+ return {**current,'items':list(table.values()),'failed':sorted(failed)}
+
 def packet(view):
  data={'schema':1,'directory':shared_directory(),'market':load('海外渠道.json'),'filings':load('同业报告.json'),'marine':load('海运天气.json')}
  check_market(data['market']);check_reports(data['filings'])
+ data['weather']=load('物流气象.json')
+ climate=data['weather']
+ require(re.fullmatch(r'20\d\d-\d\d-\d\d',climate.get('asOf','')) and climate.get('airports') and climate.get('historic'),'气象缺日期、机场或基准期')
+ require(climate['historic']['first']<=climate['historic']['last']<int(climate['asOf'][:4]),'气象基准年份异常')
+ require(all(len(month)==12 for d in climate['climate'].values() for month in d.values()),'气候月份缺行')
+ for v in climate['sources'].values():
+  u=urlsplit(v)
+  require(u.scheme=='https' and u.hostname in {'www.jma.go.jp','www.ncei.noaa.gov','www.ndbc.noaa.gov','aviationweather.gov','www.hko.gov.hk','www.weather.gov','data.weather.gov.hk'} and not (u.username or u.password),'气象来源未登记')
+ data['marine']=merge_marine(data['marine'],climate['marine'])
  for row in data['marine']['items']:
   require(row['url'].startswith(('https://data.weather.gov.hk/openData/','https://tgftp.nws.noaa.gov/data/')),'未允许的海运公报')
  if view=='hr':

@@ -43,8 +43,8 @@
       if(hit)found.push(fn?fn(hit):hit[0].replace(/\s+/g,'').toUpperCase());
     }
     if(z.group==='hub'){
-      add(/\b(\d{1,2})\s*[- ]?in[- ]?\s*1\b/i,m=>m[1]+' 合 1');
-      if(!found.length) add(/\b(\d{1,2})[ -]?ports?\b/i,m=>m[1]+' 口');
+      add(/(?<![\d.,])\b([1-9]\d?)\s*[- ]?in[- ]?\s*1\b/i,m=>m[1]+' 合 1');
+      if(!found.length) add(/(?<![\d.,])\b([1-9]\d?)[ -]?ports?\b/i,m=>m[1]+' 口');
       add(/\b(?:4K|8K)(?:\s*[@x/]\s*\d{2,3}\s*Hz)?\b/i);
       if(/dual (?:monitor|display)/i.test(raw))found.push('双屏');
       else if(/dual hdmi/i.test(raw))found.push('双 HDMI');
@@ -71,7 +71,7 @@
       if(/Android/i.test(raw))found.push('Android');
       if(/\bUWB\b/i.test(raw))found.push('UWB');
     }
-    add(/\b(\d+)[- ]?(?:pack|pcs)\b/i,m=>m[1]+' 件装');
+    add(/(?<![\d.,])\b([1-9]\d*)[- ]?(?:pack|pcs)\b/i,m=>m[1]+' 件装');
     return [...new Set(found)].slice(0,4);
   }
   function productName(r,z) {
@@ -149,6 +149,53 @@
       r[10]||'有数值',r[7],sourceLine(z,r),r[9]?z.previous:'',r[9]?.[0],r[9]?.[1]?r[9][1]/100:null,
       r[9]?.[2]?r[9][2]/100:null,r[9]?.[3],r[9]||z.archived?z.book:'','https://'+market.domains[z.site]+'/dp/'+r[0]])]);
   }
+  // 看板和对话复用同一张对照表。条长只表示两者预估量的相对大小，金额不补值。
+  function rollup(b){
+    return {name:b.name,units:b.units,amount:b.amount,covered:b.covered,count:b.rows.length,best:b.volumeTop[4]};
+  }
+  function comparison(z,first,second){
+    const [more,less]=first.units>=second.units?[first,second]:[second,first];
+    const diff=more.units-less.units;
+    const panel=div('dv-compare');
+    const verdict=el('p','dv-answer');
+    if(diff)verdict.append(more.name+' 预估月销量比 '+less.name+' 多 ',el('b','',int(diff)+' 件'));
+    else verdict.textContent='两品牌在当前样本的预估月销量相同';
+    const labels=div('dv-head',label('品牌'),label('预估月销量（件）'),label('已知月销售额'+(z.site==='US'?'（美元）':'（原值）')));
+    panel.append(verdict,labels);
+    for(const b of [first,second]){
+      const fill=el('i');fill.style.width=(100*b.units/Math.max(1,more.units))+'%';
+      const bar=div('dv-rail',fill);bar.setAttribute('aria-hidden','true');
+      const volume=div('dv-qty rv-measure',bar,el('strong','',int(b.units)+' 件'));
+      const revenue=div('dv-amount rv-measure',el('strong','',money(b.amount,z)),el('small','',int(b.covered)+' / '+int(b.count)+' 款有金额'));
+      panel.append(div('dv-line',div('dv-company',el('b','',b.name),el('small','',int(b.count)+' 款')),volume,revenue));
+    }
+    const unpriced=[first,second].filter(b=>b.covered<b.count);
+    const guard=unpriced.length?unpriced.map(b=>b.name+' 有 '+int(b.count-b.covered)+' 款缺金额').join('，')+'，不比较总销售额差距。':
+      z.site!=='US'?'销售额币种待核，仅列原值。':first.amount===second.amount?'样本销售额相同。':(first.amount>second.amount?first.name:second.name)+' 的已知月销售额高出 '+money(Math.abs(first.amount-second.amount),z)+'。';
+    const focus='各品牌最畅销的一款占其样本销量的比例为 '+first.name+' '+pct(first.best,first.units,1)+'、'+second.name+' '+pct(second.best,second.units,1)+'。';
+    panel.append(div('dv-boundary',el('span','',guard),el('span','',focus)));
+    return panel;
+  }
+  // 按可见筛选取数，防止品牌中的空格、连字符或特殊字符被自然语言分词拆开。
+  const detailSelections=new WeakMap();
+  function selection(ctx){
+    const root=document.querySelector('#dns-workbench[data-tool="market"] [data-view="rivals"] .rv-shell');
+    const panel=root?.querySelector('.rv-body');
+    if(!panel?.querySelector('.rv-detail')||ctx.state.platform==='zhaopin')return null;
+    const [site,sub]=root.dataset.node.split('/'),z=current(ctx.data._rivals,site,sub);
+    if(!z)return null;
+    const slice=detailSelections.get(panel);
+    if(!slice||!slice.rows.length)return null;
+    const source=slice.restricted?brands({rows:slice.rows}):brands(z);
+    const list=[panel.dataset.brand,panel.dataset.compare].filter(Boolean).map(k=>source.get(k)).filter(Boolean);
+    if(!list.length)return null;
+    const keys=list.map(b=>b.key);
+    const category=ctx.payload.market.sites[site]+z.label,names=list.map(b=>b.name).join(' 和 ');
+    const row=slice.restricted&&slice.rows.length===1?slice.rows[0]:null;
+    const note=row?'商品 '+row[0]:slice.restricted?'当前筛选的 '+slice.rows.length+' 款（'+slice.scope+'）':'';
+    return {z,keys,list,row,slice,note,label:[category,names,note].filter(Boolean).join(' · '),
+      question:category+' '+names+(note?' '+note:'')+' 的销量与销售额？'};
+  }
   function rivals(root,ctx,pick) {
     const db=ctx.data._rivals, state=ctx.state.market, market=ctx.payload.market;
     if(!db||db.asOf!==market.asOf){
@@ -159,7 +206,18 @@
     if(!z){root.append(txt('这个站点没有对应的商品检索。','da-alert'),btn('查看 NOVOO 月样本',()=>pick('own')));return}
     const shell=div('rv-shell'), filters=div('rv-filters'), body=div('rv-body'), live=el('div','da-hidden');
     live.setAttribute('aria-live','polite');
-    shell.dataset.rivalView='';put(shell,filters,body,live);root.append(shell);
+    const changeFilter=btn('',()=>{
+      const next=changeFilter.getAttribute('aria-expanded')!=='true';
+      changeFilter.setAttribute('aria-expanded',String(next));st.filtersOpen=next;
+    },'rv-edit-filters');
+    const currentScope=el('strong'),modify=el('span','','筛选与导出');
+    filters.id='rv-filter-fields';changeFilter.setAttribute('aria-controls',filters.id);
+    changeFilter.setAttribute('aria-expanded',String(!!st.filtersOpen));
+    filters.addEventListener('focusin',()=>{
+      st.filtersOpen=true;changeFilter.setAttribute('aria-expanded','true');
+    });
+    changeFilter.append(currentScope,modify);
+    shell.dataset.rivalView='';put(shell,changeFilter,filters,body,live);root.append(shell);
     function chooseNode(n, keep=false) {
       if(!n)return;
       z=n;state.site=z.site; state.archiveSub=z.archived?z.sub:'';
@@ -204,7 +262,7 @@
       paint();st.route=false;st.linkAsin='';
     }
     function paint(searching=false) {
-      body.replaceChildren();
+      detailSelections.delete(body);body.replaceChildren();
       const index=brands(z), raw=[...index.values()], all=raw.filter(b=>!b.own).sort(by(st.metric));
       const own=raw.filter(b=>b.own), wanted=term(st.query);
       const exactBrand=index.has(wanted);
@@ -219,6 +277,7 @@
       const selected=index.get(st.brand), right=index.get(st.other), a=z.audit;
       body.dataset.brand=st.brand;body.dataset.compare=st.other;
       const prefix=market.sites[z.site]+' · '+z.label;
+      currentScope.textContent=prefix+(st.query?' / '+st.query:'');
       function profile(name, asin=''){
         const rows=[];
         for(const n of db.nodes){
@@ -267,7 +326,14 @@
         body.append(empty);evidence(body,z,market);live.textContent='没有匹配的商品';return;
       }
       const grid=div('rv-grid'),rail=div('rv-rail'),detail=div('rv-detail');
-      grid.append(rail,detail);body.append(grid);
+      const toggleBrands=btn('',()=>{
+        const next=toggleBrands.getAttribute('aria-expanded')!=='true';
+        st.brandListOpen=next;toggleBrands.setAttribute('aria-expanded',String(next));
+      },'rv-choose');
+      toggleBrands.append(label('切换品牌'),el('strong','',selected.name),label(int(filtered.length)+' 个竞品'));
+      toggleBrands.setAttribute('aria-expanded',String(!!st.brandListOpen));
+      rail.id='rv-brand-options';toggleBrands.setAttribute('aria-controls',rail.id);
+      grid.append(toggleBrands,rail,detail);body.append(grid);
       const sortgroup=div('rv-switch');
       sortgroup.setAttribute('role','group');sortgroup.setAttribute('aria-label','品牌排序依据');
       for(const [k,name] of [['qty','按销量'],['money','按已知销售额']]){
@@ -287,7 +353,7 @@
         const line=btn('',()=>{
           if(st.brand===b.key&&st.other){st.other=''}
           if(b.key===st.other)st.other=st.brand;
-          st.brand=b.key;st.page=1;st.filter='';paint();
+          st.brand=b.key;st.page=1;st.filter='';st.brandListOpen=false;paint();
           returnFocus('.rv-brand[aria-pressed="true"]');
           if(matchMedia('(max-width:740px)').matches)shell.querySelector('.rv-detail')?.scrollIntoView({block:'start'});
         },'rv-brand'+(ref?' rv-ref':''));
@@ -309,20 +375,24 @@
       const compare=select('同类对照',[['','选择另一品牌'],...[...own,...all].filter(b=>b!==selected).map(b=>[b.key,b.name+(b.own?'（自有）':'')])],st.other,k=>{
         st.other=k;st.page=1;st.filter='';paint();returnFocus('#rv-vs');
       },'rv-vs');
-      const top=div('rv-title',el('h3','',selected.name+(right?' 与 '+right.name:'')),compare);
+      const ask=btn('问这组数据',()=>{
+        const current=selection(ctx);
+        if(current)ctx.ask('market',current.question);
+      },'rv-ask');
+      ask.title='将当前站点、细类和品牌填入对话，确认后发送';
+      const top=div('rv-title',el('h3','',right?'品牌对照':selected.name),ask,compare);
       detail.append(top);
-      const headline=div('rv-totals'+(right?' rv-pair':''));
-      for(const b of [selected,right].filter(Boolean)){
+      if(right){
+        detail.append(div('rv-pair',comparison(z,rollup(selected),rollup(right))));
+      }else{
+        const headline=div('rv-totals'),b=selected;
         const count=label(int(b.rows.length)+' 款','rv-count');
         const coverage=int(b.covered)+' / '+int(b.rows.length)+' 款有金额';
         const values=div('rv-measures',
           div('rv-measure',label('预估月销量'),el('strong','',int(b.units)+' 件')),
           div('rv-measure',label('已知月销售额'+(z.site==='US'?'（美元）':'（原值）')),el('strong','',money(b.amount,z))));
-        const h=div('rv-total',div('rv-tname',right?el('strong','',b.name):null,count,label(coverage)),values);
-        headline.append(h);
-      }
-      detail.append(headline);
-      if(!right){
+        const h=div('rv-total',div('rv-tname',count,label(coverage)),values);
+        headline.append(h);detail.append(headline);
         const otherNodes=profile(selected.key);
         if(otherNodes){
           const jump=summary('同品牌其他细类 · '+selected.name,otherNodes);
@@ -341,13 +411,6 @@
         else if(a)lead.append(label('该款已知销售额也最高，'+money(a[5],z)+'。','rv-lead-same'));
         else lead.append(label('暂无可核销售额','rv-lead-same'));
         detail.append(lead);
-      }else{
-        const more=selected.units>=right.units?selected:right, less=more===selected?right:selected;
-        const note=more.units===less.units?'两品牌样本销量相同。':more.name+' 比 '+less.name+' 多 '+int(more.units-less.units)+' 件。';
-        const can=selected.covered===selected.rows.length&&right.covered===right.rows.length;
-        const sentence=can?(selected.amount===right.amount?'两者销售额相同。':(selected.amount>right.amount?selected:right).name+' 销售额高出 '+money(Math.abs(selected.amount-right.amount),z)+'。'):'有商品缺少销售额，暂不比较品牌总额差距。';
-        const focus=setBrand=>setBrand.name+' 的第一款占本品牌样本销量 '+pct(setBrand.volumeTop[4],setBrand.units,1);
-        detail.append(txt(note+sentence+' '+focus(selected)+'，'+right.name+' 为 '+pct(right.volumeTop[4],right.units,1)+'。','rv-compare-note'));
       }
       const set=[selected,right].filter(Boolean);
       if(z.previous&&set.some(b=>b.matched)){
@@ -364,7 +427,6 @@
         toggle.classList.add('rv-motion');detail.append(toggle);
       }
       let products=set.flatMap(b=>b.rows).filter(r=>!wanted||matches(r)||!!right);
-      const original=products.length;
       const options=[['qty','月销量从高到低'],['money','销售额从高到低'],['price','价格从高到低'],['new','上架日期从新到旧']];
       if(z.previous)options.push(['change','同款销量增量']);
       if(!options.some(([k])=>k===st.sort))st.sort=st.metric;
@@ -373,12 +435,30 @@
       if(z.previous)filters.push(['match','两次均有销量']);
       if(!filters.some(([k])=>k===st.filter))st.filter='';
       const filter=select('商品范围',filters,st.filter,k=>{st.filter=k;st.page=1;paint();returnFocus('#rv-filter')},'rv-filter');
-      const limit=new Date(Date.parse(z.date)-180*86400000).toISOString().slice(0,10);
-      products=products.filter(r=>(st.sort!=='change'||r[9])&&(!st.filter||st.filter==='amount'&&r[5]||st.filter==='new'&&r[7]&&r[7]>limit||st.filter==='match'&&r[9])).sort(sortRows(st.sort));
+      products=products.filter(r=>(st.sort!=='change'||r[9])&&(!st.filter||st.filter==='amount'&&r[5]||st.filter==='new'&&global.DNSLocalFacts.recent(r,z)||st.filter==='match'&&r[9])).sort(sortRows(st.sort));
+      // 问答和导出使用筛选后的全部行，与翻页无关。关键词本身不进入发给模型的摘要。
+      const criteria=[];
+      if(wanted&&!exactBrand&&!right)criteria.push('匹配搜索条件');
+      if(st.filter)criteria.push(filters.find(([key])=>key===st.filter)[1]);
+      if(st.sort==='change'&&st.filter!=='match')criteria.push('两次均有销量');
+      const restricted=!!criteria.length;
+      detailSelections.set(body,{rows:products,restricted,scope:criteria.join('、')});
+      ask.disabled=!products.length;
+      ask.title=!products.length?'没有命中商品，请调整筛选':restricted?'询问当前明细的 '+products.length+' 款商品，含所有分页':'询问所选品牌的全部商品';
+      if(restricted){
+        ask.textContent=products.length===1?'问这款商品':'问筛选结果';
+        ask.setAttribute('aria-label',ask.textContent+'，共 '+products.length+' 款');
+      }
       const download=btn('导出明细',()=>rowCsv(z,products,market,set.map(b=>b.name).join('_')),'rv-export');
       download.disabled=!products.length;download.id='rv-export';
       detail.append(div('rv-actions',el('h4','','商品明细 · '+int(products.length)+' 款'),filter,sort,download));
-      if(wanted||products.length!==original)detail.append(txt('上方为品牌在本类的全部可用商品，筛选仅限下方明细。','rv-small'));
+      if(restricted){
+        const units=products.reduce((sum,r)=>sum+r[4],0),priced=products.filter(r=>r[5]>0);
+        const total=priced.reduce((sum,r)=>sum+r[5],0);
+        const summary=products.length?'筛选后 '+int(products.length)+' 款合计预估月销 '+int(units)+' 件。'+
+          (priced.length?int(priced.length)+' 款有金额，已知月销售额 '+money(total,z)+'。':'没有可核对的销售额。'):'当前筛选没有命中商品。';
+        detail.append(txt(summary+' 上方品牌汇总仍含全部商品。','rv-filter-total'));
+      }
       if(st.filter==='new'||st.sort==='new')detail.append(txt('上架日按第三方记录，缺失日期不计入新品，不能据此认定正式发布日期。','rv-small'));
       if(st.sort==='change'||st.filter==='match')detail.append(txt('仅比较 '+z.previous+' 与 '+z.date+' 同一站点、细类、品牌、ASIN 和父体的商品。间隔不等于一个自然月。','rv-small'));
       const pageSize=6;
@@ -439,7 +519,7 @@
       txt('按商品品牌分组，仅归并大小写和空格。子品牌与上市公司不合并，NOVOO 和 WIE 单独作为参照。商品检索、榜单前百、扩展池与店铺实绩口径各自独立。'),
       div('da-row',label('Amazon '+z.site+' · '+z.id),anchor('查看站内类目 ↗','https://'+m.domains[z.site]+'/b?node='+z.id),anchor('Sorftime ↗',m.provider)))));
   }
-  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard,rowCsv});
+  global.DNSRivals=Object.freeze({mount:rivals,brands,current,productName,bestText,money,norm,term,by,unit,sortRows,sameItems,rankedBoard,rowCsv,comparison,selection,rollup});
 })(window);
 
 
@@ -450,6 +530,7 @@
   const extras=[[/HDMI\s*(?:视频)?线/i,'hdmi'],[/DisplayPort|DP\s*(?:视频)?线/i,'displayport'],[/DVI\s*(?:视频)?线/i,'dvi'],
     [/VGA\s*(?:视频)?线/i,'vga'],[/网线|以太网线/i,'ethernet'],[/电脑耳麦/,'pc_headset'],[/单耳蓝牙耳机/,'bt_single'],
     [/骑行蓝牙耳机/,'moto'],[/耳放|解码器/,'dac'],[/户外电源站/,'power_station']];
+  const stop=(why,how='请指定一个站点、细类和商品品牌。')=>({title:'竞品样本范围待确认',facts:[why,how],refs:[],stop:true,action:['market','rivals','打开竞品销售']});
   function evaluate(q,ctx,prior,sites,matched,names,explicit) {
     const db=ctx.data._rivals;
     if(!db)return null;
@@ -470,7 +551,7 @@
     }
     if(!direct&&!isFollow&&!/销量|销售额|月销|销额|销售金额|哪款|卖得|卖出|卖了|热销|走量|卖多少|主力款|单品|同款变化|GMV/i.test(q))return null;
     if(!direct&&!requested.length&&!isFollow&&!/竞品|对手|哪个品牌|哪款(?:商品|产品)?(?:卖得|销量|销售额)|热销款/.test(q))return null;
-    const stop=(why,how='请指定一个站点、细类和商品品牌。')=>({title:'竞品样本范围待确认',facts:[why,how],refs:[],stop:true,action:['market','rivals','打开竞品销售']});
+
     if(/未名品牌|未知品牌|未知牌子|某品牌|无名品牌|手表|自行车|冰箱|电视机|手机壳|游戏机|智能手环|无线鼠标|扫地机/.test(q))return stop('没有可确认的品牌或对应细类，不能套用上次结果。');
     if(!direct&&/\d[\d,.]*\s*(?:w\b|瓦|mah|毫安|合\s*1|in[- ]?1|gbps|件装|米长|个装)|只看白色|只看黑色|不含套装/i.test(q)){
       return stop('同一品牌包含多种规格，不能用整个品牌的销量代答。','请在竞品销售中搜索规格词或提供准确商品 ASIN。');
@@ -520,6 +601,10 @@
     if(!listed.length||listed.some(b=>!b))return stop(label+' 没有足够的 '+keys.filter(k=>!pool.has(k)).join('、')+' 品牌记录。','没有用整类销量替代。请核对品牌拼写，或换一个站点和细类。');
     if(listed.every(b=>b.own))return null;
     if(z.site!=='US'&&/欧元|英镑|美金|美元|日元|GBP|JPY|USD|EUR/i.test(q)||z.site==='US'&&/欧元|英镑|日元|GBP|EUR|JPY/i.test(q))return stop('本次商品检索不能确认所问币种的金额。','可查看原始商品记录或同站点单独标明币种的扩展报告。');
+    return describe(q,ctx,z,keys,listed,row);
+  }
+  function describe(q,ctx,z,keys,listed,row){
+    const {site,sub}=z,label=ctx.payload.market.sites[z.site]+'站 · '+z.label;
     const refs=['Sorftime · '+(z.archived?z.book:'product_search')+' · '+z.date+' · Amazon '+z.site+' 节点 '+z.id];
     const facts=[];
     if(row){
@@ -547,7 +632,141 @@
     facts.push('仅为同站同类目的第三方估计，不能当作品牌全店实绩。');
     const fallback=ctx.payload.market.nodes.find(n=>n.site===site&&n.group===z.group);
     return {title:label+' · '+listed.map(b=>b.name).join(' 与 ')+' · 商品快照',facts,refs,
+      pairStats:!row&&listed.length===2?listed.map(R.rollup):null,
       action:['market','rivals','展开品牌和商品明细'],context:{group:'market',site,sub:z.archived?fallback.sub:sub,rivalSub:sub,rivalBrands:keys,asin:row?.[0]||''}};
   }
+  evaluate.selected=function(q,ctx){
+    if(typeof document==='undefined'||!document.querySelector)return null;
+    const sel=R.selection(ctx);
+    if(!sel||q.normalize('NFKC').trim()!==sel.question.normalize('NFKC'))return null;
+    const answer=describe(q,ctx,sel.z,sel.keys,sel.list,sel.row);
+    if(sel.slice.restricted){
+      answer.context.filtered=true;
+      // 续问仅保留已公开的商品编号和筛选名称，原始搜索词只留在界面控件。
+      answer.context.members=sel.slice.rows.map(r=>r[0]);
+      answer.context.selectionName=sel.note;
+      answer.title=answer.title.replace('商品快照',sel.note);
+      if(!sel.row)answer.facts.unshift('当前明细共 '+sel.slice.rows.length+' 款，已包含全部分页。仅统计筛选后的商品。');
+      answer.action[2]='返回筛选明细';
+    }
+    return answer;
+  };
+  // 已经建立品牌对照后，先解析本轮改变的维度，再从同一类商品池取证。
+  // 变更榜单、品牌、预测、时间口径等明确新任务仍交由主路由判断。
+  evaluate.follow=function(q,ctx,prior,sites,matchSub){
+    if(!prior?.rivalBrands?.length||prior.group!=='market'||!prior.site||!ctx.data._rivals)return null;
+    const s=q.replace(/[?？。!，,\s！]/g,'');
+    const missing=(why,how)=>({...stop(why,how||'请指定站点、细类和品牌后重新核对。'),rivalFollow:true});
+    if(!s||s.length>68||/榜单|前百|前\d+|排名|份额|占比|财报|营收|净利|毛利|汇率|兑人民币|日元|欧元|美金|美元|英镑|岗位|公告|天气|评测|拆解|库存|实际成交|实销|净销|退款|预测|回测|趋势|环比|同比|价格带|同业|全市场|历史月份|上月|去年|20\d{2}|\d+月|\b[mp]\d+\b|B0[A-Z0-9]{8}/i.test(s))return null;
+    const originalSub=prior.rivalSub||prior.sub;
+    if(/(?:全部|所有|每个|各个|各|跨|全)(?:细分)?(?:品类|类目|细类|大类)|全站|所有商品合计/.test(s)){
+      return missing('同一款商品可能出现在多个细类，不能将全部品类的记录直接合计。','请指定一个细类，或在“同品牌其他细类”中逐项核对。');
+    }
+    if(/(?:全部|所有|每个|各个|各|其他|其它|不限|全)(?:的)?(?:品牌|牌子)/.test(s)){
+      return missing('本轮要求查看的品牌范围已超出之前所选的品牌。','请在竞品销售中选择站点和细类，清空品牌筛选后查看完整列表或导出本类商品。');
+    }
+    const changeCategory=matchSub&&matchSub!==originalSub;
+    if(changeCategory&&!/两家|两个品牌|两者|同样|这组|那.+呢|换成|切换|换到|改成|再看/.test(s))return null;
+    if(changeCategory&&prior.filtered)return missing('原筛选只对上一个细类有效。','请先切换到新细类并重新筛选。');
+    // 明确点名新品牌应走常规品牌识别。不能把未识别的外文品牌当成上一组。
+    const stem=s.replace(/美国|美国站|英国|英站|英国站|德国|德站|法国|法站|日本|日站|意大利|意站|西班牙|西站|美站|美区|美亚|德区|英区|日区|德亚|英亚|日亚|\b(?:US|DE|GB|UK|FR|IT|ES|JP)\b/ig,'');
+    const only=stem.match(/^(?:只看|只查|单看|仅看|单独看|改看|换成|换为)(.+?)(?:的销量|的销售额|的金额|呢)?$/i);
+    const oneKey=only&&R.term(only[1]);
+    const oneBrand=!!oneKey&&prior.rivalBrands.includes(oneKey);
+    if(!oneBrand&&/[A-Za-z]{2,}|安克|绿联|倍思|戴尔|贝尔金|飞利浦|声阔|新品牌|未知品牌|某品牌|华为|小米|三星|索尼|苹果|微软|联想|漫步者|小天才|爱沃可|酷态科|威迅|罗技|宏碁|雷蛇|一加|奥海|海能|佳禾/.test(stem))return null;
+    const date=/哪天|哪个日期|哪一天|什么时候|什么时候采|何时|几号|什么日期|什么时间|哪一批|哪一期|采集日|观测日|哪个月|数据日期/.test(s);
+    const source=/依据|出处|来源|从哪来/.test(s);
+    const change=/同款|两次均有|前次记录/.test(s);
+    const cause=/为什么|为何|成因|原因|怎么来的|差距来自/.test(s);
+    const qty=/销量|月销|走量|卖得|卖了|件数|多少件/.test(s);
+    const money=/销售额|销额|金额/.test(s);
+    const count=/几款|多少款|款数|商品数|有几种|有多少种/.test(s);
+    const compare=/谁赢|哪个|谁高|谁多|谁更|哪家|对比|比较|相差|差额|差多少|差距|多多少|两者|这两|这组|这款|这家|这个品牌|它们|哪个牌子/.test(s);
+    const changedSite=sites.length>0;
+    const explicitMarket=oneBrand||changeCategory||changedSite||change||qty||money||count||compare||date||source||cause;
+    if(!explicitMarket||/更好卖的产品|最畅销的品牌|哪个品牌卖得最好|哪款|哪个产品|最贵|上新|新上架|评星|耳机拆解|充电协议|单价|页面价/.test(s))return null;
+    if(/加拿大|澳洲|澳大利亚|印度|新加坡|墨西哥|巴西|中国|韩国|欧洲|欧盟|全球|所有站|各站|跨站/.test(s))return null;
+    if(sites.length>1)return missing('上一轮是单个站点的品牌对照。多个站点的样本和币种各自独立。','请先选一个站点。我会保留上一轮的品牌与细类。');
+    const site=sites[0]||prior.site,sub=matchSub||originalSub;
+    const z=R.current(ctx.data._rivals,site,sub),country=ctx.payload.market.sites[site];
+    const keys=oneBrand?[oneKey]:prior.rivalBrands;
+    if(!z)return missing(country+'站没有上次同一细类的数据。');
+    const sameSite=site===prior.site;
+    if(prior.filtered&&!prior.asin&&!sameSite){
+      return missing('上一轮只计算了筛选后的部分商品，不能把这组商品直接移到'+country+'站。','请在目标站点重新筛选，然后点击“问筛选结果”。');
+    }
+    const subset=prior.filtered&&sameSite&&prior.members?.length?new Set(prior.members):null;
+    const pool=subset?R.brands({rows:z.rows.filter(r=>subset.has(r[0]))}):R.brands(z);
+    const list=keys.map(k=>pool.get(k));
+    if(list.some(b=>!b))return missing(country+'站没有足够的同类同品牌记录，未切换到其他品牌。');
+    const row=prior.asin?z.rows.find(r=>r[0]===prior.asin&&keys.includes(R.norm(r[2]))):null;
+    if(prior.asin&&!row)return missing(country+'站没有上一款商品的同品牌 ASIN 记录。');
+    const answer=describe(change?'同款变化':'',ctx,z,keys,list,row);
+    answer.rivalFollow=true;
+    if(subset){
+      Object.assign(answer.context,{filtered:true,members:prior.members,selectionName:prior.selectionName});
+      answer.title=answer.title.replace('商品快照',prior.selectionName);
+      answer.action[2]='返回筛选明细';
+    }
+    if(date||source){
+      const object=row?row[2]+' '+row[0]:list.map(b=>b.name).join(' 与 ')+(subset?'（'+subset.size+' 款）':'');
+      answer.title=country+'站 · '+z.label+' · 观测时间与来源';
+      answer.facts=[object+' 的 Sorftime 商品检索样本采集于 '+z.date+'。预估月销量是当日快照，不能作为自然月成交量。'];
+      answer.pairStats=null;
+      return answer;
+    }
+    if(change){
+      answer.title=answer.title.replace('商品快照','同款核对');
+      const paired=row?!!row[9]:list.some(b=>b.matched);
+      if(!z.previous||!paired){
+        answer.pairStats=null;
+        answer.facts=['该站点没有可配对的两次同款观测，无法计算变化。仅有 '+z.date+' 的当前商品样本。','未匹配不代表销量为零。'];
+      }else if(!row){
+        answer.facts=[z.previous+' 至 '+z.date+'，'+list.map(b=>b.name+' 有 '+b.matched+' 款两次均有销量').join('，')+'。'];
+        for(const b of list){
+          const paired=R.sameItems(z,b);
+          if(!paired.sample.length)continue;
+          answer.facts.push(b.name+' 同款预估月销从 '+num(paired.oldUnits)+' 件到 '+num(paired.units)+' 件。'+
+            (paired.paired.length?paired.paired.length+' 款两次都有金额，已知销售额从 '+R.money(paired.oldAmount,z)+' 到 '+R.money(paired.amount,z)+'。':'没有两次都有金额的同款。'));
+        }
+        answer.facts.push('仅比较站点、细类、品牌、ASIN 和父体均一致的商品。两次观察不等于自然月环比。');
+        if(site!=='US')answer.facts.push('金额为商品接口原值，币种待核。');
+        answer.pairStats=null;
+      }
+      return answer;
+    }
+    if(cause){
+      if(list.length!==2||row)return missing('上一轮没有两个品牌的同口径对照，暂时无法解释差距。');
+      answer.facts.unshift('按每款平均预估月销量拆开看，'+list.map(b=>b.name+' 为 '+num(b.units/b.rows.length,1)+' 件').join('，')+'。样本中的款数与单款销量共同决定合计差距。没有广告、折扣和库存记录，无法判断销售差异的原因。');
+      return answer;
+    }
+    if(money&&!qty){
+      const values=list.map(b=>b.name+' 有 '+b.covered+' / '+b.rows.length+' 款可核金额，已知月销售额 '+R.money(b.amount,z)+'。');
+      if(row)answer.facts=[row[2]+' '+row[0]+' 的已知月销售额为 '+R.money(row[5],z)+'。'];
+      else{
+        if(list.some(b=>b.covered<b.rows.length))values.unshift(list.length===1?'部分商品缺少金额，已知销售额只覆盖披露金额的商品。':'有商品缺少金额，无法判断完整销售额谁更高。');
+        else if(list.length===2&&site==='US'){
+          const [a,b]=list.slice().sort(R.by('money'));
+          values.unshift(a.amount===b.amount?'本组已知销售额相同。':a.name+' 的样本销售额多 '+R.money(a.amount-b.amount,z)+'。');
+        }
+        answer.facts=values;
+      }
+      if(site!=='US')answer.facts.unshift('商品接口币种待核，金额只列原值，不作换算。');
+      answer.facts.push('采集日 '+z.date+'。');answer.pairStats=null;
+    }else if(count&&!qty&&!money){
+      answer.facts=[list.map(b=>b.name+' 有 '+b.rows.length+' 款').join('，')+'。按 '+z.date+' 的商品检索样本统计。'];
+      answer.pairStats=null;
+    }else if(!money&&(qty||compare&&!changedSite)){
+      const readings=row?[row[2]+' '+row[0]+' 预估月销 '+num(row[4])+' 件。']:
+        list.map(b=>b.name+' 的 '+b.rows.length+' 款商品预估月销 '+num(b.units)+' 件。');
+      if(!row&&list.length===2){
+        const [higher,lower]=list.slice().sort(R.by('qty'));
+        readings.unshift(higher.units===lower.units?'样本内两品牌销量相同。':higher.name+' 的预估月销量比 '+lower.name+' 多 '+num(higher.units-lower.units)+' 件。');
+      }
+      readings.push(z.date+' 采集，数量为同站同类商品样本估算。');
+      answer.pairStats=null;answer.facts=readings;
+    }
+    return answer;
+  };
   global.DNSRivalQuery=evaluate;
 })(window);

@@ -270,7 +270,8 @@ class _Builder:
             if window:
                 win[pid] = window
             if row['可靠度'] and not row['可靠度'].startswith('—'):
-                meta[pid] = {'r': row['可靠度'], 'k': row['口径说明'], 'f': row['更新频率']}
+                meta[pid] = {'r': row['可靠度'], 'k': row['口径说明'], 'f': row['更新频率'],
+                             'keyType': row.get('主键类型', '')}
         return bind, win, meta
 
     def news(self):
@@ -766,6 +767,12 @@ def build_data(*, base_dir=None, data_dir=None, output_path=None, media_dir=None
             rival_contract = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(rival_contract)
             payload['DDATA']['_rivals'] = rival_contract.load_rivals(base)
+        research = base / '品类契约.py'
+        if '_analytics' in payload['DDATA'] and (research.is_file() or (base / '经营分析/资料/五类市场.json').exists()):
+            spec = importlib.util.spec_from_file_location('_five_market_contract', research)
+            market_contract = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(market_contract)
+            payload['DDATA']['_fiveMarkets'] = market_contract.load_market(base)
         text = render_data_js(payload)  # Validate full JSON before touching released media.
         if write:
             _write_artifacts(output, media, stage, text)

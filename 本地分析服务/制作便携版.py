@@ -8,6 +8,10 @@ PY='python-3.14.11-embed-amd64.zip'
 FILE_CHECKS={PY:'52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964',
              'llama-cpp-LICENSE.txt':'94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d',
              'Qwen-LICENSE.txt':'832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e'}
+def portable_folder(trial,rivals):
+ if trial:return ROOT/('._pipeline/competitor_review/便携验证' if rivals else '._pipeline/overnight_20261227/便携验证')
+ return ROOT/'本地交付'/'待分发'/('DNS经营看板_竞品版' if rivals else 'DNS经营看板')
+
 def make(tag,trial=True,*,rivals=False):
  if not re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}',tag):raise ValueError('版本标识无效')
  source=ROOT/'._pipeline/staging'/tag
@@ -15,8 +19,7 @@ def make(tag,trial=True,*,rivals=False):
  check_root(source)
  manifest=json.loads((source/'manifest.json').read_bytes())
  if manifest['build_id']!=tag or manifest['gate_level']=='blocked':raise ValueError('候选未通过')
- loc=ROOT/('._pipeline/overnight_20261227/便携验证' if trial else '本地交付/DNS经营看板_20261227')
- if rivals:loc=ROOT/('._pipeline/competitor_review/便携验证' if trial else '本地交付/DNS经营看板_竞品版_20261227')
+ loc=portable_folder(trial,rivals)
  if loc.exists() and not (loc/'service'/'本地版本.json').is_file():raise FileExistsError('已有非本工具目录')
  if loc.resolve()!=loc.absolute():raise ValueError('交付目录不能是链接')
  def cp(file,dst):
@@ -37,8 +40,12 @@ def make(tag,trial=True,*,rivals=False):
  for n in ('准备模型.py','看板服务.py','证据解读.py','进程回收.py'):
   cp(Path(__file__).resolve().parent/n,loc/'service'/n)
  cp(ROOT/'看板数据固化/专项采集/海运公报.py',loc/'看板数据固化/专项采集/海运公报.py')
- snap=ROOT/'看板/经营分析/资料/海运天气.json'
- cp(snap,loc/'看板/经营分析/资料/海运天气.json')
+ # 使用目标版本里的公报，避免另一批原始海区资料覆盖已经逐区择新的快照。
+ packet=json.loads(re.search(r'id="da-data">([^<]+)</script>',(source/'index.html').read_text('utf-8-sig'))[1])
+ dest=loc/'看板/经营分析/资料/海运天气.json'
+ if dest.resolve()!=dest.absolute():raise ValueError('海区快照目标路径异常')
+ dest.parent.mkdir(exist_ok=True,parents=True)
+ dest.write_text(json.dumps(packet['marine'],ensure_ascii=False,allow_nan=False),encoding='utf8')
  config={'build':tag,'path':'dashboard','manifest_sha256':digest(source/'manifest.json')}
  (loc/'service'/'本地版本.json').write_text(json.dumps(config,ensure_ascii=False,indent=2),encoding='utf8')
  (loc/'service'/'start.py').write_text("from 看板服务 import start\nif __name__=='__main__':start()\n",encoding='utf8')

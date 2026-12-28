@@ -1,0 +1,113 @@
+/* 气象追踪区沿用看板字号、主题色和键盘焦点。年月条按同一要素的年度高值等比缩放。 */
+#dns-dash .wx-console{--wx-accent:var(--da-teal);scroll-margin-top:var(--desk-offset,105px);font-variant-numeric:tabular-nums}
+#dns-dash .wx-flow{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
+#dns-dash .wx-console .wx-flow .wx-flow{gap:9px}
+#dns-dash .wx-switch{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:3px;background:var(--da-sheet);border:1px solid var(--da-line);border-radius:9px}
+#dns-dash .wx-switch .da-button{padding:6px 12px;font-size:13.5px;font-weight:600;line-height:1.4;border-color:transparent;background:transparent;border-radius:6px}
+#dns-dash .wx-switch .da-button:hover{background:var(--da-hover);color:var(--da-fg)}
+#dns-dash .wx-switch .da-button[aria-pressed=true]{background:var(--da-fg);color:var(--da-surface);border-color:var(--da-fg);box-shadow:0 2px 6px rgba(18,19,21,.14)}
+#dns-dash .wx-console :is(.da-body,.da-note,.da-small){margin:0;overflow-wrap:anywhere}
+#dns-dash .wx-console .da-title{font-family:var(--fn-display,"Noto Serif SC","Source Han Serif SC","Songti SC",serif);letter-spacing:-.01em}
+#dns-dash .wx-console .da-sub{font-family:var(--fn-display,"Noto Serif SC","Source Han Serif SC","Songti SC",serif);font-size:17px;letter-spacing:-.01em}
+#dns-dash .wx-legs,#dns-dash .wx-ports,#dns-dash .wx-airfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#dns-dash .wx-legs{column-gap:0;border-block:1px solid var(--da-line);background:var(--da-sheet)}
+#dns-dash .wx-leg{display:flex;flex-direction:column;min-width:0;gap:4px;padding:13px 16px}
+#dns-dash .wx-legs>.wx-leg+.wx-leg{border-left:1px solid var(--da-line)}
+#dns-dash .wx-airfacts .wx-leg{background:var(--da-surface);border:1px solid var(--da-line);border-top:3px solid var(--da-key);padding:15px 17px;border-radius:8px;gap:8px;align-self:start}
+#dns-dash .wx-port{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr));gap:8px}
+#dns-dash .wx-port .da-input,#dns-dash .wx-select .da-input{max-width:100%;min-width:0;width:100%;font-size:14px}
+#dns-dash .wx-console .da-input[type=datetime-local]{font-size:13px}
+#dns-dash .wx-key{font-weight:600;color:var(--da-muted);font-size:13px}
+#dns-dash .wx-warn{color:var(--da-amber);font-size:15px}
+#dns-dash .wx-ok{color:var(--wx-accent);font-size:15px}
+#dns-dash .wx-shelf{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--da-line);padding:6px 0 13px}
+#dns-dash .wx-shelf>.wx-flow{flex:1 1 360px;gap:2px}
+#dns-dash .wx-period{border-left:2px solid var(--da-line);padding:2px 0 3px 12px;min-width:0}
+#dns-dash .wx-period b{font-size:13px;color:var(--da-muted)}
+#dns-dash .wx-raw{white-space:pre-wrap;word-break:break-word;font:13px/1.55 var(--fnmono,"Cascadia Mono","SF Mono",Consolas,ui-monospace,monospace);padding:9px 12px;background:var(--da-sheet);border:1px solid var(--da-line);border-radius:6px}
+#dns-dash .wx-flow .da-details{font-size:14px;margin:0;min-width:0}
+#dns-dash .wx-select .da-field{flex:1 1 170px}
+#dns-dash .wx-select .da-field:nth-child(2){flex:0 1 100px}
+#dns-dash .wx-select .da-field:nth-child(3){flex:1.3 1 212px}
+#dns-dash .wx-hero{padding:12px 15px;display:flex;gap:8px 25px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-block:1px solid var(--da-line);background:var(--da-sheet)}
+#dns-dash .wx-hero>.wx-flow{gap:2px}
+#dns-dash .wx-ratio{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px}
+#dns-dash .wx-ratio strong{font:700 26px/1.25 var(--fnnum,"Bahnschrift","DIN Alternate","MiSans","Microsoft YaHei UI",sans-serif);color:var(--da-key)}
+#dns-dash .wx-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;min-width:0;max-width:100%}
+#dns-dash .wx-month{display:grid;grid-template-rows:auto 86px auto;align-items:center;padding:7px 0 6px;color:var(--da-fg);width:100%;min-width:0;gap:4px;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:6px;font:inherit;line-height:1.5;transition:background-color .15s ease,border-color .15s ease}
+#dns-dash .wx-month:hover{border-color:var(--da-key);background:var(--da-hover)}
+#dns-dash .wx-month b{font-size:13px;white-space:nowrap}
+#dns-dash .wx-month span{font-size:13px;color:var(--da-muted)}
+#dns-dash .wx-month[aria-pressed=true]{background:var(--da-tint);border-color:var(--da-key)}
+#dns-dash .wx-month[aria-pressed=true] :is(span,b){color:var(--da-key);font-weight:700}
+#dns-dash .wx-track{height:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to bottom,transparent 49%,var(--da-line) 49%,var(--da-line) 50%,transparent 50%);border-bottom:1px solid var(--da-line)}
+#dns-dash .wx-track i{display:block;width:clamp(12px,53%,35px);background:var(--da-muted);opacity:.72;border-radius:2px 2px 0 0}
+#dns-dash .wx-month[aria-pressed=true] i{background:var(--da-key);opacity:1}
+#dns-dash .wx-blank .wx-track{background:repeating-linear-gradient(135deg,transparent,transparent 6px,var(--da-line) 6px,var(--da-line) 7px);opacity:.7}
+#dns-dash .wx-cyclone{display:flex;flex-direction:column;gap:9px;padding-top:15px;margin-top:3px;border-top:1px solid var(--da-line);min-width:0}
+#dns-dash .wx-cyclone .wx-month{grid-template-rows:auto 56px auto}
+#dns-dash .wx-cyclone .wx-shelf{padding-bottom:6px}
+#dns-dash .wx-console :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--accent,var(--da-key));outline-offset:2px}
+#dns-dash .wx-console{container-type:inline-size;container-name:weather}
+@container weather (max-width:710px){
+  #dns-dash .wx-months{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #dns-dash .wx-month{grid-template-rows:auto 56px auto}
+  #dns-dash .wx-month b,#dns-dash .wx-month span{font-size:12px}
+  #dns-dash .wx-airfacts{grid-template-columns:minmax(0,1fr)}
+  #dns-dash .wx-ports{gap:10px}
+  #dns-dash .wx-switch .da-button{padding:7px 10px;font-size:13px}
+  #dns-dash .wx-ratio strong{font-size:23px}
+  #dns-dash .wx-leg{padding:11px 12px}
+}
+@container weather (max-width:460px){
+  #dns-dash .wx-legs,#dns-dash .wx-ports{grid-template-columns:minmax(0,1fr);gap:0}
+  #dns-dash .wx-ports{gap:13px}
+  #dns-dash .wx-legs>.wx-leg+.wx-leg{border-left:0;border-top:1px solid var(--da-line)}
+  #dns-dash .wx-port{grid-template-columns:minmax(0,1fr)}
+  #dns-dash .wx-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #dns-dash .wx-switch .da-button{padding:8px 1px;font-size:13px;min-height:36px}
+  #dns-dash .wx-hero{padding:9px 11px}
+  #dns-dash .wx-select .da-field:nth-child(2){flex:1 1 80px}
+  #dns-dash .wx-select .da-field:nth-child(3){flex:1 1 100%}
+}
+@container weather (max-width:320px){
+  #dns-dash .wx-months{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media print{
+  #dns-dash .wx-console{container-type:normal}
+  #dns-dash .wx-console .wx-months button.wx-month{display:grid!important;print-color-adjust:exact}
+  #dns-dash .wx-months{break-inside:avoid}
+}
+#dns-dash .wx-console .wx-action{margin:0;padding:8px 12px;border-left:3px solid var(--da-amber);background:var(--da-sand);border-radius:2px 6px 6px 2px;color:var(--da-amber);font-size:14px;line-height:1.65}
+#dns-dash .wx-controls{display:grid;grid-template-columns:1fr 1.1fr auto;align-items:end;gap:8px 12px}
+#dns-dash .wx-controls .wx-ports{gap:8px;min-width:0}
+#dns-dash .wx-controls .da-input{min-width:0;width:100%}
+#dns-dash .wx-controls .da-button,#dns-dash .wx-route .da-button{font-size:13px;min-height:38px}
+#dns-dash .wx-console .wx-route{align-items:end;gap:9px}
+#dns-dash .wx-console .wx-dates{gap:9px;min-width:0}
+@container weather (max-width:860px){
+  #dns-dash .wx-controls{grid-template-columns:minmax(0,1fr) auto}
+  #dns-dash .wx-controls .wx-ports:first-child{grid-column:1/-1}
+}
+@container weather (max-width:560px){
+  #dns-dash .wx-controls .wx-ports{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .wx-controls .wx-ports .da-input{font-size:13px;padding-inline:6px}
+  #dns-dash .wx-controls .wx-ports.wx-timing{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
+  #dns-dash .wx-controls .wx-toggle-dates{justify-self:start}
+  #dns-dash .wx-controls .wx-timing[hidden]+button{display:none}
+  #dns-dash .wx-controls .wx-toggle-dates[aria-expanded=true]{grid-column:1/-1}
+  #dns-dash .wx-controls .wx-timing+button{width:max-content}
+  #dns-dash .wx-console .wx-route>.da-field{flex:1 1 155px}
+  #dns-dash .wx-console .wx-route .da-button{padding:6px 9px}
+  #dns-dash .wx-dates{width:100%}
+  #dns-dash .wx-legs .wx-leg{padding:8px 11px}
+  #dns-dash .wx-controls .wx-toggle-dates{grid-column:1/-1}
+}
+@container weather (max-width:380px){
+  #dns-dash .wx-console .wx-route>.da-field{flex:1 1 132px}
+  #dns-dash .wx-console .wx-route>.da-field select{padding-inline:4px;min-width:0;width:100%;font-size:13px}
+}
+#dns-dash .wx-cost-form{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));min-width:0}
+#dns-dash .wx-cost-form .da-input{min-width:0;max-width:100%;font-size:14px}
+#dns-dash .wx-charge-answer{font-size:15px;font-weight:650;color:var(--da-key);margin:0}
+@media print {#dns-dash .wx-console .wx-cost-form{display:none!important}}

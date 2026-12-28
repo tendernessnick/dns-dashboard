@@ -2,9 +2,11 @@
 
 [项目导航](项目导航.html)　[战略看板](看板/index.html)　[市场竞品](看板/marketing.html#work-rivals)　[离线单文件](看板/数据看板-单文件版.html)　[版本记录](CHANGELOG.md)
 
-**2026 年 12 月 28 日 · 人力岗位与薪酬版**　[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [人力部岗位与薪酬](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=hr) · [市场部竞品](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/?department=marketing) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [招聘数据口径和猎聘交接](docs/项目维护/人力岗位与平台隔离_20261228.md)
+**2026 年 12 月 28 日 · 整合与主题恢复版**　正式构建 `20261228T100132Z-0104f6c91776`。[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [五类市场](看板/marketing.html#work-five) · [海空运气象](看板/marketing.html#module-M131) · [问看板](看板/index.html#work-chat) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [本机登记入口](http://127.0.0.1:8791/)
 
-五个部门共用 120 个独立模块。115 个已建模块中有 3 个缺少观测数据，另有 5 个正式新品发布模块待核。按部门计有 224 个展示位置。同一模块被复用时只维护一份配置。
+[开发与目录](docs/项目维护/开发与目录.md) · [治理方案](数据治理/治理方案.md) · [交付与复验](项目档案/迭代/20261228/本机整合验收.md) · [主题交接](docs/项目维护/Gemini主题交接_20261228.md) · [招聘数据口径和猎聘交接](docs/项目维护/人力岗位与平台隔离_20261228.md)。已恢复原版暖米色编辑部主题并同步 GitHub 主分支；登录服务仅需在维护电脑本机启动，静态站点与问答云函数各自独立发布。
+
+五个部门共用 121 个独立模块。116 个已建模块中有 3 个缺少观测数据，另有 5 个正式新品发布模块待核。按部门计有 225 个展示位置。同一模块被复用时只维护一份配置。
 
 ## 快速使用
 
@@ -21,7 +23,7 @@
 | 设计 | [M115 设计取舍](看板/design.html#module-M115) | 选择设计特征，回到商品原题与样机验证事项 |
 | 人力 | [岗位与薪酬](看板/hr.html#hr-explorer) · [上新跟踪](看板/hr.html#hr-watch) · [历史 JD](看板/hr.html#hr-jd) · [M120 人事披露](看板/hr.html#module-M120) | BOSS 直聘按公司、重点方向和工作地查薪酬及岗位原题。智联单列，猎聘待采集。历史 JD 只在原采集窗口内查阅 |
 
-**数据边界**　基础指标最新观测日为 2026 年 12 月 28 日，各卡分别标注实际日期。Sorftime 竞品库保留 12 月 27 日批次，美国 Amazon 两张公开榜单另按 12 月 28 日样本统计。航空货运、IDC 腕戴设备单季序列和 Kickstarter 仍有超期提示，详见[本次复核](docs/项目维护/数据更新_20261228.md)。销量和销售额是第三方样本估计，不可跨细类、站点或币种直接相加。
+**数据边界**　基础指标最新观测日为 2026 年 12 月 28 日，各卡分别标注实际日期。五类市场采用 12 月 28 日榜单，完整月窗口为 2025 年 12 月至 2026 年 11 月。竞品商品检索保留 12 月 27 日批次，美国 Amazon 两张公开榜单另按 12 月 28 日样本统计。航空货运、IDC 腕戴设备单季序列和 Kickstarter 仍有超期提示，详见[本次复核](docs/项目维护/数据更新_20261228.md)。销量和销售额是第三方样本估计，不可跨细类、站点或币种直接相加。
 
 ## 开发与版本
 

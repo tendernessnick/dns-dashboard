@@ -83,9 +83,9 @@ class CurrentBoardTests(unittest.TestCase):
     def test_catalog_and_department_assets(self):
         nav=project.render_nav(ROOT,self.target)
         packet=json.loads(re.search(r'id="catalog">([^<]+)</script>',nav)[1])
-        self.assertEqual(len(packet['modules']),120)
-        self.assertEqual(len({m['id'] for m in packet['modules']}),120)
-        self.assertEqual(packet['status']['本地专题'],6)
+        self.assertEqual(len(packet['modules']),121)
+        self.assertEqual(len({m['id'] for m in packet['modules']}),121)
+        self.assertEqual(packet['status']['本地专题'],7)
         self.assertEqual(packet['status']['发布待核'],5)
         self.assertEqual(packet['status']['缺资料'],3)
         self.assertEqual(packet['build'],self.snap['build_id'])

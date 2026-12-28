@@ -64,7 +64,7 @@ async function main(){
       jobs:!!JSON.parse(document.querySelector('#da-data').textContent).jobs,rt:!!document.querySelector('#hr-talent-data'),
       one:document.querySelectorAll('.dept-digest').length,visible:document.documentElement.scrollWidth<=innerWidth+2};
    });
-   verify(tag+' · '+n+' 模块无重复且保留原模块',audits.same&&audits.n===({index:112,marketing:53,product:31,design:16,hr:12}[n]),audits);
+   verify(tag+' · '+n+' 模块无重复且保留原模块',audits.same&&audits.n===({index:112,marketing:54,product:31,design:16,hr:12}[n]),audits);
    verify(tag+' · '+n+' 招聘原始数据仅限人力',audits.jobs===(n==='hr')&&audits.rt===(n==='hr'));
    verify(tag+' · '+n+' 导读合并、无横向溢出',audits.one===1&&audits.road===0&&audits.visible);
  }

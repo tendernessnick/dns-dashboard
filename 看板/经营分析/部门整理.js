@@ -60,17 +60,30 @@
         ctx.open('market','rivals');
       };
       global.DNSFindRival=query=>{
-        const value=R.term(query.replace(/^(?:查找|查|竞品|品牌|商品|asin)\s*/i,''));
-        if(!value||value.length>90)return null;
+        let text=query.normalize('NFKC').trim().replace(/^(?:查找|查|竞品|品牌|商品|asin)\s*/i,'');
+        if(!text||text.length>90)return null;
+        const sites=global.DNSLookup.getSites(text);
+        if(sites.length>1)return null;
+        const site=sites[0]||work.site;
+        if(sites.length)text=text.replace(m.sites[site],'').replace(/(?:美国|英国|日本|德国|法国|意大利|西班牙)?站点?|美区|美亚|德区|德亚|英区|英亚|日区|日亚|\b(?:US|UK|GB|DE|FR|IT|ES|JP)\b/ig,' ').trim();
+        const nodes=db.nodes.filter(n=>n.site===site);
+        const full=nodes.slice().sort((a,b)=>b.label.length-a.label.length).find(n=>text.includes(n.label));
+        const common=[['扩展坞','dock'],['拓展坞','dock'],['充电宝','bank'],['移动电源','bank'],['手机充电器','wall'],['充电器','wall'],['墙充','wall'],['数据线','usb'],['耳机','in_ear'],['防丢器','tag']].find(([s])=>text.includes(s));
+        const category=full?.sub||common?.[1];
+        if(category)text=text.replace(full?.label||common[0],'');
+        const value=R.term(text.replace(/(?:月销量|销售额|销量|竞品|商品|品牌)/g,'').trim());
+        if(!value&&!category)return null;
+        const onSite=category?nodes.filter(n=>n.sub===category):nodes;
+        const active=node(work.archiveSub||work.sub,site);
+        if(!category&&active)onSite.unshift(active);
         const isAsin=/^[a-z0-9]{10}$/.test(value);
-        const onSite=db.nodes.filter(n=>n.site===work.site);
-        const active=node(work.archiveSub||work.sub,work.site);
-        if(active)onSite.unshift(active);
         for(const n of onSite){
+          const prefix=m.sites[n.site]+' · '+n.label+' · ';
+          if(!value)return {title:prefix+'竞品销售',open:()=>show(n)};
           const r=isAsin?n.rows.find(r=>R.norm(r[0])===value):null;
           const b=r?R.brands(n).get(R.norm(r[2])):R.brands(n).get(value);
           if(!b)continue;
-          return {title:m.sites[n.site]+' · '+n.label+' · '+b.name+(r?' '+r[0]:'')+' · 竞品销售',open:()=>show(n,b.name,r?.[0]||'')};
+          return {title:prefix+b.name+(r?' '+r[0]:'')+' · 竞品销售',open:()=>show(n,b.name,r?.[0]||'')};
         }
         return null;
       };

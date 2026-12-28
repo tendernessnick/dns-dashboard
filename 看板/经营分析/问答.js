@@ -3,10 +3,10 @@
   'use strict';
   const {el,div,txt,put,btn,select,summary,badge,anchor,csv,num}=g.DNSWorkbenchUI;
   const sample={
-    market:['美国扩展坞 Anker 和 UGREEN 的销量与销售额？','美国 Anker 扩展坞哪款销售额最高？','德国扩展坞的头部品牌与 NOVOO 份额？','预测美国充电宝下一完整月销量'],
+    market:['美国扩展坞 Anker 和 UGREEN 的销量与销售额？','五类市场美国充电宝各价格段和单款销量如何？','美国扩展坞同档参照有哪些？','德国扩展坞的头部品牌与 NOVOO 份额？','预测美国充电宝下一完整月销量'],
     reports:['奥海半年报营收和利润为什么不同步？','五家公司技术人员占比怎么样？','看海能半年报的现金流和利润'],
     hr:['海能的岗位和薪资如何？','奥海有哪些岗位？','能把两个平台的岗位数相加吗？'],
-    weather:['华南到洛杉矶要复核哪些海况？','纽约港的公报到几点？','横滨海区有没有可用的预报？'],
+    weather:['华南到洛杉矶要复核哪些海况？','深圳机场空运天气如何？','香港机场历年12月的风险呢？'],
     metrics:['美元兑人民币最近一次中间价？','沪铜报价波动的历史情景如何？','SCFI 运价可以用来判断方向吗？'],
     selected:['仅核对所选指标的数值和时间','这些指标中哪些需要重新核实？','自选数据最近怎么变化？'],
     content:['有什么关于降噪耳机的评测？','有哪些充电器拆解资料？','看最近的新品和众筹'],
@@ -23,7 +23,7 @@
     picker.hidden=true;picker.append(picked,search,matches,pickedTags);
     ctx.state.selected=[];
     const candidates=Object.entries(ctx.payload.directory.series)
-      .filter(([id])=>ctx.data[id]?.rows?.length&&ctx.data[id]?.cols?.length&&!['P83','P266','P267','P268','P269'].includes(id));
+      .filter(([id])=>ctx.data[id]?.rows?.length&&ctx.data[id]?.cols?.length&&!g.DNSReadings?.isSnapshot(id,ctx.data)&&!['P83','P266','P267','P268','P269'].includes(id));
     function chooseMetrics(){
       const list=ctx.state.selected,q=search.value.trim().toLowerCase();
       picked.textContent=list.length?'自选 '+list.length+' / 4　'+list.join('、'):'选择 1 至 4 项指标';
@@ -47,10 +47,36 @@
     search.addEventListener('input',chooseMetrics);
     const isLocal=location.hostname==='127.0.0.1'&&location.protocol==='http:';
     let scope='all',last=null,origin=null,controller=null,active=false,epoch=0,ready=false,history=[];
+    // 同一批商品的追问共用最初的筛选。切换页面上的控件不会改写旧回答的返回目标。
+    const filterSnapshots=new WeakMap();
     const model=el('input');model.type='checkbox';model.id='daAIEnabled';model.checked=false;
     const modelLabel=put(el('label','da-check'),model,el('span','','本机 AI 解读'));modelLabel.hidden=true;
     const exit=btn('关闭',()=>dialog.close());exit.setAttribute('aria-label','关闭问看板');
-    const head=div('da-talk-top',div('da-row',title,flag),exit);
+    // 仅切换现有对话的布局。草稿、引用、滚动位置和请求都属于同一个会话。
+    const views=div('da-window-modes'),previousQuestions=el('nav','da-questions');
+    views.setAttribute('role','group');views.setAttribute('aria-label','对话窗口大小');
+    previousQuestions.setAttribute('aria-label','跳转到本次提问');
+    const windowSizes=[['wide','大窗','M3 5h18v14H3z M7 9h10M7 13h6'],['full','全屏','M4 10V4h6m4 0h6v6m0 4v6h-6M10 20H4v-6'],['side','侧栏','M3 5h18v14H3z M13 5v14']];
+    function setWindowSize(mode){
+      const top=evidence.getBoundingClientRect().top;
+      const anchor=Array.from(evidence.children).find(n=>n.getBoundingClientRect().bottom>top+1);
+      const offset=anchor?anchor.getBoundingClientRect().top-top:0;
+      dialog.dataset.window=mode;
+      views.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.window===mode)));
+      if(dialog.open&&anchor){
+        const adjust=()=>{evidence.scrollTop+=anchor.getBoundingClientRect().top-evidence.getBoundingClientRect().top-offset};
+        adjust();
+        if(evidence.querySelector('.da-chart'))window.dispatchEvent(new Event('resize'));
+      }
+    }
+    for(const [mode,name,path] of windowSizes){
+      const b=btn(name,()=>setWindowSize(mode),'da-window-option');
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),stroke=document.createElementNS(icon.namespaceURI,'path');
+      icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');stroke.setAttribute('d',path);
+      icon.append(stroke);b.prepend(icon);b.dataset.window=mode;views.append(b);
+    }
+    setWindowSize('wide');
+    const head=div('da-talk-top',div('da-row',title,flag),div('da-window-actions',views,exit));
     const form=el('form','da-compose'),submit=btn('提问',()=>{},'da-button da-primary');submit.type='submit';
     const discover=btn('AI 找指标',findEvidence);discover.hidden=true;discover.title='根据输入框的问题从可用指标目录推荐取数范围';
     input.maxLength=420;input.wrap='soft';input.placeholder='输入问题，例如“预测德国扩展坞下一个完整月销量”';input.setAttribute('aria-label','看板问题');input.rows=2;input.autocomplete='off';input.spellcheck=false;
@@ -61,15 +87,55 @@
     const intro=div('da-talk-intro',el('h3','da-sub','先从一个业务问题开始'),txt('可查销售、招聘与公开财报，或对一个市场做回测。回答会分开列出原始依据、计算结果和可选的模型解释。'));
     live.setAttribute('role','status');live.setAttribute('aria-live','polite');
     evidence.setAttribute('aria-label','当前问答记录');evidence.tabIndex=0;evidence.setAttribute('role','region');
-    const context=div('da-context',scopeWrap,picker,region,status);
+    const context=div('da-context',scopeWrap,picker,region,status,previousQuestions);
+    function indexTurns(){
+      previousQuestions.replaceChildren();
+      previousQuestions.hidden=!history.length;
+      if(!history.length)return;
+      previousQuestions.append(el('h3','','本次提问（'+history.length+'）'));
+      const turns=Array.from(evidence.querySelectorAll('.da-turn'));
+      history.forEach((item,i)=>{
+        const jump=btn(item.q,()=>{
+          const turn=turns[i];
+          turn.scrollIntoView({block:'start',behavior:'instant'});
+          turn.focus({preventScroll:true});
+        },'da-turn-jump');
+        jump.title=item.q;
+        previousQuestions.append(jump);
+      });
+      syncTurn();
+    }
+    function syncTurn(){
+      if(!dialog.open||!history.length||previousQuestions.offsetWidth===0)return;
+      const top=evidence.getBoundingClientRect().top+24;
+      const turns=Array.from(evidence.children);
+      let idx=turns.findIndex(n=>n.getBoundingClientRect().bottom>top);
+      if(evidence.scrollHeight-evidence.clientHeight-evidence.scrollTop<3)idx=turns.length-1;
+      const buttons=previousQuestions.querySelectorAll('button');
+      buttons.forEach((b,i)=>{
+        if(i===idx){
+          if(!b.hasAttribute('aria-current')){
+            b.setAttribute('aria-current','location');
+            const r=b.getBoundingClientRect(),p=previousQuestions.getBoundingClientRect();
+            if(r.bottom>p.bottom||r.top<p.top)previousQuestions.scrollTop+=r.top-p.top-35;
+          }
+        }else b.removeAttribute('aria-current');
+      });
+    }
+    evidence.addEventListener('scroll',syncTurn,{passive:true});
     const cloud=g.DNSOnlineChat.channel(ctx,{input,flag,info,status,context,submit,intro,live,scope:()=>scope,
       clearContext:()=>{last=null},update:updateFlag,suggest:suggestions,ask:askNow});
     put(form,input,toolbox,info);
     put(dialog,div('da-talk-inner',head,context,evidence,choices,form,live));
+    function sizeInput(){
+      input.style.height='auto';
+      if(input.value)input.style.height=(input.scrollHeight+2)+'px';
+    }
+    input.addEventListener('input',sizeInput);
     document.body.append(dialog);
     function updateFlag(){
       if(ready&&model.checked){flag.textContent='本机 AI 可用';flag.className='da-badge da-green';status.textContent='本机小模型只解释证据，不接收订单、测算表和联系人。'}
-      else{flag.textContent='本地查数与统计';flag.className='da-badge';status.textContent=ready?'模型解读已关闭，可继续查数和回测。':'离线查数可用。双击“启动本地AI看板.cmd”可加入模型解读。'}
+      else{flag.textContent='本地查数与统计';flag.className='da-badge';status.textContent=ready?'模型解读已关闭，可继续查数和回测。':isLocal?'本机模型未连接，可继续查数。':'当前文件在本地查数，不消耗线上额度。'}
       info.textContent=ready&&model.checked?'只将本轮问题和命中证据发到 127.0.0.1。请勿输入客户资料、密钥或员工信息。':'Enter 提问，Shift + Enter 换行。对话只保留在这次页面会话中。';
       if(cloud.available&&!cloud.enabled){
         flag.textContent='本页查数';status.textContent='所有计算都在当前页面完成，不占用每日对话次数。';
@@ -122,7 +188,9 @@
       const guide=scope==='page'?({index:'all',hr:'hr',marketing:'market',product:'content',design:'content'}[ctx.page]):scope;
       const a=ctx.state.platform==='zhaopin'&&scope!=='reports'?(ctx.state.jobScope==='affiliate'?['海盈智联的岗位有哪些？','志泽科技在惠州有多少岗位？','可以和母公司一起算吗？']:sample.hr):(sample[guide==='all'&&ctx.page==='hr'?'hr':guide]||sample.all);
       choices.replaceChildren();
-      for(const s of cloud.shortcuts(a,history.length).slice(0,history.length?2:4)){const b=btn(s,()=>{input.value=s;askNow()},'da-suggestion');b.disabled=active||cloud.checking;choices.append(b)}
+      const followUps=last?.rivalBrands?.length===2&&!last.filtered?['为什么差这么多？','这两个品牌同款有变化吗？','上面的数据是哪个日期的？']:null;
+      const offered=cloud.shortcuts(followUps||a,history.length).filter(s=>s!==history.at(-1)?.q);
+      for(const s of offered.slice(0,history.length?2:4)){const b=btn(s,()=>{input.value=s;askNow()},'da-suggestion');b.disabled=active||cloud.checking;choices.append(b)}
     }
     function meters(){
       const s=ctx.state.market,p=ctx.payload.market;
@@ -145,7 +213,7 @@
     }
     function reset(){
       epoch++;controller?.abort();history=[];last=null;input.value='';ctx.state.selected=[];matches.replaceChildren();pickedTags.replaceChildren();evidence.replaceChildren(intro);
-      cloud.reset();busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;
+      cloud.reset();busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;indexTurns();sizeInput();
       if(dialog.open)input.focus();
     }
     function busy(on){
@@ -161,7 +229,7 @@
       csv('看板问答_'+ctx.payload.market.asOf,[['问题','资料范围','看板结果','引用','AI 解读','模型','记录时间','外部核对'],
         ...history.map(r=>[r.q,r.scope,r.a.title+' '+r.a.facts.join('\n'),[...r.a.refs,...(r.sources||[])].join('\n'),r.ai||'',r.model||'未使用模型',r.at,r.external||''])]);
     }
-    function follow(a){
+    function follow(a,savedFilters){
       if(a.action?.[0]==='confirmBrand'&&a.rephrase){
         if(active)return;
         input.value=a.rephrase;input.focus();askNow();return;
@@ -173,12 +241,15 @@
         if(mode==='affiliate')document.querySelector('#da-zl-entity button:nth-child(2)')?.click();
         document.getElementById('dns-hr-channel')?.scrollIntoView({block:'start'});return;
       }
+      if(which==='market'&&mode==='five'&&a.context?.five){
+        ctx.state.five={...a.context.five};ctx.open('market','five');return;
+      }
       if(a.context?.site){
         const m=ctx.state.market;m.site=a.context.site;m.sub=a.context.sub;
         if(mode==='rivals'&&a.context.rivalBrands){
           const [brand,other]=a.context.rivalBrands;
           m.archiveSub=a.context.rivalSub!==m.sub?a.context.rivalSub:'';
-          m.rivalUI={metric:'qty',sort:'qty',page:1,brand,other:other||'',filter:'',query:'',listPage:0,linkAsin:a.context.asin||'',route:true};
+          m.rivalUI=savedFilters?{...savedFilters,route:true}:{metric:'qty',sort:'qty',page:1,brand,other:other||'',filter:'',query:'',listPage:0,linkAsin:a.context.asin||'',route:true};
         }else m.archiveSub='';
         if(a.horizon)m.horizon=a.horizon;
         if(mode==='own'||mode==='portfolio'){m.month=a.context.month||ctx.payload.own?.last;m.asin=a.context.asin||''}
@@ -193,15 +264,35 @@
       const response=div('da-reply',el('h3','da-sub',a.title));
       if(a.graph){
         const r=a.graph;
-        response.append(div('da-stats',statPoint(r.target+' 参考量',num(r.point)+' 件'),statPoint('留出期 WAPE',num(r.test.wape,1,'%'))));
+        const baseline=r.id==='last'?'沿用上期销量作为基准':r.gain>0?'回测平均绝对误差低于持平基线':'回测未优于持平基线';
+        response.append(txt(baseline+(r.weak?'。仅作情景参考。':'。预测有误差，实际销量可能不同。'),r.weak?'da-alert':'da-note'));
+        response.append(div('da-stats',statPoint(r.target+' 参考量',num(r.point)+' 件'),statPoint('回测加权绝对百分比误差（WAPE）',num(r.test.wape,1,'%'))));
       }
-      a.facts.forEach(t=>response.append(txt(t,'da-body')));
+      const ref=a.context,brands=ref?.rivalBrands;
+      const z=brands?.length===2&&!ref.asin&&g.DNSRivals.current(ctx.data._rivals,ref.site,ref.rivalSub||ref.sub);
+      const pair=a.pairStats;
+      const showPair=z&&pair?.length===2;
+      if(showPair){
+        response.append(g.DNSRivals.comparison(z,pair[0],pair[1]));
+        response.append(txt(z.date+' 采集，来源为 Sorftime 同站同细类样本。'+(z.site!=='US'?'金额币种待核，未换算。':''),'da-small'));
+      }
+      let brandIndex=-1;
+      a.facts.forEach(t=>{
+        if(showPair){
+          if(t.includes('款商品预估月销')){brandIndex++;return}
+          if(t.startsWith('两者样本销量相差'))return;
+          if(t.startsWith('走量款')&&pair[brandIndex])t=pair[brandIndex].name+' '+t;
+        }
+        response.append(txt(t,'da-body'));
+      });
       if(a.graph)response.append(g.DNSCharts.chart(a.graph.history,a.graph,a.title));
       if(a.refs.length)response.append(summary('查看 '+a.refs.length+' 条依据',div('da-stack',...a.refs.map(f=>{
         const pid=f.match(/^P(\d+)\b/),page=f.match(/第\s*(\d+)\s*页/);
         const doc=page?ctx.payload.filings.reports.find(x=>f.includes(x.company)&&(f.includes(x.term)||a.title.includes(x.term))):null;
         if(doc)return anchor(f+' ↗',doc.source+'#page='+page[1]);
         if(pid&&typeof PROV!=='undefined'){
+          const record=ctx.data._records?.['P'+pid[1]];
+          if(record?.url?.startsWith('https://')&&record.date&&f.includes(record.date)&&g.DNSReadings?.isSnapshot('P'+pid[1],ctx.data))return anchor(f+' · 查看原件 ↗',record.url);
           const src=PROV.find(x=>Number(x.id)===Number(pid[1]));if(src?.url?.startsWith('https://'))return anchor(f+' ↗',src.url);
         }
         if(ctx.state.platform==='zhaopin'){
@@ -211,7 +302,14 @@
         const marine=ctx.payload.marine.items.find(v=>f.includes('· '+v.code+' ·'));if(marine)return anchor(f+' ↗',marine.url);
         return txt(f,'da-small');
       }))));
-      if(a.action)response.append(btn(a.action[2],()=>follow(a),'da-link'));
+      if(a.action){
+        const members=a.context?.members;
+        if(members&&!filterSnapshots.has(members))filterSnapshots.set(members,{...ctx.state.market.rivalUI});
+        const view=members?filterSnapshots.get(members):null;
+        if(a.fiveTargets?.length){
+          for(const part of a.fiveTargets)response.append(btn('查看'+part.label,()=>follow({...a,context:{group:'five',five:{...part.state}}},view),'da-link'));
+        }else response.append(btn(a.action[2],()=>follow(a,view),'da-link'));
+      }
       const ai=div('da-explanation');ai.hidden=true;
       if(plan&&!plan.localOnly){
         const expandable=summary('展开查数结果',response,!plan.docs.length);
@@ -226,7 +324,8 @@
         }
       }
       const online=cloud.externalAction(q,plan);if(online)row.append(online);
-      evidence.append(row);return {row,ai};
+      row.tabIndex=-1;
+      evidence.append(row);indexTurns();return {row,ai};
     }
     function statPoint(name,value){return div('da-stat',el('span','',name),el('strong','',value))}
     async function askNow(){
@@ -237,7 +336,7 @@
       }
       if(scope==='selected'&&ctx.state.selected.length)picker.open=false;
       const id=++epoch;updateFlag();
-      input.value='';intro.remove();
+      input.value='';sizeInput();intro.remove();
       let hit,plan;
       try{
         hit=cloud.enabled?cloud.lookup(query,scope,last):g.DNSLookup.answer(query,scope,ctx,last);
@@ -312,7 +411,8 @@
     reset();updateFlag();detect();
     return {reset,open(key,query){
       if(!dialog.open){origin=document.activeElement;dialog.showModal()}
-      selectScope(key);cloud.open();if(query)input.value=query;input.focus();input.setSelectionRange(input.value.length,input.value.length);
+      selectScope(key||scope);cloud.open();if(query)input.value=query;sizeInput();syncTurn();
+      input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
     }};
   }
   g.DNSDialogue={mount};

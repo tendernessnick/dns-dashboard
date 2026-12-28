@@ -39,7 +39,7 @@
   }
   function validRows(pid, col) {
     var d = typeof DDATA !== 'undefined' ? DDATA[pid] : null;
-    if (!d || !Array.isArray(d.rows)) return [];
+    if (!d || !Array.isArray(d.rows) || window.DNSReadings?.isSnapshot(pid)) return [];
     var idx = col || 1;
     return d.rows.filter(function (r) {
       return Array.isArray(r) && r[0] && typeof r[idx] === 'number' && Number.isFinite(r[idx]);
@@ -58,7 +58,7 @@
   }
   function unitOf(pid) {
     var b = (typeof BIND !== 'undefined' && BIND[pid]) || ['', null];
-    return b[0] || '';
+    return window.DNSReadings?.unit(pid) || b[0] || '';
   }
   function isPercentSeries(pid) {
     var unit = unitOf(pid);

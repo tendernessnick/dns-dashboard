@@ -50,17 +50,19 @@
       if (!t || !t.textContent.trim()) return;
       var panel = card.closest('[data-copanel]');
       var co = panel ? panel.getAttribute('data-copanel') : '';
-      byPid[pid] = (co ? co + ' · ' : '') + t.textContent.trim();
+      if((card.dataset.sourcePids||'').split(/\s+/).length===1)byPid[pid] = (co ? co + ' · ' : '') + t.textContent.trim();
     });
     var items = [];
     Object.keys(DDATA).forEach(function (pid) {
       if (!/^P\d+$/.test(pid)) return;
       var rows = S().validRows(pid, 1);
-      if (rows.length < 2) return;
+      if (rows.length < 2 || !window.DNSReadings.comparable(pid)) return;
       var prov = S().provOf(pid);
       var meta = (typeof META !== 'undefined' && META[pid]) || {};
       var cm = cardMeta[pid] || {};
       var title = byPid[pid] || (prov && prov.title) || pid;
+      var field = window.DNSReadings.field(pid);
+      if(field&&!title.includes(field))title=['P21','P22','P23','P24','P25','P56'].includes(pid)?field:title+' · '+field;
       var nonComparable = !!(cm.noChange || cm.noTrend || /预测|forecast|年初累计|累计营收|累计净利/i.test((meta.k || '') + ' ' + title));
       var isPct = S().isPercentSeries ? S().isPercentSeries(pid) : /%|百分点|bp|基点/i.test(S().unitOf(pid));
       items.push({
@@ -129,6 +131,9 @@
       syncCardButtons();
       S().notify('已从对比移除：' + titleOf(pid));
       return;
+    }
+    if (!catalog.some(function(item){return item.pid===pid&&!item.noTrend})) {
+      S().notify('该指标暂无可对比的有效时间序列');return;
     }
     if (selectedPids.length >= MAX_SERIES) {
       S().notify('最多同时叠加 ' + MAX_SERIES + ' 项指标，请先移除一项');
@@ -222,15 +227,22 @@
     function YR(v) { return pt + (1 - (v - loR) / (hiR - loR)) * (H - pt - pb); }
 
     var svg = '<svg class="cmp-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+    // 用刻度间距决定精度。窄幅汇率变化需要小数，否则同一纵轴会出现重复的 100、99。
+    function tick(value,range) {
+      var step=Math.abs(range)/4;
+      var places=Math.max(0,Math.ceil(-Math.log10(step)));
+      if (places>6) return value.toPrecision(8);
+      return value.toFixed(places);
+    }
     // 网格线（4 档）
     for (var g = 0; g <= 4; g++) {
       var vL = loL + (hiL - loL) * g / 4;
       var yy = YL(vL);
       svg += '<line class="cmp-grid-line" x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) + '" stroke="' + gridCol + '" stroke-width="1"/>';
-      svg += '<text class="cmp-axis-text" x="' + (pl - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11.5">' + (compareMode === 'indexed' ? vL.toFixed(0) : fmtT(vL)) + '</text>';
+      svg += '<text class="cmp-axis-text" x="' + (pl - 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" fill="' + mutedCol + '" font-size="11.5">' + tick(vL,hiL-loL) + '</text>';
       if (dualRaw) {
         var vR = loR + (hiR - loR) * g / 4;
-        svg += '<text class="cmp-axis-text cmp-axis-right" x="' + (W - pr + 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="start" fill="' + cols[1] + '" font-size="11.5">' + fmtT(vR) + '</text>';
+        svg += '<text class="cmp-axis-text cmp-axis-right" x="' + (W - pr + 8) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="start" fill="' + cols[1] + '" font-size="11.5">' + tick(vR,hiR-loR) + '</text>';
       }
     }
     // 归一化模式下的 100 基准虚线
@@ -346,7 +358,7 @@
   function renderStudioBody() {
     if (!dialogEl) return;
     if (!selectedPids.length) {
-      selectedPids = PRESETS.cost.pids.filter(function (p) { return S().validRows(p, 1).length >= 2; });
+      selectedPids = PRESETS.cost.pids.filter(function (p) { return catalog.some(function(item){return item.pid===p&&!item.noTrend}); });
       if (!selectedPids.length && catalog.length) selectedPids = catalog.slice(0, 2).map(function (c) { return c.pid; });
       syncCardButtons();
     }
@@ -383,7 +395,7 @@
 
     var presetBtns = Object.keys(PRESETS).map(function (k) {
       var pr = PRESETS[k];
-      var valid = pr.pids.filter(function (p) { return S().validRows(p, 1).length >= 2; });
+      var valid = pr.pids.filter(function (p) { return catalog.some(function(item){return item.pid===p&&!item.noTrend}); });
       if (valid.length < 2) return '';
       return '<button type="button" class="studio-pill-btn" data-cmp-preset="' + k + '">' + S().esc(pr.label) + '</button>';
     }).join('');
@@ -474,7 +486,7 @@
     dialogEl.querySelectorAll('[data-cmp-preset]').forEach(function (b) {
       b.addEventListener('click', function () {
         var key = b.getAttribute('data-cmp-preset');
-        selectedPids = PRESETS[key].pids.filter(function (p) { return S().validRows(p, 1).length >= 2; }).slice(0, MAX_SERIES);
+        selectedPids = PRESETS[key].pids.filter(function (p) { return catalog.some(function(item){return item.pid===p&&!item.noTrend}); }).slice(0, MAX_SERIES);
         syncCardButtons();
         renderStudioBody();
       });
@@ -510,7 +522,7 @@
   function openComparePreset(key) {
     var pr = PRESETS[key];
     if (pr) {
-      selectedPids = pr.pids.filter(function (p) { return S().validRows(p, 1).length >= 2; }).slice(0, MAX_SERIES);
+      selectedPids = pr.pids.filter(function (p) { return catalog.some(function(item){return item.pid===p&&!item.noTrend}); }).slice(0, MAX_SERIES);
       syncCardButtons();
     }
     openCompare();
@@ -530,7 +542,7 @@
       var top = card.querySelector('.card-top');
       if (!top) return;
       var pid = 'P' + card.getAttribute('data-k').split(/\s+/)[0];
-      if (!pid || S().validRows(pid, 1).length < 2) return;
+      if (!pid || !catalog.some(function(item){return item.pid===pid&&!item.noTrend})) return;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'studio-card-btn compare-btn';
@@ -570,6 +582,9 @@
       window.DNSStudio.openCompare = openCompare;
       window.DNSStudio.openComparePreset = openComparePreset;
       window.DNSStudio.toggleComparePid = togglePid;
+      window.DNSStudio.addComparePid = function(pid){
+        if(!selectedPids.includes(pid)&&catalog.some(function(it){return it.pid===pid}))togglePid(pid);
+      };
       window.DNSStudio.getCompareCatalog = function () { return catalog; };
     }
   }

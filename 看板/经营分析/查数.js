@@ -68,13 +68,28 @@
     if(/财报|年报|中报|半年报|半年|净利|归母|经营现金|利润|在职员工|员工人数|技术人员|人效|研发人员|人员结构|学历占比|营业收入|营收|毛利|费用率|研发费|销售费|财务费用|管理费用/.test(q)&&!/(销量|新品|订单|实收)/.test(q))return 'reports';
     if(/锁单|下单|交期|提交单|货期|订单|利润测算|人均产值|汇率换算|多少人民币|在途|库存|库存周转天数|备货|补货|签收率/.test(q))return 'tools';
     if(/存储芯片|DRAM|NAND|DDR[45]|欧元区零售|航空货运需求|腕戴设备出货/i.test(q))return 'metrics';
-    if(/\b[PpMm]\d{1,4}\b|汇率|人民币|美金|美元指数|铜价|伦铜|沪铜|LME铜|铝价|PVC|拉丝级|原油|运价|SCFI|制造业|CPI|PMI|通胀|利率|关税|宏观|出货量/i.test(q))return 'metrics';
+    if(/\b[PpMm]\d{1,4}\b|汇率|人民币|美金|美元指数|美指|DXY|DINIW|Qi2|美元中间价|(?:USD|EUR|GBP)\s*\/?\s*(?:CNY|CNH)|欧元区.{0,3}零售|欧元兑|英镑兑|沪金|黄金|沪银|白银|铜价|锡价|伦铜|沪铜|LME铜|铝价|PVC|拉丝级|原油|运价|SCFI|制造业|CPI|PMI|通胀|利率|关税|宏观|出货量/i.test(q))return 'metrics';
     if(/竞品销售|热销款|走量款|卖多少|哪款卖|主力款|销量|月销|销售额|卖了多少件|卖出多少件/i.test(q))return 'market';
     if(/评测|拆解|设计|用户反馈|标准|法规|新闻|公告|新品|众筹|产品验证|评论|差评|口碑|投诉/.test(q))return 'content';
     if(subkeys.some(([test])=>test.test(q))||/销量|市场份额|市占|品类|NOVO|销量额|Anker|UGREEN|亚马逊|品牌|热销|销售额|销额|榜单|Sorftime/i.test(q))return 'market';
     if(prior?.group&&(/呢|相比|上次|再说|继续|还有|换成|那|这些|它|误差|风险|为什么|来源|哪个|对比/.test(q)||/^(?:改成|改为|换成|换到|再看|换|上个月|上月|下个月|下月|\d{1,2}月$)/.test(q)))return prior.group;
     if(recentQuestion(q))return 'market';
     return 'content';
+  }
+  // 订单成交、卖家结算、退款后净额和样本估计必须分开。此判断早于续问和默认榜单。
+  function needsShopRecords(query){
+    const s=query.replace(/\s+/g,'');
+    if(/实收资本|实缴资本|实收股本/.test(s)&&!/店铺|门店|商家|电商|卖家/.test(s))return false;
+    const receipt=/实收|实付|实际到账|到账|到手(?:金额|收入|多少|款)|回款|货款|收款|打款|结算(?:单|金额|款|净额|收入|数据|到手)|卖家后台|店铺后台|平台后台|净收入|出库实绩|实绩|实销|真实订单|净(?:销|件数|订单|出货|成交|收益|回款|入账)|退款|退货|退单|退回|签收件数|已付款|实际成交|最终成交/.test(s);
+    const measured=/(?:实际|真实|真正|确实|到底|后台)(?:的|已经|能|共|总共|一共)?(?:卖|销量|月销|销额|销售|收到|收入|成交|支付|售出|发出|回款|收了|发货|出货|到手|订单|入账|结算|赚了)/.test(s);
+    const deductions=/扣减|剔除取消|扣掉取消|(?:扣|减|剔除|去掉|除去|扣除|扣完|扣掉|扣去).{0,18}(?:平台费|佣金|服务费|渠道费|手续费|运费|退款|退货|取消|税费|返点|费用)|(?:佣金|平台费|服务费|手续费|退款|退货|取消)(?:扣除|之后|后)/.test(s);
+    const shop=/(?:店铺|门店|本店|商家|店家|卖家|商户|买家|后台).{0,12}(?:收到|卖出|卖了|售出|结算|付款|支付|入账|实得|交易|成交|净额|订单|到手)/.test(s);
+    return receipt||measured||deductions||shop;
+  }
+  function shopBoundary(){
+    return {...stop('目前缺少店铺净销售和实际成交依据。',
+      '商品检索和榜单只提供第三方样本估计。实际销量需核对同一店铺的订单、取消和退货记录。实收金额还需结算单、佣金、退款及其他费用明细，现有样本无法推算。'),
+      requiresShopRecords:true};
   }
   function market(q,ctx,prior){
     const catalog=ctx.payload.market,explicit=getSites(q);
@@ -86,8 +101,7 @@
       const sub=subkeys.find(([r])=>r.test(q))?.[1],node=catalog.nodes.find(n=>n.site===explicit[0]&&n.sub===sub);
       if(node?.top?.zeroMarker)return result('NOVOO · 榜单零值待核',[catalog.sites[node.site]+node.label+'的原始报告对 NOVOO 返回 0 件。该零值含义待核，不能视为真实零销量，也不发布已确认份额。','同一榜单分母为 '+units(node.top.volume)+'。店铺实销需对照订单和退货。'],['Sorftime · '+node.id+' · category_report · '+catalog.asOf],{stop:true,context:{site:node.site,sub,group:'market'},action:['market','brand','查看原始标记说明']});
     }
-    if(/净销量|净销售|净件数|净订单|净出货|真实销量|实际销量|实销量?|真实订单|到账金额|退款|退货|退单|退回|扣减|剔除取消|扣掉取消|净成交|店铺后台|出库实绩/.test(q))
-      return stop('目前缺少店铺净销售和实际成交依据。','品牌月快照、单品趋势及榜单都是第三方估量。净销量需核对同一店铺的订单、退货、取消与统计时区，不能用市场样本代替。',['market','portfolio','仅查看第三方月度样本']);
+    if(needsShopRecords(q))return shopBoundary();
     const follow=prior?.group==='market'&&prior.site&&prior.sub&&/呢|那|换成|相比|对比|还是|再看|同一|同类|刚才|以上|上次|这款|该类|该站|这些|误差|依据|分母|分页|扩展池|同款/.test(q);
     const choice=follow?prior:ctx.state.market;
     if(unsupportedMarkets.some(n=>q.includes(n))||/加拿大|澳洲|澳大利亚|中东|印度|新加坡|中国站|墨西哥|巴西|巴基斯坦|俄罗斯|韩国|韩亚|荷兰|英国以外|越南|泰国|土耳其|瑞士|瑞典|马来西亚|阿联酋|沙特|菲律宾|香港站|台湾站|印尼|中国大陆|波兰|比利时|奥地利|\b(?:KR|CA|AU|BR|PL|NL|AE|IN|SG|MX)\b/i.test(q))
@@ -597,10 +611,35 @@
   }
   function metrics(q,ctx,limitPage,selected=null){
     const u=ctx.payload.directory,enabled=limitPage?pidsOnPage():null;
-    const queries=[[/离岸|CNH/i,'P23'],[/欧元|EUR/i,'P24'],[/英镑|GBP/i,'P25'],[/美元指数|DXY/i,'P22'],[/沪铜/,'P27'],[/伦铜|铜价|LME/i,'P26'],[/原油|布伦特/,'P36'],[/PVC/i,'P31'],[/拉丝级|\bPP\b/i,'P32'],[/美元|汇率|人民币|美金|USD/i,'P21'],[/运价|SCFI/i,'P37'],[/美国.*PMI|美国制造业/i,'P1'],[/美国.*零售/,'P69']];
-    let pids=[...q.matchAll(/[pP]\s*0*([1-9]\d{0,2})(?!\d)/g)].map(m=>'P'+m[1]);
-    const mids=[...q.matchAll(/[mM]\s*0*([1-9]\d{0,2})(?!\d)/g)].map(m=>'M'+m[1].padStart(3,'0'));
+    // 按原提问顺序匹配独立指标，长名称优先。匹配后的区间不会再触发“美元”等泛词。
+    const names=[
+      [/美元(?:兑|对)?离岸人民币(?:汇率)?|离岸(?:美元(?:兑|对)?)?(?:人民币)?(?:汇率)?|USD\s*\/?\s*CNH|CNH/ig,'P23'],
+      [/美元指数(?:\s*DXY)?|美指|DXY|DINIW/ig,'P22'],[/欧元区(?:的)?零售/ig,'P10'],
+      [/欧元(?!区)(?:(?:兑|对)人民币)?(?:中间价|汇率)?|EUR(?:\s*\/?\s*CNY)?/ig,'P24'],
+      [/英镑(?:(?:兑|对)人民币)?(?:中间价|汇率)?|GBP(?:\s*\/?\s*CNY)?/ig,'P25'],
+      [/美元(?:兑|对)人民币(?:中间价|汇率)?|美元(?:汇率|中间价)|USD\s*\/?\s*CNY|人民币(?:中间价|汇率)/ig,'P21'],
+      [/沪铜(?:期货)?(?:价格|价)?/ig,'P27'],[/伦铜(?:价格|价)?|LME(?:铜价|铜)?|铜价/ig,'P26'],
+      [/Qi2(?:\.2)?/ig,'P56'],[/沪金|黄金(?:价格)?/ig,'P30'],[/沪银|白银(?:价格)?/ig,'P52'],[/铝价|铝锭|A00铝/ig,'P40'],[/锡价|锡锭/ig,'P39'],
+      [/美国\s*CPI/ig,'P2'],[/中国\s*CPI/ig,'P5'],[/中国\s*PPI/ig,'P6'],[/欧元区(?:制造业)?\s*PMI/ig,'P9'],
+      [/布伦特(?:原油)?|原油/ig,'P36'],[/PVC/ig,'P31'],[/拉丝级|\bPP\b/ig,'P32'],[/运价|SCFI/ig,'P37'],
+      [/美国(?:制造业)?\s*PMI|美国制造业/ig,'P1'],[/美国(?:电子及家电商店)?零售/ig,'P69'],
+      [/存储芯片|DRAM|NAND|DDR[45]/ig,'P58'],[/航空货运需求|CTK/ig,'P38'],[/腕戴设备出货/ig,'P46']
+    ];
+    const hits=[];
+    let rest=q;
+    for(const [pattern,key] of names){
+      rest=rest.replace(pattern,(word,index)=>{hits.push([index,key]);return ' '.repeat(word.length)});
+    }
+    let pids=[...q.matchAll(/(?<![A-Za-z0-9])[pP]\s*0*([1-9]\d{0,2})(?![A-Za-z0-9])/g)].map(m=>'P'+m[1]);
+    const mids=[...q.matchAll(/(?<![A-Za-z0-9])[mM]\s*0*([1-9]\d{0,2})(?![A-Za-z0-9])/g)].map(m=>'M'+m[1].padStart(3,'0'));
     if(mids.length)pids.push(...u.modules.filter(r=>mids.includes(r[0])).flatMap(r=>r[2]));
+    // “P22 汇率”中的泛词只是说明，“P22 和汇率”则是并列请求。
+    const fx=rest.match(/汇率/);
+    if(fx&&(!pids.length||/(?:和|及|与|、|还有|跟)\s*汇率|汇率\s*(?:和|及|与|、|跟)/.test(rest)))hits.push([fx.index,'P21']);
+    const dollar=rest.match(/(?:和|与|同|及|、|跟)\s*(?:美元|美金|USD)(?=[？?。，、\s]|$)|(?:美元|美金|USD)\s*(?:和|与|、|跟)/i);
+    if(dollar)hits.push([dollar.index,'P21']);
+    if(!pids.length&&!hits.length&&/美元|人民币|美金|USD/i.test(rest))hits.push([0,'P21']);
+    pids.push(...hits.sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
     if(selected){
       const accepted=Array.isArray(selected)?selected.filter(k=>Object.hasOwn(u.series,k)&&!Object.values(HR).includes(k)&&ctx.data[k]?.rows?.length):[];
       if(!accepted.length||accepted.length>4)return stop('尚未指定有效指标。','从上方列表选择 1 至 4 项。');
@@ -608,21 +647,44 @@
       if(/招聘|薪资|NOVOO|亚马逊|海运天气|简历|企业名录|智联|BOSS|商品份额|在岗人数|预测复盘/i.test(q))return stop('问题超出自选指标范围。','请切换到相应资料范围，自选模式不会读取其他资料。');
       if(!pids.length)pids=accepted.slice();
     }
-    if(!pids.length){
-      const direct=[[/存储芯片|DRAM|NAND|DDR[45]/i,'P58'],[/欧元区零售/,'P10'],[/航空货运需求|CTK/i,'P38'],[/腕戴设备出货/,'P46'],...queries].find(r=>r[0].test(q));
-      if(direct)pids=[direct[1]];
-      else pids=Object.entries(u.series).filter(([pid,row])=>hit(q,row[0])).map(x=>x[0]);
-    }
-    pids=[...new Set(pids)].filter(pid=>(!enabled||enabled.has(pid))&&!Object.values(HR).includes(pid)).slice(0,6);
+    if(!pids.length)pids=Object.entries(u.series).filter(([pid,row])=>hit(q,row[0])).map(x=>x[0]);
+    const requested=[...new Set(pids)];
+    const allowed=requested.filter(pid=>(!enabled||enabled.has(pid))&&!Object.values(HR).includes(pid)&&Object.hasOwn(u.series,pid));
+    pids=allowed.slice(0,6);
     if(!pids.length)return stop('指定范围内没有找到对应指标。','试试输入明确名称或模块编号，例如 P21 或 M019。');
     const facts=[],refs=[];let answered=0,showRisk=null;
+    const missed=requested.filter(p=>!allowed.includes(p));
+    if(missed.length)facts.push(missed.join('、')+' 超出当前资料范围或未登记，未纳入结果。');
+    if(allowed.length>6)facts.push('这次列出前 6 项，'+allowed.slice(6).join('、')+' 请另行查询。');
     const requestedDate=q.match(/\b(20\d\d)[年/-](\d{1,2})(?:[月/-](\d{1,2}))?/);
     const range=requestedDate?requestedDate[1]+'-'+requestedDate[2].padStart(2,'0')+(requestedDate[3]?'-'+requestedDate[3].padStart(2,'0'):''):'';
     for(const p of pids){
       const d=ctx.data[p],m=u.series[p],f=ctx.data._freshness?.[p],valid=global.DNSAnalytics?.isPidEligible?.(p);
       if(!m)continue;
-      const scope=p+' '+m[0];
-      if(!d?.rows?.length){facts.push(scope+'没有可核算的时序。');continue}
+      const scope=p+' '+({P5:'中国 CPI',P6:'中国 PPI',P23:'美元兑离岸人民币'}[p]||m[0]);
+      const snapshot=global.DNSReadings?.snapshot(p,ctx.data);
+      if(snapshot){
+        if(range&&!snapshot.day?.startsWith(range)){
+          facts.push(scope+' 在 '+range+' 没有对应的已核快照，未借用其他日期的数据。');continue;
+        }
+        const at=snapshot.day||'日期待核';
+        const warning=global.DNSReadings.status(p);
+        facts.push(scope+' · '+at+' · '+snapshot.kind+'。'+snapshot.text+(warning.blocked?'记录已标注'+warning.label+'，仅供回查。':''));
+        refs.push(p+' · '+m[4]+' · '+at);
+        if(!warning.blocked)answered++;
+        continue;
+      }
+      if(!d?.rows?.length){
+        const line=typeof document!=='undefined'&&document.querySelector?.('.hln[data-k="'+p.slice(1)+'"]');
+        if(line&&!range){
+          facts.push(scope+' · '+line.textContent.trim().replace(/\s+/g,' ')+'。展期以主办方原文为准。');
+          refs.push(p+' · '+m[4]+' · 静态维护');answered++;
+        }else facts.push(scope+'没有可核算的时序。');
+        continue;
+      }
+      if(ctx.data._meta?.[p]?.keyType==='快照'||/序号|排名|名次|编号|^id$|索引/i.test(d.cols?.[0]||'')){
+        facts.push(scope+' 是快照记录，请打开原始资料核对，不按行号计算变化。');refs.push(p+' · '+m[4]);continue;
+      }
       if(!range&&f?.freshness_status==='pending'&&f.next_release){
         facts.push(scope+' 最新可见所属期为 '+f.period_date+'，下次发布 '+f.next_release+'。待原站公布后再核对新值。');
         refs.push(p+' · '+m[4]+' · '+f.period_date);
@@ -656,17 +718,24 @@
       // 原看板初始化时把 DDATA._bind 迁到全局 BIND。离线单文件、分页面及独立校验采用同一精度。
       const binding=ctx.data._bind?.[p]||(typeof BIND!=='undefined'?BIND?.[p]:null);
       const currency={P21:' 元/美元',P23:' 离岸人民币/美元',P24:' 元/欧元',P25:' 元/英镑'};
-      const unit=col===0?(currency[p]||binding?.[0]||m[2]||''):'',value=latest[col+1];
+      const unit=/%$/.test(d.cols[col])?'%':col===0?(currency[p]||binding?.[0]||m[2]||''):'',value=latest[col+1];
       if(!valid||f?.retained_previous||!Number.isFinite(value)){
         facts.push(scope+'可见日期 '+cutoff+'，存在缺值、留值、时效或核验问题，暂不判断方向。');refs.push(p+' · '+m[4]);continue;
       }
       const old=prev?.[col+1];const isPct=/%|占比|百分比/.test(d.cols[col]+unit);
       const change=Number.isFinite(old)&&old!==0&&(value-old)/Math.abs(old)*100;
-      const quote=unit&&unit!=='—'&&!d.cols[col].includes(unit)?unit:'';
+      const quote=unit==='%'?'%':unit&&unit!=='—'&&!d.cols[col].includes(unit)?' '+unit.trim():'';
+      if(p==='P56'&&latest[2]>0&&Number.isFinite(latest[1])){
+        facts.push('P56 截至 '+cutoff+'，全库 '+num(latest[2])+' 条中 Qi2 认证有 '+num(latest[1])+' 条，占 '+pct(latest[1],latest[2],2)+'。'+
+          (Number.isFinite(latest[3])?'其中 Qi2.2（25W）'+num(latest[3])+' 条。':'')+'认证条数不等于出货量。'+(f?.verification_status==='not_checked'?'尚未双源核验。':''));
+        refs.push(p+' · '+m[4]+' · '+cutoff);answered++;continue;
+      }
       const places=col===0?({P21:4,P23:4,P24:4,P25:4,P26:2,P27:2,P31:2,P32:2,P36:3}[p]??binding?.[1]??2):2;
       const step=/累计|占比|同比|业绩|利润表|分业务|主营/.test(m[0])||['P201','P202','P203','P204','P205'].includes(p)?'不跨期比较累计值或结构口径。':
-        Number.isFinite(old)&&prev?'较前一观测日 '+prev[0]+(isPct?' 变化 '+num(value-old,2)+' 个百分点。':Number.isFinite(change)&&old>0?' 变化 '+pct2(change)+'。':' 相差 '+num(value-old,2)+'。'):'';
-      facts.push(scope+'（'+d.cols[col]+'）在 '+cutoff+' 为 '+num(value,Math.min(5,Number(places)))+quote+'。'+step+(f?.verification_status==='not_checked'?'尚未双源核验。':''));
+        Number.isFinite(old)&&prev&&prev[0]<cutoff?'较前一观测日 '+prev[0]+(isPct?' 变化 '+num(value-old,2)+' 个百分点。':Number.isFinite(change)&&old>0?' 变化 '+pct2(change)+'。':' 相差 '+num(value-old,2)+'。'):'';
+      const field=d.cols[col]&&d.cols[col]!=='数值'&&!m[0].includes(d.cols[col].replace(/%$/,''))?' · '+d.cols[col].replace(/%$/,''):'';
+      const caption=p==='P21'?'P21 美元兑人民币（中间价）':scope+field;
+      facts.push(caption+'在 '+cutoff+' 为 '+num(value,Math.min(5,Number(places)))+quote+'。'+step+(f?.verification_status==='not_checked'?'尚未双源核验。':''));
       refs.push(p+' · '+m[4]+' · '+cutoff);
       answered++;
       if(!range&&(recentQuestion(q)||/波动|压力测试|报价情景|情景试算/.test(q))&&global.DNSQuoteRisk?.has(p)&&col===0){
@@ -790,10 +859,28 @@
       }
     }
     const asksFinancial=/年报|半年报|半年收入|半年营收|半年度|中报|财报|现金流|归母净利|合并毛利/.test(q);
-    if(/(?:销量|销售额|榜单|海外市场|亚马逊|品牌份额|市占率)/.test(q)&&/(?:中间价|兑人民币|汇率|铜价|运价|P\d{1,3})/.test(q))
+    const shopScope=scope==='market'||prior?.group==='market'||/店铺|卖家|门店|商家|亚马逊|实收|实付|销量|销售额|退款|净订单|成交/.test(q);
+    if(ctx.state.platform!=='zhaopin'&&['all','page','market'].includes(scope)&&shopScope&&
+       (!asksFinancial||/店铺|卖家|门店|亚马逊/.test(q))&&needsShopRecords(q)){
+      // 已知的原始零值先解释该标记的含义，仍不推断店铺销量。
+      if(/\bNOVOO?\b/i.test(q)&&/零|0\s*件|原始返回|来源标记/.test(q))return market(q,ctx,prior);
+      return shopBoundary();
+    }
+    // ASIN 等商品标识可包含 P9 或 M123，独立编号才构成跨范围请求。
+    const asksSeries=/(?<![A-Za-z0-9])P\s*0*[1-9]\d{0,2}(?![A-Za-z0-9])/i.test(q);
+    if(/(?:销量|销售额|榜单|海外市场|亚马逊|品牌份额|市占率|B0[A-Z0-9]{8})/i.test(q)&&(asksSeries||/(?:中间价|兑人民币|汇率|铜价|运价)/.test(q)))
       return stop('同时提到了市场样本和独立报价。','请拆成两个问题。产品估量不能与另一时点或币种的行情直接合并。');
-    if(asksFinancial&&(/[Pp]\s*[1-9]\d{0,2}(?!\d)|汇率|铜价|原油|在招岗位|招聘|智联|直聘|海运天气/.test(q)||getSites(q).length&&subkeys.some(([r])=>r.test(q))))
+    if(asksFinancial&&(asksSeries||/汇率|铜价|原油|在招岗位|招聘|智联|直聘|海运天气/.test(q)||getSites(q).length&&subkeys.some(([r])=>r.test(q))))
       return stop('这句话同时涉及不同资料范围。','请把公司财报和行情、海外市场或招聘分开提问，避免只回答其中一项或误用同一分母。');
+    if(!asksSeries&&!asksFinancial&&ctx.state.platform!=='zhaopin'&&['all','weather','page'].includes(scope)&&ctx.payload.weather&&
+       !/同款|单款销量|品牌份额|销售额|亚马逊|充电宝|扩展坞|招聘|薪资|佣金|营收|同比利润/.test(q)){
+      const wx=global.DNSMarine?.answer?.(q,ctx,prior);
+      if(wx)return {...wx,localTopic:true};
+    }
+    if(!asksSeries&&!asksFinancial&&ctx.state.platform!=='zhaopin'&&['all','market','page'].includes(scope)){
+      const five=global.DNSFiveLookup?.answer(q,ctx,prior,getSites(q));
+      if(five)return five;
+    }
     if(prior?.group==='market'&&prior.horizon&&prior.site&&prior.sub&&['all','market','page'].includes(scope)){
       const short=q.replace(/\s+/g,'').replace(/^(?:那么|那|再看|换成|改成|改为|看|换到|如果)/,'').replace(/(?:会有多少|多少件|多少|怎么样|如何|呢|吗|的结果|的预测)?[？?。!！]*$/,'');
       const lead=short.match(/^(?:预测)?(?:提前|向前预测|往后预测|向后预测)([一二两三四五六七八九十\d]+)个?月(?:预测|销量|的销量)?$/);
@@ -806,6 +893,26 @@
           if(!Number.isInteger(step)||step<1||step>3)return stop('此序列只支持提前一至三个月的逐月预测。','请改用 1、2 或 3 个月的步长。');
         }
         q=ctx.payload.market.sites[prev.site]+' '+prev.label+' '+(lead?'提前'+step+'个月销量预测':target[1]+'-'+target[2].padStart(2,'0')+' 销量预测');
+      }
+    }
+    if(['all','page','market'].includes(scope)&&ctx.state.platform!=='zhaopin'){
+      const selected=global.DNSRivalQuery?.selected?.(q,ctx);
+      if(selected)return selected;
+      if(/(?:亚马逊|amazon)(?:的)?(?:自有|自营|自家)(?:品牌|牌子)?/i.test(q)){
+        return {...stop('请指明亚马逊旗下的具体品牌。','可在竞品销售中检索 Amazon Basics，并指定站点和细类。看板的自有品牌月报只统计本项目品牌。'),rivalFollow:true};
+      }
+      if(/销量|销售额|销额|商品月销|卖得/.test(q)&&/海能|奥海|佳禾/.test(q)&&!asksFinancial){
+        const owners=getCompanies(q);
+        return {...stop(owners.join('、')+'的公司数据与电商品牌样本分别统计。','没有可把这些公司的全部销量归到同一商品样本的依据。可以指定商品品牌和站点，或查阅公司的财报。'),rivalFollow:true};
+      }
+      if(/当前筛选的\s*\d+\s*款/.test(q))return stop('当前筛选范围与问题不一致。','请回到商品明细重新选择“问筛选结果”。');
+      if(prior?.rivalBrands?.length){
+        const domain=infer(q,'all',ctx,null);
+        const differentSubject=!['content','market'].includes(domain)||/评测|拆解|新闻|公告|产品验证|专利|评论|差评|投诉|原油|货币|芯片|价格带|报价|海关|海运|汇率|图表|航空|物流|政策|数据质量|电商大盘|招聘|薪酬|营业收入|年报/.test(q);
+        if(!differentSubject&&!unsupportedMarkets.some(n=>q.includes(n))){
+          const next=global.DNSRivalQuery?.follow?.(q,ctx,prior,getSites(q),subkeys.find(([re])=>re.test(q))?.[1]);
+          if(next)return next;
+        }
       }
     }
     const domain=infer(q,scope,ctx,prior);
@@ -868,6 +975,11 @@
         }
       }
       const hit=market(q,ctx,prior);
+      // 未解析的短问不能静默改用另一套分母。明确要求榜单、份额等新任务时才进入对应结果。
+      if(prior?.rivalBrands?.length&&!hit.stop&&!hit.context?.rivalBrands&&/近月榜单前 100/.test(hit.title)&&
+         !/榜单|前百|前\s*100|Top\s*100|份额|市占率|排名|类目总体|品类总量|类目总量|全类目|全站|规模|市场总量|占比|NOVOO|预测|回测/i.test(q)){
+        return {...stop('暂时无法确认是否仍要按上轮商品样本比较。','请补充品牌或想比较的指标，查看前百榜单时请明确写“榜单”。'),rivalFollow:true};
+      }
       if(!hit.stop&&hit.context?.group==='market'&&getSites(q).length<=1)hit.context.canonical=q.slice(0,260);
       return hit;
     }

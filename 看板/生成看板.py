@@ -84,7 +84,7 @@ for fp in sorted(glob.glob(os.path.join(MOD_DIR, '*.json'))):
 
 TYPES = {'kpi', 'desc', 'list', 'strip', 'share', 'ring', 'hlines', 'multi', 'cco', 'review', 'planned', 'market', 'topic'}
 LOCAL_TOPICS = {'price_watch': 'M113', 'opportunity_check': 'M114', 'design_tradeoffs': 'M115',
-                'talent_terms': 'M118', 'salary_requirements': 'M119', 'org_disclosures': 'M120'}
+                'talent_terms': 'M118', 'salary_requirements': 'M119', 'org_disclosures': 'M120', 'shipping_weather': 'M131'}
 TOPIC_MODES = {'events_timeline', 'embed_peer_matrix', 'cost_pressure', 'theme_matrix', 'standards_tracker'} | LOCAL_TOPICS.keys()
 TOPIC_CONFIG_PATH = os.path.join(BASE, '分析配置', '专题模块.json')
 FROZEN_TOPIC_PIDS = {'P83', 'P266', 'P267', 'P268', 'P269'} | {f'P{i}' for i in range(275, 286)}

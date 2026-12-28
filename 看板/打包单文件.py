@@ -119,6 +119,10 @@ ROUTER = r"""
       link.setAttribute('href',url.href);link.setAttribute('target','_top');
       if(target===page.id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     });
+    var focus=new URLSearchParams(window.location.hash.slice(1)).get('focus')||'';
+    if(/^(?:module-M\d{3}(?:-P\d+)?|hr-(?:explorer|list|watch|jd)|jobs-zhaopin|work-(?:product|five|marine|air|season))$/.test(focus)){
+      doc.documentElement.dataset.boardFocus=focus;
+    }
     return '<!doctype html>\n'+doc.documentElement.outerHTML;
   }
   function render(){

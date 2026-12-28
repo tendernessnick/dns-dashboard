@@ -80,10 +80,10 @@ class PageConfigurationTests(unittest.TestCase):
         before = copy.deepcopy(builder.CARDS)
         page = next(p for p in builder.PAGES if p['ID'] == 'marketing')
         html, info = builder.build_page(page)
-        self.assertEqual(info['activeModuleCount'], 53)
+        self.assertEqual(info['activeModuleCount'], 54)
         self.assertEqual(info['plannedCount'], 0)
-        self.assertEqual(info['moduleCount'], 53)
-        self.assertEqual(sum(c['类型'] != 'planned' for c in builder.CARDS.values()), 115)
+        self.assertEqual(info['moduleCount'], 54)
+        self.assertEqual(sum(c['类型'] != 'planned' for c in builder.CARDS.values()), 116)
         self.assertEqual(sum(c['类型'] == 'planned' for c in builder.CARDS.values()), 5)
         self.assertEqual(builder.CARDS, before)
         self.assertIn('data-mid="M055_累计营收"', html)
@@ -97,8 +97,8 @@ class PageConfigurationTests(unittest.TestCase):
         refs = {row['引用'] for row in layout if row['类型'] == 'C'}
         active = {cid for cid, card in builder.CARDS.items() if card['类型'] != 'planned'}
         planned = {builder.CARDS[cid]['预留编号'] for cid in refs if cid not in active}
-        self.assertEqual(len(active), 115)
-        self.assertEqual(active - refs, {cid for cid in active if cid.split('_')[0] in {f'M{i}' for i in range(113,121)}})
+        self.assertEqual(len(active), 116)
+        self.assertEqual(active - refs, {cid for cid in active if cid.split('_')[0] in ({f'M{i}' for i in range(113,121)} | {'M131'})})
         self.assertEqual(planned, STRATEGY_PLANNED)
         _, info = builder.build_page(page)
         self.assertEqual((info['activeModuleCount'], info['plannedCount'], info['moduleCount']), (107, 5, 112))
@@ -296,8 +296,8 @@ class PageConfigurationTests(unittest.TestCase):
 
     def test_wave5_topics_are_built_and_have_no_frozen_bindings_or_fake_pass(self):
         topics = [card for card in builder.CARDS.values() if card['类型'] == 'topic']
-        self.assertEqual({card['ID'].split('_')[0] for card in topics}, {f'M{i}' for i in range(110,121)})
-        self.assertEqual(len(topics), 11)
+        self.assertEqual({card['ID'].split('_')[0] for card in topics}, {f'M{i}' for i in range(110,121)} | {'M131'})
+        self.assertEqual(len(topics), 12)
         configs = json.loads((BOARD / '分析配置' / '专题模块.json').read_text(encoding='utf-8'))['topics']
         for card in topics:
             with self.subTest(module=card['ID']):

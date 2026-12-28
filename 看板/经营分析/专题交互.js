@@ -272,6 +272,21 @@
     render(hosts(['M113','M114','M115']),h=>marketTopics(ctx,h,show));
     render(hosts(['M118','M119']),h=>hiring(ctx,h,go));
     render(hosts(['M120']),h=>organization(ctx,h.get('M120')));
+    render(hosts(['M131']),h=>{
+      const host=h.get('M131'),d=ctx.payload.weather;
+      const mo=Number(d.asOf.slice(5,7));
+      const signal=g.DNSMarine?.climateFact?.(d,'VHHH',mo,'wind')||'';
+      const m={
+        title:'海空运气象与季节风险',date:d.asOf,source:'民航气象报文、沿岸及历史站点资料',url:d.sources.airport,
+        body:signal+' 交运前请核对机场报文与海区有效期。同月气象频率不能换算为延误概率。',
+        items:[['海区',ctx.payload.marine.items.length+' 个'],['机场',Object.keys(d.airports).length+' 个'],['海上浮标',Object.keys(d.buoys).length+' 个'],['同月基准',d.historic.first+'–'+d.historic.last+' 年']]
+      };
+      draw(host,[measures(...m.items),note(m.body),div('da-row',
+        action('核对海运',()=>ctx.open('marine','sea')),action('核对空运',()=>ctx.open('marine','air')),
+        action('查看多年同月',()=>ctx.open('marine','season')),action('问物流气象',()=>ctx.ask('weather','香港机场历年'+mo+'月天气风险有哪些？'))),
+        txt(m.date+' · '+m.source,'da-note')]);
+      attach(ctx,'M131',host,m.title,m.source,m.date,m.body,m.url||'');
+    });
     if(ctx.page==='index'&&ctx.data._rivals)launches(ctx,card,show);
   }
   g.DNSLocalTopics=Object.freeze({mount});

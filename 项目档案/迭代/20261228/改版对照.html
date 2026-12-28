@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深圳和宏 · 看板改版对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192c3c;background:#f3f6f9;font:14px/1.65 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif}
+main,header>div{max-width:1640px;margin:auto;padding:0 clamp(16px,3.7vw,64px)}
+header{background:#fff;border-bottom:1px solid #d9e2ea}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px}
+.brand{display:flex;align-items:center;gap:17px;font-size:16px;font-weight:650}
+.brand img{display:block;width:102px;height:auto}
+.brand span{padding-left:16px;border-left:1px solid #d6e0e8}
+a,button{font:inherit;font-weight:600;color:#334c5e;text-decoration:none}
+button,a.action{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;padding:8px 14px;border-radius:7px;white-space:nowrap;background:transparent}
+a.action{color:white;background:#9e2131}
+a.action:hover{background:#841b2b}
+button:hover{background:#e7ecf1}
+button[aria-pressed=true]{background:#193346;color:white}
+nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 1px 8px;scrollbar-width:thin}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #077968;outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2vw,31px);line-height:1.38;letter-spacing:-.025em}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:25px 0 15px}
+.intro p{color:#4e6577;margin-top:7px;max-width:70em;font-size:14px}
+#open{background:#fff;border:1px solid #cbd8e1;padding:7px 14px;border-radius:7px;color:#07695f;white-space:nowrap}
+#open:hover{border-color:#07695f}
+.panel{background:white;border:1px solid #d6e0e7;overflow:hidden;border-radius:12px;margin:6px 0 12px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 19px;color:#4e6577;flex-wrap:wrap;border-bottom:1px solid #d9e2ea}
+.tools button{padding:5px 12px;border-radius:5px}
+.tools button[aria-pressed=true]{background:#e6f5f1;color:#07695f}
+.tools>div{display:flex;align-items:center;gap:6px}
+.tools label{display:flex;align-items:center;gap:14px;min-width:0;flex:1;justify-content:center}
+.tools input{accent-color:#9e2131;width:min(380px,55%);cursor:ew-resize}
+#zoom{color:#07695f}
+#frame{position:relative;margin:auto;max-width:1440px;isolation:isolate;line-height:0;--split:100%}
+#frame.phone{max-width:390px;border-inline:1px solid #d9e2ea}
+#frame img{display:block;width:100%;height:auto}
+#frame #new{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#frame i{position:absolute;inset-block:0;left:var(--split);width:2px;background:#9e2131;pointer-events:none}
+#frame i:before{content:"↔";position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#9e2131;color:white;border-radius:50%;width:36px;height:36px;line-height:36px;text-align:center;font-size:18px;font-style:normal}
+#frame i[hidden]{display:none}
+#frame.compact{max-width:375px}
+@media(max-width:365px){.brand img{width:51px}header>div{gap:6px}.brand span{font-size:12px}header a.action{font-size:12px;padding:7px 8px}}
+#frame{touch-action:pan-y;cursor:ew-resize;user-select:none}
+#frame img{pointer-events:none}
+footer{display:flex;align-items:baseline;gap:15px 24px;justify-content:space-between;flex-wrap:wrap;color:#536c7e;padding:2px 0 36px;font-size:13px}
+footer a{color:#07695f}
+@media(max-width:760px){
+  header>div{min-height:61px}.brand{font-size:14px;gap:8px}.brand img{width:69px}.brand span{padding-left:8px}
+  .intro{padding-top:18px;gap:12px}.intro p{font-size:13px}
+  button,a.action{padding:7px 10px;font-size:13px}
+  nav{gap:2px}nav button{padding:6px 9px}
+  .tools{padding:8px 10px;gap:5px 14px}.tools label{width:100%;flex:1 0 100%;order:3;font-size:12px}
+  .tools label input{flex:1}.tools>div{gap:1px}
+  .tools button{padding:5px 7px}.tools a{font-size:12px}.panel{margin-top:1px}
+  footer{font-size:12px;gap:6px}
+}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><img src="../../../看板/品牌/dns-logo.png" alt="DNS"><span>看板改版对照</span></div><a class="action" href="../../../看板/index.html" target="_blank" rel="noopener">打开新版看板</a></div></header>
+<main>
+<div class="intro"><div aria-live="polite"><h1 id="title">从首页找到经营问题</h1><p id="note"></p></div><a id="open" target="_blank" rel="noopener">进入对应页面</a></div>
+<nav id="tabs" aria-label="选择对比场景"></nav>
+<section class="panel" aria-label="浏览器实测截图">
+  <div class="tools">
+    <div id="preset" role="group" aria-label="显示版本"><button type="button" value="0">旧版</button><button type="button" value="50">左右对照</button><button type="button" value="100">新版</button></div>
+    <label>拖动比较<input id="slider" type="range" value="100" min="0" max="100" step="1" aria-label="新版截图占比"><span id="pct"></span></label>
+    <a id="zoom" href="#" target="_blank" rel="noopener">查看原图 ↗</a>
+  </div>
+  <div id="frame"><img id="old" alt="改版前的实测画面"><img id="new" alt="改版后的实测画面"><i hidden></i></div>
+</section>
+<footer><span>2026 年 12 月 28 日的本机浏览器截图。对话示例使用本地查数，竞品数量为第三方样本估计。</span><a href="../../../看板/数据看板-单文件版.html" target="_blank" rel="noopener">打开离线单文件</a></footer>
+</main>
+<script>
+const scenes=[
+  ['首页','从首页找到经营问题','按 / 搜公司、指标或模块编号，按 Ctrl + K 浏览目录。点行情可回到原卡，点星标可把常用模块留在左侧。','战略首页','index.html','进入战略看板'],
+  ['AI 对话','在大窗里核对数字，继续追问','同一台 1440 像素宽的电脑上，对话窗从 591 扩至 1222 像素。切换布局时，问答、草稿和取数范围都会保留。','问答','index.html#work-chat','打开问看板'],
+  ['全屏追问','追问另一站点，保留之前的两个品牌','上一问比较的是美国站的 Anker 和 UGREEN。切换全屏后问“那德国的数据呢？”，可以从左侧目录回看前一问。','全屏','index.html#work-chat','打开问看板'],
+  ['指标定位','输入 P22，直接核对美元指数','旧版误读了同卡的 P21 汇率。新预览与详情都对应美元指数，能查到 2026 年 12 月 25 日的 106.12 点及其来源。','查找','index.html#module-M018-P22','定位美元指数'],
+  ['手机首页','在手机上先看到销量差距','筛选和品牌列表可按需展开。结果用相同比例的横条表示销量，销售额旁注明有多少商品披露了金额。','手机','index.html','进入战略看板'],
+  ['手机问答','小屏也能看见两个品牌的完整对照','在 375 × 667 的屏幕上，同一道问题的正文可视高度从 260 增至 409 像素。销量差、已知金额和缺数提示都在首屏。','手机问答','index.html#work-chat','打开问看板'],
+  ['市场','先查中位价和同款变化','上方两组价格来自美国站单日榜单。右侧同款比较使用两次都有价格的商品，点击可核对逐款记录。','市场','marketing.html','进入市场部'],
+  ['产品','从终端出货、认证和榜单看需求','点读数可以查看原始日期和口径。出货量、认证条目和榜单样本分开呈现。','产品','product.html','进入产品部'],
+  ['设计','把拆解与评测提前','在本部门直接看拆解和评测，也可以从两款设计对比进入规格、材料与验证事项。','设计','design.html','进入设计部'],
+  ['人力','更早看到岗位和薪酬筛选','按公司、职能、重点方向和城市筛选。数值按当前招聘平台分别统计，保留薪资样本量。','人力','hr.html','进入人力部']
+];
+const $=id=>document.getElementById(id),frame=$('frame'),slider=$('slider');
+const ids=['home','chat','full','search','phone','mobile-chat','market','product','design','hr'];
+function update(value){
+  const v=Math.max(0,Math.min(100,Math.round(value)));slider.value=v;
+  frame.style.setProperty('--split',v+'%');frame.querySelector('i').hidden=v===0||v===100;
+  $('pct').textContent='新版 '+v+'%';slider.setAttribute('aria-valuetext','新版 '+v+'%，旧版 '+(100-v)+'%');
+  document.querySelectorAll('#preset button').forEach(b=>b.setAttribute('aria-pressed',String(+b.value===v)));
+  $('zoom').href=$(v<50?'old':'new').src;
+}
+function show(i){
+  const [name,title,note,key,url,label]=scenes[i];
+  $('title').textContent=title;$('note').textContent=note;$('open').href='../../../看板/'+url;$('open').textContent=label+' ↗';
+  const prefix='实测截图/';
+  $('old').src=key==='查找'?'对抗评审/baseline_search_P22.png':prefix+key+'-旧.png';
+  $('new').src=prefix+(key==='查找'?'美元指数预览.png':key==='全屏'?'跨站追问.png':key+'-新.png');
+  $('old').alt=name+'旧版实测截图';$('new').alt=name+'新版实测截图';
+  const mobile=key.startsWith('手机');
+  frame.classList.toggle('phone',mobile);frame.classList.toggle('compact',key==='手机问答');
+  frame.style.aspectRatio=key==='手机问答'?'375 / 667':mobile?'390 / 844':'1440 / 900';
+  document.querySelectorAll('#tabs button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+  update(100);
+}
+scenes.forEach(([name],i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{if(location.hash!=='#'+ids[i])location.hash=ids[i];else show(i)};$('tabs').append(b)});
+slider.oninput=()=>update(+slider.value);document.querySelectorAll('#preset button').forEach(b=>b.onclick=()=>update(+b.value));
+const drag=e=>{const rect=frame.getBoundingClientRect();update((e.clientX-rect.left)/rect.width*100)};
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);drag(e)};
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))drag(e)};
+function renderScene(){const i=ids.indexOf(location.hash.slice(1));show(i>=0?i:(innerWidth<=600?4:0))}
+window.addEventListener('hashchange',renderScene);renderScene();
+</script>
+</body>
+</html>

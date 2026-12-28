@@ -110,10 +110,16 @@ root.querySelectorAll('[data-vk]').forEach(function(el){
     return p;
   }
   function fresh(el){
-    var s=getSeries(pidOf(el.closest('[data-tk],[data-vk],[data-k],[data-ring]')));
+    var key=pidOf(el.closest('[data-tk],[data-vk],[data-k],[data-ring]'));
+    var s=getSeries(key);
     if(!s||!s.rows||!s.rows.length)return;
     var last=String(s.rows[s.rows.length-1][0]);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(last))return;
+    if(el.closest('.tk')||el.closest('.sc')&&/^P2[1-5]$/.test(key)){
+      var record=DDATA._records?.[key];
+      var origin=record?.date===last&&record.source?record.source:s.src;
+      el.textContent=last+' · '+(origin||'来源待核');return;
+    }
     var md=last.slice(5,10),mo=Number(last.slice(5,7))+'月',t=el.textContent;
     var out=t.replace(/(^|\s)(\d{1,2}-\d{1,2})(期)?(\s*·)/,'$1'+md+'$3$4')
              .replace(/最新(\d{1,2}-\d{1,2})/,'最新'+md)

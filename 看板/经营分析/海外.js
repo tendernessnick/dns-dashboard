@@ -25,6 +25,9 @@
     const modes=[['rivals','竞品销售'],['brand','榜单份额'],['overview','七站对照'],['portfolio','NOVOO 月报'],['own','NOVOO 单品'],['forecast','类目回测'],['private','自有销量回测']];
     let insight=null,privateSheet=null;
     if(global.DNSOpportunity&&ctx.payload.opportunity)modes.splice(1,0,['opportunity','价格与选型']);
+    if(global.DNSFiveMarkets&&ctx.data._fiveMarkets)modes.splice(1,0,['five','五类市场']);
+    const shortView=select('分析视角',modes.filter(([k])=>!['forecast','private'].includes(k)),mode,v=>pick(v),'da-mobile-view');
+    shortView.classList.add('da-mobile-view');
     if(!modes.some(r=>r[0]===mode))mode='overview';
     const record=()=>find(market,flag.site,flag.sub);
     const getGroup=()=>market.sub[flag.sub]?.[0]||'hub';
@@ -47,7 +50,9 @@
       if(mode==='rivals'&&name!=='rivals')fillControls();
       mode=name;root.dataset.view=mode;
       const forecasting=['forecast','private'].includes(mode);
-      head.hidden=mode==='rivals';
+      shortView.hidden=forecasting;
+      if(!forecasting)shortView.querySelector('select').value=mode;
+      head.hidden=mode==='rivals'||mode==='five';
       viewTitle.textContent=forecasting?'销量预测与回测':'海外销量与竞争格局';
       tabButtons.forEach((b,key)=>{
         b.hidden=['forecast','private'].includes(key)!==forecasting;
@@ -239,7 +244,8 @@
     function render(){
       const z=record();
       if(insight){global.DNSOpportunity.unmount(insight);insight=null;}
-      area.replaceChildren();controls.hidden=mode==='private'||mode==='portfolio'||mode==='rivals';actions.replaceChildren();
+      area.replaceChildren();controls.hidden=['private','portfolio','rivals','five'].includes(mode);actions.replaceChildren();
+      if(mode==='five'){global.DNSFiveMarkets.mount(area,ctx,pick);return}
       if(mode==='rivals'){global.DNSRivals.mount(area,ctx,pick);return}
       if(mode==='private'){
         if(!privateSheet)privateSheet=privatePanel(ctx);
@@ -287,7 +293,7 @@
           txt('预测从最后一个完整月 '+last+' 起算，提前两个月即跨过采集时的未结束月。'),comparison,source(z));
       }
     }
-    root.classList.add('da-stack');put(root,head,modeRow,controls,area);fillControls();pick(mode);
+    root.classList.add('da-stack');put(root,head,shortView,modeRow,controls,area);fillControls();pick(mode);
     return {select(k){fillControls();pick(k)}};
   }
   global.DNSMarketResearch=Object.freeze({mount,find});

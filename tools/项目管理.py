@@ -110,7 +110,29 @@ def render_nav(root=ROOT,board=None):
     packet=json.dumps(info,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026')
     return template.replace('<!--CATALOG-->',packet)
 
-def mirror(root,target):
+def verify_previous_mirror(root,expected,approved):
+    """多轮本地迭代允许从已知、完整的上一版继续，只接受逐字节相同的生成文件。"""
+    require(bool(re.fullmatch(r'[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}',expected)),'来源编号无效')
+    old=release.validate_release(root/'发布产物/releases'/expected)
+    require(old['build_id']==expected,'旧版清单标识不符')
+    for name in approved:
+        target=root/'看板'/name
+        require(target.is_file() and target.resolve()==target.absolute() and
+                runtime.sha256_file(target)==old['files_sha256'].get(name),'阅读副本有其他改动 '+name)
+    nav=root/NAV
+    require(nav.is_file()and nav.resolve()==nav.absolute(),'项目导航路径异常')
+    actual=nav.read_bytes()
+    version=release.parse_data_snapshot(root/'看板')[0]['build_id']
+    require(version==expected,'副本来源编号不符')
+    for receipt in sorted((root/'._pipeline/mirrors').glob('*/receipt.json'),reverse=True):
+        meta=read_json(receipt)
+        if meta.get('version')==expected and meta.get('nav_sha256')==hashlib.sha256(actual).hexdigest():return
+    # 兼容未保存导航摘要的旧回执，仅允许与 HEAD 的差异为构建编号本身。
+    head=subprocess.check_output(['git','show','HEAD:'+NAV],cwd=root)
+    original=json.loads(re.search(rb'id="catalog">([^<]+)</script>',head)[1])['build'].encode('ascii')
+    require(head.count(original)==1 and head.replace(original,expected.encode('ascii'))==actual,'项目导航有其他改动，请先核对并保存')
+
+def mirror(root,target,previous=None):
     """只更新已验证清单中的派生文件。原文件保留在私有事务目录以便故障恢复。"""
     with runtime.lease_context(root,allow_join=False):
         active=release.read_active(root)
@@ -125,7 +147,10 @@ def mirror(root,target):
         if (root/'.git').exists():
             done=subprocess.run(['git','status','--porcelain','--',*['看板/'+x for x in sorted(approved)],NAV],
                                 cwd=root,stdout=subprocess.PIPE,check=True)
-            require(not done.stdout.strip(),'阅读副本或导航有未提交的改动，请先核对并保存')
+            if previous:
+                verify_previous_mirror(root,previous,approved)
+            else:
+                require(not done.stdout.strip(),'阅读副本或导航有未提交的改动，请先核对并保存')
         nav=render_nav(root,source)
         writes={board/k:source/k for k in paths if not (board/k).is_file() or runtime.sha256_file(board/k)!=paths[k]}
         if not (root/NAV).is_file() or (root/NAV).read_text('utf-8-sig')!=nav:writes[root/NAV]=None
@@ -145,7 +170,7 @@ def mirror(root,target):
                 changed.append(dst)
             require(all(runtime.sha256_file(board/k)==v for k,v in paths.items()),'阅读副本写后校验失败')
             require(render_nav(root)==(root/NAV).read_text('utf8'),'项目导航与阅读副本不同步')
-            receipt={'version':target,'changed':len(writes),'files':[p.relative_to(root).as_posix() for p in writes]}
+            receipt={'version':target,'from':previous,'nav_sha256':runtime.sha256_file(root/NAV),'changed':len(writes),'files':[p.relative_to(root).as_posix() for p in writes]}
             runtime.atomic_write_json(backup/'receipt.json',receipt)
             return receipt
         except BaseException:
@@ -215,10 +240,12 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['status','check','history','catalog','mirror','export-check'],nargs='?',default='status')
     parser.add_argument('--release',help='仅 mirror 使用，须与当前本地正式版一致')
+    parser.add_argument('--from-release',help='仅 mirror 使用。校验副本与上一正式版本完全相同后继续同步')
     a=parser.parse_args(argv)
+    if a.from_release and a.action!='mirror':parser.error('仅 mirror 接收 --from-release')
     if a.action=='mirror':
         if not a.release:parser.error('mirror 需要 --release 指定本地正式编号')
-        print(json.dumps(mirror(ROOT,a.release),ensure_ascii=False));return 0
+        print(json.dumps(mirror(ROOT,a.release,a.from_release),ensure_ascii=False));return 0
     if a.release:parser.error('该操作不接收 --release')
     if a.action=='catalog':
         release._atomic_bytes(ROOT/NAV,render_nav().encode('utf8'));print('已生成',NAV);return 0

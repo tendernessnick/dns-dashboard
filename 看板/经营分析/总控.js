@@ -17,7 +17,7 @@
     const sheetKey=()=>info.state.platform==='boss'?'boss':info.state.jobScope==='affiliate'?'affiliate':'main';
     const oldId=key=>key==='review'?'dnsReviewMount':key==='product'?'dnsProductMount':'da-area-'+key;
     let current='',origin=null,assistant=null;
-    const talk=btn('AI 问看板',()=>ask('all',null),'da-ask');
+    const talk=btn('AI 问看板',()=>ask(null,null),'da-ask');
     talk.title='查数、AI 对话与来源核对（Alt + Q）';
     talk.setAttribute('aria-keyshortcuts','Alt+Q');
     talk.setAttribute('aria-haspopup','dialog');talk.id='daTalk';
@@ -26,9 +26,11 @@
     const icon=document.createElementNS(symbol.namespaceURI,'path');
     icon.setAttribute('d','M5 4.5h14a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5h-7l-5 3v-3H5A2.5 2.5 0 0 1 2.5 16V7A2.5 2.5 0 0 1 5 4.5Zm2.5 9v-2m4.5 2v-5m4.5 5v-3');
     icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('fill','none');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');symbol.append(icon);talk.prepend(symbol);
-    const tray=div('da-launch',talk,tabs);
+    const tray=div('da-launch',tabs);
+    const find=q('.global-find');
+    if(find){find.classList.add('da-scope');find.append(talk)}else tray.prepend(talk);
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','经营研究工具');
-    const sectionTitles={market:'竞品与渠道',forecast:'预测与复盘',ledger:'复盘档案',review:'经营核查',reports:page==='hr'?'年报与人员':'同行财报',operations:page==='hr'?'人均测算':'日常测算',marine:'海运预报',product:page==='design'?'设计取舍':'产品验证'};
+    const sectionTitles={market:'竞品与渠道',forecast:'预测与复盘',ledger:'复盘档案',review:'经营核查',reports:page==='hr'?'年报与人员':'同行财报',operations:page==='hr'?'人均测算':'日常测算',marine:'物流气象',product:page==='design'?'设计取舍':'产品验证'};
     const primary={
       index:['market','reports','review','forecast'],marketing:['market','forecast','operations','marine'],
       product:['market','product','forecast','review'],design:['product','market','review'],hr:['reports','operations','review']
@@ -70,7 +72,7 @@
     document.addEventListener('keydown',e=>{
       if(e.key?.toLowerCase()==='q'&&e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.repeat&&!e.defaultPrevented&&
          !document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
-        e.preventDefault();ask(info.state.platform==='zhaopin'?'hr':'all',null);
+        e.preventDefault();ask(null,null);
       }
     });
     function open(k,mode,scroll=true){
@@ -135,9 +137,14 @@
       },payload.jobAffiliates);
     }
     window.DNSDepartment.mount(info);
+    window.DNSDiscovery.mount(info);
+    window.DNSAskMetric=pid=>{
+      if(!/^P\d+$/.test(pid)||!payload.directory.series[pid]||info.state.platform==='zhaopin')return;
+      ask('metrics',pid+' 的最新记录、日期和来源是什么？');
+    };
     if(page==='hr')q('#hr-explorer')?.dispatchEvent(new CustomEvent('dns:boss-bind',{detail:info}));
     function route(){
-      const entry=location.hash.match(/^#work-(market|rivals|overview|forecast|ledger|reports|operations|product|review|marine|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
+      const entry=location.hash.match(/^#work-(market|rivals|five|overview|forecast|ledger|reports|operations|product|review|marine|air|season|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
       if(!entry)return false;
       const target=entry[1],params=new URLSearchParams(location.search);
       const m=info.state.market;
@@ -152,8 +159,15 @@
         m.rivalUI={metric:'qty',sort:'qty',page:1,brand,requested:brand,other:window.DNSRivals.term((params.get('compare')||'').slice(0,90)),
           filter:'',query:'',listPage:0,route:true,linkAsin:(params.get('asin')||'').toUpperCase().slice(0,10)};
       }
-      if(['rivals','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
+      if(target==='five'&&DDATA._fiveMarkets){
+        const p=DDATA._fiveMarkets;
+        info.state.five={site:Object.hasOwn(p.sites,params.get('site'))?params.get('site'):'US',
+          group:Object.hasOwn(p.groups,params.get('group'))?params.get('group'):'bank',
+          tab:['price','brands','peer','history'].includes(params.get('view'))?params.get('view'):'price'};
+      }
+      if(['rivals','five','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
       else if(['fx','orders','people'].includes(target))open('operations',target);
+      else if(['air','season'].includes(target))open('marine',target);
       else if(target==='staff')open('reports','staff');
       else open(target);
       return true;

@@ -60,9 +60,9 @@ const modules = new Map(originalModules.map(({ name }) => {
 assert.equal(modules.size, originalModules.length, '模块配置ID唯一');
 const plannedModules = new Map([...modules].filter(([, card]) => card['类型'] === 'planned'));
 const activeModules = new Map([...modules].filter(([, card]) => card['类型'] !== 'planned'));
-assert.equal(activeModules.size, 115, '104 个常规模块和 11 个无采集键专题');
+assert.equal(activeModules.size, 116, '104 个常规模块和 12 个无采集键专题');
 const topicModules=[...modules.values()].filter(card=>card.类型==='topic');
-assert.deepEqual(topicModules.map(c=>c.模块编号).sort(),Array.from({length:11},(_,i)=>'M'+(110+i)));
+assert.deepEqual(topicModules.map(c=>c.模块编号).sort(),[...Array.from({length:11},(_,i)=>'M'+(110+i)),'M131']);
 assert.equal(plannedModules.size, 5, '保留五家企业正式发布待核');
 assert.deepEqual([...plannedModules.values()].map(card=>card.预留编号).sort(),['P270','P271','P272','P273','P274']);
 for (const [id, card] of plannedModules) {
@@ -124,9 +124,9 @@ for (const view of views) {
     ? [...sourceIds].sort() : dependencies(view.refs);
   assert.ok(fs.existsSync(path.join(dashboardDir, view['文件'])), '先由生产构建器生成：' + view['文件']);
 }
-assert.deepEqual([...defaultView.activeRefs].sort(), [...activeModules.keys()].filter(k=>!/^M11[3-9]_|^M120_/.test(k)).sort(), '主看板不混入其他部门的专题');
+assert.deepEqual([...defaultView.activeRefs].sort(), [...activeModules.keys()].filter(k=>!/^M11[3-9]_|^M120_|^M131_/.test(k)).sort(), '主看板不混入其他部门的专题');
 assert.deepEqual(defaultView.plannedRefs.map(ref=>modules.get(ref).预留编号).sort(),['P270','P271','P272','P273','P274']);
-assert.equal(marketView.activeRefs.length,53,'市场页两项量价专题实际可用');
+assert.equal(marketView.activeRefs.length,54,'市场页量价与物流气象专题实际可用');
 assert.deepEqual(marketView.plannedRefs,[]);
 assert.deepEqual([...new Set(views.flatMap(view => view.plannedRefs))].sort(), [...plannedModules.keys()].sort(),
   '五家企业的正式新品发布待核位置均保留');

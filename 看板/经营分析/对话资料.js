@@ -110,10 +110,13 @@
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
-    if(hit.localTopic||hit.recruitment||hit.context?.group==='hr')return hit;
-    if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
-      return {...previous.hit,chatCarry:true};
+    if(hit.requiresShopRecords||hit.localTopic||hit.recruitment||hit.context?.group==='hr')return hit;
+    // 在完全相同的依据上要求概括或解释，沿用已有引用。改站、定量、筛选和日期问题重新取数。
+    const keepEvidence=!hit.rivalFollow||/建议|总结|概括|解释|主要在哪里|主要在哪|提炼|用一句话/.test(q);
+    if(keepEvidence&&previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款|日期|采集|哪天|何时)/.test(q)){
+      return {...previous.hit,rivalFollow:false,chatCarry:true};
     }
+    if(hit.rivalFollow)return hit;
     if(ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope))return hit;
     const dataSearch=['all','content','page'].includes(scope);
     const requestedStory=asksStory(q)&&!/财报|年报|净利润|营收|海运公报|港口预报|海区|招聘|岗位|真实销量|净销售|销售额|月销|报价|市占率/.test(q);
@@ -166,8 +169,8 @@
     if(blocked)return {blocked:true,docs:[],canWeb:false};
     const hiring=hit.recruitment||hit.context?.group==='hr'||/招聘|岗位|职位|BOSS|直聘|智联|猎聘|薪资|薪酬|候选人|简历|(?:^|[^a-z])JD(?![a-z])/i.test(q)||hit.localTopic&&/^M11[89]\b/.test(hit.refs?.[0]||'');
     const restricted=hiring||ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope);
-    const follow=!!previous&&(hit.chatCarry||(!hiring&&previous.group!=='hr'&&continuation(q)));
-    const guardStop=hit.stop&&(hiring||/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
+    const follow=!!previous&&!hit.rivalFollow&&!hit.requiresShopRecords&&(hit.chatCarry||(!hiring&&previous.group!=='hr'&&continuation(q)));
+    const guardStop=hit.stop&&(hit.localTopic||hit.requiresShopRecords||hit.rivalFollow||hiring||/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
     const canWeb=!restricted&&!guardStop&&scope!=='page';
     let docs=citations(hit,ctx);
     if(!restricted&&!guardStop&&!hit.chatDocs&&hit.context?.group==='content')docs=search(q,scope,ctx);

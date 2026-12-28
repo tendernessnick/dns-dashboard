@@ -29,18 +29,13 @@
     let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
     const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
-      ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other].join('|');
+      ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other,
+      ctx.state.market.rivalUI?.filter,ctx.state.market.rivalUI?.query,ctx.state.market.rivalUI?.sort].join('|');
     function currentSelection(){
-      if(!['all','market','page'].includes(ui.scope())||ctx.state.platform==='zhaopin'||!g.DNSRivals||
-         !document.querySelector('#dns-workbench[data-tool="market"] [data-view="rivals"] .rv-detail'))return null;
-      const market=ctx.state.market,st=market.rivalUI,z=g.DNSRivals.current(ctx.data._rivals,market.site,market.archiveSub||market.sub);
-      if(!st?.brand||!z)return null;
-      const brands=g.DNSRivals.brands(z);
-      const selected=[st.brand,st.other].filter(Boolean).map(k=>brands.get(k)).filter(Boolean);
-      if(!selected.length||selected.some(b=>src.sensitive(b.name)||b.name.length>34))return null;
-      const category=ctx.payload.market.sites[z.site]+z.label;
-      const names=selected.map(b=>b.name).join(' 和 ');
-      return {label:category+' · '+names,question:category+' '+names+' 的销量与销售额？'};
+      if(!['all','market','page'].includes(ui.scope())||ctx.state.platform==='zhaopin')return null;
+      const selected=g.DNSRivals?.selection?.(ctx);
+      if(!selected||selected.list.some(b=>src.sensitive(b.name)||b.name.length>34))return null;
+      return selected;
     }
     function reset(){previous=null;online.checked=false}
     function guide(title,message){

@@ -49,11 +49,15 @@ main{min-width:0}.tools{display:grid;grid-template-columns:1fr auto;gap:12px}.se
 @media(max-width:810px){.layout{display:flex;flex-direction:column;align-items:stretch;gap:16px}aside{position:static}.menu{padding:9px 0 0}.menu h2,.menu .sep,.help{display:none}#depts,.links{display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center}.menu button{width:auto;gap:6px;padding:6px 9px;font-size:13px}.menu button span:last-child{font-size:11px}.links{padding:5px 0 0;gap:7px 17px}.links a{gap:3px}.top{padding:23px 0 17px}.history{align-items:start;gap:3px}.fast{gap:12px}.head{gap:12px}.brand{font-size:15px}.brand img{width:78px}.row{grid-template-columns:49px minmax(165px,1.5fr) 78px minmax(122px,1fr) 56px}.tabs{gap:14px}}
 @media(max-width:610px){.frame{padding-inline:15px}.fast{width:100%;justify-content:space-between}.fast a{font-size:12px}.intro p{font-size:13px}.top{gap:13px}.row{grid-template-columns:44px 1fr auto;gap:7px 10px;padding:15px 12px}.heading{display:none}.target{grid-column:1/3}.cfg{grid-column:3}.target a{padding-block:3px}.name{font-size:14px}.row .tip{font-size:11px}.history code{font-size:11px}.tabs{gap:5px 15px}.tabs button{font-size:12px;padding-bottom:7px}.tabs small{margin-left:3px}.count{width:100%;padding:5px 0 8px}.search{padding:6px 10px}.search input{font-size:13px}kbd{display:none}.links a{font-size:12px}.version{gap:4px}.status{font-size:11px}.tools{gap:3px}.footer{align-items:start}.paging{margin-left:auto}.meta{font-size:11px}.row .id{font-size:12px}}
 @media print{header,.tools,aside,.footer,.tabs{display:none}.layout{display:block}.row{break-inside:avoid}.frame{padding:0}}
+.entry-routes:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;color:var(--ink);background:var(--soft);border-radius:7px;margin:0 0 14px;font-size:13px}
+.entry-routes>div{display:flex;align-items:baseline;gap:2px 13px;flex-wrap:wrap;flex:1 1 320px}
+.entry-routes span{color:var(--muted)}.entry-routes a{white-space:nowrap;color:var(--green);font-weight:600}
+@media(max-width:680px){.fast{gap:9px}.entry-routes span{display:none}.entry-routes>div{flex:0 1 auto}.entry-routes:not([hidden]){padding:9px 11px;gap:8px 14px}.entry-routes b{font-size:12px}}
 </style></head>
 <body>
 <header><div class="frame head">
   <div class="brand"><img src="看板/品牌/dns-logo.png" width="126" height="35" alt="DNS"><span>看板项目导航</span></div>
-  <nav class="fast" aria-label="看板入口"><a href="看板/数据看板-单文件版.html">离线单文件</a><a href="看板/marketing.html#work-rivals">竞品销售</a><a class="launch" href="看板/index.html">打开战略看板 ↗</a></nav>
+  <nav class="fast" aria-label="看板入口"><a href="看板/marketing.html#work-five">五类市场</a><a href="看板/marketing.html#work-marine">物流气象</a><a href="看板/index.html#work-chat">问看板</a><a href="看板/数据看板-单文件版.html">离线版</a><a class="launch" href="看板/index.html">战略看板 ↗</a></nav>
 </div></header>
 <div class="frame">
  <div class="top">
@@ -64,12 +68,18 @@ main{min-width:0}.tools{display:grid;grid-template-columns:1fr auto;gap:12px}.se
   <aside aria-label="部门与项目文件">
    <nav class="menu"><h2>查看部门</h2><div id="depts"></div><div class="sep"></div><h2>项目维护</h2>
     <div class="links">
-     <a href="README.md">使用与交接</a><a href="docs/项目维护/架构与迭代.md">架构与迭代</a><a href="CHANGELOG.md">版本记录</a><a href="项目档案/README.md">历史资料</a><a href="看板数据固化/模块编号映射.csv">模块登记表</a><a href="云端问答/预算试算.html">AI 费用试算</a>
+     <a href="README.md">使用与交接</a><a href="数据治理/治理方案.md">治理方案与规则</a><a href="docs/项目维护/开发与目录.md">开发与目录</a><a href="docs/项目维护/身份登记.md">账号登记与登录</a><a href="docs/项目维护/架构与迭代.md">架构与迭代</a><a href="CHANGELOG.md">版本记录</a><a href="项目档案/README.md">历史资料</a><a href="看板数据固化/模块编号映射.csv">模块登记表</a><a href="云端问答/预算试算.html">AI 费用试算</a>
     </div>
    </nav>
    <p class="help">同一模块可被多个部门复用。点击部门名直达该页原卡。标有“原编号”的 P 号只用于追溯，不会触发采集。</p>
   </aside>
   <main>
+   <div class="entry-routes" id="local-tools" hidden>
+     <div><b>本机工作区</b><span>已启动登记服务时，登录后从所属部门开始浏览。</span></div>
+     <a href="http://127.0.0.1:8791/" target="_blank" rel="noopener">账号登录</a>
+     <a href="本地交付/历史回看.html">历史回看</a>
+     <a href="项目档案/迭代/20261228/改版对照.html">改版对照</a>
+   </div>
    <div class="tools">
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></svg><input type="search" id="query" aria-label="检索模块" autocomplete="off" placeholder="名称、公司、M 或 P 编号"><kbd>/</kbd></label><button type="button" id="reset">清除筛选</button>
    </div>
@@ -94,6 +104,7 @@ $('asof').textContent='评估日 '+data.asOf;$('build').textContent='阅读副�
 $('gate').textContent=data.quality==='pass'?'质量检查通过':data.quality==='degraded'?'部分数据待核':'待检查';
 if(data.quality==='pass')$('gate').classList.add('ok');
 let dept='all',mode='all',page=1;
+if(location.protocol==='file:')document.getElementById('local-tools').hidden=false;
 const size=12;
 function filterButton(group,id,name,n,chosen,select){
  const b=make('button');b.type='button';b.dataset.value=id;b.setAttribute('aria-pressed',String(chosen));
@@ -118,7 +129,7 @@ function render(){
    const row=make('article','row');row.dataset.module=m.id;
    const ids=dept==='all'?m.pages:[dept],url=k=>'看板/'+index.get(k).file+'#module-'+m.id;
    const name=make('div'),jump=link(url(ids[0]),'name',m.title);name.append(jump);
-   const detail=m.state==='发布待核'||m.state==='缺资料'?m.note:m.old?'原编号 '+m.old+(m.state==='本地专题'?' · 随本页筛选更新':''):m.state==='竞品分析'?'Sorftime 商品快照':m.keys.join(' · ');
+   const detail=m.state==='发布待核'||m.state==='缺资料'?m.note:m.old?'原编号 '+m.old+(m.state==='本地专题'?' · 随本页筛选更新':''):m.state==='竞品分析'?'Sorftime 商品快照':m.id==='M131'?'海区公报、机场与多年同月':m.keys.join(' · ');
    if(detail)name.append(make('span','meta',detail));
    const dest=make('div','target');
    for(const k of ids)dest.append(link(url(k),'',index.get(k).title));

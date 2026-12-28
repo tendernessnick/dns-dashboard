@@ -13,7 +13,21 @@ try{
  const p=await ctx.newPage();p.setDefaultTimeout(7500);p.on('pageerror',e=>issues.push(e.message));
  await p.goto(url('index'));
  await p.locator('#rv-vs').waitFor();
- test('默认入口双品牌',await p.locator('#rv-vs').inputValue()==='ugreen'&&await p.locator('.rv-title h3').innerText()==='Anker 与 UGREEN');
+ const duo=await p.locator('.rv-detail .dv-line').evaluateAll(lines=>lines.map(l=>({
+   name:l.querySelector('.dv-company b').innerText,
+   units:Number(l.querySelector('.dv-qty strong').innerText.replace(/[^0-9]/g,'')),
+   visible:l.getBoundingClientRect().height>0
+ })));
+ const comparison=await p.locator('.rv-detail .dv-answer').count();
+ const visiblePair=comparison ? duo.length===2&&duo.every((r,i)=>r.visible&&r.name===['Anker','UGREEN'][i]&&r.units>0)
+   : await p.locator('.rv-title h3').innerText()==='Anker 与 UGREEN';
+ test('默认入口双品牌',await p.locator('#rv-vs').inputValue()==='ugreen'&&visiblePair,duo);
+ if(comparison){
+   const verdict=await p.locator('.rv-detail .dv-answer').innerText();
+   const diff=duo.length===2?Math.abs(duo[0].units-duo[1].units):NaN;
+   const [more,less]=[...duo].sort((a,b)=>b.units-a.units);
+   test('销量差与两行读数一致',diff===0?verdict.includes('相同'):Number.isFinite(diff)&&verdict.replace(/,/g,'').includes(more.name+' 预估月销量比 '+less.name+' 多 '+diff+' 件'),verdict);
+ }
  const active=process.argv[4]||await p.evaluate(()=>DDATA._snapshot.build_id);test('已切换到核验版本',p.url().includes(active)&&await p.evaluate(()=>DDATA._snapshot.build_id)===active);
  await p.goto(url('index','?department=marketing&site=US&category=hdmi&brand=UGREEN#work-rivals'));
  await p.locator('#rv-sub').waitFor();test('参数经入口完整保留',await p.locator('#rv-sub').inputValue()==='hdmi'&&await p.locator('.rv-body').getAttribute('data-brand')==='ugreen');
