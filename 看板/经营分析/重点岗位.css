@@ -1,0 +1,164 @@
+/* 人力部 · 工作地和岗位要求均为挂牌侧。颜色沿用看板暖石 / 深色变量。 */
+#dns-dash .bp-root {padding:0 0 18px; min-width:0; --bp-line:var(--border-subtle); --bp-quiet:var(--hrt-ink-muted); --bp-text:var(--ink-1); --bp-accent:var(--accent); --bp-teal:var(--hrt-g4)}
+#dns-dash .bp-root [hidden]{display:none!important}
+#dns-dash .bp-root :is(button,summary,a,input,select):focus-visible{outline:2px solid var(--hrt-blue-ink);outline-offset:3px}
+#dns-dash .bp-root :is(button,select){cursor:pointer}
+#dns-dash .bp-root button:disabled,#dns-dash .bp-root select:disabled{cursor:default;opacity:.62}
+#dns-dash .bp-root :is(button,select,input,summary){max-width:100%}
+#dns-dash .bp-root :is(button,td,th){font-variant-numeric:tabular-nums}
+#dns-dash .bp-actionbar,#dns-dash .bp-section-head,#dns-dash .bp-quick,#dns-dash .bp-tags,#dns-dash .bp-modes,#dns-dash .bp-watch-actions,#dns-dash .bp-salary-line,#dns-dash .bp-lede{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:8px 14px}
+#dns-dash .bp-actionbar{padding:10px 0;gap:6px 18px}
+#dns-dash .bp-modes{gap:6px 22px;margin-right:auto}
+#dns-dash .bp-tab,#dns-dash .bp-chip,#dns-dash .bp-job,#dns-dash .bp-inline,#dns-dash .bp-bar,#dns-dash .bp-amount,#dns-dash .bp-term,#dns-dash .bp-example,#dns-dash .bp-job-pick{appearance:none;border:0;border-radius:0;margin:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+#dns-dash .bp-tab{font-size:14px;font-weight:600;min-height:38px;color:var(--bp-quiet);border-bottom:2px solid transparent}
+#dns-dash .bp-tab[aria-pressed="true"]{color:var(--bp-accent);border-color:currentColor;font-weight:750}
+#dns-dash .bp-tab:hover,#dns-dash .bp-job:hover,#dns-dash .bp-inline:hover{color:var(--bp-accent);text-decoration:underline;text-underline-offset:4px}
+#dns-dash .bp-root .bp-filter,#dns-dash .bp-root .bp-filter.is-collapsed{display:block;background:var(--bg-surface);margin-bottom:12px;padding:14px 16px 10px}
+#dns-dash .bp-primary{display:grid;grid-template-columns:1.05fr 1.22fr 1.5fr 1fr 1.45fr auto;gap:12px;align-items:end}
+#dns-dash .bp-label,#dns-dash .bp-root .hrt-field label{font:600 12px/1.35 var(--fn);color:var(--bp-quiet)}
+#dns-dash .bp-root .hrt-field,#dns-dash .bp-root .da-field{min-width:0}
+#dns-dash .bp-root .hrt-field :is(input,select),#dns-dash .bp-root #hrtClearAll{height:36px;font-size:13px}
+#dns-dash .bp-root #hrtClearAll{padding:0 11px}
+#dns-dash .bp-quick{gap:6px;margin:12px 0 0}
+#dns-dash .bp-tags{gap:4px;margin:5px 0 2px}
+#dns-dash .bp-chip{display:inline-flex;align-items:baseline;gap:6px;border-radius:5px;line-height:1.5;font-size:13px;font-weight:600;padding:5px 9px;color:var(--ink-2)}
+#dns-dash .bp-chip small{font-family:var(--fnnum);font-size:12px;opacity:.86}
+#dns-dash .bp-chip:hover,#dns-dash .bp-amount:hover,#dns-dash .bp-job-pick:hover,#dns-dash .bp-example:hover,#dns-dash .bp-term:hover,#dns-dash .bp-bar:hover{background:var(--bg-inset);color:var(--bp-accent)}
+#dns-dash .bp-chip[aria-pressed="true"],#dns-dash .bp-job-pick[aria-pressed="true"]{color:var(--bp-accent);background:var(--accent-soft)}
+#dns-dash .bp-tags .bp-chip{font-size:12.5px;padding:4px 8px}
+#dns-dash .bp-note{margin:0;color:var(--bp-quiet);font-size:12.5px;line-height:1.65}
+#dns-dash .bp-filter>.bp-note{margin:4px 0 6px}
+#dns-dash .bp-extra,#dns-dash .bp-fold{border-top:1px solid var(--bp-line);padding:0}
+#dns-dash .bp-fold,#dns-dash #hrtExpSummary,#dns-dash .bp-history{scroll-margin-top:146px}
+#dns-dash .bp-root :is(.bp-extra,.bp-fold)>summary{padding:8px 1px 5px;font-weight:600;cursor:pointer;color:var(--ink-2);font-size:13px}
+#dns-dash .bp-root :is(.bp-extra,.bp-fold)>summary:hover{color:var(--bp-accent)}
+#dns-dash .bp-root .hrt-select-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 12px}
+#dns-dash .bp-root .hrt-summary-bar{padding:12px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:transparent;border:0;border-bottom:1px solid var(--bp-line);border-radius:0;gap:12px;margin:0}
+#dns-dash .bp-stat{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 16px;border-left:1px solid var(--border-default)}
+#dns-dash .bp-stat:first-child{padding-left:0;border-left:0}
+#dns-dash .bp-stat span,#dns-dash .bp-stat small{color:var(--bp-quiet);font-size:12.5px}
+#dns-dash .bp-stat b,#dns-dash .bp-value{font:700 23px/1.35 var(--fnnum),var(--fn);font-variant-numeric:tabular-nums;color:var(--bp-text)}
+#dns-dash .bp-stat:nth-child(3) b{color:var(--bp-accent)}
+#dns-dash .bp-heading{font-size:15px;font-weight:700;line-height:1.45;color:var(--bp-text);margin:0}
+#dns-dash .bp-lede{padding:14px 0;font-size:14px;gap:6px 14px;color:var(--ink-2)}
+#dns-dash .bp-lede strong{color:var(--bp-text)}
+#dns-dash .bp-lede .bp-inline{margin-left:auto}
+#dns-dash .bp-inline{color:var(--bp-accent);font-weight:650;font-size:13px;line-height:1.6}
+#dns-dash .bp-section-head{justify-content:space-between;gap:4px 8px}
+#dns-dash .bp-split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:var(--bg-surface);border:1px solid var(--bp-line);border-radius:var(--hrt-r-md)}
+#dns-dash .bp-block{padding:15px 17px;min-width:0}
+#dns-dash .bp-block+.bp-block{border-left:1px solid var(--bp-line)}
+#dns-dash .bp-bars,#dns-dash .bp-examples{margin:8px 0}
+#dns-dash .bp-bar{display:grid;grid-template-columns:65px 1fr 66px 72px;width:100%;align-items:center;gap:8px;font-size:13px;min-height:32px;padding:2px}
+#dns-dash .bp-bar>span{text-align:right}
+#dns-dash .bp-mini{font-size:12.5px;color:var(--bp-quiet)}
+#dns-dash .bp-track{display:block;height:7px;background:var(--bg-inset);position:relative}
+#dns-dash .bp-track i{display:block;background:var(--bp-teal);height:100%;min-width:2px}
+#dns-dash .bp-bar:hover i{background:var(--bp-accent)}
+#dns-dash .bp-matrix{width:100%;margin:8px 0;border-collapse:collapse;font-size:13px;table-layout:fixed}
+#dns-dash .bp-matrix :is(th,td){text-align:right;padding:7px 8px;border-bottom:1px solid var(--bp-line);color:var(--bp-text);font-weight:500}
+#dns-dash .bp-matrix th:first-child{text-align:left}
+#dns-dash .bp-matrix thead th{font-size:12px;font-weight:600;color:var(--bp-quiet)}
+#dns-dash .bp-matrix tbody tr:nth-child(2) :is(td,th){background:var(--accent-soft);color:var(--bp-accent);font-weight:700}
+#dns-dash .bp-matrix tbody td:nth-child(3){font-weight:750}
+#dns-dash .bp-salary-line{gap:4px 8px;padding:10px 0}
+#dns-dash .bp-amount{font-size:12.5px;padding:4px 7px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;text-decoration-color:var(--bp-quiet)}
+#dns-dash .bp-fold{padding:2px 0 4px}
+#dns-dash .bp-fold>.bp-note{padding-bottom:9px}
+#dns-dash .bp-dimensions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:12px 0}
+#dns-dash .bp-dimension .bp-heading{font-size:13px;padding-bottom:5px}
+#dns-dash .bp-term,#dns-dash .bp-example{display:flex;width:100%;min-height:32px;align-items:baseline;gap:7px;font-size:13px;padding:6px 2px;border-bottom:1px solid var(--bp-line)}
+#dns-dash .bp-term span,#dns-dash .bp-example span{min-width:0;margin-right:auto;overflow-wrap:anywhere}
+#dns-dash .bp-term small{min-width:45px;font-size:12px;text-align:right;color:var(--bp-quiet)}
+#dns-dash .bp-term b,#dns-dash .bp-example b{white-space:nowrap}
+#dns-dash .bp-ex-head{margin:14px 0 6px}
+#dns-dash .bp-job{color:var(--hrt-blue-ink);font-size:13px;font-weight:650;line-height:1.55;text-underline-offset:3px;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--hrt-blue-bd);overflow-wrap:anywhere}
+#dns-dash .bp-list>.bp-note{padding:10px 0}
+#dns-dash .bp-navname{font-size:13px;flex:0 0 auto}
+#dns-dash .bp-ref{display:grid;gap:10px;padding:15px 18px;margin:12px 0 18px;background:var(--da-surface);border:1px solid var(--da-line);border-radius:10px;scroll-margin-top:155px}
+#dns-dash .bp-ref .bp-heading{color:var(--da-fg);font-size:16px}
+#dns-dash .bp-ref-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding-top:7px}
+#dns-dash .bp-stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:8px;align-items:start}
+#dns-dash .bp-stories details{margin:0;min-width:0}
+#dns-dash .bp-stories .da-note{white-space:pre-line;max-width:70ch;overflow-wrap:anywhere}
+#dns-dash .bp-tracking,#dns-dash .bp-history{display:grid;gap:12px;min-width:0;padding-top:15px}
+#dns-dash .bp-watchtable{min-width:0}
+#dns-dash .bp-watchtable .da-table-wrap{max-height:485px}
+#dns-dash .bp-watchtable thead th{position:sticky;top:0;z-index:1;background:var(--da-sheet)}
+#dns-dash .bp-watchtable tbody tr:last-child{background:var(--da-sheet);font-weight:700}
+#dns-dash .bp-watchtable td,#dns-dash .bp-watchtable th:not(:first-child){text-align:right}
+#dns-dash .bp-watchtable .bp-inline{display:inline-block;min-width:32px;text-align:right;padding:2px 0}
+#dns-dash .bp-compare{display:grid;gap:10px;margin:6px 0 12px;min-width:0}
+#dns-dash .bp-compare-tools{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 14px}
+#dns-dash .bp-compare-tools .da-field{width:140px;min-width:106px;max-width:46%}
+#dns-dash .bp-compare-tools .hrt-btn{height:36px}
+#dns-dash .bp-comp-table{min-width:0}
+#dns-dash .bp-comp-table td:not(:last-child),#dns-dash .bp-comp-table thead th:not(:first-child,:last-child){text-align:right}
+#dns-dash .bp-comp-table tbody td:nth-child(5){font-weight:700}
+#dns-dash .bp-history-tools{display:grid;grid-template-columns:1fr 1.15fr 1.6fr auto;align-items:end;gap:12px}
+#dns-dash .bp-history-tools label :is(select,input),#dns-dash .bp-history-tools button{height:36px}
+#dns-dash .bp-hint{border-left:3px solid var(--bp-teal);background:var(--bg-inset);padding:9px 12px;font-size:13px;color:var(--ink-2)}
+#dns-dash .bp-count{font-weight:650;font-size:13px}
+#dns-dash .bp-reader{display:grid;grid-template-columns:minmax(260px, .8fr) minmax(0,1.4fr);background:var(--bg-surface);border:1px solid var(--bp-line);border-radius:var(--hrt-r-md);min-width:0;overflow:hidden}
+#dns-dash .bp-jobs{overflow:auto;max-height:440px;overscroll-behavior:contain;background:var(--bg-inset);border-right:1px solid var(--bp-line)}
+#dns-dash .bp-job-pick{display:flex;gap:8px;padding:12px;align-items:baseline;width:100%;font-size:13px;border-bottom:1px solid var(--bp-line)}
+#dns-dash .bp-job-pick[aria-pressed="true"]{font-weight:700;box-shadow:inset 3px 0 var(--bp-accent)}
+#dns-dash .bp-no{min-width:28px;font:12px var(--fnmono);color:var(--bp-quiet)}
+#dns-dash .bp-job-pick small{font-size:11.5px;margin-left:auto;white-space:nowrap;color:var(--bp-teal)}
+#dns-dash .bp-read{padding:18px 22px;scroll-margin-top:118px}
+#dns-dash .bp-value{font-size:16px;color:var(--bp-accent)}
+#dns-dash .bp-jd-title{margin:0 0 5px;font-size:18px;line-height:1.45;font-weight:700;color:var(--bp-text);overflow-wrap:anywhere}
+#dns-dash .bp-defs{margin:14px 0;display:block;border-top:1px solid var(--bp-line)}
+#dns-dash .bp-pair{display:grid;align-items:baseline;grid-template-columns:108px 1fr;gap:7px;padding:10px 0;border-bottom:1px solid var(--bp-line);font-size:13.5px;line-height:1.75}
+#dns-dash .bp-pair dt{color:var(--bp-quiet);font-weight:600}
+#dns-dash .bp-pair dd{margin:0;color:var(--bp-text);overflow-wrap:anywhere}
+#dns-dash .bp-modal{box-sizing:border-box;margin:auto;width:min(620px,94vw);max-height:86dvh;overflow:auto;position:fixed;inset:0;background:var(--bg-surface);color:var(--bp-text);border:1px solid var(--border-default);border-radius:12px;padding:20px;box-shadow:0 14px 64px #0003}
+#dns-dash .bp-modal::backdrop{background:rgba(10,12,18,.5)}
+#dns-dash .bp-modal>.bp-section-head{margin-bottom:14px;color:var(--bp-accent)}
+#dns-dash .bp-empty{display:grid;gap:8px;justify-items:start;padding:18px 0}
+@media(max-width:1199px){
+  #dns-dash .bp-primary{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dns-dash .bp-dimensions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .bp-modes{gap:4px 14px}
+}
+@media(max-width:930px){
+  #dns-dash .bp-split{grid-template-columns:1fr}
+  #dns-dash .bp-block+.bp-block{border:0;border-top:1px solid var(--bp-line)}
+  #dns-dash .bp-root .hrt-summary-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dns-dash .bp-stat:nth-child(odd){border-left:none;padding-left:0}
+  #dns-dash .bp-history-tools{grid-template-columns:1fr 1fr}
+  #dns-dash .bp-reader{grid-template-columns:minmax(225px, .85fr) minmax(0,1.3fr)}
+  #dns-dash .bp-pair{grid-template-columns:1fr;gap:3px}
+}
+@media(max-width:740px){
+  #dns-dash .bp-actionbar{gap:6px 10px}
+  #dns-dash .bp-modes{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+  #dns-dash .bp-tab{font-size:13px;text-align:center;min-height:36px;line-height:1.4}
+  #dns-dash .bp-root .bp-filter,#dns-dash .bp-root .bp-filter.is-collapsed{padding:10px}
+  #dns-dash .bp-primary,#dns-dash .bp-root .hrt-select-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #dns-dash .bp-primary .hrt-field:nth-child(3){grid-row:2;grid-column:1 / -1}
+  #dns-dash .bp-primary #hrtClearAll{grid-column:1 / -1}
+  #dns-dash .bp-modes+.bp-inline{margin-right:auto}
+  #dns-dash .bp-stat{padding:0 6px}
+  #dns-dash .bp-stat b{font-size:19px}
+  #dns-dash .bp-stat small,#dns-dash .bp-stat span{font-size:11.5px}
+  #dns-dash .bp-quick{gap:4px}
+  #dns-dash .bp-chip{padding:6px 8px;gap:4px;font-size:12px}
+  #dns-dash .bp-chip small{font-size:11.5px}
+  #dns-dash .bp-block,#dns-dash .bp-read{padding:12px}
+  #dns-dash .bp-bar{grid-template-columns:56px minmax(20px,1fr) 54px 61px;gap:5px;font-size:12px}
+  #dns-dash .bp-mini{font-size:11.5px}
+  #dns-dash .bp-matrix :is(th,td){font-size:12.5px;padding:7px 2px}
+  #dns-dash .bp-reader,#dns-dash .bp-dimensions{grid-template-columns:1fr}
+  #dns-dash .bp-reader .bp-jobs{max-height:205px;border-right:none;border-bottom:1px solid var(--bp-line)}
+  #dns-dash .bp-history-tools{gap:10px}
+  #dns-dash .bp-history-tools :is(select,input){font-size:12px;padding:0 4px}
+  #dns-dash .bp-root .bp-examples :is(.bp-example),#dns-dash .bp-sample-list .bp-example{flex-wrap:wrap}
+  #dns-dash .bp-job.hrt-mcard-title{font-size:14px}
+  #dns-dash .bp-modal{padding:14px}
+  #dns-dash .bp-root{scroll-margin-top:138px}
+}
+@media print{
+  #dns-dash .bp-actionbar,#dns-dash .bp-primary,#dns-dash .bp-history-tools,#dns-dash .bp-jobs{display:none}
+  #dns-dash .bp-reader{display:block}
+}

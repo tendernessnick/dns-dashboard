@@ -160,7 +160,7 @@ def prepare_workspace(root, build_id):
                         raise ValueError('工作台资源缺失、重复或路径不允许：' + path)
                     research_files[group].add(name)
     research_data = {'海外渠道.json', '同业报告.json', '海运天气.json', '智联招聘.json', '智联关联.json',
-                     '自有品牌.json', '选型证据.json', '竞品销售.json'}
+                     '自有品牌.json', '选型证据.json', '竞品销售.json', 'BOSS历史岗位.json'}
 
     def board_source(rel):
         if rel.parts[0] in research_files:

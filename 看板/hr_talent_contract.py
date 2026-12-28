@@ -4,14 +4,18 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
+import csv
 import hashlib
+import io
 import json
 import math
 from pathlib import Path
 import re
 import unicodedata
+from urllib.parse import urlsplit
 
 FILE = 'hr_talent_profile.json'
+WATCH_FILE = 'boss_watch.json'
 MOUNT = '<section id="hr-talent" class="hr-talent-mount" aria-label="同行人才深度分析"></section>'
 DATA_TAG = '<script type="application/json" id="hr-talent-data">'
 BIND = '<script>DDATA._hrTalent=JSON.parse(document.getElementById("hr-talent-data").textContent);</script>'
@@ -324,6 +328,105 @@ def read_artifact(folder, day, *, output=None):
     return body, doc, cards, checked
 
 
+def boss_rows(folder, doc):
+    """只从当前 BOSS 原表提取已核字段。不能用行序号跨日关联个人或职位。"""
+    day = doc['cutoff_date']
+    path = Path(folder) / ('同业招聘_' + day.replace('-', '') + '_非实习明细.csv')
+    require(path.resolve() == path.absolute() and path.is_file(), 'BOSS 岗位表路径异常')
+    raw = path.read_bytes()
+    require(sha(raw) == doc['sourceHashes'][path.name], 'BOSS 原表摘要不符')
+    mf = path.with_name('manifest_' + day.replace('-', '') + '.json')
+    require(mf.resolve() == mf.absolute() and mf.is_file(), 'BOSS 批次清单路径异常')
+    proof = mf.read_bytes()
+    require(sha(proof) == doc['sourceHashes'][mf.name], 'BOSS 清单摘要不符')
+    manifest = json.loads(proof, object_pairs_hook=_unique, parse_constant=_reject)
+    require(manifest['date'] == day and manifest['exclude_intern'] is True, 'BOSS 日期或实习范围不符')
+    entities = {}
+    for x in manifest['source_entities']:
+        origin = urlsplit(x['url'])
+        require(origin.scheme == 'https' and origin.netloc == 'www.zhipin.com' and
+                origin.path.startswith('/gongsi/job/') and x['company'] in COMPANIES, 'BOSS 主体清单混入其他来源')
+        key = origin.path.rsplit('/', 1)[-1]
+        require(key and key not in entities, 'BOSS 招聘主体重复')
+        entities[key] = x['company'], x['entity']
+    source = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''))
+    require(source.fieldnames and len(source.fieldnames) == len(set(source.fieldnames)), 'BOSS 原表列名异常')
+    keys = [('公司简称', 'company'), ('岗位title', 'title'), ('市', 'city'), ('区', 'district'),
+            ('采集板块', 'rawBoard'), ('经验', 'exp'), ('学历', 'edu')]
+    output = []
+    for item, record in zip(source, doc['records'], strict=True):
+        r = dict(zip(doc['recordFields'], record, strict=True))
+        loc = urlsplit(item['来源URL'])
+        require(loc.scheme == 'https' and loc.netloc == 'www.zhipin.com' and loc.path.startswith('/gongsi/job/')
+                and item.get('平台', 'BOSS直聘').replace(' ', '') == 'BOSS直聘'
+                and not re.search('智联|猎聘|zhaopin|liepin', item['BOSS招聘主体'] + item['来源URL'], re.I),
+                '仅允许 BOSS 直聘企业职位页')
+        require(item['采集日期'] == day and item['序号'] == str(r['id'])
+                and all(item[k] == doc['dicts'][field][r[field]] for k, field in keys), '岗位明细与画像错位')
+        require(entities.get(loc.path.rsplit('/', 1)[-1]) == (item['公司简称'], item['BOSS招聘主体']),
+                'BOSS 企业列表与实际招聘主体不符')
+        legal = item['BOSS招聘主体'].split('（BOSS:')[0].strip()
+        require(re.fullmatch(r'[\u4e00-\u9fff]{2,35}有限公司', legal), '招聘主体待复核')
+        pay = item['薪资原文']
+        match = re.fullmatch(r'(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)(元/时|K)(?:·(\d+)薪)?', pay)
+        require(match is not None, '挂牌薪资原文待复核')
+        lo, hi, unit, months = match.groups()
+        pair = ('lo', 'hi') if unit == 'K' else ('hlo', 'hhi')
+        require((float(lo), float(hi), int(months) if months else None)
+                == (r[pair[0]], r[pair[1]], r['months']), '挂牌薪资与画像不一致')
+        # 后续只有明确采集到平台发布日期才填。不可取采集日、活动时间或文件时间。
+        posted = item.get('平台发布日期', '').strip()
+        if posted in ('', '未显示', '页面未显示'):
+            posted = None
+        else:
+            require(_day(posted) <= day, '平台发布日期晚于采集日')
+        output.append((legal, item['岗位title'], item['市'], pay, posted))
+    return output
+
+
+def boss_watch(current, day, previous=None, previous_day=None):
+    """同法人、原题、城市首次出现在本次快照。保留行号，不把同名多行当成新增编制。"""
+    require(bool(previous) == bool(previous_day) and
+            (not previous_day or _day(previous_day) < _day(day)), '对照日无效')
+    def key(row):
+        return tuple(' '.join(unicodedata.normalize('NFKC', a).casefold().split()) for a in row[:3])
+    companies = sorted({r[0] for r in current})
+    if previous:
+        require(set(companies) == {r[0] for r in previous}, '跨批招聘主体不一致')
+    seen = {key(r) for r in previous or []}
+    new_keys = {}
+    entries = []
+    for row in current:
+        k = key(row)
+        focus = new_keys.setdefault(k, len(new_keys) + 1) if previous and k not in seen else None
+        entries.append([companies.index(row[0]), row[3], row[4], focus])
+    result = dict(platform='boss', day=day, previous=previous_day, employers=companies, rows=entries)
+    _safe(result)
+    return result
+
+
+def _prepare_watch(base, doc, data):
+    current = boss_rows(base, doc)
+    day = doc['cutoff_date']
+    # 必须是五卡均已入库的相邻完整快照。不扫描早期 OCR 或其他平台的文件夹。
+    prior = {s[-2][0] if len(s) >= 2 else None
+             for s in (data[pid]['rows'] for pid in COMPANIES.values())}
+    if len(prior) == 1 and None not in prior:
+        previous_day = _day(prior.pop())
+        folder = base.parent / previous_day
+        if (folder / '深度分析' / FILE).is_file():
+            _, old, cards, _ = read_artifact(folder, previous_day)
+            previous = boss_rows(folder, old)
+            same_scope = (doc['ruleVersion'] == old['ruleVersion']
+                          and doc['sourceHashes']['profile_rules.json'] == old['sourceHashes']['profile_rules.json']
+                          and {r[0] for r in current} == {r[0] for r in previous}
+                          and all(data[p]['rows'][-2][1 + data[p]['cols'].index('在招职位数')] == v[0]
+                                  for p, v in cards.items()))
+            if same_scope:
+                return boss_watch(current, day, previous, previous_day)
+    return boss_watch(current, day)
+
+
 def stage(root, board, data):
     """仅在隔离看板目录投放同批文件。没有相应批次时保留普通招聘卡。"""
     day, reason = batch_day(data)
@@ -339,11 +442,17 @@ def stage(root, board, data):
         return {'status': 'skipped', 'reason': 'no_matching_batch', 'cutoff_date': day}
     body, doc, cards, _ = read_artifact(base, day)
     check_cards(data, day, cards)
+    companion = target.with_name(WATCH_FILE)
+    require(not companion.exists() and not companion.is_symlink(), '已有 BOSS 对照表，拒绝覆盖')
+    watch = inline_json(_prepare_watch(base, doc, data)).encode()
     target.parent.mkdir(parents=True, exist_ok=True)
+    with companion.open('xb') as f:
+        f.write(watch)
     with target.open('xb') as f:
         f.write(body)
-    require(target.read_bytes() == body, '工作区画像回读不符')
+    require(target.read_bytes() == body and companion.read_bytes() == watch, '工作区画像回读不符')
     return {'status': 'staged', 'cutoff_date': day, 'sha256': sha(body), 'bytes': len(body),
+            'watch_sha256': sha(watch),
             'inline_sha256': sha(inline_json(doc).encode()), 'schemaVersion': doc['schemaVersion'],
             'ruleVersion': doc['ruleVersion'], 'totals': doc['totals']}
 

@@ -122,6 +122,7 @@
       window.DNSRecruitment.mount(q('#dns-hr-channel'),q('#dns-hr-other'),payload.jobs,(name,scope)=>{
         const previous=sheetKey(),sheet=loaded.get('operations');
         info.state.platform=name;info.state.jobScope=scope;hide(false);
+        if(name!=='boss')info.closeBoss?.();
         if(previous!==sheetKey()){
           if(sheet){sheet.host.remove();opsByScope.set(previous,sheet);loaded.delete('operations')}
           const saved=opsByScope.get(sheetKey());
@@ -134,6 +135,7 @@
       },payload.jobAffiliates);
     }
     window.DNSDepartment.mount(info);
+    if(page==='hr')q('#hr-explorer')?.dispatchEvent(new CustomEvent('dns:boss-bind',{detail:info}));
     function route(){
       const entry=location.hash.match(/^#work-(market|rivals|overview|forecast|ledger|reports|operations|product|review|marine|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
       if(!entry)return false;

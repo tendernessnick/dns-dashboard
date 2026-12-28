@@ -155,6 +155,12 @@
     const data=JSON.parse(source.textContent),rows=F.jobs(data),state={company:'',role:'',city:''};
     const fields=[['company','公司'],['role','职能'],['city','城市']];
     const jump=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
+    const lookup=()=>{
+      if(ctx.state.platform!=='boss')return;
+      if(!ctx.bossDrill){go(q('#hr-explorer'));return}
+      const value=(field,name)=>name?data.dicts[field].indexOf(name):'all';
+      ctx.bossDrill({company:value('company',state.company),fn:value('function',state.role),city:value('city',state.city)});
+    };
     function paint(){
       const p=F.jobProfile(rows,state);
       const range=Object.values(state).filter(Boolean).join(' · ')||'五家企业';
@@ -178,7 +184,7 @@
           }
           draw(host,[controls,header,note(fact),p.terms.length?txt('标题高频词，展开看岗位原题。词项有重叠。','da-small'):null,
             p.terms.length?terms:txt('当前岗位标题没有命中已登记关键词，不能推断岗位无技能要求。'),
-            div('da-row',action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
+            div('da-row',action('查看筛选岗位',lookup),action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
           attach(ctx,id,host,scope+' · 标题词','BOSS 直聘独立样本',data.cutoff_date,
             fact+'标题词包括 '+p.terms.slice(0,6).map(([k,n])=>k+' '+n+' 条').join('、')+'。标题线索不能代替任职要求，挂牌不等于招聘人数。');
         }else{
@@ -191,7 +197,7 @@
             p.pay?table(['经验与学历','月薪挂牌','占比'],conditions,'月薪挂牌中最常见的经验与学历条件'):null,
             examples.length?summary('核对岗位原题和薪酬区间',table(['标题','挂牌月薪','任职条件'],examples,'本次筛选的月薪示例'),!p.pay):null,
             txt('其中 '+num(p.marked)+' 条明确薪数，其余不推算年薪。K 表示千元/月。','da-small'),
-            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('打开岗位探索器',()=>go(q('#hr-explorer'))))]);
+            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('查看筛选岗位',lookup))]);
           attach(ctx,id,host,scope+' · 挂牌月薪','BOSS 直聘独立样本',data.cutoff_date,
             fact+(p.pay?'月薪中点的上下四分位为 '+num(p.pay[0],2)+'、'+num(p.pay[2],2)+' 千元。常见条件为 '+p.condition[0][0]+'。':'')+'薪资仅为公开挂牌。');
         }

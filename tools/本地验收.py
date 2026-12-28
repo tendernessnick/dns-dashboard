@@ -65,6 +65,7 @@ def main(argv=None):
     if args.full:
         checks.extend([
             ('部门专题',[node,'tests/verify_local_topics.cjs',str(folder),str(out/'部门专题')]),
+            ('人力分平台与岗位明细',[node,'tests/verify_boss_focus.cjs',str(folder),str(out/'人力岗位')]),
             ('稀疏类目',[node,'tests/竞品/稀疏类目验收.cjs',str(folder),str(out/'稀疏类目')]),
             ('对话模拟',[node,'tests/ai_chat_browser.cjs',str(folder),str(out/'对话模拟')]),
             ('五部门交互',[node,'tests/竞品/五部门验收.cjs',str(folder),str(out/'五部门交互')]),

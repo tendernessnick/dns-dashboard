@@ -74,6 +74,27 @@ test('自选、智联、跨平台和敏感字段隔离',()=>{
   assert.equal(r.canWeb,false);assert.notEqual(r.docs.length,0);assert.doesNotMatch(r.text,/BOSS直聘/);
   const x=ask('智联和BOSS的岗位可以相加吗？','hr',null,ctx('hr','zhaopin'));assert.ok(!x.docs.length);
 });
+test('BOSS 方向、原题、JD 与上新不借用上一轮或联网资料',()=>{
+  const p=JSON.parse(raw.match(/id="hr-talent-data">([^<]*)<\/script>/)[1]);
+  const who=ctx('hr','boss');who.data={...who.data,_hrTalent:p};
+  vm.runInContext(fs.readFileSync(path.join('看板/经营分析','岗位口径.js'),'utf8'),c);
+  const last=ask('美国扩展坞 Anker 和 UGREEN 的销量与销售额？');
+  for(const q of ['BOSS 绿联新发布了哪些岗位','猎聘岗位是多少','BOSS 合并智联岗位','BOSS 绿联本批 JD 有什么要求','求职者实际薪资','候选人年龄分布']){
+    const a=ask(q,'all',last,who);assert.ok(a.hit.stop,q);assert.equal(a.canWeb,false,q);assert.equal(a.docs.length,0,q);
+    assert.equal(a.guardStop,true,q);
+  }
+  if(p.cutoff_date==='2026-12-26'){
+    const focus=ask('绿联嵌入式岗位的月薪四分位数','all',last,who),title=ask('绿联标题包含“嵌入式”的岗位有多少','all',null,who);
+    assert.match(focus.text,/19 条/);assert.match(title.text,/9 条/);assert.equal(focus.canWeb,false);
+    assert.doesNotMatch(focus.text,/68,346|智联招聘|猎聘|213,|http:|https:|2026-11-29/);
+    assert.match(ask('BOSS 各家月薪P25、P50和P75','all',null,who).text,/1,122 条.*614 条.*样本不足 10 条/);
+    assert.ok(ask('线缆产品经理的BOSS岗位薪资','all',null,who).hit.stop);
+  }
+  const wrong=ctx('hr','liepin');
+  assert.ok(ask('工资和岗位','hr',null,wrong).hit.stop);
+  assert.throws(()=>c.DNSBossFacts.rows(p,{...payload.bossWatch,platform:'zhaopin'}));
+  assert.throws(()=>c.DNSBossFacts.rows(p,{...payload.bossWatch,day:'2020-01-01'}));
+});
 test('查数到接口同一套字段，数据包不会包含整板或交互草稿',()=>{
   const {parsePacket}=require('../云端问答/dns-board-chat/index');
   for(const q of ['美国扩展坞 Anker 和 UGREEN 的销量与销售额？','绿联最新公告','美国 Anker USB 集线器月销量与销售额？','奥海半年报营收和利润为什么不同步？','最近有哪些拆解资料？']){

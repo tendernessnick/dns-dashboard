@@ -8,7 +8,7 @@ F=ROOT/'经营分析'
 SOURCE=F/'资料'
 FIX=ROOT.parent/'看板数据固化'
 HR={'P83','P266','P267','P268','P269'}
-PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json'}
+PACKETS={'海外渠道.json','同业报告.json','海运天气.json','智联招聘.json','智联关联.json','自有品牌.json','选型证据.json','BOSS历史岗位.json'}
 def require(ok,reason):
  if not ok:raise ValueError('经营分析 / '+reason)
 def precise(value):raise ValueError('无效数字 '+value)
@@ -143,7 +143,8 @@ def resources(view):
     seen.add(name)
     if '*' in allowed or view in allowed:output.append(name)
  require(js and js[-1]=='经营分析/总控.js','须在所有依赖之后初始化工作台')
- require(('经营分析/招聘.js' in js)==(view=='hr'),'招聘代码仅能进入人力页')
+ for name in ('经营分析/招聘.js','经营分析/岗位口径.js','经营分析/重点岗位.js','经营分析/重点岗位.css'):
+  require((name in js+styles)==(view=='hr'),'招聘代码仅能进入人力页')
  return styles,js
 def read_asset(p):
  path=ROOT/p
@@ -153,12 +154,33 @@ def read_asset(p):
  return text
 def safe_json(o):
  return json.dumps(o,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
+
+def add_boss(data):
+ # 历史 JD 为单独复核的摘编，只随人力页构建，永远不并入当前挂牌。
+ import hr_talent_contract as hr
+ archive=load('BOSS历史岗位.json')
+ hr._safe(archive)
+ require(archive.get('platform')=='boss' and hr.sha(hr.inline_json(archive).encode())==
+         '580d3c982cd4a3ed3f4f28121411afeecbcc60fec9ab440318c8ee535367c2b7','BOSS 历史 JD 摘要与复核版不符')
+ data['bossArchive']=archive
+ folder=ROOT/'分析配置'
+ if not (folder/hr.FILE).exists():return
+ file=folder/hr.WATCH_FILE
+ require(file.is_file() and file.resolve()==file.absolute(),'缺少本批 BOSS 招聘主体和对照资料')
+ watch=json.loads(file.read_text('utf-8'),parse_constant=precise,object_pairs_hook=unique)
+ profile=json.loads((folder/hr.FILE).read_text('utf-8'))
+ hr._safe(watch)
+ require(watch['platform']=='boss' and watch['day']==profile['cutoff_date'] and
+         len(watch['rows'])==len(profile['records']),'BOSS 原表与当期画像不符')
+ data['bossWatch']=watch
+
 def packet(view):
  data={'schema':1,'directory':shared_directory(),'market':load('海外渠道.json'),'filings':load('同业报告.json'),'marine':load('海运天气.json')}
  check_market(data['market']);check_reports(data['filings'])
  for row in data['marine']['items']:
   require(row['url'].startswith(('https://data.weather.gov.hk/openData/','https://tgftp.nws.noaa.gov/data/')),'未允许的海运公报')
  if view=='hr':
+  add_boss(data)
   data['jobs']=load('智联招聘.json');check_zl(data['jobs'])
   data['jobAffiliates']=load('智联关联.json');check_zl(data['jobAffiliates'],True)
   require(not set(c['code'] for c in data['jobs']['companies']).intersection(c['code'] for c in data['jobAffiliates']['companies']),'同一智联主体在两个观察范围重复')

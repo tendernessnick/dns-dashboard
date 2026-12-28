@@ -366,6 +366,7 @@
     }
 
     // ==================== 全局交互状态 ====================
+    var focus = null;
     var state = {
       fnMode: 'pct',          // 'pct' | 'n'
       fnActiveMacro: null,    // macro id or null
@@ -394,6 +395,7 @@
         city: 'all',
         exp: 'all',
         edu: 'all',
+        track: 'all', payKind: 'all', day: 'all',
         q: '',
         campus: false,
         hasMonths: false,
@@ -413,14 +415,12 @@
     root.innerHTML =
       '<header class="hrt-head">' +
         '<div class="hrt-head-main">' +
-          '<span class="hrt-kicker">TALENT DEEP DIVE · INDEPENDENT ANALYSIS</span>' +
-          '<h2 class="hrt-title">同行人才需求深度分析</h2>' +
-          '<p class="hrt-subtitle">五家同业共 ' + esc(fmtInt(totals.n || records.length)) + ' 条非实习挂牌。按职能、技术方向和任职条件筛选，薪酬取公开区间，职位标题推断与平台标注分开显示。</p>' +
+          '<h2 class="hrt-title">同行岗位与薪酬</h2>' +
+          '<p class="hrt-subtitle">五家同业共 ' + esc(fmtInt(totals.n || records.length)) + ' 条非实习挂牌。下方展示招聘需求，不能推断候选人数、年龄或实际收入。</p>' +
         '</div>' +
         '<div class="hrt-head-meta">' +
-          '<strong>采集日 ' + esc(hr.cutoff_date || '—') + '</strong>' +
-          '<span>规则 v' + esc(hr.ruleVersion || '—') + ' · 包 v' + esc(hr.schemaVersion || '—') + '</span>' +
-          '<span>仅公开列表与年报 · 零个人隐私</span>' +
+          '<strong>BOSS 直聘 · ' + esc(hr.cutoff_date || '—') + '</strong>' +
+          '<span>采集日与职位发布日期分开记录</span>' +
         '</div>' +
       '</header>' +
       '<nav class="hrt-nav" aria-label="深度分析模块跳转">' +
@@ -428,14 +428,14 @@
         '<a class="hrt-nav-link" href="#hr-functions"><span class="hrt-idx">02</span>全职能结构</a>' +
         '<a class="hrt-nav-link" href="#hr-tech-matrix"><span class="hrt-idx">03</span>技术双轴</a>' +
         '<a class="hrt-nav-link" href="#hr-profile-charts"><span class="hrt-idx">04</span>条件分布图</a>' +
-        '<a class="hrt-nav-link" href="#hr-personas"><span class="hrt-idx">05</span>30 张岗位卡</a>' +
-        '<a class="hrt-nav-link" href="#hr-explorer"><span class="hrt-idx">06</span>岗位探索器</a>' +
+        '<a class="hrt-nav-link" href="#hr-personas"><span class="hrt-idx">05</span>' + fmtInt(archetypes.length) + ' 张岗位卡</a>' +
+        '<a class="hrt-nav-link" href="#hr-explorer">返回岗位筛选 ↑</a>' +
       '</nav>' +
       '<section id="hr-overview" class="hrt-module" aria-label="人才总览与关键发现"></section>' +
       '<section id="hr-functions" class="hrt-module" aria-label="全职能部门结构对比"></section>' +
       '<section id="hr-tech-matrix" class="hrt-module" aria-label="技术岗双轴拆解"></section>' +
       '<section id="hr-profile-charts" class="hrt-module" aria-label="招聘条件画像分布图"></section>' +
-      '<section id="hr-personas" class="hrt-module" aria-label="代表性岗位人像卡片墙"></section>' +
+      '<section id="hr-personas" class="hrt-module" aria-label="代表性岗位卡"></section>' +
       '<section id="hr-explorer" class="hrt-module" aria-label="可交互岗位探索器"></section>';
 
     mount.innerHTML = '';
@@ -447,11 +447,14 @@
     var elCharts = root.querySelector('#hr-profile-charts');
     var elPersonas = root.querySelector('#hr-personas');
     var elExplorer = root.querySelector('#hr-explorer');
+    root.querySelector('.hrt-head').after(elExplorer);
 
     // 平滑跳⑥联动助手
     function resetExplorerFiltersSilent() {
+      clearTimeout(qTimer);
       state.expFilters = {
         company: 'all', fn: 'all', tech: 'all', line: 'all', city: 'all', exp: 'all', edu: 'all',
+        track: 'all', payKind: 'all', day: 'all',
         q: '', campus: false, hasMonths: false, lineClear: false, excludeUnknownLine: false,
         crossOnly: false, scopeMode: 'all', role: 'all', sort: 'id_asc'
       };
@@ -460,6 +463,7 @@
 
     function jumpToExplorer(patch) {
       resetExplorerFiltersSilent();
+      if (focus) focus.selectView('list');
       Object.keys(patch).forEach(function (k) {
         if (k in state.expFilters) state.expFilters[k] = patch[k];
       });
@@ -554,40 +558,41 @@
       var mainTechN = totals.mainTech || 0;
       var nonTechN = (totals.n || records.length) - mainTechN;
       var unknownLineN = totals.unknownLine || 0;
-      var singleDirN = mainTechN - unknownLineN - 21 - 8; // 核对自 records 更准确
-      var exactSingleDir = 0, exactTechKnown = 0, exactSZ = 0;
+      var singleDirN;
+      var exactSingleDir = 0, exactTechKnown = 0;
       for (var k = 0; k < records.length; k++) {
         var r = records[k];
-        if (r[ri.city] === cityDict.indexOf('深圳市')) exactSZ++;
         if (r[ri.scope] === 1 || r[ri.scope] === 2) {
           if (r[ri.tech] >= 2) exactTechKnown++;
           if (r[ri.line] >= 3) exactSingleDir++;
         }
       }
       singleDirN = exactSingleDir;
-      var anker = companies[0] || {};
-      var ugreen = companies[1] || {};
-      var aohai = companies[2] || {};
-      var anker16 = (anker.months || []).find(function (m) { return m[0] === 16; });
-      var aohai13 = (aohai.months || []).find(function (m) { return m[0] === 13; });
+      var byCity = cityDict.map(function (city, ci) {
+        return [city, records.filter(function (r) { return r[ri.city] === ci; }).length];
+      }).filter(function (pair) { return pair[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var commonMonths = companies.map(function (c) {
+        var mode = modeMonths(c.months);
+        return mode && mode[0] ? esc(coDict[c.company]) + ' ' + mode[0] + ' 薪（' + fmtInt(mode[1]) + ' 条）' : '';
+      }).filter(Boolean).join('、');
 
       var findingsHTML =
         '<div class="hrt-findings">' +
           '<article class="hrt-finding">' +
             '<span class="hrt-finding-tag">发现 01 · 结构与归属</span>' +
-            '<strong>非技术占半壁江山，业务线需防过度推断</strong>' +
+            '<strong>研发职能与业务方向分开判断</strong>' +
             '<p>研发技术主表 <b>' + fmtInt(mainTechN) + '</b> 条（' + fmtPct(mainTechN, totals.n) + '），其余 9 大职能 <b>' + fmtInt(nonTechN) + '</b> 条（' + fmtPct(nonTechN, totals.n) + '）。技术专业明确率 <b>' + fmtPct(exactTechKnown, mainTechN) + '</b>，但仅 <b>' + fmtInt(singleDirN) + '</b> 条（' + fmtPct(singleDirN, mainTechN) + '）写明单一业务方向，<b>' + fmtInt(unknownLineN) + '</b> 条未指明。</p>' +
           '</article>' +
           '<article class="hrt-finding">' +
             '<span class="hrt-finding-tag">发现 02 · 薪酬与倍率</span>' +
-            '<strong>高薪集中头部两家，薪数结构明显分层</strong>' +
+            '<strong>月薪区间与标注薪数</strong>' +
             '<p>全样本月薪中点中位数 <b>' + fmtNum(allStats.mid ? allStats.mid[1] : null, 1) + 'K</b>，有薪数估算年薪中位 <b>' + fmtNum(allStats.annualMidWan, 1) + '万</b>（n=' + fmtInt(totals.annual) + '）。' +
-              '安克 16 薪为主（<b>' + fmtInt(anker16 ? anker16[1] : 0) + '</b> 条）、绿联 15/14 薪均衡、奥海 13 薪为主（<b>' + fmtInt(aohai13 ? aohai13[1] : 0) + '</b> 条）。未标薪数 ' + fmtInt(totals.unmarked) + ' 条不补 12 薪。</p>' +
+              (commonMonths ? '各家最常标注的是' + commonMonths + '。' : '') + '未标薪数 ' + fmtInt(totals.unmarked) + ' 条不补 12 薪。</p>' +
           '</article>' +
           '<article class="hrt-finding">' +
             '<span class="hrt-finding-tag">发现 03 · 地域与方向</span>' +
-            '<strong>近八成集中在深圳，新方向多属小样本</strong>' +
-            '<p>14 个城市中深圳市占 <b>' + fmtInt(exactSZ) + '</b> 条（' + fmtPct(exactSZ, totals.n) + '），其次为东莞 147、杭州 56、长沙 40。绿联安防 IPC 为 2025 年报规划方向（p41），安克具身智能/割草设备与奥海 SST 仅见标题，且多为 n&lt;30 小样本，不宜直接外推编制。</p>' +
+            '<strong>岗位工作地分布</strong>' +
+            '<p>共覆盖 ' + fmtInt(byCity.length) + ' 个城市。挂牌较多的工作地为 ' + byCity.slice(0, 4).map(function (x) { return esc(x[0]) + ' ' + fmtInt(x[1]) + ' 条（' + fmtPct(x[1], totals.n) + '）'; }).join('、') + '。工作地不代表候选人的居住地。</p>' +
           '</article>' +
         '</div>';
 
@@ -632,8 +637,8 @@
           '<span class="hrt-caliber-item"><b>' + fmtInt(totals.hourly) + '</b> 时薪单列</span>' +
           '<span class="hrt-caliber-item"><b>' + fmtInt(totals.campus) + '</b> 应届标记</span>' +
           '<span class="hrt-caliber-item"><b>' + fmtInt(totals.annual) + '</b> 有薪数 / <b>' + fmtInt(totals.unmarked) + '</b> 未标</span>' +
-          '<span class="hrt-caliber-item"><b>' + fmtInt(totals.groups) + '</b> 组重复挂牌（+' + fmtInt(totals.extra) + ' 额外行）</span>' +
-          '<span class="hrt-caliber-note">不含职位 JD 正文 · 挂牌数 ≠ 实际招聘人数 · 排除实习与隔离 130 条</span>' +
+          '<span class="hrt-caliber-item"><b>' + fmtInt(totals.groups) + '</b> 组字段相同的挂牌（+' + fmtInt(totals.extra) + ' 额外行）</span>' +
+          '<span class="hrt-caliber-note">本批没有 JD 正文 · 挂牌数不代表招聘人数 · 排除实习及待核 ' + fmtInt(totals.raw - totals.n) + ' 条</span>' +
         '</div>' +
         '<details class="hrt-details">' +
           '<summary>方法说明、证据边界与 2025 年报页码锚点（共 ' + linesMeta.length + ' 条方向映射）</summary>' +
@@ -757,7 +762,7 @@
           '<div class="hrt-mod-titlewrap">' +
             '<span class="hrt-mod-kicker">02 · ALL FUNCTIONS (10 DOMAINS)</span>' +
             '<h3>全职能部门结构对比</h3>' +
-            '<p class="hrt-mod-desc">覆盖全部 1,935 条非实习岗位（不只看技术岗）。先聚合为 5 大宏组水平堆叠条，点击任一宏组或公司展开 10 项细分职能与月薪中位数。</p>' +
+            '<p class="hrt-mod-desc">覆盖全部 ' + fmtInt(records.length) + ' 条非实习岗位（不只看技术岗）。先聚合为 5 大宏组水平堆叠条，点击任一宏组或公司展开 10 项细分职能与月薪中位数。</p>' +
           '</div>' +
           '<div class="hrt-controls">' +
             '<div class="hrt-seg" role="group" aria-label="数值单位切换">' +
@@ -767,8 +772,8 @@
           '</div>' +
         '</div>' +
         '<div class="hrt-source-banner">' +
-          '<span><span class="hrt-badge hrt-badge-official">平台官方板块</span> 安克创新、绿联科技（合计 <b>1,740</b> 条）</span>' +
-          '<span><span class="hrt-badge hrt-badge-inferred">标题规则归类</span> 奥海科技、海能实业、佳禾智能（合计 <b>195</b> 条，其中 17 条证据不足归入待定）</span>' +
+          '<span><span class="hrt-badge hrt-badge-official">平台官方板块</span> 安克创新、绿联科技（合计 <b>' + fmtInt(records.filter(function(r){return r[ri.source] === 0;}).length) + '</b> 条）</span>' +
+          '<span><span class="hrt-badge hrt-badge-inferred">标题规则归类</span> 奥海科技、海能实业、佳禾智能（合计 <b>' + fmtInt(records.filter(function(r){return r[ri.source] === 1;}).length) + '</b> 条，其中 ' + fmtInt(totals.unresolvedFunction) + ' 条待定）</span>' +
         '</div>' +
         '<div class="hrt-macro-legend" role="group" aria-label="点击宏组高亮并筛选细分">' +
           legendHTML +
@@ -864,7 +869,7 @@
       var bodyHTML = '';
       if (!filtered.length) {
         var emptyReason = state.techScope === 'official'
-          ? '奥海科技、海能实业、佳禾智能未在 BOSS 平台切分「技术」官方板块；请切至「主表 888（含三家推断）」查看标题推断结果。'
+          ? '奥海科技、海能实业、佳禾智能未在 BOSS 平台切分「技术」官方板块；请切至「主表 ' + fmtInt(totals.mainTech) + '（含三家推断）」查看标题推断结果。'
           : (state.techScope === 'cross'
             ? '该公司在非技术板块下暂无跨板块研发线索；仅安克创新（69 条）与绿联科技（14 条）存在跨板块研发线索。'
             : '当前筛选组合下暂无匹配技术挂牌。');
@@ -953,7 +958,7 @@
             '<div class="hrt-hm-legend">' +
               '<span class="hrt-hm-scale">低 <span class="hrt-hm-chip c0"></span><span class="hrt-hm-chip c1"></span><span class="hrt-hm-chip c2"></span><span class="hrt-hm-chip c3"></span><span class="hrt-hm-chip c4"></span><span class="hrt-hm-chip c5"></span> 高（对数绯红梯度，深底自动反白）</span>' +
               '<span>斜纹末行/末列 = 未指明业务线 / 未归类技术</span>' +
-              '<span>点击任意非零格直接筛选 06 探索器并平滑跳转</span>' +
+              '<span>点击任意非零格直接筛选 岗位明细并平滑跳转</span>' +
             '</div>';
         }
       } else if (state.techView === 'specialty') {
@@ -1023,7 +1028,7 @@
           '<div class="hrt-mod-titlewrap">' +
             '<span class="hrt-mod-kicker">03 · TECH DUAL-AXIS (SPECIALTY × INFERRED LINE)</span>' +
             '<h3>技术岗双轴拆解</h3>' +
-            '<p class="hrt-mod-desc">基于岗位标题与 2025 年报公开业务分部推断，非公司官方组织架构。跨板块研发线索（83 条）仍归原职能，单列展示以免重复计入主表 888。</p>' +
+            '<p class="hrt-mod-desc">基于岗位标题与 2025 年报公开业务分部推断，非公司官方组织架构。跨板块研发线索（' + fmtInt(totals.cross) + ' 条）仍归原职能，单列展示以免重复计入主表 ' + fmtInt(totals.mainTech) + '。</p>' +
           '</div>' +
           '<div class="hrt-controls">' +
             '<div class="hrt-seg" role="group" aria-label="技术视图切换">' +
@@ -1036,8 +1041,8 @@
         '<div class="hrt-tech-toolbar">' +
           '<div class="hrt-tech-row">' +
             '<div class="hrt-seg" role="group" aria-label="技术口径切换">' +
-              '<button type="button" class="hrt-seg-btn" data-tech-scope="official" aria-pressed="' + (state.techScope === 'official' ? 'true' : 'false') + '">仅平台官方 805</button>' +
-              '<button type="button" class="hrt-seg-btn" data-tech-scope="main" aria-pressed="' + (state.techScope === 'main' ? 'true' : 'false') + '">主表 888（含三家推断）</button>' +
+              '<button type="button" class="hrt-seg-btn" data-tech-scope="official" aria-pressed="' + (state.techScope === 'official' ? 'true' : 'false') + '">仅平台官方 ' + fmtInt(totals.officialTech) + '</button>' +
+              '<button type="button" class="hrt-seg-btn" data-tech-scope="main" aria-pressed="' + (state.techScope === 'main' ? 'true' : 'false') + '">主表 ' + fmtInt(totals.mainTech) + '（含三家推断）</button>' +
               '<button type="button" class="hrt-seg-btn" data-tech-scope="cross" aria-pressed="' + (state.techScope === 'cross' ? 'true' : 'false') + '">跨板块线索 83</button>' +
             '</div>' +
             (state.techView === 'matrix'
@@ -1148,7 +1153,7 @@
             parts.push('<text x="' + (x + cw / 2) + '" y="' + (y + ch / 2 + 3.5) + '" text-anchor="middle" font-size="10" fill="var(--border-strong)">·</text>');
           } else {
             var lvl = heatLevel(v, maxCell);
-            var label = eName + ' × ' + dName + '：' + v + ' 条，点击筛选 06 探索器';
+            var label = eName + ' × ' + dName + '：' + v + ' 条，点击筛选 岗位明细';
             parts.push(
               '<g class="hrt-svg-cell" role="button" tabindex="0" data-ee-exp="' + ei + '" data-ee-edu="' + di + '" aria-label="' + esc(label) + '">' +
                 '<title>' + esc(label) + '</title>' +
@@ -1386,13 +1391,13 @@
         '</div>' +
         '<div class="hrt-charts-grid">' +
           '<article class="hrt-chart-panel">' +
-            '<div class="hrt-chart-head"><div><h4>图 A · 经验 × 学历交叉热力矩阵</h4><p class="hrt-chart-sub">同时披露 n=' + fmtInt(ee.disclosed) + ' / ' + fmtInt(rows.length) + ' · 点击任意格跳转 06 筛选</p></div></div>' +
+            '<div class="hrt-chart-head"><div><h4>图 A · 经验 × 学历交叉热力矩阵</h4><p class="hrt-chart-sub">同时披露 n=' + fmtInt(ee.disclosed) + ' / ' + fmtInt(rows.length) + ' · 点击任意格跳转 岗位明细并筛选</p></div></div>' +
             '<div class="hrt-svg-wrap">' + ee.svg + '</div>' +
             '<div class="hrt-chart-foot"><span>浅底深字 / 深底白字</span><span>未显示与不限分开统计</span></div>' +
           '</article>' +
           '<article class="hrt-chart-panel">' +
             '<div class="hrt-chart-head">' +
-              '<div><h4>图 B · 月薪中点 P25–P75 哑铃箱须</h4><p class="hrt-chart-sub">' + (state.chartBoxMode === 'company' ? '按五家公司对比（总月薪 n=' + fmtInt(totals.monthly) + '）' : '按 10 大职能对比（当前公司范围月薪 n=' + fmtInt(st.monthly) + '）') + '</p></div>' +
+              '<div><h4>图 B · 月薪中点 P25–P75 哑铃箱须</h4><p class="hrt-chart-sub">' + (state.chartBoxMode === 'company' ? '按五家公司对比（总月薪 n=' + fmtInt(totals.monthly) + '）' : '按职能对比（当前公司范围月薪 n=' + fmtInt(st.monthly) + '）') + '</p></div>' +
               '<div class="hrt-seg" role="group" aria-label="箱须图分组方式">' +
                 '<button type="button" class="hrt-seg-btn" data-box-mode="company" aria-pressed="' + (state.chartBoxMode === 'company' ? 'true' : 'false') + '">按公司</button>' +
                 '<button type="button" class="hrt-seg-btn" data-box-mode="function" aria-pressed="' + (state.chartBoxMode === 'function' ? 'true' : 'false') + '">按职能</button>' +
@@ -1421,7 +1426,7 @@
             (geo.empty
               ? '<div class="hrt-empty-panel"><strong>当前筛选后无剩余地域记录</strong>请关闭「隐藏深圳」或切换其他公司。</div>'
               : '<div class="hrt-svg-wrap">' + geo.svg + '</div>') +
-            '<div class="hrt-chart-foot"><span>点击条目跳转 06 筛选对应城市' + (state.chartGeoMode === 'area' ? '并带入商圈词' : '') + '</span><span>14 个城市共 ' + fmtInt(rows.length) + ' 条</span></div>' +
+            '<div class="hrt-chart-foot"><span>点击条目跳转 岗位明细并筛选对应城市' + (state.chartGeoMode === 'area' ? '并带入商圈词' : '') + '</span><span>' + fmtInt(new Set(rows.map(function(r){return r[ri.city];})).size) + ' 个城市共 ' + fmtInt(rows.length) + ' 条</span></div>' +
           '</article>' +
         '</div>';
 
@@ -1488,7 +1493,7 @@
       });
     }
 
-    // ==================== ⑤ 30 张代表性岗位人像卡片墙 ====================
+    // ==================== ⑤ 30 张代表性岗位卡 ====================
     function isTechCard(a) {
       var sc = a.scopeCounts || [0, 0, 0, 0];
       return (sc[1] || 0) + (sc[2] || 0) > 0;
@@ -1513,7 +1518,7 @@
             esc(name) + ' <span class="hrt-pcount">' + cnt + '</span></button>';
         }).join('');
 
-      var fnOpts = '<option value="all">全部职能（30 张）</option>' +
+      var fnOpts = '<option value="all">全部职能（' + fmtInt(archetypes.length) + ' 张）</option>' +
         '<option value="techCards"' + (state.personaFn === 'techCards' ? ' selected' : '') + '>仅技术卡（' + techCardsCount + ' 张）</option>' +
         '<option value="nonTechCards"' + (state.personaFn === 'nonTechCards' ? ' selected' : '') + '>仅非技术卡（' + nonTechCardsCount + ' 张）</option>' +
         fnDict.map(function (fn, fi) {
@@ -1600,8 +1605,8 @@
         '<div class="hrt-mod-head">' +
           '<div class="hrt-mod-titlewrap">' +
             '<span class="hrt-mod-kicker">05 · ROLE ARCHETYPES (30 CARDS)</span>' +
-            '<h3>30 张代表性岗位人像卡片墙</h3>' +
-            '<p class="hrt-mod-desc">涵盖 <b>' + techCardsCount + '</b> 张技术卡 + <b>' + nonTechCardsCount + '</b> 张非技术卡（五家十职能互斥代表样本共 577 条；余下 1,358 条见 06 探索器）。琥珀虚线提示 n&lt;30 小样本，蓝图斜纹提示 n&lt;10 仅看个例。</p>' +
+            '<h3>' + fmtInt(archetypes.length) + ' 张代表性岗位卡</h3>' +
+            '<p class="hrt-mod-desc">涵盖 <b>' + techCardsCount + '</b> 张技术卡 + <b>' + nonTechCardsCount + '</b> 张非技术卡（五家代表样本覆盖 ' + fmtInt(records.filter(function(r){return r[ri.role] > 0;}).length) + ' 条，其余可在岗位明细中检索）。琥珀虚线提示 n&lt;30 小样本，蓝图斜纹提示 n&lt;10 仅看个例。</p>' +
           '</div>' +
         '</div>' +
         '<div class="hrt-persona-filters">' +
@@ -1641,8 +1646,8 @@
     }
 
     // ==================== ⑥ 1,935 条可交互岗位探索器 ====================
-    function getFilteredRecords() {
-      var flt = state.expFilters;
+    function getFilteredRecords(withoutTrack) {
+      var flt = withoutTrack ? Object.assign({}, state.expFilters, {track:'all'}) : state.expFilters;
       var q = (flt.q || '').trim().toLowerCase();
       var out = [];
       for (var i = 0; i < records.length; i++) {
@@ -1664,6 +1669,7 @@
         if (flt.excludeUnknownLine && r[ri.line] === 0) continue;
         if (flt.crossOnly && r[ri.scope] !== 3) continue;
         if (q && recSearch[i].indexOf(q) < 0) continue;
+        if (focus && !focus.matches(i, flt)) continue;
         out.push(r);
       }
       if (flt.sort === 'mid_desc' || flt.sort === 'mid_asc') {
@@ -1690,7 +1696,7 @@
 
     function countActiveFilters() {
       var flt = state.expFilters, n = 0;
-      ['company', 'fn', 'tech', 'line', 'city', 'exp', 'edu', 'role'].forEach(function (k) {
+      ['company', 'fn', 'tech', 'line', 'city', 'exp', 'edu', 'role', 'track', 'payKind', 'day'].forEach(function (k) {
         if (flt[k] !== 'all') n++;
       });
       if (flt.scopeMode !== 'all') n++;
@@ -1844,6 +1850,12 @@
       });
     }
 
+    function jobButton(r, cls) {
+      var label = esc(titleDict[r[ri.title]] || '');
+      return focus ? '<button type="button" class="bp-job ' + cls + '" data-bp-id="' + r[ri.id] + '">' + label + '</button>'
+        : '<span class="' + cls + '">' + label + '</span>';
+    }
+
     function renderExplorerResults() {
       var flt = state.expFilters;
       var activeCount = countActiveFilters();
@@ -1903,6 +1915,7 @@
         '<span class="hrt-sum-item">估算年薪中位 <strong>' + (st.annMidP50 != null ? fmtNum(st.annMidP50, 2) + '万' : '—') + '</strong><small>' + (st.annualN > 0 ? 'n=' + fmtInt(st.annualN) : '无标薪数') + '</small></span>' +
         '<span class="hrt-sum-item">应届 <strong>' + fmtInt(st.campus) + '</strong></span>';
 
+      if (focus) focus.draw(matched, flt);
       // 结果主体（桌面宽表 + 手机双行卡）
       var bodyEl = elExplorer.querySelector('#hrtExpBody');
       if (!pageRows.length) {
@@ -1934,7 +1947,7 @@
         return '<tr>' +
           '<td class="hrt-mono" style="color:var(--hrt-ink-muted)">#' + r[ri.id] + '</td>' +
           '<td><strong style="color:var(--ink-1)">' + esc(coDict[r[ri.company]] || '') + '</strong></td>' +
-          '<td><span class="hrt-job-title">' + esc(titleDict[r[ri.title]] || '') + '</span>' + (extraBadges ? '<div class="hrt-job-sub">' + extraBadges + '</div>' : '') + '</td>' +
+          '<td>' + jobButton(r, 'hrt-job-title') + (extraBadges ? '<div class="hrt-job-sub">' + extraBadges + '</div>' : '') + '</td>' +
           '<td><div>' + esc(fnDict[r[ri.function]] || '') + '</div><div style="margin-top:2px">' + srcBadge + ' <span style="font-size:10.8px;color:var(--hrt-ink-muted)">' + esc(boardDict[r[ri.board]] || '') + '</span></div></td>' +
           '<td><div>' + esc(techStr) + '</div><div style="margin-top:2px;display:flex;flex-wrap:wrap;gap:3px;align-items:center"><span style="font-size:11px">' + esc(lineDict[lineIdx] || '') + '</span>' + (lineIdx > 0 ? evBadgeHTML(evInfo.ev, evInfo.pages) : '') + '</div></td>' +
           '<td style="white-space:nowrap">' + esc(expDict[r[ri.exp]] || '') + '<br><span style="color:var(--hrt-ink-muted)">' + esc(eduDict[r[ri.edu]] || '') + '</span></td>' +
@@ -1955,7 +1968,7 @@
           (r[ri.dup] > 1 ? ' <span class="hrt-badge hrt-badge-dup">×' + r[ri.dup] + '</span>' : '');
         return '<article class="hrt-mcard">' +
           '<div class="hrt-mcard-l1">' +
-            '<span class="hrt-mcard-title">' + esc(titleDict[r[ri.title]] || '') + '</span>' +
+            jobButton(r, 'hrt-mcard-title') +
             '<span class="hrt-mcard-sal">' + esc(sal.main) + (sal.sub ? '<small>' + esc(r[ri.hlo] != null ? '时薪' : (r[ri.months] != null ? r[ri.months] + '薪' : '未标薪数')) + '</small>' : '') + '</span>' +
           '</div>' +
           '<div class="hrt-mcard-l2">' +
@@ -2005,6 +2018,22 @@
       renderExplorerResults();
     }
 
+    // 保留原探索器、技术矩阵和岗位卡共用的筛选状态，表格与重点岗位按同一组行号重算。
+    elExplorer.addEventListener('dns:boss-bind', function (event) {
+      if (focus || !window.DNSBossFocus || !event.detail.payload.bossWatch) return;
+      focus = window.DNSBossFocus.mount(event.detail, elExplorer, hr, {
+        get: function () { return state.expFilters; },
+        withoutTrack: function () { return getFilteredRecords(true); },
+        apply: function (patch, reset) {
+          if (reset) resetExplorerFiltersSilent();
+          Object.assign(state.expFilters, patch);
+          state.expPage = 1;
+          renderExplorer();
+        },
+        jump: jumpToExplorer
+      });
+      renderExplorer();
+    });
     // 首次渲染全部 6 大模块
     renderOverview();
     renderFunctions();

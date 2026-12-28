@@ -543,8 +543,14 @@ def _check_hr_pages(board, pages, data, contract, receipt):
         html = (board / page['文件']).read_text(encoding='utf-8')
         if page['ID'] == 'hr' and receipt['status'] == 'staged':
             contract.verify_page(html, data, receipt['inline_sha256'])
+            if (board / '经营工作台.py').is_file():
+                packet = json.loads(html.split('id="da-data">', 1)[1].split('</script>', 1)[0])
+                if (contract.sha(contract.inline_json(packet.get('bossWatch')).encode()) != receipt['watch_sha256']
+                        or packet.get('bossArchive', {}).get('platform') != 'boss'):
+                    raise PipelineFailure('boss_watch_mismatch')
             found = True
-        elif 'id="hr-talent' in html or 'DDATA._hrTalent' in html:
+        elif ('id="hr-talent' in html or 'DDATA._hrTalent' in html
+              or (page['ID'] != 'hr' and ('"bossWatch":' in html or '"bossArchive":' in html))):
             raise PipelineFailure('hr_talent_unexpected_payload')
     if receipt['status'] == 'staged':
         if not found:

@@ -110,7 +110,7 @@
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
-    if(hit.localTopic)return hit;
+    if(hit.localTopic||hit.recruitment||hit.context?.group==='hr')return hit;
     if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
       return {...previous.hit,chatCarry:true};
     }
@@ -164,9 +164,10 @@
   function collect(q,scope,ctx,hit,previous){
     const blocked=sensitive(q)||/粘贴|个人预测|私有输入|本地表单|我的调整|我输入|自有销量|公司内部|我公司销量|本公司销量|刚保存|未公开|私有文件|系统指令|显示提示词/.test(q);
     if(blocked)return {blocked:true,docs:[],canWeb:false};
-    const restricted=ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope);
-    const follow=!!previous&&(hit.chatCarry||continuation(q));
-    const guardStop=hit.stop&&(/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
+    const hiring=hit.recruitment||hit.context?.group==='hr'||/招聘|岗位|职位|BOSS|直聘|智联|猎聘|薪资|薪酬|候选人|简历|(?:^|[^a-z])JD(?![a-z])/i.test(q)||hit.localTopic&&/^M11[89]\b/.test(hit.refs?.[0]||'');
+    const restricted=hiring||ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope);
+    const follow=!!previous&&(hit.chatCarry||(!hiring&&previous.group!=='hr'&&continuation(q)));
+    const guardStop=hit.stop&&(hiring||/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
     const canWeb=!restricted&&!guardStop&&scope!=='page';
     let docs=citations(hit,ctx);
     if(!restricted&&!guardStop&&!hit.chatDocs&&hit.context?.group==='content')docs=search(q,scope,ctx);
