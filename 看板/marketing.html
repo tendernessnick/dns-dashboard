@@ -32467,7 +32467,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   }
   function infer(q,scope,ctx,prior){
     if(scope!=='all'&&scope!=='page')return scope;
-    if(/招聘|岗位|职位|挂牌|BOSS|薪酬|薪资|月薪|智联|猎聘|在招|职缺|校招/i.test(q))return 'hr';
+    if(/招聘|岗位|职位|挂牌|BOSS|薪酬|薪资|月薪|薪数|智联|猎聘|在招|职缺|校招|候选人|求职者|(?:历史|本批|这条|职务)\s*JD|JD\s*(?:职责|摘要|详情|内容)/i.test(q))return 'hr';
     if(/海运公报|天气|海浪|气象|风力|台风|封港|航路|浪高|海况|纽约港|洛杉矶港|海区|目的港预警|港口预报|海运预报|公报到几|横滨海区|(?:纽约|旧金山|洛杉矶|长滩|横滨).{0,4}海运/.test(q))return 'weather';
     if(/销量|销售额|销额|品牌份额|市占率|亚马逊|sorftime|softtime|novoo?|各站|榜单估量|B0[A-Z0-9]{8}|价格带|价格分布|功能线索|功能宣称|近半年上架|新品份额|选型线索|挂牌价指数|同款环比|同款变化|同父同款/i.test(q)&&!/下单|订单|锁单|出货量/.test(q))return 'market';
     if(/人均(?:产值|产出|利润|营收)|人效计算/.test(q)&&!getCompanies(q).length&&!/同业|年报|哪家|五家/.test(q))return 'tools';
@@ -32786,26 +32786,68 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const key=quality||['研发技术','研发','质量','采购','外贸','硬件','储能','测试','软件','生产','销售','工程师','会计','结构','供应链','技术','电子','跟单','维修','逆变','电源','嵌入式','算法','模具','行政','文员','翻译','运营','物流','报关','安规','计划员','海外','销售','设计师','法务','审计','人事','仓管','电商','光伏','声学','固件','程序员','普工'].find(k=>q.includes(k));
     return {quality,role,key,explicit};
   }
+  function bossProfileFacts(p){
+    const facts=['非实习挂牌 '+num(p.n)+' 条，其中月薪 '+num(p.monthly)+' 条，时薪 '+num(p.hourly)+' 条单列。'];
+    if(p.pay[1]){
+      facts.push('下四分位（P25）、中位数、上四分位（P75）依次为'+['起薪','月薪中点','顶薪'].map((k,i)=>k+' '+p.pay[i].map(n=>num(n,2)).join(' / ')+' K').join('，')+'。单位为千元/月。');
+      if(p.monthly<30)facts.push('样本少于 30 条，仅供核对。');
+    }else facts.push(p.monthly?'月薪不足 10 条，请逐条看挂牌条件。':'没有可计算的月薪。');
+    if(p.monthly)facts.push('明确薪数 '+num(p.marked)+' 条，未标 '+num(p.unknown)+' 条。'+p.months.map(([m,n])=>m+' 薪 '+num(n)+' 条').join('、')+'。');
+    facts.push('挂牌条件不代表实发收入或实际招聘人数。');
+    return facts;
+  }
   function bossDetail(q,ctx,people,city){
     const p=ctx.data._hrTalent,{quality,role,key,explicit}=jobFilter(q);
     const campus=/(校招|应届)/.test(q)&&!/非校招|非应届/.test(q);
-    if(!city&&!role&&!key&&!campus&&!/中位/.test(q))return null;
+    const breakdown=/四分位|分位数|P25|P50|P75|薪数|几薪/i.test(q);
+    const focus=global.DNSBossFacts,track=focus?.queryTrack(q);
+    if(track){
+      if(!p?.records?.length||!ctx.payload.bossWatch)return stop('缺少同批 BOSS 重点岗位明细。','请转到人力部核对当前批次。');
+      const classification=focus.options.get(track);
+      const selected=focus.rows(p,ctx.payload.bossWatch).filter(r=>focus.pick(r,track)&&
+        (!people.length||people.includes(r.company))&&(!city||r.city.includes(city)||r.district.includes(city))&&(!campus||r.campus));
+      const scope=[...people,city,classification.name,campus?'校招应届':''].filter(Boolean).join(' · ');
+      if(!selected.length)return stop('BOSS 直聘“'+scope+'”在本次筛选中没有匹配挂牌。','仅查这一方向，不用其他职能或平台的薪资补齐。');
+      const facts=['筛选范围为'+scope+'。'+classification.tip,...bossProfileFacts(focus.profile(selected))];
+      if(people.length!==1)facts.push('公司分布为'+p.dicts.company.filter(name=>!people.length||people.includes(name)).map(name=>
+        name+' '+num(selected.filter(r=>r.company===name).length)+' 条').join('、')+'。');
+      facts.push('岗位举例有'+[...new Set(selected.map(r=>r.title))].slice(0,3).join('、')+'。');
+      return result('BOSS 直聘 · '+p.cutoff_date,facts,['BOSS 直聘 · 重点岗位 · '+p.cutoff_date],{context:{group:'hr'}});
+    }
+    if(!focus&&/重点岗位|管理岗位|高级岗位|高级与资深|无线充|线缆|充电器|嵌入式|声学|项目岗|产品经理|结构岗|研发岗|销售负责人|研发硬件/.test(q))
+      return stop('这个范围需要 BOSS 直聘的独立岗位明细。','请转到人力部选择方向，不用企业总数代替。');
+    if(!city&&!role&&!key&&!campus&&!breakdown&&!/中位/.test(q))return null;
     if(!p?.records?.length||!p.dicts?.company||!p.recordFields?.length)return stop('需要 BOSS 直聘的独立岗位明细。','请到人力部看板选择 BOSS 直聘后查看，汇总值不能代替岗位明细。');
     const ix=Object.fromEntries(p.recordFields.map((v,i)=>[v,i])),read=(r,f)=>p.dicts[f]?.[r[ix[f]]]||'';
     const names=people.length?people:p.dicts.company,all=p.records.filter(r=>names.includes(read(r,'company')));
-    const exact=explicit||[...new Set(all.map(r=>read(r,'title')))].filter(t=>lower(t).length>=3&&hit(q,t)&&(!quality||hit(t,quality))&&lower(t)!==lower(quality)).sort((x,y)=>lower(y).length-lower(x).length)[0];
-    const label=exact||(!quality&&role)||key;
+    const literal=/标题.*(?:包含|含有|写了|出现|含)/.test(q)?explicit||key||q.match(/线缆|充电器|无线充|音频|移动电源|声学/)?.[0]:null;
+    const exact=!literal&&(explicit||[...new Set(all.map(r=>read(r,'title')))].filter(t=>lower(t).length>=3&&hit(q,t)&&(!quality||hit(t,quality))&&lower(t)!==lower(quality)).sort((x,y)=>lower(y).length-lower(x).length)[0]);
+    const label=literal||exact||(!quality&&role)||key;
     const records=all.filter(r=>{
       if(city&&![read(r,'city'),read(r,'district')].some(v=>v.includes(city)))return false;
       if(campus&&!r[ix.campus])return false;
       if(!label)return true;
+      if(literal)return hit(read(r,'title'),literal);
       if(exact||(!quality&&role))return lower(read(r,'title'))===lower(label);
       if(label==='研发技术')return read(r,'function')===label;
       return hit(read(r,'title'),label);
     });
     const condition=[city,label,campus?'应届挂牌':''].filter(Boolean).join(' · ')||'全部非实习挂牌';
     if(!records.length)return stop('BOSS 直聘在“'+condition+'”条件下没有可核实的匹配记录。','没有用其他城市、平台或相似职称的薪资代替。');
-    const facts=['条件为 '+condition+'，共 '+num(records.length)+' 条非实习挂牌。'+(exact||(!quality&&role)?'按完整职名匹配。':label==='研发技术'?'按当期职能分类。':label?'按标题包含关键词筛选。':'')];
+    const facts=['条件为 '+condition+'，共 '+num(records.length)+' 条非实习挂牌。'+(literal?'按标题包含关键词筛选。':exact||(!quality&&role)?'按完整职名匹配。':label==='研发技术'?'按当期职能分类。':label?'按标题包含关键词筛选。':'')];
+    if(breakdown){
+      if(!ctx.payload.bossWatch||!global.DNSBossFacts)return stop('当前页面缺少同批 BOSS 岗位对照表。','请到人力部的 BOSS 直聘页查看薪资分位数。');
+      const F=global.DNSBossFacts,source=F.rows(p,ctx.payload.bossWatch);
+      const data=records.map(r=>source[r[ix.id]-1]);
+      const output=[facts[0]];
+      if(people.length>1||!people.length&&/各家|各公司|按公司|分公司|分别/.test(q)){
+        for(const name of names){
+          const group=F.profile(data.filter(r=>r.company===name));
+          output.push(name+'　月薪 '+num(group.monthly)+' 条，'+(group.pay[1]?'中点 P25 / P50 / P75 为 '+group.pay[1].map(n=>num(n,2)).join(' / ')+' K。':'样本不足 10 条，不列分位数。'));
+        }
+      }else output.push(...bossProfileFacts(F.profile(data)));
+      return result('BOSS 直聘 · '+p.cutoff_date,output,['BOSS 直聘非实习挂牌 · '+p.cutoff_date],{context:{group:'hr'}});
+    }
     for(const name of names){
       const part=records.filter(r=>read(r,'company')===name);
       const pay=part.filter(r=>Number.isFinite(r[ix.lo])&&Number.isFinite(r[ix.hi])).map(r=>(r[ix.lo]+r[ix.hi])/2);
@@ -32817,11 +32859,38 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   function jobs(q,ctx){
     const source=ctx.state.platform,affiliate=source==='zhaopin'&&ctx.state.jobScope==='affiliate';
     let z=affiliate?ctx.payload.jobAffiliates:ctx.payload.jobs,people=getCompanies(q);
+    if(!['boss','zhaopin'].includes(source))return stop('当前招聘平台尚未接入。','请先选择已有独立样本的平台，不能用其他来源替代。');
     if(/(?:平台|来源|渠道|网站|智联|直聘|BOSS).*(?:求和|加总|合并|合计|相加|加起来|一起算|去重后总数)|(?:加总|相加|求和|合计|合并).*(?:平台|来源|渠道|网站)|(?:跨平台|两家平台|三个平台|三家平台|这两个平台|双平台|两平台|两个平台)/i.test(q)&&!/仅|单独|分开/.test(q))
       return stop('不同平台的招聘挂牌不能相加。','可能存在同一编制跨平台发布。请分别选择来源、招聘主体和日期。');
     if(/猎聘/.test(q))return stop('尚未接入猎聘数据。','没有将其他平台的岗位填入猎聘。');
     if(/智联/.test(q)&&source!=='zhaopin')return stop('当前招聘口径为 BOSS 直聘，不能混合智联。',ctx.page==='hr'?'请切到智联招聘后重问。':'请在人力页选择智联招聘。',ctx.page==='hr'?['switch','zhaopin','切到智联招聘']:null);
     if(/boss|直聘/i.test(q)&&source!=='boss')return stop('当前只看智联招聘。','可切回 BOSS 直聘后独立查看。',['switch','boss','切回 BOSS 直聘']);
+    if(source==='zhaopin'&&z?.platform!=='zhaopin')return stop('没有通过核验的智联独立样本。','不能用 BOSS 资料补齐。');
+    if(/候选人|求职者|简历|人才供给|人才储备人数|年龄分布|平均年龄|实际招聘人数|实际入职|录取人数/.test(q))
+      return stop('这里采集的是公开岗位，没有候选人或录用记录。','工作地、经验要求和挂牌月薪不能代替候选人的地区、年龄、来源行业及实际薪酬。');
+    if(/新增|上新|新发(?:布)?|新上架|新招|上架(?:时间|日)|发布(?:时间|日)|哪天发布|什么时候发|首次出现|首见/.test(q))
+      return stop('无法把列表采集日当作岗位发布日期。','请核对同平台、同范围的连续批次和平台发布证据。前两页排序变化不代表新增，当前在招数也不能代替新增数。');
+    if(/(?:历史|这条|当前|这份)\s*JD/i.test(q)&&source==='boss'&&ctx.bossView==='archive'&&ctx.bossReading){
+      const {day,row:r,company,scope}=ctx.bossReading;
+      if(/当前历史\s*JD|这条\s*JD|这份\s*JD/i.test(q)&&!people.length&&!/20\d{2}|\d+月|合并|对比|汇总/.test(q)){
+        return result('绿联科技 · 历史 JD 摘要 · '+day,[
+          r.title+'，挂牌 '+r.pay+'，'+r.experience+'，'+r.education+'。',r.duties,r.needs,
+          r.benefits.length?'正文列出'+r.benefits.join('、')+'，不并入固定月薪。':'JD 未明确列出奖金、补贴及固定与浮动薪酬的比例。',
+          '上架日未知，仅为历史抽样，不代表本批岗位。'],['BOSS 直聘 · '+company+' · '+scope+' · '+day+' #'+r.row],{context:{group:'hr',archive:true}});
+      }
+    }
+    if(/(?:^|[^a-z])JD(?![a-z])|岗位职责|职位描述|薪(?:资|酬)结构|底薪|提成|奖金|补贴|年终奖|固定工资/i.test(q))
+      return stop('当期列表没有逐岗 JD 正文或完整的薪酬结构。',source==='boss'?'可核对挂牌区间和明确薪数。要读历史样本，请在人力部选择“历史 JD”，点选单条后使用“问这条 JD”。':'智联标题和公开标签不能代替岗位职责或薪酬结构。');
+    if(/当前筛选|这批筛选|选中的岗位|筛选后的岗位/.test(q)){
+      if(source!=='boss')return stop('智联未开放这项筛选问答。','请在智联岗位与薪酬筛选中独立查看，不能沿用 BOSS 的筛选。');
+      const s=ctx.bossSelection;
+      if(!s||ctx.bossView==='archive'||s.date!==ctx.data._hrTalent?.cutoff_date)return stop('当前没有可用的 BOSS 筛选结果。','请进入人力部的“岗位与薪酬”并选择条件。');
+      if(people.length||/20\d\d|改为|只看|加上|排除|去掉|合并|对比|比较|深圳|杭州|北京|东莞|长沙|上海/.test(q))
+        return stop('当前筛选与新增限定需要分开核对。','请先在岗位面板选择公司、工作地和方向，再点“问当前筛选”。');
+      if(!s.summary.n)return stop('当前筛选没有匹配挂牌。','请放宽筛选，未改用全平台统计。');
+      return result('BOSS 直聘 · 当前筛选 · '+s.date,['当前范围为'+s.range+'。',...bossProfileFacts(s.summary),
+        '岗位举例有'+s.examples.join('、')+'。'],['人力部 · BOSS 直聘 · '+s.date+' · 当前筛选'],{context:{group:'hr',selection:true}});
+    }
     const firmsAsked=['海盈智联','志泽科技'].filter(v=>q.includes(v.slice(0,2)));
     const relatedRequest=firmsAsked.length||/绿联.{0,6}(?:控股|子公司|关联公司)|关联法人/.test(q);
     if((relatedRequest||affiliate)&&/合并|并入|算进|一起算|加到|混算|母子公司合计/.test(q))return stop('控股公司不得与母公司或主样本相加。','请按实际招聘法人分别查看。');
@@ -32840,7 +32909,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       // 非空的主体限定不能丢弃。只允许明确指向本批总体或常用岗位、地点与统计口径的无公司问句。
       const rest=q.replace(/智联招聘|智联|BOSS直聘|BOSS|直聘|本平台|平台|当前|我们|本次|这里|总共|合计|一共|总计|总数|总量|样本|非实习|实习|校招|应届|同业|同行|目前|现有|在招|招聘|挂牌|岗位|职位|公司|企业|明细|几家|几个|条数|有几|有哪些|来自|哪个|哪些|薪资|工资|薪酬|月薪|区间|均值|平均|中位数?|技术|职能|分布|多少|怎么样|如何|分别|情况|覆盖|什么|统计|最新|本批|请问|查询|请帮忙|对比|各自|共有|相关|高薪|人员|人数|看一下|各有|报酬|未标|有值|占比|隔离|待核|分析|独立|本版|用于|不含|行业|范围|筛选|提供|可用|可核|清单|五家|几条|员工|家数|看板|数据|名额|东莞|深圳|北京|长沙|广州|上海|杭州|吉安|惠州|龙华|大岭山|塘厦|南山|宝安|人数|条目|研发|硬件|工程师|质量|电子|生产|经理|储能|销售|采购|软件|会计|测试|工艺|产品|模具|电源|结构|嵌入式|运营|人事|物流|外贸|设计|助理|经理|管理|储备|财务|成本|专员|技术员|[SCDP]QE|SMT|AOI|PE|IE|DSP|ATE|PCBA/gi,'')
         .replace(/[0-9一二三四五六七八九十的和与及各有在后前能给我这下了共全部都为条个名人家数是年日月里从来对按吗呢请看查几大只多少算可分更占\s?？、。，,.!！:：]/g,'');
-      if(/[a-z]{2,}|[\u4e00-\u9fff]{2,}/i.test(rest))return stop('企业名或筛选条件未能可靠匹配。','请点明同业公司、所在城市或完整岗位名称，避免把全部挂牌代成一家公司的数据。');
+      const remaining=source==='boss'?rest.replace(/(?:上下|上|下)?四分位数?|分位数|声学|几薪|薪数|中点|起薪|顶薪|标题|包含|含有|技术|无线充|线缆|线材|音频|充电器|移动|整机|高管|总监|负责人|董秘|硬件|固件|项目|各家|按公司|工作地|有几|条数|储能|方向|分类|热设计|电声|机械|高级|资深|专家|人力|审计|内审|商务|战略|工厂|厂长|税务|CEO|IT|3C/gi,''):rest;
+      if(/[a-z]{2,}|[\u4e00-\u9fff]{2,}/i.test(/P(?:25|50|75)/i.test(q)?remaining.replace(/P/g,''):remaining))return stop('企业名或筛选条件未能可靠匹配。','请点明同业公司、所在城市或完整岗位名称，避免把全部挂牌代成一家公司的数据。');
     }
     const placeInput=q.replace(/深圳市(?:海盈智联实业|志泽科技|绿联科技股份)有限公司|东莞市(?:奥海科技股份|海能电子)有限公司/g,'该企业');
     const areas=[...new Set(placeInput.match(/深圳|北京|东莞|广州|杭州|上海|南京|郑州|西安|苏州|长沙|无锡|武汉|重庆|天津|青岛|南昌|成都|合肥|佛山|香港|惠州|厦门|济南|西宁|宁波|福州|大连|昆明|南通|沈阳|哈尔滨|珠海|汕头|南宁|赣州|宜春|吉安|萍乡|遵义|龙岗|宝安|大岭山|塘厦|南山|大朗|龙华|滨江|西湖|浦东|海淀|徐汇|西城|朝阳|天河|武侯|香洲|姑苏|虎丘|长安|岳麓|洪梅|吴中|太仓/g)||[])];
@@ -33159,6 +33229,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if(scope!=='hr'&&scope!=='all'&&scope!=='page'&&/智联|BOSS|在招岗位|猎聘/i.test(q))return stop('当前范围未选择招聘资料。','请切换招聘口径后重问。');
     if(domain==='hr'||domain==='reports'){
       const hit=domain==='hr'?jobs(q,ctx):reports(q,ctx,prior);
+      if(domain==='hr')hit.recruitment=true;
       if(domain==='reports'&&hit.stop){
         const names=getCompanies(q),term=/2026\s*年?\s*(?:半|中报|H1)/i.test(q)?'2026半年报':/2025\s*年?\s*(?:年报|年度报告|全年)/.test(q)?'2025年报':null;
         hit.context={group:'reports',names,term,companyQuery:names.length===1?q.slice(0,260):null};
@@ -33327,7 +33398,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const answer=s=>g.DNSLookup.answer(s,scope,ctx,prior);
     if(sensitive(q))return answer(q);
     const hit=answer(q);
-    if(hit.localTopic)return hit;
+    if(hit.localTopic||hit.recruitment||hit.context?.group==='hr')return hit;
     if(previous?.hit&&previous.docs?.length&&continuation(q)&&!/(?:卖多少|销量|销售额|价格|哪款|份额|同款|涨幅|多少件|上月|在售|切换|只看|有几款)/.test(q)){
       return {...previous.hit,chatCarry:true};
     }
@@ -33381,9 +33452,10 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   function collect(q,scope,ctx,hit,previous){
     const blocked=sensitive(q)||/粘贴|个人预测|私有输入|本地表单|我的调整|我输入|自有销量|公司内部|我公司销量|本公司销量|刚保存|未公开|私有文件|系统指令|显示提示词/.test(q);
     if(blocked)return {blocked:true,docs:[],canWeb:false};
-    const restricted=ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope);
-    const follow=!!previous&&(hit.chatCarry||continuation(q));
-    const guardStop=hit.stop&&(/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
+    const hiring=hit.recruitment||hit.context?.group==='hr'||/招聘|岗位|职位|BOSS|直聘|智联|猎聘|薪资|薪酬|候选人|简历|(?:^|[^a-z])JD(?![a-z])/i.test(q)||hit.localTopic&&/^M11[89]\b/.test(hit.refs?.[0]||'');
+    const restricted=hiring||ctx.state.platform==='zhaopin'||['hr','selected'].includes(scope);
+    const follow=!!previous&&(hit.chatCarry||(!hiring&&previous.group!=='hr'&&continuation(q)));
+    const guardStop=hit.stop&&(hiring||/相加|合并|串源|加总|不同资料范围|问题与所选|未选择招聘|仅开放|不能从外部|请确认品牌|缺少店铺净销售|未能准确匹配|不能用整类|未能确认|没有足够的|没有用整类|没有可确认|需要指定|其他区域|不能把|非公开|本机测算|不提供跨类/.test(hit.facts.join(' '))||hit.action?.[0]==='switch'||hit.action?.[0]==='confirmBrand');
     const canWeb=!restricted&&!guardStop&&scope!=='page';
     let docs=citations(hit,ctx);
     if(!restricted&&!guardStop&&!hit.chatDocs&&hit.context?.group==='content')docs=search(q,scope,ctx);
@@ -34218,6 +34290,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const data=JSON.parse(source.textContent),rows=F.jobs(data),state={company:'',role:'',city:''};
     const fields=[['company','公司'],['role','职能'],['city','城市']];
     const jump=()=>{q('#dns-hr-channel .da-channel-top .da-hroptions button:nth-child(2)')?.click();go(q('#dns-hr-channel'))};
+    const lookup=()=>{
+      if(ctx.state.platform!=='boss')return;
+      if(!ctx.bossDrill){go(q('#hr-explorer'));return}
+      const value=(field,name)=>name?data.dicts[field].indexOf(name):'all';
+      ctx.bossDrill({company:value('company',state.company),fn:value('function',state.role),city:value('city',state.city)});
+    };
     function paint(){
       const p=F.jobProfile(rows,state);
       const range=Object.values(state).filter(Boolean).join(' · ')||'五家企业';
@@ -34241,7 +34319,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
           }
           draw(host,[controls,header,note(fact),p.terms.length?txt('标题高频词，展开看岗位原题。词项有重叠。','da-small'):null,
             p.terms.length?terms:txt('当前岗位标题没有命中已登记关键词，不能推断岗位无技能要求。'),
-            div('da-row',action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
+            div('da-row',action('查看筛选岗位',lookup),action('查看技术方向',()=>go(q('#hr-tech-matrix'))),action('单独查看智联',jump))]);
           attach(ctx,id,host,scope+' · 标题词','BOSS 直聘独立样本',data.cutoff_date,
             fact+'标题词包括 '+p.terms.slice(0,6).map(([k,n])=>k+' '+n+' 条').join('、')+'。标题线索不能代替任职要求，挂牌不等于招聘人数。');
         }else{
@@ -34254,7 +34332,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
             p.pay?table(['经验与学历','月薪挂牌','占比'],conditions,'月薪挂牌中最常见的经验与学历条件'):null,
             examples.length?summary('核对岗位原题和薪酬区间',table(['标题','挂牌月薪','任职条件'],examples,'本次筛选的月薪示例'),!p.pay):null,
             txt('其中 '+num(p.marked)+' 条明确薪数，其余不推算年薪。K 表示千元/月。','da-small'),
-            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('打开岗位探索器',()=>go(q('#hr-explorer'))))]);
+            div('da-row',action('查看条件分布',()=>go(q('#hr-profile-charts'))),action('查看筛选岗位',lookup))]);
           attach(ctx,id,host,scope+' · 挂牌月薪','BOSS 直聘独立样本',data.cutoff_date,
             fact+(p.pay?'月薪中点的上下四分位为 '+num(p.pay[0],2)+'、'+num(p.pay[2],2)+' 千元。常见条件为 '+p.condition[0][0]+'。':'')+'薪资仅为公开挂牌。');
         }
@@ -34610,6 +34688,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       window.DNSRecruitment.mount(q('#dns-hr-channel'),q('#dns-hr-other'),payload.jobs,(name,scope)=>{
         const previous=sheetKey(),sheet=loaded.get('operations');
         info.state.platform=name;info.state.jobScope=scope;hide(false);
+        if(name!=='boss')info.closeBoss?.();
         if(previous!==sheetKey()){
           if(sheet){sheet.host.remove();opsByScope.set(previous,sheet);loaded.delete('operations')}
           const saved=opsByScope.get(sheetKey());
@@ -34622,6 +34701,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       },payload.jobAffiliates);
     }
     window.DNSDepartment.mount(info);
+    if(page==='hr')q('#hr-explorer')?.dispatchEvent(new CustomEvent('dns:boss-bind',{detail:info}));
     function route(){
       const entry=location.hash.match(/^#work-(market|rivals|overview|forecast|ledger|reports|operations|product|review|marine|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
       if(!entry)return false;
