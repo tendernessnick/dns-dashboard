@@ -1,32 +1,42 @@
 {
- "updated": "2026-12-26T07:44:01+00:00",
+ "updated": "2026-12-28T02:07:47+00:00",
  "source": "CNBC International",
  "items": [
   {
-   "date": "12-24",
-   "iso": "2026-12-24",
-   "title": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
-   "title_zh": "美国和中国将贸易休战延长六个月，同时特朗普正在考虑AI芯片出口法案",
+   "date": "12-28",
+   "iso": "2026-12-28",
+   "title": "Israel launches wave of strikes on eastern Lebanon, after killing Hezbollah military commander",
+   "title_zh": "以军称击毙真主党军事指挥官后，又对黎巴嫩东部发动多轮空袭",
    "title_translation": {
-    "title_zh": "美国和中国将贸易休战延长六个月，同时特朗普正在考虑AI芯片出口法案",
+    "title_zh": "以军称击毙真主党军事指挥官后，又对黎巴嫩东部发动多轮空袭",
     "status": "translated",
     "issues": [],
-    "provider": "mymemory",
+    "provider": "人工校对",
     "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "2e7e64ae9c87184baf05f37b07e65b747e4bafdd0f08ebdb499779cc3c8f5006",
+    "source_hash": "fb12288e3b670955f497157b9cb364bd43b7c94c15ce5101a6624b2525fe9fa8",
     "fallback": "",
     "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
+    "fact_verified": false
    },
-   "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html"
+   "url": "https://www.cnbc.com/2026/12/27/israeli-military-kills-hezbollah-commander-group-says.html"
+  },
+  {
+   "date": "12-27",
+   "iso": "2026-12-27",
+   "title": "Russia pounds Kyiv with missiles shortly after first Christmas ceasefire ends",
+   "title_zh": "首次圣诞停火结束后不久，俄罗斯向基辅发射导弹",
+   "title_translation": {
+    "title_zh": "首次圣诞停火结束后不久，俄罗斯向基辅发射导弹",
+    "status": "translated",
+    "issues": [],
+    "provider": "人工校对",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "32186252481e2f4297d58a6bda3432de0bbd3f1b0475e96d10fdda2bbcb4f478",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false
+   },
+   "url": "https://www.cnbc.com/2026/12/26/russia-kyiv-ukraine-christmas-ceasefire-ends.html"
   }
  ]
 }

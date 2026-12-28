@@ -1,30 +1,40 @@
 {
- "updated": "2026-12-26T07:43:49+00:00",
+ "updated": "2026-12-28T02:07:36+00:00",
  "source": "CNBC Economy",
  "items": [
+  {
+   "date": "12-28",
+   "iso": "2026-12-28",
+   "title": "Japan’s megabanks are betting billions on India’s credit boom",
+   "title_zh": "日本大型银行押注印度信贷增长，投入数十亿美元",
+   "title_translation": {
+    "title_zh": "日本大型银行押注印度信贷增长，投入数十亿美元",
+    "status": "translated",
+    "issues": [],
+    "provider": "人工校对",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "e91d6a5e119487c1026457bf1955c117c6e826139edc7e5569356c9891053e57",
+    "fallback": "",
+    "quality_passed": true,
+    "fact_verified": false
+   },
+   "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html"
+  },
   {
    "date": "12-24",
    "iso": "2026-12-24",
    "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
-   "title_zh": "从KOSPI热潮到K-流行AI：科技如何重塑2026的韩国",
+   "title_zh": "从 KOSPI 上涨到 K-pop 引入 AI，技术如何改变 2026 年的韩国",
    "title_translation": {
-    "title_zh": "从KOSPI热潮到K-流行AI：科技如何重塑2026的韩国",
+    "title_zh": "从 KOSPI 上涨到 K-pop 引入 AI，技术如何改变 2026 年的韩国",
     "status": "translated",
     "issues": [],
-    "provider": "mymemory",
+    "provider": "人工校对",
     "version": "news-zh-v2-319a9b2a57f5",
     "source_hash": "8c12ea0e60bb09fef16d6920b709b43e42eb4be0d61845aade9b1baf027cb28e",
     "fallback": "",
     "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
+    "fact_verified": false
    },
    "url": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html"
   },
@@ -32,77 +42,35 @@
    "date": "12-23",
    "iso": "2026-12-23",
    "title": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
-   "title_zh": "美联储的首选指标显示，核心通胀加速至三年来的高点",
+   "title_zh": "美联储偏好的通胀指标显示，核心通胀升至三年来最高水平",
    "title_translation": {
-    "title_zh": "美联储的首选指标显示，核心通胀加速至三年来的高点",
+    "title_zh": "美联储偏好的通胀指标显示，核心通胀升至三年来最高水平",
     "status": "translated",
     "issues": [],
-    "provider": "mymemory",
+    "provider": "人工校对",
     "version": "news-zh-v2-319a9b2a57f5",
     "source_hash": "ab3838174dcf64b4f73b3b12a4a32bd884d3b9ff9901f739c743f2fc10363b96",
     "fallback": "",
     "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
+    "fact_verified": false
    },
    "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html"
-  },
-  {
-   "date": "12-23",
-   "iso": "2026-12-23",
-   "title": "Japan’s megabanks are betting billions on India’s credit boom",
-   "title_zh": "日本的巨型银行正在押注数十亿美元于印度的信贷繁荣",
-   "title_translation": {
-    "title_zh": "日本的巨型银行正在押注数十亿美元于印度的信贷繁荣",
-    "status": "translated",
-    "issues": [],
-    "provider": "mymemory",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "e91d6a5e119487c1026457bf1955c117c6e826139edc7e5569356c9891053e57",
-    "fallback": "",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
-   },
-   "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html"
   },
   {
    "date": "12-22",
    "iso": "2026-12-22",
    "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
-   "title_zh": "中国创纪录的低债券收益率正引发人们对日本式停滞的担忧",
+   "title_zh": "中国债券收益率创历史新低，市场担忧经济陷入日式停滞",
    "title_translation": {
-    "title_zh": "中国创纪录的低债券收益率正引发人们对日本式停滞的担忧",
+    "title_zh": "中国债券收益率创历史新低，市场担忧经济陷入日式停滞",
     "status": "translated",
     "issues": [],
-    "provider": "mymemory",
+    "provider": "人工校对",
     "version": "news-zh-v2-319a9b2a57f5",
     "source_hash": "254d76c224e7f5baae8e4f6648a15363a9a6933d423f7e6f4bdd6e54121f5f36",
     "fallback": "",
     "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "current",
-    "needs_refresh": false,
-    "attempts": [
-     {
-      "provider": "mymemory",
-      "issues": []
-     }
-    ]
+    "fact_verified": false
    },
    "url": "https://www.cnbc.com/2026/12/22/china-bonds-record-low-stagnation-japan.html"
   }

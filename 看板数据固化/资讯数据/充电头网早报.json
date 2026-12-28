@@ -1,7 +1,47 @@
 {
- "updated": "2026-12-26T07:44:24+00:00",
+ "updated": "2026-12-28T02:08:01+00:00",
  "source": "充电头网",
  "items": [
+  {
+   "date": "12-28",
+   "iso": "2026-12-28",
+   "title": "12月28日充电早报",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "83c9df46e04e56d75d212091182d56336d218ef97d70705adc53d156dfbba200",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1798420414422.html"
+  },
+  {
+   "date": "12-27",
+   "iso": "2026-12-27",
+   "title": "12月27日充电早报",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "2ff3664007cdb237dbb0518549cf3cbdfbc5ce1fda15342cbf00a9d4d691de69",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1798335856075.html"
+  },
   {
    "date": "12-26",
    "iso": "2026-12-26",

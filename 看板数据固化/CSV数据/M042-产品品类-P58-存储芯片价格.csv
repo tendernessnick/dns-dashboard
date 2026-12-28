@@ -7,6 +7,5 @@
 2026-11-02,46.821,82.719,61.5,18.365,16.883,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
 2026-11-11,44.893,79.867,60.233,18.365,16.152,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
 2026-11-12,44.893,79.867,60.233,18.365,16.152,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
-2026-12-05,41.107,73.5,57.833,18.142,13.786,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
-2026-12-18,39.0,67.0,51.333,12.696,10.069,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
-2026-12-26,38.1,64.875,49.167,11.571,9.375,,TrendForce 现货价 dram_spot/flash_spot,各项为TrendForce现货页当日Session Average：DDR4 8Gb(1Gx8)3200、DDR4 16Gb(2Gx8)3200、DDR5 16Gb(2Gx8)4800/5600、NAND 256Gb TLC、512Gb TLC；NAND现价页路径为/price/flash/flash_spot
+2026-12-14,,,,11.571,9.375,美元,TrendForce 现货价 dram_spot/flash_spot,按每个现货表的 Last Update（北京时间）记录 Session Average。空栏表示该日无对应报价。
+2026-12-24,38.1,64.875,49.167,,,美元,TrendForce 现货价 dram_spot/flash_spot,按每个现货表的 Last Update（北京时间）记录 Session Average。空栏表示该日无对应报价。

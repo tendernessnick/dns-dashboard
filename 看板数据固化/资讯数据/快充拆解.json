@@ -1,7 +1,47 @@
 {
- "updated": "2026-12-26T07:45:06+00:00",
+ "updated": "2026-12-28T02:08:18+00:00",
  "source": "充电头网·拆解",
  "items": [
+  {
+   "date": "12-27",
+   "iso": "2026-12-27",
+   "title": "拆解报告：TORRAS图拉斯Cube系列45W新国标自带伸缩线移动电源",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "c638474afb5c134c274c80976dceff7777f8d5a89e91d7be79051a97ceef0b45",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1798421584743.html"
+  },
+  {
+   "date": "12-26",
+   "iso": "2026-12-26",
+   "title": "拆解报告：摩米士1-PAC Pass Pro+三合一自带伸缩线氮化镓移动电源",
+   "title_zh": "",
+   "title_translation": {
+    "title_zh": "",
+    "status": "original",
+    "issues": [],
+    "provider": "original",
+    "version": "news-zh-v2-319a9b2a57f5",
+    "source_hash": "e39b569880d60bba709ba09a4a699f307391fbbee08224d078dd916ba6e9dbe9",
+    "fallback": "original",
+    "quality_passed": true,
+    "fact_verified": false,
+    "cache_state": "missing",
+    "needs_refresh": false
+   },
+   "url": "https://www.chongdiantou.com/archives/1798420961761.html"
+  },
   {
    "date": "12-25",
    "iso": "2026-12-25",
@@ -261,46 +301,6 @@
     "needs_refresh": false
    },
    "url": "https://www.chongdiantou.com/archives/1796897840522.html"
-  },
-  {
-   "date": "12-20",
-   "iso": "2026-12-20",
-   "title": "拆解报告：小米智能存储断电保护电源",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "faa34dfbc1aea2f45d4f612bf1c1a7c21aeb7451dc08de2a2cf633f48777a392",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://www.chongdiantou.com/archives/1797816431043.html"
-  },
-  {
-   "date": "12-19",
-   "iso": "2026-12-19",
-   "title": "拆解报告：Apple苹果新款140W USB-C快充充电器A3498",
-   "title_zh": "",
-   "title_translation": {
-    "title_zh": "",
-    "status": "original",
-    "issues": [],
-    "provider": "original",
-    "version": "news-zh-v2-319a9b2a57f5",
-    "source_hash": "541bf730be04721753c72d9474ff7d841eb7c5eb65cbe529f1584ca296d3d866",
-    "fallback": "original",
-    "quality_passed": true,
-    "fact_verified": false,
-    "cache_state": "missing",
-    "needs_refresh": false
-   },
-   "url": "https://www.chongdiantou.com/archives/1797665640365.html"
   }
  ]
 }
