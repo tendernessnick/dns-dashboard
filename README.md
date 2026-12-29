@@ -2,7 +2,7 @@
 
 [项目导航](项目导航.html)　[战略看板](看板/index.html)　[市场竞品](看板/marketing.html#work-rivals)　[离线单文件](看板/数据看板-单文件版.html)　[版本记录](CHANGELOG.md)
 
-**2026 年 12 月 28 日 · 整合与主题恢复版**　正式构建 `20261228T100132Z-0104f6c91776`。[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [五类市场](看板/marketing.html#work-five) · [海空运气象](看板/marketing.html#module-M131) · [问看板](看板/index.html#work-chat) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [本机登记入口](http://127.0.0.1:8791/)
+**2026 年 12 月 29 日 · Sorftime 五类聚焦与治理优化版**　正式构建 `20261229T034212Z-68d345edce2e`。[打开线上看板](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/) · [五类市场](看板/marketing.html#work-five) · [海空运气象](看板/marketing.html#module-M131) · [问看板](看板/index.html#work-chat) · [AI 对话](https://dns-dashboard-nick-cloudbase-d9gkay1fica10168c.webapps.tcloudbase.com/chat.html) · [本机登记入口](http://127.0.0.1:8791/)
 
 [开发与目录](docs/项目维护/开发与目录.md) · [治理方案](数据治理/治理方案.md) · [交付与复验](项目档案/迭代/20261228/本机整合验收.md) · [主题交接](docs/项目维护/Gemini主题交接_20261228.md) · [招聘数据口径和猎聘交接](docs/项目维护/人力岗位与平台隔离_20261228.md)。已恢复原版暖米色编辑部主题并同步 GitHub 主分支；登录服务仅需在维护电脑本机启动，静态站点与问答云函数各自独立发布。
 

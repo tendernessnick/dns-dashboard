@@ -73,6 +73,35 @@ def validate_market(packet):
                 ok(re.fullmatch('[a-f0-9]{12}',row['evidence']) and row['row']>=1,'原件定位缺失')
                 if 'flow'in row:ok(len(row['flow'])==12,'单品历史错位')
         if r['history']:ok([m[0]for m in r['history']['rows']]==packet['months'],'区间榜单月份错位')
+        if 'weightedAsp' in r:
+            ok((r['weightedAsp'] is None and r['priceN']==0) or (type(r['weightedAsp']) in (int,float) and r['weightedAsp']>0 and math.isfinite(r['weightedAsp'])),'量权均价异常')
+        if 'weightedMedianPrice' in r:
+            ok((r['weightedMedianPrice'] is None and r['priceN']==0) or (type(r['weightedMedianPrice']) in (int,float) and r['weightedMedianPrice']>0 and math.isfinite(r['weightedMedianPrice'])),'量权中位价异常')
+        if 'subforms' in r:
+            sfs=r['subforms']
+            ok(sum(x['n'] for x in sfs)==r['n'] and sum(x['units'] for x in sfs)==r['units'],'细分形态款数或销量不守恒')
+            ok(sum(x['priceN'] for x in sfs)==r['priceN'] and sum(x['pricedUnits'] for x in sfs)==r['pricedUnits'],'细分形态有价样本不守恒')
+        if r.get('focusSlice') is not None:
+            fs=r['focusSlice']
+            ok(0<=fs['n']<=r['n'] and 0<=fs['units']<=r['units'] and 0<=fs['priceN']<=fs['n'] and 0<=fs['pricedUnits']<=fs['units'],'聚焦切片越界')
+            ok(sum(b['n'] for b in fs['bands'])==fs['priceN'] and sum(b['units'] for b in fs['bands'])==fs['pricedUnits'],'聚焦切片价带不守恒')
+            ok(len(fs['samples'])==fs['priceN'] and sum(v[1] for v in fs['samples'])==fs['pricedUnits'],'聚焦切片逐款明细不守恒')
+            if site=='ES' and g=='audio':
+                ok(fs.get('incomplete') is True and 'in_ear' in fs.get('missingLeaves',[]),'西班牙站音频聚焦切片须标明缺 in_ear 节点')
+        if 'qualityScorecard' in r:
+            qs=r['qualityScorecard']
+            ok(0<=qs['purityFocusPctN']<=100 and 0<=qs['purityFocusPctUnits']<=100,'纯度占比越界')
+            pa=qs['parentHeldAudit']
+            ok(pa['groups']==pa['sameUnitsGroups']+pa['diffUnitsGroups']+pa['zeroUnitsGroups'] and pa['sameUnitsDedupVolume']>=0,'同父体隔离审计不守恒')
+    if 'currencyVerification' in packet:
+        for s,cv in packet['currencyVerification'].items():
+            ok(s in packet['sites'] and cv['expectedCurrency']==packet['sites'][s][1],'币种核验站点不匹配')
+            if s!='US' and cv['verified']:
+                ok(cv['matchedAsins']>=20 and 0.95<=cv['medianPriceRatio']<=1.05 and cv['within15Pct']>=85.0,'非美币种交叉核验未达门槛')
+    if packet.get('focusGaps',{}).get('tag'):
+        tg=packet['focusGaps']['tag'];tot=tg['totals']
+        ok(tg['status']=='track_a_only_gap_in_five_markets' and 'ES' in tg['missingSites'],'防丢卡缺口口径不完整')
+        ok(0<=tot['cardRows']<=tot['rows'] and 0<=tot['cardUnits']<=tot['units'],'防丢卡卡片占比越界')
     ok(seen=={(s,g)for s in packet['sites']for g in packet['groups']},'站点品类矩阵不全')
     return packet
 

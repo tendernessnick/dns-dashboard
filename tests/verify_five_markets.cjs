@@ -47,6 +47,27 @@ const record=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(fin
     check((await page.locator('.fm-detail h3').innerText()).startsWith(range),'价带证据 '+range)}
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('.fm-export').click()]);await dl.saveAs(path.join(out,'价带.csv'));
   check(fs.readFileSync(path.join(out,'价带.csv'),'utf8').trim().split(/\r?\n/).length===7,'价带导出六行');
+  // [R2-BLOCKING-2] 聚焦切片/单细类模式下，自选价带、本页导出与单细类第3卡标题须与切片口径一致
+  await choose('audio');
+  await page.locator('[data-slice="focus"]').click();
+  await page.locator('.fm-custom summary').click();
+  await page.locator('input[name=low]').fill('0');await page.locator('input[name=high]').fill('40');
+  await page.locator('.fm-custom-fields [type=submit]').click();
+  const focusBandText=await page.locator('.fm-custom-result').innerText();
+  const expectedFocusUnder40=await page.evaluate(()=>{const r=DDATA._fiveMarkets.observations.find(x=>x.site==='US'&&x.group==='audio');const fs=r.focusSlice;const rows=fs.samples.filter(([p])=>p<4000);return {n:rows.length,sum:rows.reduce((a,b)=>a+b[1],0),pricedUnits:fs.pricedUnits,allUnits:r.pricedUnits}});
+  check(focusBandText.includes('聚焦 TWS + OWS')&&focusBandText.includes(expectedFocusUnder40.n+' 款')&&focusBandText.replace(/,/g,'').includes(String(expectedFocusUnder40.sum)),'聚焦切片自选价带按切片样本重算且标明口径',focusBandText);
+  const [dlFocus]=await Promise.all([page.waitForEvent('download'),page.locator('.fm-export').click()]);await dlFocus.saveAs(path.join(out,'聚焦价带.csv'));
+  const focusCsvLines=fs.readFileSync(path.join(out,'聚焦价带.csv'),'utf8').trim().split(/\r?\n/);
+  const focusCsvUnits=focusCsvLines.slice(1).reduce((s,line)=>s+Number(String(line.split(',')[7]||'').replace(/"/g,'')),0);
+  check(focusCsvLines.length===7&&focusCsvUnits===expectedFocusUnder40.pricedUnits&&focusCsvUnits<expectedFocusUnder40.allUnits,'聚焦切片导出按切片价带而非整类回算',{focusCsvUnits,expectedFocusUnder40});
+  await page.locator('#fm-leaf-slice').selectOption('12097478011');
+  const leafCard3=await page.locator('.fm-readings .fm-current').nth(2).innerText();
+  await page.locator('.fm-custom summary').click();
+  await page.locator('input[name=low]').fill('0');await page.locator('input[name=high]').fill('40');
+  await page.locator('.fm-custom-fields [type=submit]').click();
+  const leafBandText=await page.locator('.fm-custom-result').innerText();
+  check(leafCard3.includes('整类前三品牌占比')&&leafBandText.includes('入耳式耳机')&&!leafBandText.includes('聚焦 TWS + OWS'),'单细类模式标明整类前三品牌占比且自选价带隔离',{leafCard3,leafBandText});
+  await choose('hub');
   for(const [w,h] of [[1440,900],[1280,720],[1024,768],[820,1040],[768,1024],[390,844],[375,667],[320,670],[844,390]]){
     await page.setViewportSize({width:w,height:h});await page.waitForTimeout(110);
     for(const view of ['price','brands','peer','history']){
@@ -100,8 +121,8 @@ const record=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(fin
     ['2026年12月呢？',/暂不可用/],
     ['12月呢？',/确认年份/],
     ['11月同比呢？',/同比基数不足/],
-    ['德国充电宝20到40欧元有多少款？',/63 款.*156,871/],
-    ['那法国呢？',/56 款.*50,061/],
+    ['德国充电宝20到40欧元有多少款？',/62 款.*155,739/],
+    ['那法国呢？',/52 款.*48,846/],
     ['美国充电宝最新价带各有多少件？',/38,313[\s\S]+597,931[\s\S]+746,650[\s\S]+214,859[\s\S]+94,619[\s\S]+54,622/],
     ['美国充电宝40到60美元区间呢？',/14 款.*214,859/]
   ]){const answer=await ask(q);check(expr.test(answer),'边界回归 '+q,answer)}
@@ -144,7 +165,17 @@ const record=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(fin
   await frame();await shot('品牌月份回看');
   await page.locator('#daTalk').click();
   const allMonths=await ask('五类市场2026年11月的销量');
-  check(/1,438,293[\s\S]+2,558,780[\s\S]+1,205,590[\s\S]+359,702[\s\S]+2,765,917/.test(allMonths),'五类汇总使用指定完整月',allMonths);
+  check(/1,445,248[\s\S]+2,596,553[\s\S]+1,194,594[\s\S]+359,139[\s\S]+2,765,917/.test(allMonths),'五类汇总使用指定完整月',allMonths);
+  const tagGap=await ask('五类市场防丢卡有数据吗？');
+  check(/防丢卡/.test(tagGap)&&/517 款/.test(tagGap)&&/337,157/.test(tagGap)&&/采集清单/.test(tagGap),'防丢卡缺口诚实答复与Track A实测',tagGap);
+  const tagCross=await ask('德国和美国防丢卡市场怎么样？');
+  check(/单个站点|缩小统计范围|不支持跨站/.test(tagCross)&&!/361589011|517 款/.test(tagCross),'防丢卡跨站请求前置护栏拦截',tagCross);
+  const tagOutside=await ask('加拿大防丢卡有数据吗？');
+  check(/加拿大.*不在.*范围|缩小统计范围/.test(tagOutside)&&!/517 款/.test(tagOutside),'防丢卡非七站请求前置护栏拦截',tagOutside);
+  const esOws=await ask('五类市场西班牙站TWS和OWS无线耳机市场怎么样？');
+  check(/in_ear|入耳式/.test(esOws)&&/不代表.*完整/.test(esOws),'西班牙站缺失入耳式节点诚实提示',esOws);
+  const usTws=await ask('五类市场美国站TWS和OWS无线耳机怎么样？');
+  check(/TWS \+ OWS/.test(usTws)&&/1,403,026/.test(usTws)&&/骨传导/.test(usTws),'美国站TWS与OWS聚焦切片与骨传导分列',usTws);
   const topProducts=await ask('美国五大品类里安克和绿联销量最好的产品各是什么？');
   check(['B0CZ9M6X8Q','B0BJQ7F16T','B0DMZWD4JP','B088NRLMPV','B09N94MZG9','B07L32B9C2','B0CD1BHXPZ','B0C8HHV9DK','B0DG93MZCR','Soundcore','没有可核对数据'].every(x=>topProducts.includes(x)),'五品类两品牌分别列商品及缺口',topProducts);
   const under=await ask('美国五类市场，充电宝和充电器低于25美元的销量分别多少？');

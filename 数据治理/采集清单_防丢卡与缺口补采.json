@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "purpose": "防丢卡（tag）纳入五类市场与结构性缺口参考清单（待命状态 · 收紧广度按需采样，严禁未获指令自动联网或全量拉取）",
+  "status": "STANDBY_AWAITING_USER_DIRECTIVE",
+  "collectionMode": "on_demand_narrow_scope",
+  "policyUpdatedAt": "2026-12-29",
+  "generatedFrom": "20261228_v2 / 规则 1.4.0 审计结果",
+  "governanceRules": [
+    "严禁全量铺开采集：默认收缩采集广度，不再自动执行 7 站全量扫库、12 个月全量历史面板或批量百款详情查询，严格控制 Sorftime 点数消耗。",
+    "指令触发与先报价后采：当前处于待命状态，零自动联网；待用户发出具体调研指令后，按「核心站点 + 目标品类/节点 + 最小必要工具（优先 10 积分 Top100/精准小范围查询，谨慎使用 50 积分报告或历史月面板）」先给出预估点数与范围，经用户确认后再执行 tools/数据治理.py 采集 --batch YYYYMMDD --budget <批准积分>。",
+    "绝不拼接不同采集日的榜单快照；防丢卡若需纳入五类市场对比，须明确实际采样站点与日期口径。",
+    "新发现的西班牙站（ES）tag 与 in_ear 叶节点须先人工核对父目录、当地原名与 Top10 代表商品后再写入 治理方案.md。",
+    "本清单仅作节点参考与待采项记录，不构成已采集事实，严禁提前生成或伪造防丢卡榜单读数。"
+  ],
+  "stages": [
+    {
+      "id": "stage_1_discover_missing_nodes",
+      "name": "阶段 1：发现西班牙站（ES）缺失的两个叶节点（防丢器 + 入耳式耳机）",
+      "priority": "P0",
+      "status": "deferred_awaiting_user_directive",
+      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
+      "estimatedCredits": 20,
+      "jobs": [
+        {
+          "tool": "category_name_search",
+          "args": {
+            "amz_site": "ES",
+            "search_name": "Localizadores de artículos"
+          },
+          "reserve": 5,
+          "goal": "定位 Amazon ES 物品查找器（对应 US 18022313011 / DE 16063369031 / FR 16063348031 / IT 16063342031）"
+        },
+        {
+          "tool": "category_name_search",
+          "args": {
+            "amz_site": "ES",
+            "search_name": "Buscadores de objetos"
+          },
+          "reserve": 5,
+          "goal": "西班牙站物品查找器备用目录名检索"
+        },
+        {
+          "tool": "category_name_search",
+          "args": {
+            "amz_site": "ES",
+            "search_name": "Auriculares de botón"
+          },
+          "reserve": 5,
+          "goal": "定位 Amazon ES 入耳式耳机叶节点（修复 ES audio 缺失 in_ear 导致的 TWS 覆盖盲区）"
+        },
+        {
+          "tool": "category_name_search",
+          "args": {
+            "amz_site": "ES",
+            "search_name": "Auriculares intraurales"
+          },
+          "reserve": 5,
+          "goal": "西班牙站入耳式耳机备用目录名检索"
+        }
+      ]
+    },
+    {
+      "id": "stage_2_tag_7site_snapshot",
+      "name": "阶段 2：补采防丢卡（物品查找器）7 站当期 Top100 畅销榜、节点趋势与类目报告",
+      "priority": "P0",
+      "status": "deferred_awaiting_user_directive",
+      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
+      "estimatedCredits": 600,
+      "knownNodes": {
+        "US": {
+          "node_id": "18022313011",
+          "localName": "Item Finders",
+          "trackA20261227Rows": 836
+        },
+        "GB": {
+          "node_id": "16063353031",
+          "localName": "Item Finders",
+          "trackA20261227Rows": 21
+        },
+        "DE": {
+          "node_id": "16063369031",
+          "localName": "Objektfinder",
+          "trackA20261227Rows": 789
+        },
+        "FR": {
+          "node_id": "16063348031",
+          "localName": "Localisateurs d'objets",
+          "trackA20261227Rows": 99
+        },
+        "IT": {
+          "node_id": "16063342031",
+          "localName": "Localizzatori di oggetti",
+          "trackA20261227Rows": 94
+        },
+        "JP": {
+          "node_id": "5975597051",
+          "localName": "紛失防止タグ・ファインダー",
+          "trackA20261227Rows": 87
+        },
+        "ES": {
+          "node_id": "PENDING_STAGE_1_DISCOVERY",
+          "localName": "待阶段 1 确认",
+          "trackA20261227Rows": 0
+        }
+      },
+      "perSiteTools": [
+        {
+          "tool": "category_products",
+          "reservePerSite": 10,
+          "note": "同日 Top100 畅销榜快照"
+        },
+        {
+          "tool": "category_trend",
+          "argsExtra": {
+            "trend_index": 0
+          },
+          "reservePerSite": 25,
+          "note": "节点近 12 个完整月前百趋势"
+        },
+        {
+          "tool": "category_report",
+          "reservePerSite": 50,
+          "note": "节点前百品牌份额与总估量"
+        }
+      ],
+      "usParentTreeCheck": {
+        "tool": "category_tree",
+        "args": {
+          "amz_site": "US",
+          "node_id": "18022313011"
+        },
+        "reserve": 5,
+        "note": "核验 US 物品查找器父目录证据"
+      }
+    },
+    {
+      "id": "stage_3_us_tag_12m_history_panel",
+      "name": "阶段 3：补齐美国站防丢卡近 12 个完整月 historyPanel 逐月明细",
+      "priority": "P1",
+      "status": "deferred_awaiting_user_directive",
+      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
+      "estimatedCredits": 600,
+      "site": "US",
+      "node_id": "18022313011",
+      "monthsWindow": "最近 12 个完整自然月（月末满 2 天后采集）",
+      "tool": "category_products",
+      "reservePerMonth": 50
+    },
+    {
+      "id": "stage_4_low_coverage_and_detail_backfill",
+      "name": "阶段 4：法国/西班牙/英国低覆盖节点复采与重点款缺失详情补查",
+      "priority": "P1",
+      "status": "deferred_awaiting_user_directive",
+      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
+      "estimatedCredits": 450,
+      "targets": [
+        {
+          "scope": "FR/cable (usb 430315031, lightning 5176784031, thunderbolt 5176785031)",
+          "issue": "2026-12-28 缺正销量 51.7%，无法判定主力价带"
+        },
+        {
+          "scope": "FR/hub (usb_hub 430269031, dock 430296031)",
+          "issue": "2026-12-28 缺正销量 47.0%，无法判定主力价带"
+        },
+        {
+          "scope": "ES/in_ear（阶段 1 确认节点后）+ ES/bank(5520542031) + ES/wall(934182031)",
+          "issue": "ES 缺 in_ear 导致 TWS 仅占 7.4%；Track A product_search ES 缺量达 94.7%"
+        },
+        {
+          "scope": "GB/tag(16063353031) + GB/in_ear(15488758031)",
+          "issue": "Track A GB 缺量 48.0%"
+        },
+        {
+          "scope": "重点款二次核查（11_重点款二次核查.csv 中 98 款详情缺正销量）",
+          "issue": "优先复查榜单快照榜首与 Anker/UGREEN/Soundcore/NOVOO 代表款 product_detail"
+        }
+      ]
+    }
+  ],
+  "totalEstimatedCredits": 1670,
+  "postCollectionSteps": [
+    "1. 在 数据治理/治理方案.md 更新 nodes（新增 ES/in_ear 及 7 站 tag）、groups 与 version",
+    "2. 执行 python -B -X utf8 tools/数据治理.py 入库 --batch <YYYYMMDD>",
+    "3. 执行 python -B -X utf8 tools/数据治理.py 计算 --batch <YYYYMMDD>",
+    "4. 复核 09_入选与隔离明细.csv、11_重点款二次核查.csv 与 批次复核.json",
+    "5. 执行 python -B -X utf8 tools/数据治理.py 更新资料 --batch <YYYYMMDD> && python -B -X utf8 run_pipeline.py build --candidate-only"
+  ]
+}

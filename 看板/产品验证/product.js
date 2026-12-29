@@ -18,15 +18,17 @@
     { key: 'charger', label: '充电器' },
     { key: 'powerbank', label: '充电宝' },
     { key: 'cable', label: '数据线' },
-    { key: 'dock', label: '扩展坞' },
-    { key: 'audio', label: '耳机' }
+    { key: 'audio', label: '无线耳机' },
+    { key: 'tag', label: '防丢卡' },
+    { key: 'dock', label: '扩展坞（基盘）' }
   ];
   var CAT_LABEL = {
     charger: '充电器',
     powerbank: '充电宝',
     cable: '数据线',
-    dock: '扩展坞',
-    audio: '耳机'
+    audio: '无线耳机',
+    tag: '防丢卡',
+    dock: '扩展坞'
   };
 
   var DESIGN_DIMS = [
@@ -1303,6 +1305,18 @@
     function renderProductSpecs(host) {
       var list = filteredCatalog();
       if (!list.length) {
+        if (ui.category === 'tag' && !ui.search.trim()) {
+          var gap = data && data._fiveMarkets && data._fiveMarkets.focusGaps && data._fiveMarkets.focusGaps.tag;
+          var box = el('div', 'dns-prd-empty');
+          box.appendChild(el('strong', '', '防丢卡（Smart Tracker Card）· 本地拆解库待补采'));
+          box.appendChild(el('p', '', '本仓库图文拆解/评测目录暂未收录防丢卡实物拆解原文，严禁凭通用参数伪造对比项。'));
+          if (gap && gap.totals) {
+            box.appendChild(el('p', '', '已核验市场样本参考（Track A ' + gap.trackAAsOf + ' 物品查找器 6 站）：共 ' + gap.totals.rows + ' 款，其中纯卡片形态防丢卡 ' + gap.totals.cardRows + ' 款（' + gap.totals.cardShareRowsPct + '%）/ 预估月销 ' + gap.totals.cardUnits.toLocaleString('zh-CN') + ' 件（' + gap.totals.cardShareUnitsPct + '%）。'));
+          }
+          box.appendChild(el('p', '', '建议优先购样拆解验证：1.6–1.9 mm 卡身抗弯与压合密封、无线充电 vs 不可换电池衰减寿命、Apple Find My + Google Find Hub 双生态实测及蜂鸣器声压级（dB）。'));
+          host.appendChild(box);
+          return;
+        }
         host.appendChild(el('div', 'dns-prd-empty', '当前筛选/检索条件下暂无匹配竞品，请切换品类或清空关键词。'));
         return;
       }

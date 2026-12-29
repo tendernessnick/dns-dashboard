@@ -7,6 +7,42 @@ from ..基础 import ROOT,BATCHES,period,require,canonical,sha,raw_folder,batch_
 from .清洗 import classify_batch,brand_id,classify,cents,sale_channel
 from .采集 import calls,previous
 
+def verify_search_currencies(rows,p):
+    """用已由 doc 明确确认本币的榜单快照作为锚点，按站点交叉验证商品检索价格是否为本币。"""
+    top_prices=defaultdict(list)
+    srch_prices=defaultdict(list)
+    for r in rows:
+        site=r['site'];price=r['price']
+        if type(price)not in(int,float)or price<=0:continue
+        expected=p['sites'][site][1]
+        if r['pool']=='榜单快照' and r['currency']==expected:
+            top_prices[(site,r['asin'])].append(float(price))
+        elif r['pool']=='商品检索':
+            srch_prices[(site,r['asin'])].append(float(price))
+    report={}
+    for site,(_,expected)in p['sites'].items():
+        ratios=[]
+        for (s,asin),tvals in top_prices.items():
+            if s!=site:continue
+            svals=srch_prices.get((s,asin))
+            if not svals:continue
+            tavg=sum(tvals)/len(tvals);savg=sum(svals)/len(svals)
+            if tavg>0:ratios.append(savg/tavg)
+        ratios.sort();n=len(ratios)
+        if n:
+            med=ratios[n//2] if n%2 else (ratios[n//2-1]+ratios[n//2])/2
+            w15=sum(0.85<=x<=1.15 for x in ratios)/n
+        else:
+            med=None;w15=0.0
+        if site=='US':
+            report[site]={'expectedCurrency':expected,'matchedAsins':n,'medianPriceRatio':round(med,4) if med is not None else None,
+                'within15Pct':round(w15*100,1),'verified':True,'basis':'doc_confirmed'}
+        else:
+            passed=bool(n>=20 and med is not None and 0.95<=med<=1.05 and w15>=0.85)
+            report[site]={'expectedCurrency':expected,'matchedAsins':n,'medianPriceRatio':round(med,4) if med is not None else None,
+                'within15Pct':round(w15*100,1),'verified':passed,'basis':'cross_interface_verified' if passed else 'unverified'}
+    return report
+
 def load_universe(con,tag,p):
     asof=batch_date(tag);months=period(asof)
     site_nodes={(s,n)for s,o in p['nodes'].items()for n in o.values()}
@@ -84,6 +120,8 @@ def load_universe(con,tag,p):
         r['verified']={'date':t,'price':price/100 if price else None,'ref':b['source_id'][:12],
             'units':info.get('monthly_sales_volume') if (info.get('monthly_sales_volume')or 0)>0 else None,
             'store':sale_channel(info.get('buybox_seller')),'fba':method if type(method)is bool else None}
+    # 用已确认本币的榜单快照作为锚点，按站点交叉验证商品检索价格币种
+    verified_currencies=verify_search_currencies(rows,p)
     # 同站点、同品牌、同款的更早完整标题可作无线属性旁证，从不借用其销量。
     audio_nodes={(s,n)for s,nodes in p['nodes'].items()for k,n in nodes.items()if k in p['groups']['audio']['leaves']}
     wireless={}
@@ -92,10 +130,10 @@ def load_universe(con,tag,p):
         if classify('audio','',r['title']):continue
         key=(r['site'],brand_id(r['brand']),r['asin'])
         if key not in wireless or r['period']<wireless[key][0]:wireless[key]=(r['period'],r['source_id'])
-    classified=classify_batch(rows,p,wireless)
+    classified=classify_batch(rows,p,wireless,verified_search_currencies=verified_currencies)
     facts=defaultdict(list)
     for r in classified:facts[r['pool'],r['site'],r['group'],r['period']].append(r)
-    return facts,source_ids
+    return facts,source_ids,verified_currencies
 
 def metadata(con,p,months):
     trend={};reports={};asin={};vintage={};parents=defaultdict(list)

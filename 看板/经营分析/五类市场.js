@@ -77,32 +77,61 @@
     }
     return box;
   }
-  function priceView(host,r,p,state,go){
-    const c=p.sites[r.site][1],b=r.bands[r.main],prices=r.prices;
+  function priceView(host,r,p,state,go,repaint){
+    const c=p.sites[r.site][1],prices=r.prices,qs=r.qualityScorecard,fs=r.focusSlice;
+    const hasLeafDist=r.nodes.some(z=>z.distribution);
+    if(state.slice&&state.slice!=='all'&&state.slice!=='focus'&&!r.nodes.some(z=>z.id===state.slice))state.slice='all';
+    const modeSlice=state.slice||'all';
+    const leafNode=modeSlice!=='all'&&modeSlice!=='focus'?r.nodes.find(z=>z.id===modeSlice):null;
+    const view=modeSlice==='focus'&&fs?fs:leafNode?.distribution?leafNode.distribution:r;
+    const b=view.bands[view.main],vPrices=view.prices;
     const panel=div('fm-analysis');
-    const lead=div('fm-current',small('当期畅销榜 · 预估月销量'),el('strong','',number(r.units)+' 件'),
-        small(r.n+' 款纳入，'+r.raw+' 行原始记录'));
+    if(fs||hasLeafDist){
+      const bar=div('fm-slice-bar');bar.setAttribute('role','group');bar.setAttribute('aria-label','切换样本口径与形态切片');
+      bar.append(focusBtn('整类样本（'+r.n+' 款）',()=>{state.slice='all';delete state.band;repaint('[data-slice="all"]')},'all',modeSlice==='all','slice'));
+      if(fs){
+        const tagText=r.group==='audio'?'聚焦 TWS/OWS':r.group==='charger'?'聚焦墙充/有线站':r.group==='cable'?'聚焦充数据线':'聚焦便携宝';
+        bar.append(focusBtn(tagText+'（'+fs.n+' 款 · '+pc(fs.shareOfGroupUnits)+'）',()=>{state.slice='focus';delete state.band;repaint('[data-slice="focus"]')},'focus',modeSlice==='focus','slice'));
+      }
+      if(hasLeafDist&&r.nodes.length>1){
+        const leafSel=select('按细类核对',[['','切换单一细类…'],...r.nodes.map(z=>[z.id,p.labels[z.leaf]+'（'+z.n+' 款）'])],leafNode?leafNode.id:'',v=>{state.slice=v||'all';delete state.band;repaint('#fm-leaf-slice')},'fm-leaf-slice');
+        bar.append(leafSel);
+      }
+      panel.append(bar);
+    }
+    if(modeSlice==='focus'&&fs){
+      if(fs.incomplete&&fs.incompleteNote)panel.append(txt(fs.incompleteNote,'fm-warning'));
+      if(r.group==='audio'&&fs.boneConduction)panel.append(small('口径说明：'+fs.label+'。骨传导单列（'+fs.boneConduction.n+' 款 / '+number(fs.boneConduction.units)+' 件，占本类 '+pc(fs.boneConduction.shareOfGroupUnits)+'），头戴/贴耳及颈挂睡眠等已隔离。'));
+    }else if(leafNode){
+      panel.append(small('单一细类口径：'+p.labels[leafNode.leaf]+'（节点 '+leafNode.id+' · '+leafNode.local+'），与全品类唯一归属守恒。'));
+    }
+    const lead=div('fm-current',small(modeSlice==='focus'?'聚焦切片 · 预估月销量':leafNode?p.labels[leafNode.leaf]+' · 预估月销量':'当期畅销榜 · 预估月销量'),el('strong','',number(view.units)+' 件'),
+        small(modeSlice==='all'?r.n+' 款纳入，'+r.raw+' 行原始记录':view.n+' 款纳入，占本类 '+pc(r.units?100*view.units/r.units:0)));
     const measure=(head,val,context)=>div('fm-current',small(head),el('strong','',val),small(context));
-    panel.append(div('fm-readings',lead,measure('商品价格中位数',prices?money(prices[2],c):'待核',prices?'中间一半 '+money(prices[1],c)+' 至 '+money(prices[3],c):'缺价格证据'),
-      measure('前三品牌销量占比',pc(r.cr3),rankNames(p,r)||'未识别'),
-      measure('近三月较此前三月',r.history?move(r.history.change):'分节点查看',r.history?'月内上榜 · 逐月重新选样':'不合并节点销量')));
+    const aspNote=view.weightedAsp!=null?'量权均价 '+money(view.weightedAsp,c)+(view.weightedMedianPrice!=null?' · 量权中位 '+money(view.weightedMedianPrice,c):''):(vPrices?'中间一半 '+money(vPrices[1],c)+' 至 '+money(vPrices[3],c):'缺价格证据');
+    panel.append(div('fm-readings',lead,measure('商品价格中位数（等权）',vPrices?money(vPrices[2],c):'待核',aspNote),
+      measure(leafNode?'整类前三品牌占比':modeSlice==='focus'&&fs?'聚焦前三品牌占比':'前三品牌销量占比',pc(modeSlice==='focus'&&fs?fs.cr3:r.cr3),modeSlice==='focus'&&fs?fs.brands.slice(0,3).map(x=>x.label).join('、')||'未识别':rankNames(p,r)||'未识别'),
+      measure(qs?'聚焦形态销量纯度':'近三月较此前三月',qs?pc(qs.purityFocusPctUnits):(r.history?move(r.history.change):'分节点查看'),
+        qs?(r.group==='hub'?'NOVOO 基盘参照（非五类聚焦）':'按款 '+pc(qs.purityFocusPctN)+' · '+(r.history?'近三月 '+move(r.history.change):'分节点趋势')):(r.history?'月内上榜 · 逐月重新选样':'不合并节点销量'))));
     const main=div('fm-grid'),plot=div('fm-plot');
-    plot.append(title(priceText(r,p)),small('原币 '+c+'，含下界、不含上界。价格按整套包装计算，销量按刊登商品估算。'));
+    const sliceTitle=(!view.priceOk||view.main==null)?'暂不判断主力价带':priceBand(view.bands[view.main],c)+' 贡献了 '+pc(view.bands[view.main].share)+' 的有价样本销量';
+    plot.append(title(modeSlice==='all'?priceText(r,p):sliceTitle),small('原币 '+c+'，含下界、不含上界。价格按整套包装计算（原币独立，严禁跨站汇总），销量按刊登商品估算。'));
     const cols=div('fm-dist');
     const h=div('fm-brow fm-bhead',el('span','','价格段'),el('span','','销量占比'),el('span','','款数'),el('span','','单款月销中位'),el('span','','单款中间 50%（件）'));
     cols.append(h);
-    const peak=Math.max(1,...r.bands.map(n=>n.units));const focus=div('fm-detail');
+    const peak=Math.max(1,...view.bands.map(n=>n.units));const focus=div('fm-detail');
     function choose(i){
-      const row=r.bands[i];
+      const row=view.bands[i];
       for(const e of cols.querySelectorAll('button'))e.setAttribute('aria-pressed',String(e.dataset.bin===String(i)));
-      focus.replaceChildren(title(priceBand(row,c)+' · '+number(row.units)+' 件'),small(row.n+' 款，'+number(row.brands||0)+' 个可识别品牌，款数占比 '+pc(row.mix)));
+      focus.replaceChildren(title(priceBand(row,c)+' · '+number(row.units)+' 件'),small(row.n+' 款，'+(row.brands!=null?number(row.brands)+' 个可识别品牌，':'')+'款数占比 '+pc(row.mix)));
       if(!row.n){focus.append(txt('没有满足条件的有价样本。'));return}
       if(!row.qualified)focus.append(txt('少于 '+p.quality.minBin+' 款，请按个例核对。','fm-warning'));
       focus.append(el('p','fm-explain','单款月销量从 '+number(row.range[0])+' 到 '+number(row.range[4])+' 件。最畅销的一款占本段销量的 '+pc(row.topShare)+'。'));
       if(row.features?.length)focus.append(small('标题常见线索　'+row.features.map(([v,n])=>v+' '+n+' 款').join(' · ')));
       if(row.sample)focus.append(el('h4','fm-h4',row.sample.label+' · 本段走量款'),product(row.sample,r,p));
+      else if(row.topAsin)focus.append(small('本段走量 ASIN：'+row.topAsin+'（切回“整类样本”可查看单品详情与复查记录）。'));
     }
-    r.bands.forEach((a,i)=>{
+    view.bands.forEach((a,i)=>{
       const trigger=btn('',()=>choose(i),'fm-brow');trigger.dataset.bin=i;
       const fill=el('i','fm-fill');fill.style.width=a.units/peak*100+'%';
       const bar=div('fm-pct',div('fm-track',fill),el('b','',pc(a.share)));
@@ -110,8 +139,8 @@
         el('span','',a.n?number(a.range[1])+'–'+number(a.range[3]):'—'));
       cols.append(trigger);
     });
-    plot.append(cols,small('共 '+r.priceN+' / '+r.n+' 款同时有价和销量。占比以这 '+number(r.pricedUnits)+' 件为分母，缺价款未分配。点任一行核对代表款。'));
-    choose(b?r.main:r.bands.findIndex(x=>x.n)>-1?r.bands.findIndex(x=>x.n):0);
+    plot.append(cols,small('共 '+view.priceN+' / '+view.n+' 款同时有价和销量。占比以这 '+number(view.pricedUnits)+' 件为分母，缺价款未分配。点任一行核对代表款。'));
+    choose(b?view.main:view.bands.findIndex(x=>x.n)>-1?view.bands.findIndex(x=>x.n):0);
     const details=el('details','fm-custom');
     const controls=el('form','fm-custom-fields'),output=div('fm-custom-result');
     output.setAttribute('role','status');
@@ -126,14 +155,15 @@
     const highRule=select('最高价',[['lt','低于'],['le','不高于']],'lt',()=>{}).querySelector('select');
     lowRule.setAttribute('aria-label','最低价格条件');highRule.setAttribute('aria-label','最高价格条件');
     controls.append(div('fm-couple',lowRule,low),div('fm-couple',highRule,high),calculate);
+    const sliceScope=modeSlice==='focus'&&fs?fs.label:leafNode?p.labels[leafNode.leaf]+'（节点 '+leafNode.id+'）':'整类样本';
     const showBand=band=>{
       const service=g.DNSFiveLookup;
-      if(!service||!r.samples||band.kind==='units'&&r.priceN!==r.n||band.currency&&band.currency!==c)return;
-      const result=service.bandStats(r,band);
+      if(!service||!view.samples||band.kind==='units'&&view.priceN!==view.n||band.currency&&band.currency!==c)return;
+      const result=service.bandStats(view,band);
       const norm=service.moneyRange(band,c,g.DNSFiveMarkets);
-      output.replaceChildren(el('b','',(band.kind==='units'?'按单款月销量筛选，':'')+norm+'　'+result.n+' 款'),
+      output.replaceChildren(el('b','',sliceScope+' · '+(band.kind==='units'?'按单款月销量筛选，':'')+norm+'　'+result.n+' 款'),
          result.n?el('span','',number(result.sum)+' 件，单款中位 '+number(result.dist[2])+' 件，中间一半在 '+number(result.dist[1])+' 至 '+number(result.dist[3])+' 件。'):small('没有符合条件的有效记录。'));
-      if(result.n&&(result.n<p.quality.minBin||!r.priceOk))output.append(small('覆盖或样本数量有限，请优先核对单款。'));
+      if(result.n&&(result.n<p.quality.minBin||!view.priceOk))output.append(small('覆盖或样本数量有限，请优先核对单款。'));
     };
     if(state.band?.kind==='price'){
       low.value=state.band.lo;high.value=state.band.hi??'';lowRule.value=state.band.includeLo?'ge':'gt';highRule.value=state.band.includeHi?'le':'lt';
@@ -150,6 +180,20 @@
     details.append(el('summary','','自选价格区间（'+c+'）'),controls,output);
     plot.append(details);
     main.append(plot,focus);panel.append(main);
+    if(r.subforms?.length){
+      const sfRows=r.subforms.filter(x=>x.n>0).map(x=>[
+        x.label+(x.focus?' · 聚焦':''),
+        number(x.n)+' 款',
+        pc(x.shareN),
+        number(x.units)+' 件',
+        pc(x.shareUnits),
+        x.medianPrice!=null?money(x.medianPrice,c):'—',
+        x.weightedAsp!=null?money(x.weightedAsp,c):'—'
+      ]);
+      panel.append(summary('细分形态纯度分布 · 聚焦占比 '+pc(qs?.purityFocusPctUnits??100)+'（按量）',div('fm-subpanel',
+        small('全部细分形态款数与销量合计严格等于整类样本（'+r.n+' 款 / '+number(r.units)+' 件）。'),
+        table(['细分形态','款数','款数占比','预估月销','销量占比','等权中位价','量权均价'],sfRows,'品类内部细分形态纯度'))));
+    }
     panel.append(div('fm-advice',el('b','','选品建议'),el('span','',decision(p,r)),btn('对照同行',()=>go('peer'),'da-link')));
     host.append(panel);
   }
@@ -261,41 +305,91 @@
     }
     host.append(title('当期样本怎样筛选'),div('fm-quality',...['纳入','排除','待核','缺销量','去重'].map(k=>div('',small(k),el('b','',number(states[k]||0))))),
       small('原始 '+r.raw+' 行。多节点同一款只记一次，不同子款共用同一父体、缺节点或销量冲突时暂不计入。零和负标记均不判作零成交。'),
-      txt(r.group==='audio'?'仅纳入有无线或蓝牙证据的耳机。'+r.crossProof+' 款使用同站同品牌同商品以往完整标题补核。':'按当地目录识别商品，再剔除明显错类、配件与翻新品。','fm-context'),
-      table(['细类','站点原称','节点','原始行','归入款数','来源凭据'],r.nodes.map(z=>[p.labels[z.leaf],z.local,z.id,z.raw,z.n,z.ref]),'目录核查'),
+      txt(r.group==='audio'?'仅纳入有无线或蓝牙证据的耳机。'+r.crossProof+' 款使用同站同品牌同商品以往完整标题补核。':'按当地目录识别商品，再剔除明显错类、配件与翻新品。','fm-context'));
+    if(r.qualityScorecard){
+      const qs=r.qualityScorecard,pa=qs.parentHeldAudit,cv=p.currencyVerification?.[r.site];
+      const cards=[
+        ['聚焦形态纯度（按量）',pc(qs.purityFocusPctUnits)],
+        ['正销量覆盖率',pc(qs.volumeCoveragePct)],
+        ['有效价格覆盖率',pc(qs.priceCoveragePct)],
+        ['同父多 ASIN 隔离',number(pa.groups)+' 组 / '+number(pa.sameUnitsDedupVolume)+' 件']
+      ];
+      const scBox=div('fm-scorecard',...cards.map(([k,v])=>div('',small(k),el('b','',v))));
+      host.append(title('数据质量与纯度评分卡'),scBox);
+      if(pa.groups>0){
+        const exText=pa.topExamples?.length?'头部受影响父体：'+pa.topExamples.map(e=>e.brand+' '+e.parent+'（'+number(e.units)+' 件，'+e.asins.length+' 子款，价差 '+pc(e.priceSpreadPct)+'）').join('；')+'。':'';
+        host.append(small('同父体多 ASIN 严格隔离在主分母之外（防价带与叶归属污染），共 '+pa.groups+' 组（同量 '+pa.sameUnitsGroups+' 组 / 异量 '+pa.diffUnitsGroups+' 组 / 零值 '+pa.zeroUnitsGroups+' 组），父体去重合计约 '+number(pa.sameUnitsDedupVolume)+' 件/月。'+exText));
+      }
+      if(cv){
+        host.append(small('商品检索价格币种核验（'+r.site+' · '+cv.expectedCurrency+'）：与同站已确认本币榜单交叉比对 '+number(cv.matchedAsins)+' 对同 ASIN，价格比中位数 '+cv.medianPriceRatio+'，±15% 吻合率 '+pc(cv.within15Pct)+'（'+(cv.verified?'核验通过，已解锁非美同档价格维度':'未达门槛，保留待核')+'）。'));
+      }
+    }
+    host.append(table(['细类','站点原称','节点','原始行','归入款数','来源凭据'],r.nodes.map(z=>[p.labels[z.leaf],z.local,z.id,z.raw,z.n,z.ref]),'目录核查'),
       small('凭据为来源编号前 12 位，可与本机批次的“来源定位”核对。跨站点不直接汇总。当前规则 '+p.revision+'。'));
   }
-  function exportView(r,p,tab){
-    const c=p.sites[r.site][1],id=[label(p,r),p.asOf,c];
+  function exportView(r,p,tab,slice='all'){
+    const c=p.sites[r.site][1];
+    const fs=slice==='focus'?r.focusSlice:null;
+    const leafNode=slice&&slice!=='all'&&slice!=='focus'?r.nodes.find(z=>z.id===slice):null;
+    const view=fs?fs:leafNode?.distribution?leafNode.distribution:r;
+    const sliceTag=fs?'聚焦切片':leafNode?p.labels[leafNode.leaf]:'整类样本';
+    const id=[label(p,r)+(tab==='price'&&sliceTag!=='整类样本'?' · '+sliceTag:''),p.asOf,c];
     const header=['站点与品类','榜单取得日','原币'];
     const head=(...v)=>[...header,...v];
     let rows;
-    if(tab==='price')rows=[head('下界含','上界不含','有价款数','预估销量件','销量占比%','单款最小','单款P25','单款中位','单款P75','单款最大','代表 ASIN','适用性'),...r.bands.map(b=>[...id,b.lo,b.hi,b.n,b.units,b.share,...(b.range||[null,null,null,null,null]),b.topAsin,r.priceOk&&b.qualified?'同站样本':'仅供核对'])];
+    if(tab==='price')rows=[head('切片口径','下界含','上界不含','有价款数','预估销量件','销量占比%','单款最小','单款P25','单款中位','单款P75','单款最大','代表 ASIN','适用性'),...view.bands.map(b=>[...id,sliceTag,b.lo,b.hi,b.n,b.units,b.share,...(b.range||[null,null,null,null,null]),b.topAsin,view.priceOk&&b.qualified?'同站样本':'仅供核对'])];
     if(tab==='brands'||tab==='peer'){
       const peer=tab==='peer',sample=peer?r.peer.rows:r.brands,scope=peer?basisText[r.peer.basis]:'畅销榜';
       rows=[head('取样范围','样本日','品牌','品牌样本款数','品牌销量件','榜单样本占比%','相近分','可比权重','代表商品','标题节选','单品预估件数','价格','复核日','FBA','来源凭据'),...sample.flatMap(a=>a.products.map(t=>[...id,scope,peer?r.peer.asOf:p.asOf,a.label,a.n,a.units,a.share,a.score,a.weight,t.asin,t.title,t.units,t.price,t.check?.date,t.check?.fba,t.evidence]))];
     }
     if(tab==='history')rows=[head('口径','编号',...p.months),...(r.history?[[...id,'月内上榜重新选样','',...r.history.rows.map(m=>m[1])]]:[]),...r.nodes.map(n=>[...id,'前百趋势 · '+p.labels[n.leaf],n.id,...n.curve])];
-    csv('五类市场_'+label(p,r)+'_'+names[tab]+'_'+p.asOf,rows);
+    csv('五类市场_'+label(p,r)+'_'+names[tab]+(tab==='price'&&sliceTag!=='整类样本'?'_'+sliceTag:'')+'_'+p.asOf,rows);
   }
-  function mount(host,ctx){
+  function mount(host,ctx,pick){
     const p=ctx.data._fiveMarkets;
     const state=ctx.state.five||(ctx.state.five={site:ctx.state.market.site,group:ctx.payload.market.sub[ctx.state.market.sub]?.[0],tab:'price'});
     if(!p.sites[state.site])state.site='US';
     if(!keys.includes(state.group))state.group='bank';
     if(!names[state.tab])state.tab='price';
     const box=div('fm');host.append(box);
+    function focusAlignmentBar(){
+      const gap=p.focusGaps?.tag;
+      if(!p.focusAlignment&&!gap)return null;
+      const body=div('fm-subpanel');
+      body.append(txt('公司五大聚焦品类：充电宝、数据线、充电器、无线耳机（TWS/OWS）、防丢卡。扩展坞因占 NOVOO 自有样本 56.2% 销量基盘，保留作自有基盘对照而不删除。','fm-context'));
+      if(gap){
+        const tot=gap.totals,siteRec=gap.bySite?.[state.site];
+        body.append(el('h4','fm-h4','防丢卡（tag）缺口实况与 Track A 6 站核验预览（严禁伪造 12-28 榜单）'),
+          txt('五类市场（'+p.asOf+'）暂缺防丢卡 7 站 Top100 榜单快照、西班牙站（ES）节点及 US 12 月历史面板。以下为 '+gap.trackAAsOf+' Track A 竞品销售实测核验（6 站：'+gap.coveredSites.join('/')+'，缺 '+gap.missingSites.join('/')+'）：共 '+number(tot.rows)+' 款物品查找器 / '+number(tot.units)+' 件，其中卡片形态防丢卡 '+number(tot.cardRows)+' 款（'+pc(tot.cardShareRowsPct)+'）/ '+number(tot.cardUnits)+' 件（'+pc(tot.cardShareUnitsPct)+'）；另有 NOVOO 自有防丢卡 '+number(tot.novooTagItems)+' 款（'+tot.novooLastMonth+' 核验 '+number(tot.novooTagRecentUnits)+' 件）。','fm-context'));
+        const rows=Object.entries(gap.bySite).map(([s,d])=>[p.sites[s]?.[0]||s,d.nodeId,number(d.rows)+' 款',number(d.cardRows)+' 款（'+pc(d.cardShareRowsPct)+'）',number(d.cardUnits)+' 件（'+pc(d.cardShareUnitsPct)+'）',d.topCards?.[0]?d.topCards[0].brand+' '+d.topCards[0].asin:'—']);
+        rows.push(['西班牙（缺节点）','待阶段 1 发现','0','0','0','见补采清单']);
+        body.append(table(['站点','节点','查找器总样本','卡片形态款数','卡片形态销量','头部防丢卡样例'],rows,'Track A 物品查找器防丢卡子切片'));
+        const cta=div('fm-tags',small('补采执行规范：'+gap.collectionSpecFile));
+        if(typeof pick==='function'){
+          const targetSite=siteRec?state.site:'US';
+          cta.append(btn('跳转竞品销售查看物品查找器（'+(p.sites[targetSite]?.[0]||targetSite)+'）',()=>{
+            ctx.state.market.site=targetSite;ctx.state.market.sub='tag';ctx.state.market.archiveSub='';
+            pick('rivals',true);
+          },'da-link'));
+        }
+        body.append(cta);
+      }
+      const strip=summary('公司五类聚焦对齐 · 含防丢卡 6 站实测与补采缺口（扩展坞为 NOVOO 基盘参照）',body);
+      strip.classList.add('fm-focus-strip');
+      return strip;
+    }
     function repaint(target){
       const r=find(p,state.site,state.group),c=p.sites[state.site][1];
-      const site=select('站点',Object.entries(p.sites).map(([k,[n,t]])=>[k,n+' · '+t]),state.site,v=>{state.site=v;delete state.band;delete state.brandKeys;delete state.when;delete state.months;repaint('#fm-site')},'fm-site');
+      const site=select('站点',Object.entries(p.sites).map(([k,[n,t]])=>[k,n+' · '+t]),state.site,v=>{state.site=v;state.slice='all';delete state.band;delete state.brandKeys;delete state.when;delete state.months;repaint('#fm-site')},'fm-site');
       const ask=btn('问这一类',()=>ctx.ask('market','五类市场 · '+label(p,r)+'的'+({price:'价格段和销售区间',brands:'头部品牌热销款',peer:'同档参照品牌和选品',history:'近一年走势和样本口径'})[state.tab]+'怎么样？'),'fm-ask');
-      const save=btn('导出本页',()=>exportView(r,p,state.tab),'fm-export');
-      const bar=div('fm-head',div('fm-left',el('h2','fm-heading','亚马逊五类市场'),small(p.asOf+' · Sorftime 预估')),div('fm-filters',site,ask,save));
+      const save=btn('导出本页',()=>exportView(r,p,state.tab,state.slice),'fm-export');
+      const bar=div('fm-head',div('fm-left',el('h2','fm-heading','亚马逊五类市场'),small(p.asOf+' · Sorftime 预估 · v'+p.revision)),div('fm-filters',site,ask,save));
       const options=div('fm-categories');options.setAttribute('role','group');options.setAttribute('aria-label','选择品类，金额为商品中位价');
       for(const k of keys){
         const curr=find(p,state.site,k);
-        const option=focusBtn('',()=>{state.group=k;delete state.band;delete state.brandKeys;delete state.when;delete state.months;repaint('[data-cat="'+k+'"]')},k,k===state.group,'cat');
-        option.append(el('b','',p.groups[k]),small(curr.priceOk?'中位价 '+money(curr.prices?.[2],c):'覆盖待核'));
+        const option=focusBtn('',()=>{state.group=k;state.slice='all';delete state.band;delete state.brandKeys;delete state.when;delete state.months;repaint('[data-cat="'+k+'"]')},k,k===state.group,'cat');
+        const subLine=k==='hub'?(curr.priceOk?'基盘 · '+money(curr.prices?.[2],c):'基盘 · 待核'):(curr.priceOk?'中位价 '+money(curr.prices?.[2],c):'覆盖待核');
+        option.append(el('b','',p.groups[k]),small(subLine));
         if(curr.history){
           const values=curr.history.rows.map(q=>q[1]);
           option.append(spark(values,{small:true}));
@@ -307,9 +401,10 @@
       function go(key){state.tab=key;repaint('[data-fview="'+key+'"]')}
       for(const [k,v]of Object.entries(names))tabs.append(focusBtn(v,()=>go(k),k,k===state.tab,'fview'));
       const content=div('fm-content');content.dataset.view=state.tab;
-      box.replaceChildren(bar,options,tabs);
+      const alignStrip=focusAlignmentBar();
+      box.replaceChildren(...[bar,options,alignStrip,tabs].filter(Boolean));
       if(!r.priceOk)box.append(txt('当前有 '+(r.state['缺销量']||0)+' 行缺正销量，'+r.priceN+' 款同时有价和销量。仅供样本核对，不判断主力价位。','fm-warning'));
-      if(state.tab==='price')priceView(content,r,p,state,go);
+      if(state.tab==='price')priceView(content,r,p,state,go,repaint);
       else if(state.tab==='history')historyView(content,r,p,state);
       else brandView(content,r,p,state.tab==='peer',state.brandKeys||[]);
       box.append(content,div('fm-foot',small('第三方样本估计。榜单、检索和单品复查各用各的采集日与分母，不代表全站或店铺实收。'),btn('查看来源与筛选',()=>go('history'),'da-link')));

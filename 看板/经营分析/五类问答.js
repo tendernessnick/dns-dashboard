@@ -1,7 +1,7 @@
 /* 与界面共用同一份经核验结果。查数不能从榜单或商品估计推出真实店铺经营结果。 */
 (function(g){
   'use strict';
-  const groups={bank:/充电宝|移动电源|power\s*bank/i,audio:/无线耳机|蓝牙耳机|真无线|TWS/i,cable:/数据线|充电线|USB 线/i,hub:/扩展坞|拓展坞|扩充坞|集线器/,charger:/充电器|充电头|墙充/};
+  const groups={bank:/充电宝|移动电源|power\s*bank/i,audio:/无线耳机|蓝牙耳机|真无线|TWS|OWS|开放式耳机|开放式|耳夹式|骨传导/i,cable:/数据线|充电线|USB 线/i,hub:/扩展坞|拓展坞|扩充坞|集线器/,charger:/充电器|充电头|墙充/};
   const supported={Anker:/安克|(?:^|[^a-z])anker(?![a-z])/i,UGREEN:/绿联|ugreen/i,Soundcore:/soundcore|声阔/i,NOVOO:/novoo/i};
   const currencyOf=q=>/美元|美金|usd|\$/i.test(q)?'USD':/日[元圆]|jpy|¥/i.test(q)?'JPY':/欧元|eur|€/i.test(q)?'EUR':/英镑|gbp|£/i.test(q)?'GBP':/人民币|元钱|cny|rmb/i.test(q)?'CNY':'';
   function parseBand(input){
@@ -102,6 +102,35 @@
     if(!p||!F)return null;
     const {find,label,number,move,money,pc,priceBand,decision}=F;
     if(!/五类市场|五大品类/.test(q)&&/自有品牌|\bNOVOO?\b|NOVOO?|\b(?:WIE|Mbest)\b|USB\s*集线器|笔记本扩展坞|入耳式耳机|贴耳式耳机|开放式耳机|笔记本电源|笔记本充电|充电站|笔电适配器|雷电线|Lightning|平板充电/i.test(q))return null;
+    // 防丢卡/防丢器路由护栏：不劫持 Track A（NOVOO、榜单份额、同款环比、选型线索、单品竞品），仅响应五类视角或防丢卡专题询问
+    const asksTrackerCard=/防丢卡|防丢器|防丢|定位器|物品查找器|tracker\s*card/i.test(q);
+    if(asksTrackerCard){
+      const trackAGuard=/\bNOVOO?\b|同款|环比|榜单份额|份额|前百|预测|回测|销售额|销额|选型线索|功能线索|标题提到|竞品销售|商品检索|20\d{2}[-年./]\d{1,2}/i.test(q);
+      if(trackAGuard)return null;
+      if(/五类|五大|防丢卡|卡片形态|缺口|补采|聚焦/.test(q)||prior?.five){
+        // [R2-BLOCKING-5] 先执行跨站与非七站范围护栏，避免静默丢弃第二站点或忽略加拿大等非七站国家
+        const outsideSite=q.match(/(?:加拿大|澳洲|澳大利亚|印度站?|巴西站?|墨西哥|新加坡|中东|东南亚|北美)/);
+        if(outsideSite)return {title:'需要缩小统计范围',facts:[outsideSite[0]+'不在当前七站研究范围内。当前五类市场覆盖美、英、德、法、意、西、日七站；Track A 防丢卡覆盖美、英、德、法、意、日六站（缺西班牙），不代答未覆盖国家。'],refs:[],stop:true,localTopic:true,context:prior};
+        if(sites.length>1||/(?:欧洲|欧盟|全球|全站合计|所有站点?|跨站汇总|跨站)/.test(q))return {title:'需要缩小统计范围',facts:['请按单个站点核对防丢卡与五类市场。美、英、德、法、意、日六站币种与节点独立（西班牙站缺节点），不支持跨站合并；如需查看六站覆盖总览，可单独询问“五类市场防丢卡有数据吗”。'],refs:[],stop:true,localTopic:true,context:prior};
+        const gap=p.focusGaps?.tag;
+        if(!gap)return {title:'防丢卡 · 数据缺口',facts:['五类市场暂未纳入防丢卡（tag）畅销榜快照，且未找到可核对的 Track A 物品查找器数据。'],refs:[],stop:true,localTopic:true,context:prior};
+        const targetSite=sites[0]||'';
+        const tot=gap.totals,facts=[];
+        facts.push('防丢卡属于公司五大聚焦品类之一，但五类市场（'+p.asOf+'）暂缺 7 站 Top100 榜单快照、西班牙站节点及 US 12 月历史面板（未伪造补数，补采清单见 '+gap.collectionSpecFile+'）。');
+        if(targetSite==='ES'){
+          facts.push('西班牙站（ES）当前在五类市场和 Track A 竞品销售均缺少物品查找器节点，需先执行阶段 1 目录节点发现后补采。');
+        }else if(targetSite&&gap.bySite?.[targetSite]){
+          const d=gap.bySite[targetSite];
+          facts.push('已核验的 Track A（'+gap.trackAAsOf+'，'+p.sites[targetSite][0]+'站物品查找器节点 '+d.nodeId+'）收录 '+number(d.rows)+' 款 / '+number(d.units)+' 件，其中纯卡片形态防丢卡 '+number(d.cardRows)+' 款（'+pc(d.cardShareRowsPct)+'）/ '+number(d.cardUnits)+' 件（'+pc(d.cardShareUnitsPct)+'）。');
+          if(d.topCards?.length)facts.push('该站头部防丢卡样例：'+d.topCards.map(x=>x.brand+' '+x.asin+'（'+number(x.units)+' 件）').join('、')+'。');
+        }else{
+          facts.push('可核对的 Track A（'+gap.trackAAsOf+'，竞品销售 6 站：'+gap.coveredSites.join('/')+'，缺 '+gap.missingSites.join('/')+'）物品查找器共 '+number(tot.rows)+' 款 / '+number(tot.units)+' 件，其中纯卡片形态防丢卡 '+number(tot.cardRows)+' 款（'+pc(tot.cardShareRowsPct)+'）/ '+number(tot.cardUnits)+' 件（'+pc(tot.cardShareUnitsPct)+'），另有 NOVOO 自有防丢卡 '+number(tot.novooTagItems)+' 款。');
+        }
+        facts.push('不同采集日与口径（12-27 商品检索 vs 12-28 榜单快照）分开列示，不合并计算。');
+        return {title:(targetSite?p.sites[targetSite][0]+'站 · ':'')+'防丢卡 · 覆盖缺口与 Track A 实测',facts,refs:['Track A 竞品销售.json · '+gap.trackAAsOf,'补采清单 · '+gap.collectionSpecFile],localTopic:true,context:{group:'five',five:{site:targetSite||'US',group:'bank',tab:'price'}},action:['market','rivals','查看物品查找器样本']};
+      }
+      return null;
+    }
     const previous=prior?.five,site=sites[0]||previous?.site||ctx.state.five?.site||ctx.state.market?.site||'US';
     const cats=scope?[scope.category]:Object.keys(groups).filter(k=>groups[k].test(q));
     const months=requestedMonths(q,p,previous),when=months.at(-1)||'';
@@ -124,7 +153,7 @@
     if(when==='invalid')return refusal('月份必须是 1 至 12，请同时写明年份。','月份无效');
     if(when==='ambiguous')return refusal('当前的 '+p.asOf.slice(0,7)+' 尚未结束。如果指的是上一个完整年度中的同月，请明确写出 '+p.months[0]+'。','请确认年份');
     if(/同比|去年同月|上年同期|较去年同期/.test(q))return refusal('当前窗口只有连续十二个完整月，缺少对应的上年同月。不能将相邻月份当作同比。','同比基数不足');
-    if(/有线耳机|有线耳麦|手表|玩具|游戏机|防丢|音箱|手机壳|户外电源|耳放|显示器|定位器|冰箱|制冰机|电动牙刷|路由器|移动硬盘|非五类/.test(q))return refusal('该产品不在本次五类研究范围。可以查看充电宝、无线耳机、数据线、扩展坞和充电器。','未纳入研究范围');
+    if(/有线耳机|有线耳麦|手表|玩具|游戏机|音箱|手机壳|户外电源|耳放|显示器|冰箱|制冰机|电动牙刷|路由器|移动硬盘|非五类/.test(q))return refusal('该产品不在本次五类研究范围。可以查看充电宝、无线耳机、数据线、扩展坞、充电器（及防丢卡缺口实测）。','未纳入研究范围');
     if(sites.length>1||/(?:欧洲|欧盟|全球|全站合计|所有站点|跨站汇总|中东|加拿大|澳洲|澳大利亚|印度站|巴西站|墨西哥|新加坡)/.test(q))return refusal('请按单个站点核对五类市场。美、英、德、法、意、西、日的类目、币种与样本覆盖不同。');
     if(!cats.length&&!previous&&!/五类|五大品类|5大品类/.test(q))return null;
     if(!scope){
@@ -337,9 +366,27 @@
       return report('近十二个完整月');
     }
     if(!r.priceOk||r.main==null){const miss=r.state['缺销量']||0;facts.push('当前 '+r.raw+' 行中，'+miss+' 行缺少正销量。清洗后正销量覆盖 '+pc(r.n/(r.n+miss||1)*100)+'，有价款覆盖 '+pc(r.priceN/(r.n||1)*100)+'。样本未达到稳定判别主力价带的条件。');return report('样本覆盖待核')}
+    const wantsAudioFocus=category==='audio'&&r.focusSlice&&/\b(?:tws|ows)\b|真无线|开放式|耳夹/i.test(q)&&!/全类|全部耳机|头戴|贴耳/.test(q);
+    if(wantsAudioFocus){
+      const fs=r.focusSlice;
+      if(fs.incomplete&&fs.incompleteNote)facts.push(fs.incompleteNote);
+      facts.push(fs.label+'：纳入 '+fs.n+' 款（占本类 '+pc(fs.shareOfGroupN)+'），预估 '+number(fs.units)+' 件（占本类 '+pc(fs.shareOfGroupUnits)+'）。');
+      if(fs.prices)facts.push('等权中位价 '+money(fs.prices[2],c)+'，量权均价 '+money(fs.weightedAsp,c)+'，量权中位价 '+money(fs.weightedMedianPrice,c)+'（原币整套包装价）。');
+      if(fs.priceOk&&fs.main!=null){
+        const fb=fs.bands[fs.main];
+        facts.push('聚焦主力价带为 '+priceBand(fb,c)+'（'+fb.n+' 款，占聚焦有价销量 '+pc(fb.share)+'，单款中位 '+number(fb.range[2])+' 件）。');
+      }else facts.push('聚焦切片样本或价格覆盖有限，暂不单独判定主力价位。');
+      if(fs.boneConduction)facts.push('骨传导单独列示：'+fs.boneConduction.n+' 款 / '+number(fs.boneConduction.units)+' 件（占本类 '+pc(fs.boneConduction.shareOfGroupUnits)+'），未混入上述 TWS+OWS 读数。');
+      refs.push('细分形态聚焦切片 · 按标题与节点隔离头戴/贴耳、颈挂与睡眠耳机。');
+      return report('聚焦 TWS/OWS');
+    }
     const b=r.bands[r.main];
-    facts.push('本次纳入 '+r.n+' 款，预估 '+number(r.units)+' 件。有价 '+r.priceN+' 款，中位价 '+money(r.prices[2],c)+'。');
+    facts.push('本次纳入 '+r.n+' 款，预估 '+number(r.units)+' 件。有价 '+r.priceN+' 款，等权中位价 '+money(r.prices[2],c)+(r.weightedAsp!=null?'（量权均价 '+money(r.weightedAsp,c)+'，量权中位 '+money(r.weightedMedianPrice,c)+'）':'')+'。');
     facts.push(F.priceText(r,p)+'，该段有 '+b.n+' 款。单款月销量中位 '+number(b.range[2])+' 件，中间一半在 '+number(b.range[1])+' 至 '+number(b.range[3])+' 件。');
+    if(r.qualityScorecard&&r.qualityScorecard.purityFocusPctUnits<95){
+      const extraNote=r.focusSlice?.incomplete&&r.focusSlice?.incompleteNote?' '+r.focusSlice.incompleteNote:'';
+      facts.push('纯度提示：聚焦形态占本类销量 '+pc(r.qualityScorecard.purityFocusPctUnits)+'（按款 '+pc(r.qualityScorecard.purityFocusPctN)+'）。'+extraNote);
+    }
     if(/各段|各价|各有|各多少|每段|每档|各档|各个|分别|所有价|每个|详细|全部|分段|逐段/.test(q))for(const a of r.bands)facts.push(priceBand(a,c)+'　'+a.n+' 款，'+number(a.units)+' 件'+(a.n?'，单款中位 '+number(a.range[2])+' 件':'')+'。');
     facts.push(decision(p,r));refs.push('有价样本 '+number(r.pricedUnits)+' 件。价格段含下界、不含上界，按整条刊登包装计算。');
     return report('市场与价带');

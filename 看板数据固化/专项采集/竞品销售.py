@@ -55,14 +55,15 @@ def cents(v):
 
 
 def money(x, site):
-    """不补算金额。JP 部分正值也呈现异常数量级或日元小数，保留原件但隔离。"""
+    """不补算金额。全部 7 站校验量价乘积合理区间 [0.4, 1.8]，JP 另检查日元小数，异常原件保留但隔离。"""
     amount, price, v = x['monthly_sales_amount'], x.get('price'), x['monthly_sales_volume']
     if amount is None or amount == 0:
         return None, '缺额'
     if amount < 0:
         return None, '负码'
-    if site == 'JP' and (amount % 1 or (price and price > 0 and
-                                       not D('0.4') <= D(str(amount)) / D(str(price)) / v <= D('1.8'))):
+    if site == 'JP' and amount % 1:
+        return None, '金额存疑'
+    if price and price > 0 and not D('0.4') <= D(str(amount)) / D(str(price)) / v <= D('1.8'):
         return None, '金额存疑'
     return cents(amount), ''
 

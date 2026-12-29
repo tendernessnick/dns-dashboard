@@ -4,7 +4,8 @@ from contextlib import closing
 from pathlib import Path
 from 数据治理.基础 import DB,ROOT,PACK,SCHEME,atomic,canonical,period,read_policy,connect,sha
 from 数据治理.历史 import get_blob,put_blob,snapshot,valid_date
-from 数据治理.电商.清洗 import classify,classify_batch,evidence_tags
+from 数据治理.电商.清洗 import classify,classify_batch,evidence_tags,brand_id,name
+from 数据治理.电商.规范 import canonical_brand,classify_subform,weighted_price_stats
 from 数据治理.电商.分析 import by_price,dist,peer_score,recent_change
 from 数据治理.电商.归集 import currency,series
 from 看板.品类契约 import validate_market
@@ -45,6 +46,165 @@ class ProcessTests(unittest.TestCase):
           ('cable','usb','USB-C to USB-C cable 10Gbps'),('hub','dock','USB C Docking Station HDMI')]:
             with self.subTest(t=t):self.assertFalse(classify(group,leaf,t))
         self.assertNotIn('0 合 1',evidence_tags('hub','USB 3.0 port hub'))
+    def test_v140_red_team_edge_cases(self):
+        # [BLOCKING-1] 欧语发热服电池严格排除，同时放行真 MagSafe 充电宝与兼容列表提发热服的普通充电宝
+        for title in [
+            'GAROERFAR 12000mAh Akkupack für Beheizbare Weste - 5V Power Bank für Heizweste und Heizjacke',
+            '10000mAh Powerbank für Heizwesten, Heizjacken mit Ladezubehör 5V / 3A Ersatz-Akku für Heizstühle',
+            'GAROERFAR 12000mAh Batterie Externe pour Gilet Chauffant - 5V Power Bank pour Veste Chauffante',
+            'Dr.Prepare Power Bank 16000 mAh 7,4 V per Gilet Riscaldato',
+            'GAROERFAR 12000mAh Bateria Chaleco Calefactable - 5V Power Bank para Chaqueta Calefactable',
+        ]:
+            with self.subTest(bank_exclude=title[:40]):self.assertTrue(classify('bank','bank',title))
+        for title in [
+            'Intenso MW5000 Magnetische Powerbank 5000 mAh - MagSafe kompatibel Ersatzakku',
+            'decqle Air Batterie Externe pour MagSafe 5000mAh Ultra Mince Coque Rechargeable',
+            'Amazon Basics Cargador Portátil de Alta Capacidad con 3 Puertos, 20 000mAh',
+            'VEGER Batterie Externe 10000mAh Power Bank USB C Compatible avec iPhone 17, Samsung S25, Veste Chauffante',
+        ]:
+            with self.subTest(bank_keep=title[:40]):self.assertFalse(classify('bank','bank',title))
+        # [BLOCKING-2] 工业护耳严格排除，放行消费级 AirPods Pro 3、欧语 cuffie/cascos 与纯无线旗舰
+        for title in [
+            'Plugfones Basic Pro Bluetooth Earplug Headphones for Work, OSHA Compliant 25dB NRR Hearing Protection',
+            'Klein Tools AESEB2 Elite Bluetooth Jobsite Earbuds True Wireless Earplugs 25dB NRR Hearing Protection',
+            'ISOtunes Sport Advance Bluetooth Shooting Ear Protection for Gun Range',
+        ]:
+            with self.subTest(audio_exclude=title[:40]):self.assertTrue(classify('audio','in_ear',title))
+        for leaf,title,expected_sf in [
+            ('in_ear','Apple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation, Hearing Aid Feature','tws_in_ear'),
+            ('open_ear','Soundcore Anker AeroClip 2 Open-Ear Clip-On Earbuds','ows_open_ear'),
+            ('open_ear','SHOKZ OpenRun Pro 2 Bone Conduction Sports Headphones','bone_conduction'),
+            ('over_ear','Soundcore di Anker Q20i, Cuffie Bluetooth Over-Ear con ANC','over_on_ear'),
+            ('over_ear','soundcore Q20i de Anker Cascos Bluetooth con ANC Híbrida','over_on_ear'),
+            ('in_ear','JBL Wave 200 TWS In-Ear Kopfhörer Bluetooth','tws_in_ear'),
+            ('in_ear','Beats Flex Wireless Earbuds - Magnetic Earphones','other_audio'),
+            ('in_ear','LC-dolida Bandeau Bluetooth Écouteurs Casque de Sommeil','other_audio'),
+            ('anc','Belkin SoundForm Play Kopfhörer Kinder Kabellos 85dB Gehörschutz','over_on_ear'),
+            ('in_ear','Belkin SoundForm Nano 2 Bluetooth Earbuds for Kids 85dB','tws_in_ear'),
+        ]:
+            with self.subTest(audio_keep=title[:40]):
+                self.assertFalse(classify('audio',leaf,title))
+                self.assertEqual(classify_subform('audio',leaf,title),expected_sf)
+        # [CHALLENGE-1] 线材/扩展坞/充电器欧语与中日文复合词修复
+        for g,leaf,title in [
+            ('cable','usb','Amazon Basics USB-A Auf USB-C Schnellladekabel, USB 2.0, 480Mbps'),
+            ('cable','usb','AmazonBasic USB-C - Micro USB 2.0 Type B 电缆 15 厘米 黑色'),
+            ('cable','usb','deleyCON 0,30m USB-C auf Micro USB Kabel Adapter - Ladekabel & Datenkabel'),
+            ('cable','usb','Car Carplay Cable for iPhone 18 17, USB A to USB C USB Cord, Car Charger for iPhone'),
+            ('hub','usb_hub','Anker 4-Port USB 3.0 Flacher Datenhub, 5Gbps für MacBook'),
+            ('charger','wall','Caricatore USB C, 2 Pack Cavi USB-C a USB-C da 2M, Caricabatterie Rapido'),
+        ]:
+            with self.subTest(keep=title[:40]):self.assertFalse(classify(g,leaf,title))
+        for g,leaf,title in [
+            ('cable','lightning','USB C Type C to Lightning Adapter MFi Certified 4 Pack 27W Fast Charging Cable Adapter'),
+            ('cable','lightning','Apple MFi Certified iPhone Car Charger 4.8A Car Phone Charger Cigarette Lighter Adapter + 2Pack Cord'),
+            ('cable','thunderbolt','KALEA-INFORMATIQUE Cavo adattatore di rete USB 4 Thunderbolt 3 da 10G a 10 GIGABIT ETHERNET'),
+            ('cable','lightning','Caricatore per iPhone 12W 2Port USB Caricabatterie con Cavo'),
+            ('cable','lightning','Chargeur Apple MFi Certifié et Câble iPhone 2M Adaptateur Secteur USB avec Câble Lightning'),
+            ('charger','tablet','HP 305XL Original Druckerpatrone Schwarz'),
+            ('charger','laptop','AKYGA AK-NB-01A Netzkabel für Laptop Notebook Netzteile'),
+            ('hub','dock','Legion Go USB-C Hub Dock for Legion Go – 6-in-1 Dock'),
+        ]:
+            with self.subTest(block=title[:40]):self.assertTrue(classify(g,leaf,title))
+        # [CHALLENGE-5] 品牌规范化且严格维持 Anker / Soundcore / eufy 三者独立
+        self.assertEqual(canonical_brand('See more Spotminders. products'),('spotminders','Spotminders'))
+        self.assertEqual(canonical_brand('See more INIU products'),('iniu','INIU'))
+        self.assertEqual(canonical_brand('Anker Soundcore'),('soundcore','Soundcore'))
+        self.assertEqual(canonical_brand('Anker'),('anker','Anker'))
+        self.assertEqual(canonical_brand('Eufy (ユーフィ)'),('eufy','eufy'))
+        self.assertEqual(canonical_brand('エレコム(ELECOM)'),('elecom','ELECOM'))
+        self.assertEqual(canonical_brand('Apple(アップル)'),('apple','Apple'))
+        self.assertEqual(canonical_brand('Kinglucky'),('king lucky','King Lucky'))
+        self.assertEqual(canonical_brand('Pebble Bee'),('pebblebee','Pebblebee'))
+        # 防丢卡细分形态识别（含德/法/日文，排除 AirTag 圆形主品与保护套）
+        self.assertEqual(classify_subform('tag','tag','UGREEN FineTrack Slim Tracker Karte für Geldbeutel'),'tracker_card')
+        self.assertEqual(classify_subform('tag','tag','UGREEN FineTrack Slim Smart Traceur Carte Rechargeable'),'tracker_card')
+        self.assertEqual(classify_subform('tag','tag','Anker Eufy SmartTrack Card 紛失防止カード'),'tracker_card')
+        self.assertEqual(classify_subform('tag','tag','Apple AirTag (2nd Generation): Tracker for Keychain, Wallet'),'round_key_tag')
+        self.assertEqual(classify_subform('tag','tag','ColorCoral Silicone Case Compatible for Apple AirTag'),'tag_noise')
+        self.assertEqual(classify_subform('tag','tag','CountureMode 7-in-1 Hidden Camera Detector Bug Detector'),'tag_noise')
+        # 量权均价与量权中位价守恒
+        self.assertEqual(weighted_price_stats([(1000,100),(10000,10)]),(18.18,10.0))
+        # 线上快照 v1.4.1 治理契约核验
+        self.assertEqual(self.z['revision'],'1.4.1')
+        self.assertTrue(all(v['verified'] for v in self.z['currencyVerification'].values()))
+        es_audio=next(r for r in self.z['observations'] if r['site']=='ES' and r['group']=='audio')
+        self.assertTrue(es_audio['focusSlice']['incomplete'])
+        self.assertIn('in_ear',es_audio['focusSlice']['missingLeaves'])
+        self.assertEqual(self.z['focusGaps']['tag']['status'],'track_a_only_gap_in_five_markets')
+    def test_v141_round2_regressions(self):
+        # [R2-BLOCKING-1] Unicode 连字符归一 + DE/GB anc/bluetooth 混合节点隔离 + 保真 TWS
+        for leaf,title,expected_sf in [
+            ('anc','JBL Live 780NC Kabellose Over\u2010Ear\u2010Kopfhörer mit Noise Cancelling','over_on_ear'),
+            ('anc','JBL Live 680NC Wireless On\u2010Ear Noise Cancelling Headphones','over_on_ear'),
+            ('anc','JBL Live 680NC Kabellose On\u2010Ear\u2010Kopfhörer mit Noise Cancelling','over_on_ear'),
+            ('anc','JBL Live 770 NC \u2013 Bluetooth Over-Ear-Kopfhörer \u2013 Kabellose Ohrhörer','over_on_ear'),
+            ('on_ear','JLab Go Lux ANC on Ear Headphones Foldable Bluetooth Earphones','over_on_ear'),
+            ('bluetooth','Sonos Ace - Kabelloser Bluetooth-Kopfhörer mit Geräuschunterdrückung','over_on_ear'),
+            ('anc','Sennheiser Momentum 5 Noise Cancelling Bluetooth Kopfhörer mit 57h Akku','over_on_ear'),
+            ('anc','Bowers & Wilkins Px8 S2 Kabellose Noise-Cancelling Kopfhörer mit Bluetooth Audio','over_on_ear'),
+            ('anc','Nothing Headphone (1) Pro Noise Cancelling Kopfhörer','over_on_ear'),
+            ('anc','Active Noise Cancelling Headphones, 100H ANC Headphones Wireless Over- Ear','over_on_ear'),
+            ('anc','FOFUN NC95 Kopfhörer Kabellos Bluetooth 6.0, Hybrid Noise Cancelling Kopfhörer','over_on_ear'),
+            ('bluetooth','Acer Bluetooth Kopfhörer Kinder, 85/94 dB Faltbare Kopfhörer Kinder','over_on_ear'),
+            ('anc','iClever BTH20 Active Noise Cancelling Headphones for Kids Airplane Travel','over_on_ear'),
+            ('bluetooth','POGS The Gecko 2 Kinderkopfhörer Bluetooth','over_on_ear'),
+            ('bluetooth','Logitech G G321 LIGHTSPEED kabelloses Bluetooth-Gaming-Headset','other_audio'),
+            ('bluetooth','JBL Quantum 650, Kabelloses Bluetooth-Gaming-Headset','other_audio'),
+            ('bluetooth','beyerdynamic MMX 150 Wireless Gaming-Headset','other_audio'),
+            ('bluetooth','Jabra Evolve3 65 kabelloses Bluetooth-Headset mit Mikrofon, MS Teams, USB-C','other_audio'),
+            ('anc','Schnurloses Poly Voyager 4320 UC-Headset und Ladestation','other_audio'),
+            # 保真 TWS（含无 in-ear 字样的主力型号与 Jabra Evolve2 Buds）
+            ('anc','Soundcore Anker Liberty 5 Pro Noise Cancelling Kopfhörer, ANC 4.0','tws_in_ear'),
+            ('in_ear','Jabra Evolve2 Buds True Wireless In-Ear Bluetooth','tws_in_ear'),
+            ('bluetooth','Sennheiser Momentum True Wireless 5 Bluetooth-Kopfhörer','tws_in_ear'),
+            ('anc','JBL Wave Beam 2 Kabellose Bluetooth Kopfhörer ANC','tws_in_ear'),
+            ('anc','Xiaomi Redmi Buds 8 Active Noise Cancelling Bluetooth','tws_in_ear'),
+            ('anc','Google Pixel Buds 2a Wireless Bluetooth ANC','tws_in_ear'),
+        ]:
+            with self.subTest(audio_r2=title[:45]):
+                self.assertEqual(classify_subform('audio',leaf,title),expected_sf)
+        # [R2-BLOCKING-3] Charger 无线支架（含 Qi2.2 25W Wireless 2 in 1）与传统 OEM 笔电砖隔离
+        for leaf,title,expected_sf in [
+            ('station','Belkin Qi2.2 25W Wireless 2 in 1 Foldable Fast Charging Station + USB C Fast Charging, MagSafe Compatible','wireless_stand'),
+            ('station','Charging Station for Apple Devices: Magnetic Wireless Charger for iPhone Watch AirPods','wireless_stand'),
+            ('station','Belkin Qi2.2 25W Wireless 2 in 1 iPhone Charger, Fast Charging for Travel, MagSafe Compatible','wireless_stand'),
+            ('station','UGREEN MagFlow Qi2 25W MagSafe Compatible 2-in-1 Foldable Charging Station','wireless_stand'),
+            ('laptop','65W Charger Compatible with Microsoft Surface Pro 11, 10, 9, 8, Power Adapter','oem_laptop_brick'),
+            ('laptop','SKOTSLYE 45W Laptop Charger with 4.0 * 1.35mm tip for ASUS VivoBook 15 14','oem_laptop_brick'),
+            ('laptop','65W Lenovo Laptop Ladekabel 20V 3.25A Ladegerät für Lenovo IdeaPad 3 5','oem_laptop_brick'),
+            ('laptop','65W Dell ladekabel Laptop Ladegerät Inspiron Netzteil Kompatible für Dell Inspiron 15','oem_laptop_brick'),
+            ('laptop','Surface Ladekabel 65W 15V 4A Ladegerät Kompatibel mit Microsoft Surface Pro','oem_laptop_brick'),
+            ('tablet','UGREEN Nexode 65W USB C Charger Block, 3-Port Wall Charger Fast Charging GaN II Chip, 3 in 1','wall_gan'),
+            ('laptop','Dell Laptop Charger 65W Watt USB Type C AC Power Adapter for Dell Latitude','wall_gan'),
+        ]:
+            with self.subTest(charger_r2=title[:45]):
+                self.assertEqual(classify_subform('charger',leaf,title),expected_sf)
+        # [R2-BLOCKING-4] 防丢卡多语连字符与主流卡片款召回，严防 AirTag 圆形与卡包误判
+        for title,expected_sf in [
+            ('Apple MFi Zertifiziert Dünne Geldbörsen-Tracker-Karte (nur iOS)','tracker_card'),
+            ('Chipolo Card - Wiederaufladbare Wallet-Tracker-Karte mit Bluetooth','tracker_card'),
+            ('Reyke Wallet-Tracker-Karte, kompatibel mit Apple Find My, 2er-Pack','tracker_card'),
+            ('【4役を1枚に】SwitchBot スマートトラッカー カード Appleの「探す」に対応','tracker_card'),
+            ('ATUVOS Air-Tag Card Smart Tracker compatibile con Apple Dov‘è','tracker_card'),
+            ('Belkin SureFind Carte, Tracker, Apple Find My & Google Find Hub','tracker_card'),
+            ('Chipolo CARD - Localizzatore Bluetooth ricaricabile per portafogli','tracker_card'),
+            ('2026[Apple MFi Certified] Bluetooth Tracker Smart Card for Apple Find My','tracker_card'),
+            ('Pebblebee Rechargeable Item Trackers - Clip 5 & Card 5 12-18 Month Battery','tracker_card'),
+            ('NOVOO Apple Find My Tracker-Karte (2 Stück) – Ultra Slim 1,6 mm','tracker_card'),
+            ('Stouchi Trackable Wallet for Men Carbon Fiber Slim Wallet Holds 15 Cards','round_key_tag'),
+            ('CARD GUARD 1.0 Kartenhalter zum Umhängen für AirTag','tag_noise'),
+        ]:
+            with self.subTest(tag_r2=title[:45]):
+                self.assertEqual(classify_subform('tag','tag',title),expected_sf)
+        # 线上 1.4.1 快照定量防回归门槛
+        de_audio=next(r for r in self.z['observations'] if r['site']=='DE' and r['group']=='audio')
+        de_charger=next(r for r in self.z['observations'] if r['site']=='DE' and r['group']=='charger')
+        us_charger=next(r for r in self.z['observations'] if r['site']=='US' and r['group']=='charger')
+        self.assertLess(de_audio['focusSlice']['weightedAsp'],66.0)
+        self.assertLess(de_charger['qualityScorecard']['purityFocusPctUnits'],97.0)
+        self.assertLess(us_charger['qualityScorecard']['purityFocusPctUnits'],84.0)
+        self.assertGreaterEqual(self.z['focusGaps']['tag']['totals']['cardRows'],510)
     def test_parent_dedup(self):
         def fixture(code='B012345678',units=40):
             return dict(site='US',node='778660',as_of='2026-12-28',period='2026-12-28',pool='榜单快照',

@@ -49,7 +49,7 @@ def run():
      if len(picked)<2:newmarks.append([*ident,proof[0],proof[1]])
     if not picked:continue
     hits=summarise(label,[x for x,p in picked],len(valid),row['positiveVolume'])
-    lead,proof=max(picked,key=lambda p:p[0]['monthly_sales_volume'])
+    lead,proof=min(picked,key=lambda p:(-p[0]['monthly_sales_volume'],p[0]['asin']))
     hits.update(proof=dict(asin=lead['asin'],brand=lead['brand'],title=proof[1],match=proof[0][:60]))
     row['signals'].append(hits);totals['nSignals']+=1;totals['hits']+=len(picked)
   d['nodes'].append(row)

@@ -98,7 +98,7 @@ def check_own(own,market):
    key=(r['site'],r['group'],when)
    require(count==matches[key] and v==(volumes[key] if count else None) and excluded>=0,'月份汇总与逐 ASIN 证据不一致')
 def check_signals(signals,market):
- require(signals.get('method')=='2026-12-27.2' and signals['asOf']==market['asOf'],'选型规则版本或日期错误')
+ require(signals.get('method') in ('2026-12-27.2','2026-12-29.1','2026-12-29.2') and signals['asOf']==market['asOf'],'选型规则版本或日期错误')
  known={(i['site'],i['sub'],i['id']):i for i in market['nodes']};seen=set()
  for x in signals['nodes']:
   k=(x['site'],x['sub'],x['id']);require(k in known and k not in seen and known[k]['group']==x['group'],'特征节点错位')

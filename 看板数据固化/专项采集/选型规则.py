@@ -1,6 +1,6 @@
 """覆盖具备具体物件或单位上下文的标题词例。所有标签表示标题文字线索，不代表认证、转化或检测结果。"""
 import re,unicodedata
-REVISION='2026-12-27.2'
+REVISION='2026-12-29.2'
 FAMILIES={
  'hub':[
   ('多屏输出',r'(?<![a-z])(?:dual|triple|quad(?:ruple)?)\b(?:[\s-]+(?:4k|8k|hdmi|external|extended|hd|full|uhd|independent|1080p|multi|usb.c|dp|video)){0,3}[\s-]*(?:monitors?|displays?|screens?|pantallas?|écrans?|bildschirme?|schermi)\b|(?:^|[ ;,(])(?:2|3|4|two|three|double|doppio|doppia|zwei|drei|deux|trois|dos|tres)[ -]+(?:external |4k )?(?:monitors?|displays?|screens?|écrans?|bildschirme?|monitore|schermi|pantallas?)\b|(?:複数|デュアル|トリプル|2台|3台|2画面|3画面)(?:マルチ)?(?:モニタ|ディスプレイ|出力|表示)|(?:複数|2|3)画面(?:同時|拡張)'),
@@ -25,7 +25,7 @@ FAMILIES={
   ('防水或防汗',r'\bip(?:[1-6]|x)[0-9]\b|\b(?:waterproof|sweatproof|water[- ]resistant)\b|wasserdicht|étanche|impermeabil|防水|防滴')],
  'tag':[
   ('可充电',r'\brechargeable\b|ricaricabil|recargabl|aufladbar|充電式'),
-  ('卡片形态',r'\b(?:card|credit card|card-shaped|credit-card|wallet card)\s*(?:tracker|locator|finder|tag|format|size)\b|\b(?:tracker|locator|finder|smart tag|smarttag|air ?tag)\s*(?:wallet |credit )?card\b|kreditkartenformat|formato (?:de )?tarjeta|format carte de crédit|carte de localisation|tarjeta (?:de )?(?:localiza|seguimiento)|カード型'),
+  ('卡片形态',r'\b(?:(?:wallet|geldb[öo]rsen|brieftaschen|tracker|tracking|locator|finder|smart[\s-]?track|smart[\s-]?tag|smarttag|air[\s\u2010-\u2015-]?tag|bluetooth|slim)[\s\u2010-\u2015-]+(?:(?:tracker|tracking|locator|finder|smart|gps)[\s\u2010-\u2015-]+)?(?:card|karte|carte|tarjeta|carta)|(?:card|credit[\s-]?card|card-shaped|wallet\s+card|karte|karten|carte|carta|tarjeta)[\s\u2010-\u2015-]+(?:tracker|tracking|locator|finder|tag|traceur|localisateur|localizzatore|localizador|format|size|air[\s-]?tag|di\s+tracciamento)|carte[\s-]+(?:de[\s-]+(?:localisation|suivi)|traceur|ultra[\s-]?fine|air[\s-]?tag)|carta[\s-]+(?:di[\s-]+tracciamento|tracker)|tarjeta[\s-]+(?:de[\s-]+)?(?:localiza\w*|seguimiento|rastreador)|chipolo[\s-]+card|surefind[\s-]+carte|clip\s*\d+\s*&\s*card\s*\d+|tile[\s-]+slim|finetrack[\s-]+slim|trackcard|smarttrack[\s-]+card|eufy[\s-]+(?:security[\s-]+)?smarttrack[\s-]+card|wallet[\s-]+(?:finder|tracker)|kartenfinder|im[\s-]+kartenformat|kreditkartenformat|karte\s+f[üu]r\s+geldbeutel|formato\s+(?:de\s+)?tarjeta|format\s+carte\s+de\s+cr[ée]dit)\b|紛失防止カード|トラッカー\s*カード|カード型|(?:エアタグ|air\s?tag)\s*カード'),
   ('双生态',r'(?<![a-z])(?:ios|android)\b')]
 }
 NEG=r'\b(?:only|not|no|without|non|neither|incompatible|exclusively|except|sans|nicht|nur|kein\w*|ohne|ausschliesslich|sauf|solo|soltanto|seulement|uniquement|esclusiv\w*|únicamente|sin|pas|uniquement|exclusiv\w*)\b|非対応|のみ対応|専用|対応不可|使えません'
@@ -44,7 +44,7 @@ def evidence(signal,pattern,item):
  if signal=='磁吸' and re.search(r'\b(?:charging tips?|usb tips?|micro tips?|type[- ]?c tips?|charger case|case compatible|case holder|power bank (?:case|sleeve)|charging dock stand|replacement connector|charging adapter tips?)\b|(?:hülle|funda|coque|custodia) (?:für|para|pour|per)',whole):return
  if signal=='卡片形态' and re.search(r'(?:case|holder|pouch|skin) (?:compatible |designed )?(?:for|with) (?:apple )?air ?tag|wallet (?:case|holder)|(?:case|holder) for (?:smart )?tag|card holder|air ?tag holder',whole):return
  if signal=='高功率标示' and re.search(r'(?:not (?:compatible )?(?:for|with)|except|incompatible with|nicht (?:für|mit)|non compatibile con|no compatible con|非対応)[^;.)]{0,45}\d+\s*w\b',whole):return
- if signal=='卡片形态' and re.search(r'\b(?:graphics?|sim|sd|access|gift|memory|holder|holder for|tray|emergency)\s*(?:cards?)\b|cardholder|kartenhalter',whole):return
+ if signal=='卡片形态' and re.search(r'\b(?:graphics?|sim|sd|access|gift|memory|holder|holder for|tray|emergency)\s*(?:cards?)\b|cardholder|kartenhalter|^apple\s+air\s?tag\b',whole):return
  if signal=='降噪' and re.search(r'\bnon[-\s]?noise|\bwithout anc|not (?:support|for)|no anc|non[- ]anc|senza anc|pas (?:compatible|de réduction)|kein anc|nicht für|anc version|microphone (?:with )?noise|noise cancel\w* (?:boom )?mic',whole):return
  if signal=='高速接口' and re.search(r'charging only|without data|no data transfer|充電専用',whole):return
  for part in parts:

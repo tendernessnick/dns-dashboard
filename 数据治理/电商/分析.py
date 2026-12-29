@@ -4,8 +4,10 @@ import datetime as dt
 from collections import Counter,defaultdict
 from decimal import Decimal,ROUND_HALF_UP
 from math import floor,log
-from ..基础 import period,require,canonical,sha,batch_date
+from ..基础 import ROOT,period,require,canonical,sha,batch_date
 from .清洗 import brand_id,name,evidence_tags,UNKNOWN,match,fold
+from .规范 import (SUBFORM_LABELS,FOCUS_SUBFORMS,COMPANY_FOCUS_CATEGORIES,
+                  classify_subform,weighted_price_stats,summarize_tag_gap)
 from .样本 import load_universe,metadata
 def rnd(x,n=1):
     return float(Decimal(str(x)).quantize(Decimal(1).scaleb(-n),rounding=ROUND_HALF_UP))
@@ -22,7 +24,7 @@ def valid(items):return [x for x in items if x['state']=='纳入']
 def by_brand(items):
     d=defaultdict(list)
     for x in items:
-        if x['key'] not in UNKNOWN and not match(r'^(?:see more |visit the |click here|store:|marque :|brand:)',x['key']):d[x['key']].append(x)
+        if x['key'] and x['key'] not in UNKNOWN:d[x['key']].append(x)
     return sorted(d.items(),key=lambda pair:(-sum(r['units']for r in pair[1]),pair[0]))
 def tally(items):
     return sum(x['units']for x in items)
@@ -34,7 +36,7 @@ def by_price(items,bands,minimum):
         vals=[x['units']for x in group];n=len(group)
         result.append({'lo':lo,'hi':hi,'n':n,'units':sum(vals),'mix':pct(n,len(rows)),'share':pct(sum(vals),grand),
              'range':dist(vals),'qualified':n>=minimum,'topShare':pct(max(vals,default=0),sum(vals)),
-             'topAsin':max(group,key=lambda x:x['units'])['asin'] if group else None})
+             'topAsin':min(group,key=lambda x:(-x['units'],x['asin']))['asin'] if group else None})
     require(sum(b['units']for b in result)==grand and sum(b['n']for b in result)==len(rows),'价带不守恒')
     return result
 def leaf_distribution(raw, leaf, limits, policy):
@@ -58,9 +60,108 @@ def leaf_distribution(raw, leaf, limits, policy):
         picks.append({'label':name(best['brand']),'n':len(items),'units':tally(items),'asin':best['asin'],
           'topUnits':best['units'],'price':best['money']/100 if best['money'] else None,
           'evidence':best['source_id'][:12],'row':best['line']})
+    w_asp,w_med=weighted_price_stats([(x['money'],x['units'])for x in priced])
     return {'n':n,'missing':missing,'units':tally(members),'priceN':len(priced),'pricedUnits':tally(priced),
       'samples':sorted([[x['money'],x['units']]for x in priced]),'prices':dist([x['money']for x in priced],100),
+      'weightedAsp':w_asp,'weightedMedianPrice':w_med,
       'bands':buckets,'main':lead,'priceOk':price_ok,'volumeOk':usable,'picks':picks}
+
+def subform_breakdown(items,group):
+    """按细分形态统计款数、销量与价位，确保合计数与母表严格守恒。"""
+    labels=SUBFORM_LABELS[group];focus_set=FOCUS_SUBFORMS[group]
+    total_n=len(items);total_u=tally(items)
+    buckets=defaultdict(list)
+    for x in items:
+        sf=x.get('subform') or classify_subform(group,x['leaf'],x['title'])
+        buckets[sf].append(x)
+    out=[]
+    for key,label in labels.items():
+        rows=buckets.pop(key,[])
+        priced=[x for x in rows if x['money']]
+        w_asp,w_med=weighted_price_stats([(x['money'],x['units'])for x in priced])
+        p_dist=dist([x['money']for x in priced],100)
+        u=tally(rows)
+        out.append({'key':key,'label':label,'focus':key in focus_set,'n':len(rows),'units':u,
+            'priceN':len(priced),'pricedUnits':tally(priced),
+            'shareN':pct(len(rows),total_n) or 0.0,'shareUnits':pct(u,total_u) or 0.0,
+            'medianPrice':p_dist[2] if p_dist else None,'weightedAsp':w_asp,'weightedMedianPrice':w_med})
+    for key,rows in sorted(buckets.items()):
+        priced=[x for x in rows if x['money']]
+        w_asp,w_med=weighted_price_stats([(x['money'],x['units'])for x in priced])
+        p_dist=dist([x['money']for x in priced],100)
+        u=tally(rows)
+        out.append({'key':key,'label':key,'focus':key in focus_set,'n':len(rows),'units':u,
+            'priceN':len(priced),'pricedUnits':tally(priced),
+            'shareN':pct(len(rows),total_n) or 0.0,'shareUnits':pct(u,total_u) or 0.0,
+            'medianPrice':p_dist[2] if p_dist else None,'weightedAsp':w_asp,'weightedMedianPrice':w_med})
+    return out
+
+def build_focus_slice(site,group,items,limits,policy):
+    """为聚焦品类抽取纯净形态切片（如无线耳机中的 TWS+OWS、充电器中的墙充+有线桌面站）。"""
+    if group not in ('audio','charger','cable','bank'):return None
+    focus_set=FOCUS_SUBFORMS[group]
+    subset=[x for x in items if (x.get('subform') or classify_subform(group,x['leaf'],x['title'])) in focus_set]
+    priced=[x for x in subset if x['money']]
+    q=policy['quality']
+    n=len(subset);u=tally(subset);pn=len(priced);pu=tally(priced)
+    vol_ok=bool(n>=q['minGroup'])
+    price_ok=bool(vol_ok and pn/(n or 1)>=q['minPriceCoverage'])
+    bands=by_price(subset,limits,q['minBin'])
+    opps=[(i,b) for i,b in enumerate(bands) if b['qualified'] and b['n'] and b['units']>0]
+    lead=max(opps,key=lambda ib:ib[1]['units'])[0] if opps and price_ok else None
+    if lead is not None and bands[lead]['units']<max(r['units']for r in bands):lead=None
+    w_asp,w_med=weighted_price_stats([(x['money'],x['units'])for x in priced])
+    br=by_brand(subset)
+    top_brands=[]
+    for rank_i,(k,rows) in enumerate(br[:5],1):
+        best=min(rows,key=lambda x:(-x['units'],x['asin']))
+        b_prices=[x['money']for x in rows if x['money']]
+        top_brands.append({'rank':rank_i,'label':name(best['brand']),'n':len(rows),'units':tally(rows),
+            'share':pct(tally(rows),u),'price':rnd(quantile(b_prices,.5)/100,2) if b_prices else None,
+            'topAsin':best['asin'],'topTitle':best['title'][:120],'topUnits':best['units']})
+    missing_leaves=[]
+    incomplete_note=''
+    if group=='audio':
+        for req_leaf in ('in_ear','open_ear'):
+            if req_leaf not in policy['nodes'][site]:missing_leaves.append(req_leaf)
+        if missing_leaves:
+            incomplete_note=f"{policy['sites'][site][0]}站缺少 {'、'.join(policy['labels'][x] for x in missing_leaves)}（{', '.join(missing_leaves)}）目录节点，当前聚焦切片不代表该站完整 TWS/OWS 市场。"
+    label_map={'audio':'聚焦 TWS + OWS（不含头戴/贴耳与骨传导）','charger':'聚焦墙充 / GaN + 有线桌面站（不含无线支架与传统笔电砖）',
+               'cable':'聚焦 USB / Lightning / 雷电充数据线（不含打印机/老式线）','bank':'聚焦常规 / 磁吸 / 自带线便携充电宝'}
+    slice_obj={'label':label_map[group],'subforms':sorted(focus_set),'n':n,'units':u,'priceN':pn,'pricedUnits':pu,
+        'shareOfGroupN':pct(n,len(items)) or 0.0,'shareOfGroupUnits':pct(u,tally(items)) or 0.0,
+        'prices':dist([x['money']for x in priced],100),'weightedAsp':w_asp,'weightedMedianPrice':w_med,
+        'samples':sorted([[x['money'],x['units']]for x in priced]),'bands':bands,'main':lead,
+        'volumeOk':vol_ok,'priceOk':price_ok,'cr3':pct(sum(tally(v)for _,v in br[:3]),u) if len(br)>=3 else None,
+        'brands':top_brands,'missingLeaves':missing_leaves,'incomplete':bool(missing_leaves),'incompleteNote':incomplete_note}
+    if group=='audio':
+        bc=[x for x in items if (x.get('subform') or classify_subform(group,x['leaf'],x['title']))=='bone_conduction']
+        slice_obj['boneConduction']={'n':len(bc),'units':tally(bc),'shareOfGroupUnits':pct(tally(bc),tally(items)) or 0.0}
+    return slice_obj
+
+def parent_held_audit(raw):
+    """[BLOCKING-3] 保持主分母严格待核，同时量化披露同父体多 ASIN 被隔离的去重父体数与头部样例。"""
+    held=[r for r in raw if r['state']=='待核' and r['reason']=='同父体多 ASIN']
+    groups=defaultdict(list)
+    for r in held:
+        groups[r['parent'] or r['asin']].append(r)
+    same_pos=diff_u=zero_u=0;dedup_vol=0;examples=[]
+    for parent,rows in groups.items():
+        uvals={r['units'] for r in rows}
+        pos=[r['units'] for r in rows if type(r['units'])is int and r['units']>0]
+        if len(uvals)==1 and len(pos)==len(rows):
+            same_pos+=1;u=pos[0];dedup_vol+=u
+            prices=[r['money'] for r in rows if r['money']]
+            spread=rnd((max(prices)-min(prices))/min(prices)*100,1) if len(prices)>=2 and min(prices)>0 else 0.0
+            examples.append({'parent':parent,'brand':name(rows[0]['brand']),'units':u,
+                'asins':sorted({r['asin'] for r in rows}),'leaves':sorted({r['leaf'] for r in rows}),'priceSpreadPct':spread})
+        elif not pos:
+            zero_u+=1
+        else:
+            diff_u+=1
+    examples.sort(key=lambda x:(-x['units'],x['parent']))
+    return {'groups':len(groups),'rows':len(held),'sameUnitsGroups':same_pos,'diffUnitsGroups':diff_u,
+        'zeroUnitsGroups':zero_u,'sameUnitsDedupVolume':dedup_vol,'topExamples':examples[:3]}
 
 def recent_change(series):
     last=series[-3:];before=series[-6:-3]
@@ -206,11 +307,19 @@ def match_legacy(facts,s,g,reference):
 
 def build_market(con,tag,p):
     date=batch_date(tag);months=period(date)
-    facts,sources=load_universe(con,tag,p)
+    facts,sources,verified_currencies=load_universe(con,tag,p)
     trend,reports,asin,vintage,parents=metadata(con,p,months)
+    tag_gap=summarize_tag_gap(ROOT/'看板/经营分析/资料/竞品销售.json',ROOT/'看板/经营分析/资料/自有品牌.json')
     result={'schema':1,'source':'Sorftime','asOf':date,'revision':p['version'],'ruleSha':sha(canonical(p).encode()),
             'months':months,'sites':p['sites'],'labels':p['labels'],'groups':{k:v['label']for k,v in p['groups'].items()},
-            'quality':p['quality'],'weights':p['peers']['weights'],'observations':[]}
+            'quality':p['quality'],'weights':p['peers']['weights'],
+            'subformLabels':SUBFORM_LABELS,'focusSubforms':{k:sorted(v)for k,v in FOCUS_SUBFORMS.items()},
+            'currencyVerification':verified_currencies,
+            'focusAlignment':{'focusCategories':list(COMPANY_FOCUS_CATEGORIES),
+                'baselineCategories':[{'key':'hub','label':'扩展坞','focusRole':'baseline_non_focus',
+                    'reason':'NOVOO 当前 56.2% 存量销量基盘（自有品牌.json 核验 257,957 件），保留作自有基盘对照，不占五大聚焦品类定义'}]},
+            'focusGaps':{'tag':tag_gap} if tag_gap else {},
+            'observations':[]}
     own={brand_id(x)for x in p['own']}
     required={brand_id(x)for x in p['anchors']+p['adjacentBrands']}|own
     for s,(country,currency)in p['sites'].items():
@@ -234,11 +343,13 @@ def build_market(con,tag,p):
             enabled=bool(n>=q['minGroup'] and n/(n+missing or 1)>=q['minVolumeCoverage'])
             pricing=bool(enabled and price_n/(n or 1)>=q['minPriceCoverage'])
             dists=dist([x['money']for x in priced],100)
-            bands=by_price(items,setting['jpyBands'if currency=='JPY'else'bands'],q['minBin'])
+            w_asp,w_med=weighted_price_stats([(x['money'],x['units'])for x in priced])
+            limits=setting['jpyBands'if currency=='JPY'else'bands']
+            bands=by_price(items,limits,q['minBin'])
             for band in bands:
                 members=[x for x in priced if band['lo']*100<=x['money'] and (band['hi'] is None or x['money']<band['hi']*100)]
                 if not members:continue
-                lead=max(members,key=lambda a:a['units'])
+                lead=min(members,key=lambda a:(-a['units'],a['asin']))
                 band['sample']=item(lead,asin,months)
                 attributes=Counter(v for x in members for v in evidence_tags(g,x['title']))
                 band['features']=[[k,n]for k,n in attributes.most_common(3)if n>=3]
@@ -285,8 +396,26 @@ def build_market(con,tag,p):
                     if k in required and k not in watch:extra.append(detail(v,asin,months))
             if profile.get('basis')in('same','thin'):
                 profile['own']=detail([r for r in (ref_rows if use_search else items)if r['key']in own],asin,months)
+            subforms=subform_breakdown(items,g)
+            focus_slice=build_focus_slice(s,g,items,limits,p)
+            focus_n=sum(sf['n']for sf in subforms if sf['focus'])
+            focus_u=sum(sf['units']for sf in subforms if sf['focus'])
+            unattr_u=vol-sum(tally(v)for _,v in br)
+            held_audit=parent_held_audit(raw)
+            missing_leaves=focus_slice['missingLeaves'] if focus_slice else []
+            scorecard={'focusRole':'baseline_non_focus' if g=='hub' else 'focus',
+                'purityFocusPctN':pct(focus_n,n) if n else 0.0,
+                'purityFocusPctUnits':pct(focus_u,vol) if vol else 0.0,
+                'volumeCoveragePct':pct(n,n+missing) if (n+missing) else 0.0,
+                'priceCoveragePct':pct(price_n,n) if n else 0.0,
+                'unattributedBrandUnits':unattr_u,
+                'unattributedBrandUnitsPct':pct(unattr_u,vol) if vol else 0.0,
+                'missingLeaves':missing_leaves,
+                'parentHeldAudit':held_audit}
             record={'site':s,'group':g,'nodes':nodes,'n':n,'raw':len(raw),'state':dict(states),'units':vol,'volumeOk':enabled,
-                'priceOk':pricing,'priceN':price_n,'samples':sorted([[x['money'],x['units']] for x in priced]),'pricedUnits':base,'prices':dists,'bands':bands,'main':main,
+                'priceOk':pricing,'priceN':price_n,'samples':sorted([[x['money'],x['units']] for x in priced]),'pricedUnits':base,'prices':dists,
+                'weightedAsp':w_asp,'weightedMedianPrice':w_med,'bands':bands,'main':main,
+                'subforms':subforms,'focusSlice':focus_slice,'qualityScorecard':scorecard,
                 'brands':leaders,'named':len(br),'cr3':pct(sum(tally(v)for _,v in br[:3]),vol)if len(br)>=3 else None,
                 'topShare':pct(max([r['units']for r in items],default=0),vol),'peer':profile,'extras':extra,
                 'history':hist,'legacy':match_legacy(facts,s,g,ref_rows),'crossProof':sum('wirelessSource'in i for i in items),

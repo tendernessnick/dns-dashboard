@@ -19,18 +19,60 @@
   const sortRows = metric => (a,b) => ((metric==='money'?b[5]-a[5]:metric==='price'?b[6]-a[6]:
     metric==='new'?b[7].localeCompare(a[7]):metric==='change'?(b[4]-b[9][0])-(a[4]-a[9][0]):b[4]-a[4])||b[4]-a[4]||a[0].localeCompare(b[0]));
   const cache = new WeakMap();
+  function isFocusRow(r,z){
+    const t=String(r[3]||'').normalize('NFKC').toLowerCase().replace(/[\u2010-\u2015\u2212]/g,'-'),g=z.group;
+    if(g==='tag'){
+      if(/hidden camera|bug detector|anti[- ]?spy|camera detector|car gps|magnetic gps|vehicle tracker|みてねみまもり|kartenhalter|airtag[- ]?(?:brieftaschen[- ]?halter|kartenh[üu]lle)|(?:case|cover|holder|sleeve|pouch|keychain|strap|collar)\s+(?:compatible\s+|designed\s+)?(?:for|with)\s+(?:apple\s+)?(?:air ?tag|smart ?tag|tile)|airtag\s+(?:holder|case|keychain|strap)/i.test(t))return false;
+      if(/^apple\s+air ?tag\b/i.test(t))return false;
+      return /\b(?:(?:wallet|geldb[öo]rsen|brieftaschen|tracker|tracking|locator|finder|smart[\s-]?track|smart[\s-]?tag|air[\s-]?tag|bluetooth|slim)[\s-]+(?:(?:tracker|tracking|locator|finder|smart|gps)[\s-]+)?(?:card|karte|carte|tarjeta|carta)|(?:card|credit[\s-]?card|karte|karten|carte|carta|tarjeta)[\s-]+(?:tracker|tracking|locator|finder|tag|traceur|localisateur|localizzatore|localizador|air[\s-]?tag|di\s+tracciamento)|carte[\s-]+(?:de[\s-]+(?:localisation|suivi)|traceur|ultra[\s-]?fine|air[\s-]?tag)|carta[\s-]+(?:di[\s-]+tracciamento|tracker)|tarjeta[\s-]+(?:de[\s-]+)?(?:localiza\w*|seguimiento|rastreador)|chipolo[\s-]+card|surefind[\s-]+carte|clip\s*\d+\s*&\s*card\s*\d+|tile[\s-]+slim|finetrack[\s-]+slim|trackcard|smarttrack[\s-]+card|eufy[\s-]+(?:security[\s-]+)?smarttrack[\s-]+card|wallet[\s-]+(?:finder|tracker)|kartenfinder|im[\s-]+kartenformat|kreditkartenformat|karte\s+f[üu]r\s+geldbeutel|format\s+carte\s+de\s+cr[ée]dit)\b|紛失防止カード|トラッカー\s*カード|カード型|(?:エアタグ|air\s?tag)\s*カード/i.test(t);
+    }
+    if(g==='audio'){
+      if(/\bwired\b|\bearpods\b|kabelgebunden|mit kabel|\bfilaire|cablati|con\s+(?:il\s+)?cavo|con\s+cable|有線|replacement\s+(?:case|tips?|pads?|earpads?)|charging\s+case\s+only|headphone\s+stand|osha|nrr|earplugs?|gun\s+range/i.test(t))return false;
+      if(/neckband|beats\s+flex|wi[- ]?c\d+|nackenband|tour\s+de\s+cou|ネックバンド|sleep\s+(?:headphones|mask|headband|earbuds)|sleepbuds|schlafkopfh[öo]rer|bandeau\s+bluetooth|cuffie\s+per\s+dormire|gaming[- ]?headset|kraken\s+kitty|jbl\s+quantum\s+\d+|beyerdynamic\s+mmx|jabra\s+evolve(?!\d*\s*buds)|poly\s+voyager|\bms\s+teams\b|\buc[- ]?headset\b|\bpc\s+headset\b|call\s*center|trucker|mono\s+headset|bone\s+conduction|knochenschall|骨伝導|openrun|openswim|openmove|opencomm/i.test(t))return false;
+      if(/open[- ]?ear|clip[- ]?on|ear[- ]?clip|ear[- ]?cuff|ear[- ]?hook|openfit|aeroclip|aerofit|openfree|oreilles?\s+(?:libres?|ouvert\w*)|オープンイヤー|イヤーカフ|耳掛け|耳かけ/i.test(t))return true;
+      const strictInEar=/in[- ]?ear|ear[- ]?buds?|true[- ]?wireless|\btws\b|airpods(?!\s+max)|galaxy\s+buds|freebuds|\bbuds\b|intra[- ]?auriculair|soundform\s+nano|\bliberty\s*\d|\btune\s+(?:flex|beam|buds)|\bwave\s+(?:beam|buds|flex)|\blive\s+(?:beam|buds|flex|pro)|\bvibe\s+(?:beam|buds|flex)|\bp[234]\d?i\b|earfun\s+(?:air|free)|tozo\s+(?:t\d|a\d|nc\d|crystal)|pixel\s+buds|redmi\s+buds|完全ワイヤレス|イヤホン/i.test(t);
+      const strongInEar=strictInEar||/ohrh[öo]rer|earphones?/i.test(t);
+      const explicitOver=/over[-\s]+ear(?!\s+(?:hook|earbud|ear\s+bud|bud|earphone|fit))|overear|on[-\s]+ear(?!\s+(?:hook|earbud|bud))|airpods\s+max|beats\s+solo(?!\s+buds)|beats\s+studio\s+pro|\bwh[- ]?(?:ch|1000|xb)\w*|\bq20i\b|\bq30\b|\bq31i\b|\bspace\s+(?:one|2|q45)\b|\bjbl\s+(?:tune\s+[567]\d0|live\s+[67]\d0)(?:nc|bt|btnc)?\b|\bjbl\s+(?:tour\s+one|junior\s+\d+)\b|\bsonos\s+ace\b|sennheiser\s+(?:momentum\s+[345](?!.*true\s+wireless)|accentum)|bowers\s*&\s*wilkins\s+px\d|nothing\s+headphone|cmf\s+headphone|earfun\s+wave|tozo\s+ht\d|marshall\s+(?:major|monitor|milton)|fofun\s+nc95|bose\s+quietcomfort(?!.*(?:earbuds?|ecouteurs|auricolari))|kinderkopfh[öo]rer|kopfh[öo]rer\s+(?:f[üu]r\s+)?kinder|kinder\s+kopfh[öo]rer|headphones\s+for\s+kids|kids\s+(?:wireless\s+)?headphones|オーバーイヤー|オンイヤー|ヘッドホン(?!.*イヤホン)/i.test(t);
+      if(explicitOver&&!strictInEar)return false;
+      if(['over_ear','on_ear','dac','moto','pc_headset','bt_single'].includes(z.sub)&&!strictInEar)return false;
+      if(['anc','bluetooth'].includes(z.sub))return strongInEar;
+      return true;
+    }
+    if(g==='cable'){
+      if(['hdmi','displayport','dvi','vga','ethernet'].includes(z.sub))return false;
+      return !/usb[ -]?c.{0,18}(?:to|a|auf|vers|-)\s*(?:hdmi|hdtv|display\s*port|dp\b|vga|dvi|aux)|printer\s+cable|usb[- ]?b\b|10\s*gigabit\s+ethernet|obd2|cigarette\s+lighter|car\s+phone\s+charger/i.test(t);
+    }
+    if(g==='charger'){
+      if(/druckerpatrone|ink\s+cartridge|charging\s+cart|power\s+strip|surge\s+protector|car\s+charger|power\s?bank/i.test(t))return false;
+      if((/3[- ]?in[- ]?1|2[- ]?in[- ]?1.{0,28}(?:watch|magsafe|wireless|foldable)|wireless\s+[23][- ]?in[- ]?1|magnetic\s+wireless\s+charg|wireless\s+charg(?:er|ing)\s+(?:stand|station|pad|dock)|magsafe\s+(?:compatible\s+)?(?:[23][- ]?in[- ]?1|stand|station|pad|dock|charger|foldable)|qi2(?:\.2)?\s+(?:\d{1,2}\s*w\s+)?(?:wireless|magsafe|stand|station|pad|foldable|charger)|charging\s+pad|ladepad|kabellose\s+ladestation|chargeur\s+sans\s+fil|caricatore\s+wireless|cargador\s+inal[áa]mbrico|ワイヤレス充電/i.test(t))&&!/\bwall\s+charger\b|\bgan\s+(?:ii|iii|prime|iv)?\s*\d{2,3}\s*w\b|\b\d{2,3}\s*w\s+gan\b/i.test(t))return false;
+      const hasUsbc=/\b(?:usb[- ]?c|usbc|type[- ]?c|typ[- ]?c|gan|power\s+delivery|pd)\b|タイプ\s*c|\b[2-6][- ]?ports?\b|multi[- ]?port/i.test(t);
+      const isBarrelProp=/\d[.,]\d\s*[*x×]\s*\d[.,]\d+\s*mm|\b(?:3[.,]0|4[.,]0|4[.,]5|5[.,]5|7[.,]4)\s*mm\b|barrel|round\s+tip|square\s+tip|slim\s+tip|blue\s+tip|blaue\s+spitze|青い先端|\b[tl][- ]?tip\b|\b2t[- ]?tip\b|magsafe\s*[12]\b|(?:charger|adapter|ladekabel|netzteil|ladeger[äa]t|chargeur).{0,35}surface\s+(?:pro|laptop|book|go)|surface\s+(?:pro|laptop|book|go|ladekabel|charger).{0,35}(?:15\s*v\s*4\s*a|charger|adapter|ladekabel|netzteil|ladeger[äa]t|chargeur|65\s*w)/i.test(t);
+      const isOemBrand=!hasUsbc&&/(?:for|f[üu]r|pour|per|para|fit\s+for|compatible\s+(?:with|avec|mit)|passend\s+f[üu]r|対応)\s+(?:[a-z0-9./-]+\s+){0,3}(?:hp|dell|lenovo|asus|acer|toshiba|fujitsu|nec)\b.{0,35}(?:pavilion|inspiron|thinkpad|ideapad|latitude|probook|elitebook|vivobook|zenbook|aspire|swift|spin|chromebook|extensa|lifebook|lavie|v14|v15)|(?:lenovo|dell|hp|asus|acer)\s*[.,]?\s*(?:ideapad|inspiron|pavilion|elitebook|probook|vivobook|aspire|swift)|\b(?:16|18|19(?:\.5)?)\s*v\s+\d|\b20\s*v\s+3[.,]25\s*a\b/i.test(t);
+      if((isBarrelProp&&!/\bgan\b|multi[- ]?port|\b[2-6][- ]?ports?\b/i.test(t))||isOemBrand)return false;
+      return true;
+    }
+    if(g==='bank'){
+      if(z.sub==='power_station')return false;
+      return !/power\s+station|jump\s+start|hand\s+warmer|heated\s+(?:vest|jacket)|beheizbar|heizweste|gilet\s+chauffant|gilet\s+riscaldat|chaleco\s+calefact|(?:carrying|hard|silicone|protective|eva)\s+case\s+for/i.test(t);
+    }
+    if(g==='hub'){
+      return !/faceplate\s+for\s+ps5|steam\s+deck|nintendo\s+switch|legion\s+go|zigbee|smart\s+home\s+hub|logi\s+bolt/i.test(t);
+    }
+    return true;
+  }
   function brands(z) {
     if (cache.has(z)) return cache.get(z);
     const result = new Map();
     for(const row of z.rows) {
       const k=norm(row[2]);
-      if(!result.has(k)) result.set(k,{key:k,name:row[2],rows:[],units:0,amount:null,covered:0,matched:0,own:OWN.has(k)});
+      if(!result.has(k)) result.set(k,{key:k,name:row[2],rows:[],units:0,amount:null,covered:0,coveredUnits:0,matched:0,own:OWN.has(k)});
       const b=result.get(k);
       b.rows.push(row); b.units+=row[4];
-      if(row[5]>0){b.amount=(b.amount||0)+row[5];b.covered++}
+      if(row[5]>0){b.amount=(b.amount||0)+row[5];b.covered++;b.coveredUnits+=row[4]}
       if(row[9])b.matched++;
     }
     for(const b of result.values()){
+      b.volCovPct=b.units?100*b.coveredUnits/b.units:0;
       b.volumeTop=b.rows.slice().sort(sortRows('qty'))[0];
       b.amountTop=b.covered?b.rows.slice().sort(sortRows('money'))[0]:null;
     }
@@ -371,7 +413,10 @@
       if(focalOwn.length){
         rail.append(label('自有品牌参照','rv-ref-label'),...focalOwn.map(b=>renderBrand(b,0,true)));
       }
-      if(st.metric==='money')rail.append(txt('* 只合计有金额的商品。','rv-small'));
+      if(st.metric==='money'){
+        const lowCov=all.slice(0,7).filter(b=>b.volCovPct<70);
+        rail.append(txt('* 只合计有金额的商品。'+(lowCov.length?'头部有 '+lowCov.length+' 个品牌按量加权金额覆盖不足 70%，销额排名易低估。':''),'rv-small'));
+      }
       const compare=select('同类对照',[['','选择另一品牌'],...[...own,...all].filter(b=>b!==selected).map(b=>[b.key,b.name+(b.own?'（自有）':'')])],st.other,k=>{
         st.other=k;st.page=1;st.filter='';paint();returnFocus('#rv-vs');
       },'rv-vs');
@@ -387,12 +432,13 @@
       }else{
         const headline=div('rv-totals'),b=selected;
         const count=label(int(b.rows.length)+' 款','rv-count');
-        const coverage=int(b.covered)+' / '+int(b.rows.length)+' 款有金额';
+        const coverage=int(b.covered)+' / '+int(b.rows.length)+' 款有金额（按量覆盖 '+num(b.volCovPct,1,'%')+'）';
         const values=div('rv-measures',
           div('rv-measure',label('预估月销量'),el('strong','',int(b.units)+' 件')),
           div('rv-measure',label('已知月销售额'+(z.site==='US'?'（美元）':'（原值）')),el('strong','',money(b.amount,z))));
         const h=div('rv-total',div('rv-tname',count,label(coverage)),values);
         headline.append(h);detail.append(headline);
+        if(b.units>0&&b.volCovPct<70)detail.append(txt('按销量加权的金额覆盖率仅 '+num(b.volCovPct,1,'%')+'（低于 70%），已知月销售额存在显著低估，不宜据此直接横向比较销售额排名。','rv-caution'));
         const otherNodes=profile(selected.key);
         if(otherNodes){
           const jump=summary('同品牌其他细类 · '+selected.name,otherNodes);
@@ -431,11 +477,11 @@
       if(z.previous)options.push(['change','同款销量增量']);
       if(!options.some(([k])=>k===st.sort))st.sort=st.metric;
       const sort=select('商品排序',options,st.sort,k=>{st.sort=k;st.page=1;paint();returnFocus('#rv-sort')},'rv-sort');
-      const filters=[['','全部商品'],['amount','仅有销售额'],['new','近 180 天上架']];
+      const filters=[['','全部商品'],['focus','仅聚焦纯净形态'],['amount','仅有销售额'],['new','近 180 天上架']];
       if(z.previous)filters.push(['match','两次均有销量']);
       if(!filters.some(([k])=>k===st.filter))st.filter='';
       const filter=select('商品范围',filters,st.filter,k=>{st.filter=k;st.page=1;paint();returnFocus('#rv-filter')},'rv-filter');
-      products=products.filter(r=>(st.sort!=='change'||r[9])&&(!st.filter||st.filter==='amount'&&r[5]||st.filter==='new'&&global.DNSLocalFacts.recent(r,z)||st.filter==='match'&&r[9])).sort(sortRows(st.sort));
+      products=products.filter(r=>(st.sort!=='change'||r[9])&&(!st.filter||st.filter==='focus'&&isFocusRow(r,z)||st.filter==='amount'&&r[5]||st.filter==='new'&&global.DNSLocalFacts.recent(r,z)||st.filter==='match'&&r[9])).sort(sortRows(st.sort));
       // 问答和导出使用筛选后的全部行，与翻页无关。关键词本身不进入发给模型的摘要。
       const criteria=[];
       if(wanted&&!exactBrand&&!right)criteria.push('匹配搜索条件');
@@ -513,8 +559,12 @@
         txt('另一份 Sorftime 扩展报告明确标注了币种。其选品池和更新时间不同，不能与上方逐款结果相加或相除。'),
         table(['报告中的品牌','商品数','预估月销量（件）','预估月销售额（'+c+'）'],z.ext.map(r=>[r[0],int(r[3]),int(r[1]),r[2]?num(r[2]/100,2):'—']),'扩展商品池原报品牌'))));
     }
+    const focusRows=z.rows.filter(r=>isFocusRow(r,z));
+    const focusUnits=focusRows.reduce((s,r)=>s+r[4],0),totalUnits=z.rows.reduce((s,r)=>s+r[4],0);
+    const focusNote=z.rows.length?'纯度参考（无损标注，原表对账行数不变）：本细类聚焦纯净形态约 '+int(focusRows.length)+' / '+int(z.rows.length)+' 款（'+pct(focusRows.length,z.rows.length,1)+'），占本细类销量 '+pct(focusUnits,totalUnits,1)+'；可在“商品范围”切换“仅聚焦纯净形态”过滤杂项。':'';
     root.append(summary('样本范围、排除原因与来源',div('da-stack',
       txt((z.archived?'取自《'+z.book+'》中“去除无关品类后数据”工作表。':'Sorftime 商品检索共 '+int(z.pages)+' 页。')+'共 '+int(a.raw)+' 行，去重后 '+int(a.parents)+' 个父体，'+int(a.held||0)+' 个重复或冲突组、'+int(a.missing||0)+' 个无正销量组及 '+int(a.unattributed||0)+' 个品牌不明确的商品未进入品牌表。'),
+      focusNote?txt(focusNote):null,
       txt('展示 '+int(a.shown)+' 款，'+int(a.withAmount)+' 款有可用金额。无正金额 '+int(a['缺额']||0)+' 款，负码 '+int(a['负码']||0)+' 款，金额异常或冲突 '+int((a['金额存疑']||0)+(a['版本冲突']||0))+' 款。不同类目可能出现同一商品，请勿相加。'),
       txt('按商品品牌分组，仅归并大小写和空格。子品牌与上市公司不合并，NOVOO 和 WIE 单独作为参照。商品检索、榜单前百、扩展池与店铺实绩口径各自独立。'),
       div('da-row',label('Amazon '+z.site+' · '+z.id),anchor('查看站内类目 ↗','https://'+m.domains[z.site]+'/b?node='+z.id),anchor('Sorftime ↗',m.provider)))));

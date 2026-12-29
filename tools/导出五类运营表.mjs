@@ -62,8 +62,8 @@ const denom=r=>[country(r),group(r),ccy(r)];
 const band=b=>!b?'覆盖不足':b.hi===null?b.lo+' 及以上':b.lo===0?'低于 '+b.hi:b.lo+' 至 '+b.hi;
 const status={same:'同类自有',transfer:'跨类规模',market:'市场中段',thin:'自有仅一款',insufficient:'证据不足'};
 const names=r=>r.brands.slice(0,3).map(b=>b.label).join(' / ');
-const marketRows=observations.map(r=>[...denom(r),r.raw,r.n,r.units,r.priceN,r.pricedUnits,r.prices?.[1],r.prices?.[2],r.prices?.[3],frac(r.cr3),band(r.bands[r.main]),r.priceOk?'可核对':'覆盖不足',names(r),country(r)+group(r),r.brands[0]?.label||'未识别']);
-const lastMarket=records(market,'Sites','七站的当期市场样本',[12,15,10,12,12,16,11,16,12,12,12,14,17,15,40,24,26],['市场','品类','原币','原始行','有效款','预估月销量\n件','有价款','有价销量\n件','价格 P25','中位价','价格 P75','前三品牌\n销量占比','销量最高价段','可用性','按样本销量排前三的品牌','市场与品类','首位品牌'],marketRows,'Sorftime 于 '+z.asOf+' 返回的各节点畅销榜。价格为整套刊登包装的原币价。不同站点的样本分开阅读。',{E:cn,F:cn,G:cn,H:cn,I:cn,J:money,K:money,L:money,M:percent},['P','R'],32);
+const marketRows=observations.map(r=>[...denom(r),r.raw,r.n,r.units,r.priceN,r.pricedUnits,r.prices?.[1],r.prices?.[2],r.prices?.[3],frac(r.cr3),band(r.bands[r.main]),r.priceOk?'可核对':'覆盖不足',names(r),country(r)+group(r),r.brands[0]?.label||'未识别',r.weightedAsp??null,frac(r.qualityScorecard?.purityFocusPctUnits),r.qualityScorecard?.parentHeldAudit?.groups??0]);
+const lastMarket=records(market,'Sites','七站的当期市场样本',[12,15,10,12,12,16,11,16,12,12,12,14,17,15,40,24,26,13,15,14],['市场','品类','原币','原始行','有效款','预估月销量\n件','有价款','有价销量\n件','价格 P25','中位价','价格 P75','前三品牌\n销量占比','销量最高价段','可用性','按样本销量排前三的品牌','市场与品类','首位品牌','量权均价','聚焦形态\n销量纯度','同父多ASIN\n隔离组数'],marketRows,'Sorftime 于 '+z.asOf+' 返回的各节点畅销榜。价格为整套刊登包装的原币价。不同站点的样本分开阅读。',{E:cn,F:cn,G:cn,H:cn,I:cn,J:money,K:money,L:money,M:percent,S:money,T:percent,U:cn},['P','R'],32);
 market.getRange('N7:O'+lastMarket).format.horizontalAlignment='center';
 market.getRange('O7:O'+lastMarket).conditionalFormats.addCustom('=$O7="覆盖不足"',{fill:amber,font:{bold:true,color:'#864407'}});
 const priceRows=[];
@@ -126,7 +126,7 @@ for(const r of US){
 const brandFormat={E:cn};for(let j=5;j<=16;j++)brandFormat[col(j)]=cn;
 records(history,'BrandMonths','美国站重点品牌的月内上榜样本',[12,15,27,13,...Array(12).fill(14)],
  ['市场','品类','品牌','可用月数',...z.months],brandMonths,'与美国月度同一选样口径。每月重新选样，空白表示无可核的同品牌正值，不按零处理。Soundcore 独立列示。单位为件。',brandFormat,['D'],29);
-setup(sum,'美国站五类商品的销量、价位和选品判断',[16,14,16,14,16,14,18,16,17,21],32);
+setup(sum,'美国站五类商品的销量、价位和选品判断',[16,14,16,14,16,14,18,16,17,21],33);
 note(sum,5,'观察日 '+z.asOf+'。价格单位为美元，销量为 Sorftime 畅销榜筛选样本的预估月销量，不能代替真实订单。');
 section(sum,7,'当期样本与最近两个三个月窗口','K');
 header(sum,9,['品类','有效款','月销量\n件','中位价\n美元','主力价段\n美元','前三品牌\n占比','此前三月\n件','最近三月\n件','三个月变化','当期首位品牌']);
@@ -161,9 +161,10 @@ for(const [i,v]of [
  '七站概览按市场筛选。价格段含下界、不含上界。'+(observations.some(r=>!r.priceOk)?'覆盖不足的组合为 '+observations.filter(r=>!r.priceOk).map(r=>country(r)+group(r)).join('、')+'。':'本期各组达到价格覆盖要求。'),
  '品牌选品与同档参照列出具体 ASIN。相近分只描述样本形态，无法据此判断公司整体规模和毛利。',
  '目录与核查保留节点及来源编号。完整月数据和当期价格快照分开。版本 '+z.revision+'。',
- '单款复核共 '+checks.length+' 款，其中 '+checks.filter(x=>x[6]>0).length+' 款有两次正值，'+checks.filter(x=>x[4]==='相差至少10%').length+' 款差异达到 10%。品牌月销可按品类和品牌筛选。'
+ '单款复核共 '+checks.length+' 款，其中 '+checks.filter(x=>x[6]>0).length+' 款有两次正值，'+checks.filter(x=>x[4]==='相差至少10%').length+' 款差异达到 10%。品牌月销可按品类和品牌筛选。',
+ z.focusGaps?.tag?'防丢卡（tag）属公司五大聚焦品类，本表暂缺 12-28 榜单与 ES 节点（未伪造补数）；Track A '+z.focusGaps.tag.trackAAsOf+' 6 站实测卡片形态 '+z.focusGaps.tag.totals.cardRows+' 款 / '+z.focusGaps.tag.totals.cardUnits+' 件，补采见 '+z.focusGaps.tag.collectionSpecFile+'。扩展坞保留作 NOVOO 56.2% 基盘参照。':'扩展坞保留作 NOVOO 基盘参照。'
 ].entries())note(sum,27+i,v);
-zones[sum.name]=['B9:K14',30,10];
+zones[sum.name]=['B9:K14',31,10];
 book.recalculate();
 const filename=path.join(dir,'亚马逊五类市场与选品_'+z.asOf.replaceAll('-','')+'.xlsx');
 const xlsx=await SpreadsheetFile.exportXlsx(book);await xlsx.save(filename);
@@ -177,7 +178,7 @@ for(const [i,n]of labels.entries()){
  report.sheets.push([n,count,cols,chk.ndjson.slice(0,300)]);
  // 图片仅供维护者视觉复核。常规导出与公式回读不依赖工作站的图形运行库。
  if(process.argv.includes('--preview')){
-   const blob=await book.render({sheetName:n,range:i===0?'A1:K30':'A1:'+col(Math.min(cols,14))+'12',scale:1,format:'png'});
+   const blob=await book.render({sheetName:n,range:i===0?'A1:K31':'A1:'+col(Math.min(cols,14))+'12',scale:1,format:'png'});
    await fs.writeFile(path.join(preview,n+'.png'),new Uint8Array(await blob.arrayBuffer()));
  }
 }
