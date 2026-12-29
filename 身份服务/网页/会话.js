@@ -24,6 +24,8 @@
       const r=await fetch('/api/identity',{cache:'no-store',signal:AbortSignal.timeout(6000)});
       if(!r.ok)return returnToLogin('expired');
       const u=await r.json();
+      document.documentElement.dataset.dnsRole=u.role||'';
+      window.DNSMascot?.syncIdentity?.(u);
       if(key&&key!==u.account){location.reload();return}
       key=u.account;menu.querySelector('strong').textContent=u.name;
       menu.querySelector('small').textContent=u.department+'　'+u.role;

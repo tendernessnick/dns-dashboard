@@ -5,6 +5,7 @@ import argparse
 from collections import deque
 import hashlib
 import hmac
+from html import escape as html_escape
 from http.cookies import SimpleCookie, CookieError
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import json
@@ -129,7 +130,7 @@ class Delivery:
             self.hashes=json.loads((folder/'manifest.json').read_bytes())['files_sha256']
             self.tag=pointer['build_id']
 
-    def load(self,ref):
+    def load(self,ref,role=''):
         if ref in SCOPES:self.refresh()
         with self.lock:
             path=self.paths.get(ref)
@@ -141,6 +142,8 @@ class Delivery:
         if ref in SCOPES:
             html=body.decode('utf-8-sig')
             if html.count('</body>')!=1 or html.count('</head>')!=1:raise Issue('页面结构已更新，请核对登录入口。',503)
+            if role:
+                html=html.replace('<html ',f'<html data-dns-role="{html_escape(role,quote=True)}" ',1)
             html=html.replace('</head>','<link rel="stylesheet" href="/auth/session.css"></head>',1)
             html=html.replace('</body>','<script src="/auth/session.js"></script></body>',1)
             # 只让本机解释接口携带同源会话。外部模型及其他请求不改写。
@@ -262,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith('/board/'):
             name=path.removeprefix('/board/')
             if allowed(user,name):
-                raw,mime=self.server.delivery.load(name)
+                raw,mime=self.server.delivery.load(name,role=user.role)
                 return self.send_data(200,raw,mime,board=name in SCOPES)
         raise Issue('未找到该页面。',404)
 

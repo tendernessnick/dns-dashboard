@@ -1,0 +1,793 @@
+/* DNS 和宏看板 · 2D AI 小助手组件样式（生产解耦版）
+ * 严格遵循 DNS Editorial Atelier 双皮肤令牌（暖石画廊纸面 #f4f2ec / #fffefa + 曜石暗色 #08090b / #15171c + 绯红 #a31d24）
+ * 零外部资源、零预览控件、零 dns-cursor.css 冲突、严格层级与无障碍适配。
+ */
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root {
+  --m-surface: #fffefa;
+  --m-surface-2: #f7f5ee;
+  --m-border: #d0ccc0;
+  --m-border-strong: #a7a294;
+  --m-ink-1: #16171a;
+  --m-ink-2: #4c4a45;
+  --m-ink-3: #767268;
+  --m-accent: #a31d24;
+  --m-accent-hover: #87161c;
+  --m-accent-soft: rgba(163, 29, 36, .085);
+  --m-accent-border: rgba(163, 29, 36, .28);
+  --m-gold: #c28e32;
+  --m-shadow-bubble: 0 10px 28px rgba(18, 19, 21, .10), 0 1px 3px rgba(18, 19, 21, .05);
+  --m-shadow-card: 0 18px 44px rgba(18, 19, 21, .14), 0 2px 8px rgba(18, 19, 21, .06);
+  --m-ground: radial-gradient(ellipse at center, rgba(36, 28, 22, .22) 0%, rgba(36, 28, 22, .07) 52%, transparent 74%);
+  --m-sprite-drop: drop-shadow(0 8px 14px rgba(24, 20, 16, .14));
+  --m-fn-display: var(--fn-display, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", serif);
+  --m-fn: var(--fn, "MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, sans-serif);
+  --m-fn-mono: var(--fnmono, "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace);
+  --m-ease-spring: cubic-bezier(.22, 1.16, .36, 1);
+  --m-ease-out: cubic-bezier(.22, 1, .36, 1);
+
+  --m-w: 96px;
+  --m-h: 146px;
+  --m-idle-h: 144px;
+  --m-hover-h: 131px;
+  --m-drag-h: 138px;
+  --m-think-h: 144px;
+  --m-sleep-h: 107px;
+  --m-peek-w: 62px;
+  --m-peek-h: 116px;
+  --m-tuck: 8px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 170;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: var(--m-fn);
+  color: var(--m-ink-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+:is(
+  html[data-theme="dark"],
+  #dns-dash[data-theme="dark"],
+  [data-mascot-host][data-theme="dark"]
+) #dns-mascot-root {
+  --m-surface: #15171c;
+  --m-surface-2: #1d2027;
+  --m-border: rgba(255, 255, 255, .13);
+  --m-border-strong: rgba(255, 255, 255, .24);
+  --m-ink-1: #f2f3f5;
+  --m-ink-2: #b8bcc7;
+  --m-ink-3: #878c9a;
+  --m-accent: #e8545c;
+  --m-accent-hover: #ff727a;
+  --m-accent-soft: rgba(232, 84, 92, .14);
+  --m-accent-border: rgba(232, 84, 92, .34);
+  --m-gold: #e5b864;
+  --m-shadow-bubble: 0 12px 32px rgba(0, 0, 0, .48), 0 1px 0 rgba(255, 255, 255, .05) inset;
+  --m-shadow-card: 0 22px 52px rgba(0, 0, 0, .62), 0 1px 0 rgba(255, 255, 255, .06) inset;
+  --m-ground: radial-gradient(ellipse at center, rgba(0, 0, 0, .52) 0%, rgba(0, 0, 0, .18) 54%, transparent 76%);
+  --m-sprite-drop: drop-shadow(0 10px 18px rgba(0, 0, 0, .46));
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] {
+  z-index: 185;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root *,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root *::before,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root *::after {
+  box-sizing: border-box;
+}
+
+/* ===== 磁吸边缘预览指示轨（仅拖近左右边缘时亮起） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-rail {
+  position: absolute;
+  top: 14%;
+  bottom: 14%;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent 0%, var(--m-accent) 22%, var(--m-accent) 78%, transparent 100%);
+  opacity: 0;
+  transform: scaleY(.72);
+  transition: opacity 180ms var(--m-ease-out), transform 220ms var(--m-ease-spring);
+  pointer-events: none;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-rail[data-edge="left"] {
+  left: 3px;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-rail[data-edge="right"] {
+  right: 3px;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-snap-hint="left"] .dns-mascot-rail[data-edge="left"],
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-snap-hint="right"] .dns-mascot-rail[data-edge="right"] {
+  opacity: .76;
+  transform: scaleY(1);
+}
+
+/* ===== 角色主容器（GPU 平滑定位） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--m-w);
+  height: var(--m-h);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translate3d(var(--m-x, 0px), var(--m-y, 0px), 0);
+  will-change: transform;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root.is-settling .dns-mascot-actor {
+  transition: transform 360ms var(--m-ease-spring);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"] .dns-mascot-actor {
+  width: var(--m-peek-w);
+  height: var(--m-peek-h);
+}
+
+/* ===== 角色可交互舞台（严格绕开 dns-cursor.css 按钮指针覆盖） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  outline: none;
+  --dns-cur-hit: 0;
+  cursor: grab;
+}
+
+html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-stage {
+  --dns-cur-hit: 0;
+  cursor: grab !important;
+}
+
+html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] .dns-mascot-stage,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] .dns-mascot-stage {
+  --dns-cur-hit: 0;
+  cursor: grabbing !important;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-stage:focus-visible {
+  border-radius: 14px;
+  outline: 2px solid var(--m-accent);
+  outline-offset: 3px;
+}
+
+/* 贴边探头时的边缘滑出容器 */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 280ms var(--m-ease-spring);
+  will-change: transform;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="right"] .dns-mascot-slide {
+  justify-content: flex-end;
+  align-items: center;
+  transform: translateX(var(--m-tuck));
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="left"] .dns-mascot-slide {
+  justify-content: flex-start;
+  align-items: center;
+  transform: translateX(calc(var(--m-tuck) * -1));
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, .is-card-open, :focus-within) .dns-mascot-slide {
+  transform: translateX(0);
+}
+
+/* 底部柔光接触影（仅悬浮非拎起状态显示） */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 64px;
+  height: 11px;
+  transform: translateX(-50%);
+  background: var(--m-ground);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+  animation: dnsMascotShadow 3.4s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"] .dns-mascot-shadow {
+  opacity: 0;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] .dns-mascot-shadow {
+  opacity: .32;
+  transform: translateX(-50%) scale(.72);
+  animation: none;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-shadow {
+  width: 74px;
+  animation: dnsMascotShadowSlow 4.6s ease-in-out infinite;
+}
+
+/* 摆动与动画外框（独立于镜像层，避免摆动与 scaleX 互相冲突） */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-motion {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 94%;
+  will-change: transform;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="idle"] .dns-mascot-motion {
+  animation: dnsMascotIdle 3.4s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="hover"] .dns-mascot-motion,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="happy"] .dns-mascot-motion {
+  animation: dnsMascotHover 1.25s var(--m-ease-spring) infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] .dns-mascot-motion {
+  align-items: center;
+  transform-origin: 50% 10%;
+  transform: rotate(var(--m-tilt, 0deg)) scaleX(.975) scaleY(1.025);
+  transition: transform 80ms linear;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"]:not(.is-pointer-dragging) .dns-mascot-motion {
+  animation: dnsMascotDangle 1.9s ease-in-out infinite;
+  transition: none;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"] .dns-mascot-motion {
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: 100% 50%;
+  animation: dnsMascotPeekR 3.8s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="left"] .dns-mascot-motion {
+  justify-content: flex-start;
+  transform-origin: 0% 50%;
+  animation: dnsMascotPeekL 3.8s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="thinking"] .dns-mascot-motion {
+  animation: dnsMascotThink 2.8s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-motion {
+  animation: dnsMascotSleep 4.6s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root.is-hopping .dns-mascot-motion {
+  animation: dnsMascotHop 460ms var(--m-ease-spring) 1 !important;
+}
+
+/* 2D 精灵图像本体（按精灵原始像素高度等比定标，切换六态时头部比例保持一致） */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-sprite {
+  display: block;
+  width: auto;
+  height: var(--m-idle-h);
+  max-width: none;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: var(--m-sprite-drop);
+  transition: opacity 120ms ease;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="hover"] .dns-mascot-sprite,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="happy"] .dns-mascot-sprite {
+  height: var(--m-hover-h);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="drag"] .dns-mascot-sprite {
+  height: var(--m-drag-h);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="thinking"] .dns-mascot-sprite {
+  height: var(--m-think-h);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-sprite {
+  height: var(--m-sleep-h);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"] .dns-mascot-sprite {
+  height: var(--m-peek-h);
+  transform-origin: right center;
+}
+
+/* 左贴边探头水平镜像：永远面向页面内部，不镜像文字/气泡 */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="left"] .dns-mascot-sprite {
+  transform: scaleX(-1);
+  transform-origin: center center;
+}
+
+/* ===== 状态环境微饰（克制雅致：星芒 / 思考三点 / 暖色 Zzz） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 待机/开心星芒 */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-spark {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--m-gold);
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(194, 142, 50, .35);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="idle"] .dns-mascot-spark {
+  animation: dnsMascotSpark 6.4s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="hover"] .dns-mascot-spark,
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="happy"] .dns-mascot-spark {
+  color: var(--m-accent);
+  animation: dnsMascotSparkFast 1.5s ease-in-out infinite;
+}
+
+/* 思考三点微标 */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-think-dots {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  box-shadow: var(--m-shadow-bubble);
+  opacity: 0;
+  transform: translateY(4px) scale(.92);
+  transition: opacity 200ms ease, transform 220ms var(--m-ease-spring);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="thinking"] .dns-mascot-think-dots {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-think-dots i {
+  display: block;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--m-accent);
+  animation: dnsMascotDot 1.2s ease-in-out infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-think-dots i:nth-child(2) {
+  animation-delay: .18s;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-think-dots i:nth-child(3) {
+  animation-delay: .36s;
+}
+
+/* 乖巧打盹 Zzz */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-zzz {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-zzz {
+  opacity: 1;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-zzz span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-family: var(--m-fn-display);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--m-ink-3);
+  line-height: 1;
+  opacity: 0;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-zzz span:nth-child(1) {
+  font-size: 11px;
+  animation: dnsMascotZzz 3.2s ease-out 0s infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-zzz span:nth-child(2) {
+  font-size: 14px;
+  color: var(--m-ink-2);
+  animation: dnsMascotZzz 3.2s ease-out 1.05s infinite;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="sleepy"] .dns-mascot-zzz span:nth-child(3) {
+  font-size: 17px;
+  color: var(--m-accent);
+  animation: dnsMascotZzz 3.2s ease-out 2.1s infinite;
+}
+
+/* ===== 贴边快捷小胶囊（悬停或聚焦时优雅浮现） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dock-pill {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--m-border);
+  background: var(--m-surface);
+  color: var(--m-ink-2);
+  font: 600 10.5px/1 var(--m-fn);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  box-shadow: var(--m-shadow-bubble);
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 200ms var(--m-ease-spring), border-color 140ms ease, color 140ms ease;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dock-pill:hover {
+  border-color: var(--m-accent-border);
+  color: var(--m-accent);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root:is(.is-hovered, :focus-within):not([data-state="drag"]) .dns-mascot-dock-pill {
+  opacity: .96;
+  transform: translate(-50%, 0);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="right"] .dns-mascot-dock-pill {
+  left: auto;
+  right: 8px;
+  transform: translateY(6px);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"][data-dock="left"] .dns-mascot-dock-pill {
+  left: 8px;
+  transform: translateY(6px);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, :focus-within) .dns-mascot-dock-pill {
+  transform: translateY(0);
+}
+
+/* ===== 暖纸编刊风格对话气泡 & 原型互动卡（独立绝对定位并视口自适应防溢出） ===== */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-popover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(var(--p-x, 0px), var(--p-y, 0px), 0);
+  max-width: min(272px, calc(100vw - 24px));
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--m-ease-out), visibility 200ms linear;
+  z-index: 2;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-popover.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 轻气泡样式 */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-bubble {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 13px;
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: 11px;
+  box-shadow: var(--m-shadow-bubble);
+  color: var(--m-ink-1);
+  font: 400 12.5px/1.55 var(--m-fn);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dot {
+  flex: none;
+  width: 6.5px;
+  height: 6.5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--m-accent);
+  box-shadow: 0 0 0 2.5px var(--m-accent-soft);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-bubble-text {
+  margin: 0;
+  word-break: break-word;
+  text-wrap: pretty;
+}
+
+/* 点击展开的 2D 拟人交互原型卡（清晰标识未接入真实问答） */
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card {
+  width: min(274px, calc(100vw - 24px));
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  border-radius: 13px;
+  box-shadow: var(--m-shadow-card);
+  overflow: hidden;
+  pointer-events: auto;
+  color: var(--m-ink-1);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px 8px 13px;
+  background: var(--m-surface-2);
+  border-bottom: 1px solid var(--m-border);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px/1.3 var(--m-fn);
+  color: var(--m-ink-2);
+  letter-spacing: .01em;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-badge .dns-mascot-dot {
+  margin-top: 0;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--m-ink-3);
+  font: 600 15px/1 var(--m-fn);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-close:hover {
+  background: var(--m-accent-soft);
+  color: var(--m-accent);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card-body {
+  padding: 11px 13px 12px;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card-title {
+  margin: 0 0 5px;
+  font: 700 14px/1.4 var(--m-fn-display);
+  color: var(--m-ink-1);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card-line {
+  margin: 0 0 10px;
+  font: 400 12.5px/1.6 var(--m-fn);
+  color: var(--m-ink-2);
+  text-wrap: pretty;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  min-height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--m-border);
+  background: var(--m-surface-2);
+  color: var(--m-ink-1);
+  font: 600 11.5px/1.2 var(--m-fn);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-btn:hover {
+  border-color: var(--m-accent-border);
+  background: var(--m-accent-soft);
+  color: var(--m-accent);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-btn:active {
+  transform: scale(.97);
+}
+
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card-foot {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--m-border);
+  font: 400 11px/1.5 var(--m-fn);
+  color: var(--m-ink-3);
+}
+
+/* ===== 关键帧动画（克制呼吸感与阻尼弹性） ===== */
+@keyframes dnsMascotIdle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.5px) scaleY(1.018); }
+}
+
+@keyframes dnsMascotHover {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-5px) rotate(-1.6deg); }
+  70% { transform: translateY(-2px) rotate(1.8deg); }
+}
+
+@keyframes dnsMascotDangle {
+  0%, 100% { transform: rotate(-4.5deg) scaleY(1.02); }
+  50% { transform: rotate(4.5deg) scaleY(1.02); }
+}
+
+@keyframes dnsMascotPeekR {
+  0%, 100% { transform: translateX(1px) translateY(0) rotate(0deg); }
+  50% { transform: translateX(1px) translateY(-1.5px) rotate(-1.5deg); }
+}
+
+@keyframes dnsMascotPeekL {
+  0%, 100% { transform: translateX(-1px) translateY(0) rotate(0deg); }
+  50% { transform: translateX(-1px) translateY(-1.5px) rotate(1.5deg); }
+}
+
+@keyframes dnsMascotThink {
+  0%, 100% { transform: translateY(0) rotate(-1.4deg); }
+  50% { transform: translateY(-2.5px) rotate(1.4deg); }
+}
+
+@keyframes dnsMascotSleep {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(.975) scaleX(1.018); }
+}
+
+@keyframes dnsMascotHop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-10px) scale(1.03, .97); }
+  72% { transform: translateY(1px) scale(.98, 1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes dnsMascotShadow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: .92; }
+  50% { transform: translateX(-50%) scale(.90); opacity: .68; }
+}
+
+@keyframes dnsMascotShadowSlow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: .95; }
+  50% { transform: translateX(-50%) scale(1.04); opacity: .82; }
+}
+
+@keyframes dnsMascotSpark {
+  0%, 72%, 100% { opacity: 0; transform: scale(.5) rotate(0deg); }
+  82% { opacity: .95; transform: scale(1.1) rotate(22deg); }
+  92% { opacity: .4; transform: scale(.85) rotate(45deg); }
+}
+
+@keyframes dnsMascotSparkFast {
+  0%, 100% { opacity: .2; transform: scale(.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(24deg); }
+}
+
+@keyframes dnsMascotDot {
+  0%, 80%, 100% { transform: translateY(0); opacity: .38; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes dnsMascotZzz {
+  0% { opacity: 0; transform: translate(0, 6px) scale(.75); }
+  22% { opacity: .88; }
+  78% { opacity: .52; }
+  100% { opacity: 0; transform: translate(11px, -24px) scale(1.12); }
+}
+
+/* ===== 窄屏与移动设备适配（320px 零横向溢出） ===== */
+@media (max-width: 610px) {
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root {
+    --m-w: 72px;
+    --m-h: 106px;
+    --m-idle-h: 104px;
+    --m-hover-h: 95px;
+    --m-drag-h: 100px;
+    --m-think-h: 104px;
+    --m-sleep-h: 78px;
+    --m-peek-w: 48px;
+    --m-peek-h: 88px;
+    --m-tuck: 6px;
+  }
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-shadow {
+    width: 48px;
+    height: 8px;
+  }
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card {
+    width: min(252px, calc(100vw - 20px));
+  }
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dock-pill {
+    font-size: 10px;
+    height: 20px;
+    padding: 1px 6px;
+  }
+}
+
+/* ===== 减少动态效果 ===== */
+@media (prefers-reduced-motion: reduce) {
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-actor,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-slide,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-motion,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-shadow,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-spark,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-think-dots i,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-zzz span {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== 高对比度强制颜色模式 ===== */
+@media (forced-colors: active) {
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-bubble,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dock-pill,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-btn {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-dot {
+    background: Highlight;
+    box-shadow: none;
+  }
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-stage:focus-visible,
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-btn:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ===== 打印隐藏 ===== */
+@media print {
+  :is(#dns-dash, [data-mascot-host]) #dns-mascot-root {
+    display: none !important;
+  }
+}
