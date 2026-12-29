@@ -101,6 +101,47 @@
     const p=ctx.data._fiveMarkets,F=g.DNSFiveMarkets;
     if(!p||!F)return null;
     const {find,label,number,move,money,pc,priceBand,decision}=F;
+    // 美站聚焦与业务布局专题问答（仅响应明确提问美站聚焦/业务布局/Omars/Mbest-US/VOC痛点/欧洲预留，绝不劫持既有 232 条 Track A 与 150 条五类市场断言）
+    const uf=ctx.data._usFocus;
+    if(uf?.regions?.US){
+      const trackAGuard=/\bNOVOO?\b.*(?:20\d{2}[-年./]\d{1,2}|同款|环比|榜单份额|份额|前百|预测|回测|销售额|销额)|选型线索|功能线索|标题提到|竞品销售|商品检索/i.test(q);
+      const asksUsFocus=/美站聚焦|业务布局|布局建议|优先做哪|三品牌分工|欧洲预留|接口预留|\bOmars\b|Mbest[- ]?US|\bMBEST\b.*(?:品牌|店铺|美站)|VOC\s*痛点|买家痛点/i.test(q)
+        ||(/防丢卡|OWS|开放式/.test(q)&&/美站|美国/.test(q)&&/布局|策略|痛点|优先|怎么做|建议/.test(q));
+      if(asksUsFocus&&!trackAGuard){
+        const us=uf.regions.US,eu=uf.regions.EU;
+        if(/欧洲预留|接口预留|欧洲五站/.test(q)){
+          const siteText=Object.values(eu.sites).map(s=>s.name+'站('+s.site+')单类试点 '+s.activationSpec.estimatedCredits.singleCategoryPilot+' 点'+(s.activationSpec.missingNodeDiscovery.length?'，待先发现 '+s.activationSpec.missingNodeDiscovery.map(m=>m.category+'/'+m.leaf).join('、'):'')).join('；');
+          return {title:'欧洲五站 · 同构接口预留（0 欧洲积分）',facts:[eu.note,siteText+'。'],refs:['美站聚焦决策.json · '+uf.version],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'EU',cat:'tag'}},action:['market','usfocus','打开美站聚焦与欧洲预留']};
+        }
+        if(/\bOmars\b|Mbest[- ]?US|\bMBEST\b|三品牌分工/i.test(q)){
+          const own=us.ownBrandMatrix,conf=own.confirmedOwnStore,pend=own.pendingVerifyStore;
+          const facts=[
+            'MBEST 实测并非美国站消费品牌（brand/keyword 检索 0 命中），而是我司美站主店铺 Mbest-US，承载 '+conf.skuCount+' 款在售 BuyBox（'+number(conf.totalMonthlyUnits)+' 件/月，其中扩展坞基盘占 '+pc(conf.legacyHubSharePct)+'，五大聚焦占 '+pc(conf.focus5SharePct)+'）。',
+            'NOVOO：10 款在售于 Mbest-US（Hub 877 件 + 3 款 4.4–4.6★ GaN 仅 74 件 + 2 款 Tag 73 件，其中卡片 B0FLQ5CR1L $16.99 仅 14 件），另有 5 款旧防丢产品断货（4 款卡片 + 1 款标签，其中 4 款 3.7–3.9★、1 款 4.1★）。',
+            'Omars：B07QJFWQJT 扩展坞（87 件/月）确认在 Mbest-US 售卖；另有 2 款新品（3-in-1 无线站 B0HDYX1FS5 20 件/月、磁吸线 B0HGG1TWVX）由香港店铺 YISGEN 销售，已单列待核实归属，未并入已确认自有销量。'
+          ];
+          return {title:'美站聚焦 · NOVOO / Omars / Mbest-US 实测与分工',facts,refs:['Sorftime product_search (US) · 2026-12-29','美站聚焦决策.json · '+uf.version],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'US',cat:'tag'}},action:['market','usfocus','查看三品牌战场']};
+        }
+        const catHit=/防丢卡|防丢|tracker/i.test(q)?'tag':/充电器|墙充|充电站|GaN/i.test(q)?'charger':/充电宝|移动电源/i.test(q)?'bank':/耳机|OWS|TWS|耳夹/i.test(q)?'audio':/数据线|雷电|USB4/i.test(q)?'cable':'';
+        if(catHit&&us.categories[catHit]){
+          const c=us.categories[catHit],d=c.layoutDecision,den=c.denominators,pr=c.pricing,env=c.environment;
+          const facts=[
+            c.label+'定级【'+d.priorityLabel+'】：'+d.verdict,
+            '市场环境（快照 '+c.asOf.snapshot+' / 趋势退货 '+c.asOf.trendAndReport+'）：'+d.marketInference,
+            '剪枝与价位口径：完整聚焦分母 '+den.pureFocusRows+' 款 / '+number(den.pureFocusUnits)+' 件（去季节化常态约 '+number(env.seasonality.deSeasonalizedPureUnits)+' 件），包装 wASP $'+pr.packageWeightedAsp+' / 单件折算 $'+pr.perUnitWeightedAsp+'；剪枝核心 '+den.prunedCoreBrandCount+' 品牌留存 '+pc(den.unitRetentionPct)+' 销量。',
+            '我司短板与切入：'+d.ownGapDiagnosis,
+            'VOC 证据（'+c.vocPainPoints.vocSampleLabel+'）：'+(c.vocPainPoints.topPainPoints.slice(0,3).map(x=>x.brand+' '+x.asin+' '+(x.topicZh||x.topic)+' 负评 '+pc(x.negRatePct)).join('；')||'详见代表款 AI 买家摘要。')
+          ];
+          return {title:'美站聚焦 · '+c.label+'业务布局',facts,refs:['美站聚焦决策.json · '+uf.version,'2026-12-29 美站专项归档（295 点）'],localTopic:true,context:{group:'five',five:{site:'US',group:catHit==='tag'?'bank':catHit,tab:'price'},usfocus:{region:'US',cat:catHit}},action:['market','usfocus','打开美站聚焦决策页']};
+        }
+        const summaryFacts=us.focusCategories.map(k=>{
+          const c=us.categories[k],d=c.layoutDecision;
+          return '【'+d.priorityTier+'】'+c.label+'：'+d.verdict+'（包装 wASP $'+c.pricing.packageWeightedAsp+' / 单件 $'+c.pricing.perUnitWeightedAsp+'）';
+        });
+        summaryFacts.push('欧洲五站（DE/GB/FR/IT/ES）已按同构接口预留，当前 0 欧洲积分消耗，单国单类试点仅需 15 点即可激活。');
+        return {title:'美国站五大聚焦品类 · 业务布局优先级总览',facts:summaryFacts,refs:['美站聚焦决策.json · '+uf.version,'2026-12-29 专项采集 295 积分（仅美站）'],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'US',cat:'tag'}},action:['market','usfocus','打开美站聚焦与业务布局']};
+      }
+    }
     if(!/五类市场|五大品类/.test(q)&&/自有品牌|\bNOVOO?\b|NOVOO?|\b(?:WIE|Mbest)\b|USB\s*集线器|笔记本扩展坞|入耳式耳机|贴耳式耳机|开放式耳机|笔记本电源|笔记本充电|充电站|笔电适配器|雷电线|Lightning|平板充电/i.test(q))return null;
     // 防丢卡/防丢器路由护栏：不劫持 Track A（NOVOO、榜单份额、同款环比、选型线索、单品竞品），仅响应五类视角或防丢卡专题询问
     const asksTrackerCard=/防丢卡|防丢器|防丢|定位器|物品查找器|tracker\s*card/i.test(q);

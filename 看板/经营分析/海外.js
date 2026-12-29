@@ -26,6 +26,7 @@
     let insight=null,privateSheet=null;
     if(global.DNSOpportunity&&ctx.payload.opportunity)modes.splice(1,0,['opportunity','价格与选型']);
     if(global.DNSFiveMarkets&&ctx.data._fiveMarkets)modes.splice(1,0,['five','五类市场']);
+    if(global.DNSUSFocus&&ctx.data._usFocus)modes.splice(1,0,['usfocus','美站聚焦与业务布局']);
     const shortView=select('分析视角',modes.filter(([k])=>!['forecast','private'].includes(k)),mode,v=>pick(v),'da-mobile-view');
     shortView.classList.add('da-mobile-view');
     if(!modes.some(r=>r[0]===mode))mode='overview';
@@ -52,7 +53,7 @@
       const forecasting=['forecast','private'].includes(mode);
       shortView.hidden=forecasting;
       if(!forecasting)shortView.querySelector('select').value=mode;
-      head.hidden=mode==='rivals'||mode==='five';
+      head.hidden=mode==='rivals'||mode==='five'||mode==='usfocus';
       viewTitle.textContent=forecasting?'销量预测与回测':'海外销量与竞争格局';
       tabButtons.forEach((b,key)=>{
         b.hidden=['forecast','private'].includes(key)!==forecasting;
@@ -244,7 +245,8 @@
     function render(){
       const z=record();
       if(insight){global.DNSOpportunity.unmount(insight);insight=null;}
-      area.replaceChildren();controls.hidden=['private','portfolio','rivals','five'].includes(mode);actions.replaceChildren();
+      area.replaceChildren();controls.hidden=['private','portfolio','rivals','five','usfocus'].includes(mode);actions.replaceChildren();
+      if(mode==='usfocus'){global.DNSUSFocus.mount(area,ctx,pick);return}
       if(mode==='five'){global.DNSFiveMarkets.mount(area,ctx,pick);return}
       if(mode==='rivals'){global.DNSRivals.mount(area,ctx,pick);return}
       if(mode==='private'){

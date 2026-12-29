@@ -202,6 +202,54 @@ const record=()=>fs.writeFileSync(path.join(out,'audit.json'),JSON.stringify(fin
   await sub.locator('#moduleSearch').fill('五类市场');await sub.locator('#moduleSearch').press('Enter');await sub.locator('.fm').waitFor();
   check(await sub.locator('.fm').isVisible(),'单文件内可用五类市场');await sub.locator('[data-fview=history]').click();
   check(await sub.locator('.fm-content [aria-label="目录节点"]').count()===1,'单文件内历史可核验');
+  // 美站聚焦与业务布局（含欧洲五站预留接口、320px 零溢出、暗色模式、问答联动与单文件版可用）
+  await open('marketing','#work-usfocus');await page.locator('.uf').waitFor();
+  const ufInit=await page.evaluate(()=>{
+    const txt=document.querySelector('.uf').innerText;
+    const cards=document.querySelectorAll('.uf-mcard').length;
+    const theme=getComputedStyle(document.querySelector('#dns-dash'));
+    return {cards,hasTagP0:txt.includes('防丢卡')&&txt.includes('P0'),hasMbest:txt.includes('Mbest-US')&&txt.includes('YISGEN'),hasVoc:txt.includes('VOC 痛点'),bg:theme.getPropertyValue('--bg-page').trim(),accent:theme.getPropertyValue('--accent').trim()};
+  });
+  check(ufInit.cards===5&&ufInit.hasTagP0&&ufInit.hasMbest&&ufInit.hasVoc&&ufInit.bg==='#f4f2ec'&&ufInit.accent==='#a31d24','美站聚焦首屏5品类决策矩阵、三品牌隔离、VOC与暖色主题完整',ufInit);
+  await page.locator('[data-uf-cat="charger"]').click();
+  const ufChargerTxt=await page.locator('.uf-drill').innerText();
+  check(ufChargerTxt.includes('-13.7%')&&ufChargerTxt.includes('YISGEN')&&ufChargerTxt.includes('74'),'充电器聚焦卡如实披露 station -13.7% 与 NOVOO 74件短板',ufChargerTxt.slice(0,260));
+  await page.locator('[data-uf-cat="audio"]').click();
+  const ufAudioTxt=await page.locator('.uf-drill').innerText();
+  check(ufAudioTxt.includes('+37.4%')&&ufAudioTxt.includes('未披露'),'耳机聚焦卡展示 OWS +37.4% 且 open_ear 退货率标未披露',ufAudioTxt.slice(0,260));
+  await page.locator('[data-uf-region="EU"]').click();
+  const ufEuTxt=await page.locator('.uf').innerText();
+  check(['德国站','英国站','法国站','意大利站','西班牙站','RESERVED','15 积分'].every(s=>ufEuTxt.includes(s))&&!ufEuTxt.includes('日本站'),'欧洲五站预留槽位完整且不含日本站、零伪造图表',ufEuTxt.slice(0,280));
+  await page.locator('[data-uf-region="US"]').click();
+  for(const [w,h] of [[1440,900],[390,844],[320,670]]){
+    await page.setViewportSize({width:w,height:h});await page.waitForTimeout(100);
+    const m=await page.evaluate(()=>{const wrap=document.querySelector('.uf');return {overflow:document.documentElement.scrollWidth-innerWidth,local:wrap.scrollWidth-wrap.clientWidth}});
+    check(m.overflow<=1&&m.local<=1,'美站聚焦 '+w+'px 零横向溢出',m);
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await page.locator('#themeToggle').click();await page.waitForTimeout(60);
+  check(await page.locator('.uf').isVisible(),'美站聚焦暗色模式正常渲染');
+  await page.locator('#themeToggle').click();
+  await page.locator('#daTalk').click();
+  const ufQaBrand=await ask('美站聚焦里 Omars 和 Mbest-US 分别是什么定位？');
+  check(/Mbest-US/.test(ufQaBrand)&&/YISGEN/.test(ufQaBrand)&&/非.*消费品牌/.test(ufQaBrand),'美站聚焦三品牌与店铺问答准确',ufQaBrand);
+  const ufQaTag=await ask('美站防丢卡业务布局建议是什么？');
+  check(/P0/.test(ufQaTag)&&/34 款/.test(ufQaTag)&&/23\.78/.test(ufQaTag),'美站防丢卡布局问答含三层分母与单件均价',ufQaTag);
+  const ufQaEu=await ask('欧洲预留接口包含哪些站点？');
+  check(/德国站/.test(ufQaEu)&&/西班牙站/.test(ufQaEu)&&/15 点/.test(ufQaEu),'欧洲预留接口问答准确',ufQaEu);
+  // [R2-US-BLOCKING-3] 点击问答跳转保留 region=EU 与目标品类 cat=charger 状态
+  await page.locator('.da-turn').last().locator('.da-reply .da-link').last().click();
+  await page.waitForTimeout(80);
+  check(await page.locator('[data-uf-region="EU"][aria-pressed="true"]').count()===1&&!(await page.locator('.uf').innerText()).includes('--category'),'欧洲预留问答点击直达欧洲预留页且无失效--category命令');
+  await page.locator('#daTalk').click();
+  const ufQaChg=await ask('美站聚焦充电器业务布局建议是什么？');
+  check(/-13\.7%/.test(ufQaChg)&&/74/.test(ufQaChg),'美站充电器布局问答准确',ufQaChg);
+  await page.locator('.da-turn').last().locator('.da-reply .da-link').last().click();
+  await page.waitForTimeout(80);
+  check(await page.locator('[data-uf-region="US"][aria-pressed="true"]').count()===1&&await page.locator('[data-uf-cat="charger"][aria-pressed="true"]').count()===1,'充电器布局问答点击直达美站充电器详情');
+  await open('数据看板-单文件版','');const subUf=page.frameLocator('iframe');
+  await subUf.locator('#moduleSearch').fill('美站聚焦');await subUf.locator('#moduleSearch').press('Enter');await subUf.locator('.uf').waitFor();
+  check(await subUf.locator('.uf-mcard').count()===5,'单文件版内可用美站聚焦与业务布局');
  }catch(e){findings.failed.push(['执行异常',e.stack.slice(0,790)])}
  finally{await browser.close();check(!findings.runtime.length,'无前端运行异常',findings.runtime);check(!findings.outbound.length,'不向外部传输',findings.outbound);record()}
  console.log('检查',findings.passed.length,'未通过',findings.failed.length,JSON.stringify(findings.failed.slice(0,3)).slice(0,960));if(findings.failed.length)process.exitCode=1;

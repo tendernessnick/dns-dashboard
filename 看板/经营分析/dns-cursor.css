@@ -1,0 +1,86 @@
+/* DNS 主题光标。只改变指针外观。系统保留文字、缩放、拖动、帮助和强制颜色等反馈。 */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --dns-cur-arrow: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23C12530%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-link: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23A31D24%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23A31D24%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23A31D24%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cg%20transform=%22translate(2%202)%20scale(.88)%20translate(-2%20-2)%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%2383171E%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%2383171E%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3C/g%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23A31D24%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-read: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2225%22%20height=%2225%22%20viewBox=%220%200%2025%2025%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23FFFEF9%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23181A1D%22%20stroke-width=%221.35%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M6.7%2012.5H9%20M16%2012.5h2.3%20M12.5%206.7V9%20M12.5%2016v2.3%22%20stroke=%22%23A31D24%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 12;
+  }
+  html[data-theme="dark"], #dns-dash[data-theme="dark"], .da-talk[data-theme="dark"] {
+    --dns-cur-arrow: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F26068%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-link: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23F35D66%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23F35D66%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23131418%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23FF737C%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cg%20transform=%22translate(2%202)%20scale(.88)%20translate(-2%20-2)%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23FF8990%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23FF8990%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3C/g%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23131418%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23FF737C%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-read: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2225%22%20height=%2225%22%20viewBox=%220%200%2025%2025%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23131418%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23F7F6F1%22%20stroke-width=%221.35%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M6.7%2012.5H9%20M16%2012.5h2.3%20M12.5%206.7V9%20M12.5%2016v2.3%22%20stroke=%22%23FF737C%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 12;
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) {
+    cursor: var(--dns-cur-arrow), auto;
+  }
+
+  /* 按钮内的文字、图标和 SVG 会继承这里的指针。仅在看板内覆盖组件原有的 pointer。 */
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    a[href], button, summary, select, [role="button"], [role="link"], [role="tab"],
+    [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"],
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    .src-ref, .ptable .ptitle, .pctl b, .cotab, .hln[data-href], .pm-scatter-pt, .pm-row, .pm-sort,
+    .br-cost-cell, .br-mover-row, .pal-item, .pr-dot, .wx-month, .dc-web,
+    .dns-rev-check, .dop-check-item, .dns-ops-file-label, .dns-ops-fx-card,
+    .dns-rep-bar-row, .dns-rep-stack-row, .workspace-search-result
+  ):not(:disabled, [aria-disabled="true"], [inert], .is-static, .is-readonly, .gal-expand, [draggable="true"]) {
+    --dns-cur-hit: 1;
+    cursor: var(--dns-cur-link), pointer !important;
+    /* 只在当前目标上收短。旧浏览器若忽略嵌套规则，仍保留悬停指针。 */
+    &:active { cursor: var(--dns-cur-down), pointer !important; }
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    .spark, .cmp-chart [style*="cursor:crosshair"], .cmp-chart [style*="cursor: crosshair"],
+    svg rect[style*="cursor:crosshair"], svg rect[style*="cursor: crosshair"]
+  ) {
+    --dns-cur-hit: 0;
+    cursor: var(--dns-cur-read), crosshair !important;
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    :disabled, [aria-disabled="true"], [inert], .is-static, .is-readonly,
+    [draggable="true"], [contenteditable]:not([contenteditable="false"]), .gal-expand,
+    .rlbadge, .kbflag, textarea, .dc-web:has(input:disabled)
+  ) {
+    --dns-cur-hit: 0;
+  }
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="password"], [type="url"], [type="number"]),
+    textarea, [contenteditable]:not([contenteditable="false"])
+  ):not(:disabled, [aria-disabled="true"]) {
+    --dns-cur-hit: 0;
+    cursor: text !important;
+  }
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    :disabled, [aria-disabled="true"], .dc-web:has(input:disabled)
+  ) {
+    --dns-cur-hit: 0;
+    cursor: not-allowed !important;
+  }
+}
+
+/* 单次点击反馈悬浮在内容上方，无布局占位，也不接收点击。 */
+.dns-cursor-echo {
+  position: fixed;
+  box-sizing: border-box;
+  z-index: 2147483646;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 50%;
+  border: 1.5px solid #a31d24;
+  box-shadow: 0 0 0 1px rgb(255 254 249 / .68), inset 0 0 0 1px rgb(255 254 249 / .5);
+}
+html[data-theme="dark"] .dns-cursor-echo {
+  border-color: #ff737c;
+  box-shadow: 0 0 0 1px rgb(8 9 11 / .6), inset 0 0 0 1px rgb(8 9 11 / .55);
+}
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active), (pointer: coarse) {
+  .dns-cursor-echo { display: none; }
+}

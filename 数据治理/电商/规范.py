@@ -205,6 +205,8 @@ def _strip_brand_artifacts(raw: str) -> str:
         m = re.match(r'^([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*)\s*\(([A-Za-z][A-Za-z0-9 &.\'\-+]{1,40})\)$', s)
         if m:
             s = m.group(2).strip()
+    # 尾随句点归一（如 "Spotminders." -> "Spotminders"）
+    s = s.rstrip('.').strip()
     return ' '.join(s.split())
 
 
@@ -307,10 +309,9 @@ BANK_PORTABLE_SUBJECT = (
     r'\d{1,3}[\s.,]?\d{3}\s*mah|\d{4,6}\s*mah'
 )
 
-TAG_NOISE_PATTERN = (
-    r'(?:hidden\s+camera|bug\s+detector|anti[- ]?spy|spy\s+camera|rf\s+signal\s+detector|camera\s+detector|'
-    r'gps\s+tracker\s+for\s+(?:vehicles|cars?|trucks?|dogs?|cats?|pets?)|car\s+gps|magnetic\s+gps|vehicle\s+tracker|'
-    r'obd\b|sim\s+card|monthly\s+(?:fee|subscription)|dog\s+collar|cat\s+collar|pet\s+tracker|kids\s+gps|'
+TAG_NOISE_STRICT = (
+    r'(?:hidden\s+camera|bug\s+detector|anti[- ]?spy|spy\s+camera|rf\s+signal\s+detector|camera\s+detector|privacy\s+pen|'
+    r'car\s+gps|magnetic\s+gps|vehicle\s+tracker|obd\b|sim\s+card|monthly\s+(?:fee|subscription)|pet\s+tracker|kids\s+gps|'
     r'みてねみまもり|見守りgps|キッズgps)|'
     r'(?:(?:silicone|leather|waterproof|protective|rugged|hard|wallet)\s+(?:case|cover|holder|sleeve|pouch|skin|keychain|keyring|strap|band|collar)|'
     r'(?:case|cover|holder|sleeve|pouch|skin|keychain|keyring|hulle|schutzhulle|coque|etui|funda|custodia)\s+(?:compatible\s+|designed\s+)?(?:for|fur|pour|para|per|with)\s+(?:apple\s+)?(?:air\s?tag|smart\s?tag|tile|tracker|galaxy\s+smarttag)|'
@@ -318,6 +319,20 @@ TAG_NOISE_PATTERN = (
     r'kartenhalter|airtag[- ]?(?:brieftaschen[- ]?halter|kartenhulle)|'
     r'保護ケース|専用ケース)'
 )
+# [BLOCKING-1] 仅当无 Find My / Find Hub / Wallet Tracker Card / Air Tracker 蓝牙防丢器主体证据时，才按车/宠物项圈 GPS 判杂项
+TAG_NOISE_CONTEXTUAL = r'(?:gps\s+tracker\s+for\s+(?:vehicles|cars?|trucks?|dogs?|cats?|pets?)|dog\s+collar|cat\s+collar)'
+TAG_BT_FINDER_SUBJECT = r'(?:apple\s+find\s+my|google\s+find\s+hub|find\s+my\s+device|wallet\s+tracker\s+card|bluetooth\s+(?:air\s+)?tracker|bluetooth\s+smart\s+card|air\s+tracker\s*[-–]?\s*\d*\s*pack|item\s+finder)'
+
+
+def is_tag_noise(text_folded: str) -> bool:
+    if match(TAG_NOISE_STRICT, text_folded):
+        return True
+    if match(TAG_NOISE_CONTEXTUAL, text_folded) and not match(TAG_BT_FINDER_SUBJECT, text_folded):
+        return True
+    return False
+
+
+TAG_NOISE_PATTERN = TAG_NOISE_STRICT + '|' + TAG_NOISE_CONTEXTUAL
 
 TAG_CARD_PATTERN = (
     r'\b(?:(?:wallet|geldborsen|brieftaschen|tracker|tracking|locator|finder|smart[\s-]?track|smart[\s-]?tag|air[\s-]?tag|bluetooth|slim)[\s-]+'
@@ -512,7 +527,7 @@ def classify_product(group: str, leaf: str, title: str) -> str:
                 return '充电器主体待核'
 
     elif group == 'tag':
-        if match(TAG_NOISE_PATTERN, t):
+        if is_tag_noise(t):
             return '防丢器配件或非蓝牙定位设备'
 
     return ''
@@ -649,7 +664,7 @@ def classify_subform(group: str, leaf: str, title: str) -> str:
         return 'usb_hub_basic'
 
     if group == 'tag':
-        if match(TAG_NOISE_PATTERN, t):
+        if is_tag_noise(t):
             return 'tag_noise'
         is_apple_puck = bool(match(r'^apple\s+air\s?tag\b', t))
         if not is_apple_puck and match(TAG_CARD_PATTERN, t):

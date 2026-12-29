@@ -6083,6 +6083,89 @@ body[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
  .fm .fm-scorecard b{font-size:14px}
 }
 
+/* 美站聚焦与业务布局决策视图：完全复用暖白报刊令牌（--da-* / --bg-page / --accent），兼容暗色模式与 320px。 */
+#dns-dash .uf{container-type:inline-size;min-width:0;max-width:100%;font-size:14px;line-height:1.62;color:var(--da-fg);font-variant-numeric:tabular-nums;display:grid;gap:14px}
+.uf *{box-sizing:border-box;min-width:0}
+.uf h2,.uf h3,.uf h4,.uf h5,.uf p,.uf ul{margin:0}
+.uf .uf-heading{font-family:var(--fn-display,"Noto Serif SC","Source Han Serif SC","Songti SC",serif);font-size:22px;line-height:1.38;font-weight:700;color:var(--da-fg);letter-spacing:-.01em}
+.uf .uf-h3{font-family:var(--fn-display,"Noto Serif SC","Source Han Serif SC","Songti SC",serif);font-size:17px;line-height:1.45;font-weight:700;color:var(--da-fg)}
+.uf .uf-h4{font-size:14.5px;font-weight:700;color:var(--da-fg)}
+.uf .uf-h5{font-size:13px;font-weight:700;color:var(--da-teal);margin-top:4px}
+.uf .uf-small{display:block;font-size:12.5px;line-height:1.58;color:var(--da-muted);overflow-wrap:anywhere}
+.uf .uf-body{font-size:13.5px;line-height:1.68;color:var(--da-fg);overflow-wrap:anywhere}
+.uf .uf-head,.uf .uf-section-head,.uf .uf-drill-head,.uf .uf-card-head,.uf .uf-mcard-top,.uf .uf-row-tight,.uf .uf-foot-actions{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.uf .uf-row-tight{justify-content:flex-start}
+.uf .uf-head-left{display:grid;gap:3px}
+.uf .uf-region-bar{display:flex;flex-wrap:wrap;gap:6px}
+.uf .uf-rbtn,.uf .uf-ask{cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--da-line);background:var(--da-surface);color:var(--da-fg);transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.uf .uf-rbtn:hover{background:var(--da-hover)}
+.uf .uf-rbtn[aria-pressed=true]{border-color:var(--da-key);background:var(--da-tint);color:var(--da-key)}
+.uf .uf-ask{background:var(--accent,#a31d24);border-color:var(--accent,#a31d24);color:#fff}
+.uf .uf-ask:hover{filter:brightness(.92)}
+.uf :is(button,a):focus-visible{outline:2px solid var(--accent,var(--da-key));outline-offset:2px}
+.uf .uf-body-stack,.uf .uf-drill,.uf .uf-voc-list,.uf .uf-sublist{display:grid;gap:14px}
+.uf .uf-matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.uf .uf-mcard{cursor:pointer;font:inherit;text-align:left;background:var(--da-surface);border:1px solid var(--da-line);border-radius:8px;padding:12px;display:grid;gap:5px;align-content:start;color:var(--da-fg);transition:background-color .15s ease,border-color .15s ease}
+.uf .uf-mcard:hover{background:var(--da-hover)}
+.uf .uf-mcard[aria-pressed=true]{border-color:var(--da-key);background:var(--da-tint);box-shadow:inset 0 2px 0 var(--da-key)}
+.uf .uf-mcard-stat{font-size:12.5px;font-weight:650;color:var(--da-fg)}
+.uf .uf-mcard-verdict{font-size:12px;line-height:1.5;color:var(--da-muted);padding-top:4px;border-top:1px dashed var(--da-line);overflow-wrap:anywhere}
+.uf .uf-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35;border:1px solid transparent}
+.uf .uf-p0{background:var(--da-tint);color:var(--da-key);border-color:var(--da-key)}
+.uf .uf-p1{background:var(--da-light);color:var(--da-teal);border-color:var(--da-teal)}
+.uf .uf-p2,.uf .uf-pill-muted{background:var(--da-sheet);color:var(--da-muted);border-color:var(--da-line)}
+.uf .uf-pill-neg{background:var(--da-tint);color:var(--da-key);border-color:var(--da-line)}
+.uf .uf-pill-teal{background:var(--da-light);color:var(--da-teal);border-color:var(--da-line)}
+.uf .uf-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px;background:var(--da-sheet);border:1px solid var(--da-line);border-radius:8px}
+.uf .uf-kpi{display:grid;gap:3px;padding-left:12px;border-left:1px solid var(--da-line)}
+.uf .uf-kpi:first-child{padding-left:0;border-left:0}
+.uf .uf-kpi small{font-size:12px;color:var(--da-muted);overflow-wrap:anywhere}
+.uf .uf-kpi strong{font:700 clamp(17px,1.9cqw,22px)/1.35 var(--fnnum,"Bahnschrift","DIN Alternate","MiSans","Microsoft YaHei UI",sans-serif);color:var(--da-fg)}
+.uf .uf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.uf .uf-card{background:var(--da-surface);border:1px solid var(--da-line);border-radius:8px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.uf .uf-decision-card{border-left:3px solid var(--da-key)}
+.uf .uf-kv{display:grid;gap:8px;padding:10px 12px;background:var(--da-sheet);border-radius:6px;border:1px solid var(--da-line)}
+.uf .uf-kv small{display:block;font-size:11.5px;color:var(--da-muted)}
+.uf .uf-kv b{display:block;font-size:13px;color:var(--da-fg);overflow-wrap:anywhere}
+.uf .uf-list{padding-left:18px;display:grid;gap:5px;font-size:13px;line-height:1.6;color:var(--da-fg)}
+.uf .uf-list-warn li{color:var(--da-amber)}
+.uf .uf-gap-text{background:var(--da-sand);padding:9px 11px;border-radius:6px;border-left:3px solid var(--da-amber)}
+.uf .uf-callout{padding:11px 13px;border-radius:6px;display:grid;gap:4px}
+.uf .uf-callout-warn{background:var(--da-sand);border-left:3px solid var(--da-amber);color:var(--da-fg)}
+.uf .uf-callout-inline{background:var(--da-light);border-left:3px solid var(--da-teal);padding:9px 12px;border-radius:4px;font-size:13px;line-height:1.6;color:var(--da-fg)}
+.uf .uf-voc-row{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--da-line)}
+.uf .uf-voc-row:last-child{border-bottom:0;padding-bottom:0}
+.uf .uf-voc-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.uf .uf-bar-track{height:6px;background:var(--da-line);border-radius:3px;overflow:hidden}
+.uf .uf-bar-fill{display:block;height:100%;background:var(--da-key);border-radius:3px}
+.uf .uf-quote-item{padding:8px 0;border-top:1px solid var(--da-line);display:grid;gap:4px}
+.uf a.uf-asin{font-size:12.5px;font-weight:650;color:var(--da-teal);text-decoration:underline;text-underline-offset:3px}
+.uf .uf-brand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.uf .uf-road-grid,.uf .uf-eu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.uf .uf-subcard{background:var(--da-sheet);border:1px solid var(--da-line);border-radius:7px;padding:12px;display:grid;gap:6px;align-content:start}
+.uf .uf-action-text{color:var(--da-key);font-weight:500}
+.uf .uf-impact-text{color:var(--da-teal);font-weight:650}
+.uf .uf-warn-text{color:var(--da-amber);font-weight:600}
+.uf .uf-cmd{display:block;font-size:11.5px;line-height:1.45;padding:7px 9px;background:var(--da-sheet);border:1px solid var(--da-line);border-radius:5px;color:var(--da-fg);overflow-wrap:anywhere;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@container(max-width:1020px){
+ .uf .uf-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .uf .uf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .uf .uf-kpi:nth-child(odd){padding-left:0;border-left:0}
+ .uf .uf-brand-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:760px){
+ .uf .uf-two{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:520px){
+ .uf .uf-heading{font-size:18px}
+ .uf .uf-matrix,.uf .uf-kpis,.uf .uf-road-grid,.uf .uf-eu-grid{grid-template-columns:minmax(0,1fr)}
+ .uf .uf-kpi{padding-left:0;border-left:0;border-top:1px solid var(--da-line);padding-top:8px}
+ .uf .uf-kpi:first-child{border-top:0;padding-top:0}
+ .uf .uf-card{padding:11px 12px}
+ .uf .uf-rbtn,.uf .uf-ask{width:100%;text-align:center}
+ .uf .uf-region-bar{width:100%}
+}
+
 /* 气象追踪区沿用看板字号、主题色和键盘焦点。年月条按同一要素的年度高值等比缩放。 */
 #dns-dash .wx-console{--wx-accent:var(--da-teal);scroll-margin-top:var(--desk-offset,105px);font-variant-numeric:tabular-nums}
 #dns-dash .wx-flow{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:100%}
@@ -6196,6 +6279,93 @@ body[data-theme="dark"] [data-dns-opportunity] .dop-own-hit,
 #dns-dash .wx-cost-form .da-input{min-width:0;max-width:100%;font-size:14px}
 #dns-dash .wx-charge-answer{font-size:15px;font-weight:650;color:var(--da-key);margin:0}
 @media print {#dns-dash .wx-console .wx-cost-form{display:none!important}}
+
+/* DNS 主题光标。只改变指针外观。系统保留文字、缩放、拖动、帮助和强制颜色等反馈。 */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --dns-cur-arrow: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23C12530%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-link: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23A31D24%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23A31D24%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23A31D24%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cg%20transform=%22translate(2%202)%20scale(.88)%20translate(-2%20-2)%22%3E%3Cpath%20fill=%22%23231D1A%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23231D1A%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%2383171E%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%2383171E%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23181A1D%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23FFFEF9%22%20stroke-width=%221.18%22/%3E%3C/g%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23FFFEF9%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23A31D24%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-read: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2225%22%20height=%2225%22%20viewBox=%220%200%2025%2025%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23FFFEF9%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23181A1D%22%20stroke-width=%221.35%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M6.7%2012.5H9%20M16%2012.5h2.3%20M12.5%206.7V9%20M12.5%2016v2.3%22%20stroke=%22%23A31D24%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 12;
+  }
+  html[data-theme="dark"], #dns-dash[data-theme="dark"], .da-talk[data-theme="dark"] {
+    --dns-cur-arrow: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F26068%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-link: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23F35D66%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23F35D66%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23131418%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h2.1%20M22.4%205.5h2.1%20M20.5%201.5v2.1%20M20.5%207.4v2.1%22%20stroke=%22%23FF737C%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-down: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2227%22%20height=%2227%22%20viewBox=%220%200%2027%2027%22%20stroke-linejoin=%22round%22%3E%3Cg%20transform=%22translate(2%202)%20scale(.88)%20translate(-2%20-2)%22%3E%3Cpath%20fill=%22%23000000%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23000000%22%20stroke-width=%222.7%22%20opacity=%22.19%22%20transform=%22translate(0%20.7)%22/%3E%3Cpath%20fill=%22%23FF8990%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22%20stroke=%22%23131418%22%20stroke-width=%222.35%22/%3E%3Cpath%20fill=%22%23FF8990%22%20d=%22M1.86%202.14%20Q1.62%201.15%202.6%201.66%20L19.49%2012.01%20Q20.66%2012.72%2019.28%2013.01%20L12.36%2014.19%20Q11.67%2014.3%2011.23%2014.89%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22%23F7F6F1%22%20d=%22M4.53%2015.70%20L11.72%2014.32%20L6.5%2021.11%20Q5.77%2022.12%205.52%2020.90%20Z%22/%3E%3Cpath%20fill=%22none%22%20d=%22M4.32%2015.74%2012.1%2014.24%22%20stroke=%22%23131418%22%20stroke-width=%221.18%22/%3E%3C/g%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23131418%22%20stroke-width=%222.95%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M16.5%205.5h1.35%20M21.15%205.5h1.35%20M19.5%202.5v1.35%20M19.5%207.15V8.5%22%20stroke=%22%23FF737C%22%20stroke-width=%221.45%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 2 2;
+    --dns-cur-read: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2225%22%20height=%2225%22%20viewBox=%220%200%2025%2025%22%20stroke-linejoin=%22round%22%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23131418%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M2.5%2012.5H9%20M16%2012.5h6.5%20M12.5%202.5V9%20M12.5%2016v6.5%22%20stroke=%22%23F7F6F1%22%20stroke-width=%221.35%22%20stroke-linecap=%22round%22/%3E%3Cpath%20fill=%22none%22%20d=%22M6.7%2012.5H9%20M16%2012.5h2.3%20M12.5%206.7V9%20M12.5%2016v2.3%22%20stroke=%22%23FF737C%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 12;
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) {
+    cursor: var(--dns-cur-arrow), auto;
+  }
+
+  /* 按钮内的文字、图标和 SVG 会继承这里的指针。仅在看板内覆盖组件原有的 pointer。 */
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    a[href], button, summary, select, [role="button"], [role="link"], [role="tab"],
+    [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"],
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    .src-ref, .ptable .ptitle, .pctl b, .cotab, .hln[data-href], .pm-scatter-pt, .pm-row, .pm-sort,
+    .br-cost-cell, .br-mover-row, .pal-item, .pr-dot, .wx-month, .dc-web,
+    .dns-rev-check, .dop-check-item, .dns-ops-file-label, .dns-ops-fx-card,
+    .dns-rep-bar-row, .dns-rep-stack-row, .workspace-search-result
+  ):not(:disabled, [aria-disabled="true"], [inert], .is-static, .is-readonly, .gal-expand, [draggable="true"]) {
+    --dns-cur-hit: 1;
+    cursor: var(--dns-cur-link), pointer !important;
+    /* 只在当前目标上收短。旧浏览器若忽略嵌套规则，仍保留悬停指针。 */
+    &:active { cursor: var(--dns-cur-down), pointer !important; }
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    .spark, .cmp-chart [style*="cursor:crosshair"], .cmp-chart [style*="cursor: crosshair"],
+    svg rect[style*="cursor:crosshair"], svg rect[style*="cursor: crosshair"]
+  ) {
+    --dns-cur-hit: 0;
+    cursor: var(--dns-cur-read), crosshair !important;
+  }
+
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    :disabled, [aria-disabled="true"], [inert], .is-static, .is-readonly,
+    [draggable="true"], [contenteditable]:not([contenteditable="false"]), .gal-expand,
+    .rlbadge, .kbflag, textarea, .dc-web:has(input:disabled)
+  ) {
+    --dns-cur-hit: 0;
+  }
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="password"], [type="url"], [type="number"]),
+    textarea, [contenteditable]:not([contenteditable="false"])
+  ):not(:disabled, [aria-disabled="true"]) {
+    --dns-cur-hit: 0;
+    cursor: text !important;
+  }
+  html:not([data-dns-cursor="system"]) :is(#dns-dash, .da-talk) :where(
+    :disabled, [aria-disabled="true"], .dc-web:has(input:disabled)
+  ) {
+    --dns-cur-hit: 0;
+    cursor: not-allowed !important;
+  }
+}
+
+/* 单次点击反馈悬浮在内容上方，无布局占位，也不接收点击。 */
+.dns-cursor-echo {
+  position: fixed;
+  box-sizing: border-box;
+  z-index: 2147483646;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  user-select: none;
+  border-radius: 50%;
+  border: 1.5px solid #a31d24;
+  box-shadow: 0 0 0 1px rgb(255 254 249 / .68), inset 0 0 0 1px rgb(255 254 249 / .5);
+}
+html[data-theme="dark"] .dns-cursor-echo {
+  border-color: #ff737c;
+  box-shadow: 0 0 0 1px rgb(8 9 11 / .6), inset 0 0 0 1px rgb(8 9 11 / .55);
+}
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active), (pointer: coarse) {
+  .dns-cursor-echo { display: none; }
+}
 
 </style></head>
 <body>
@@ -23293,6 +23463,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     let insight=null,privateSheet=null;
     if(global.DNSOpportunity&&ctx.payload.opportunity)modes.splice(1,0,['opportunity','价格与选型']);
     if(global.DNSFiveMarkets&&ctx.data._fiveMarkets)modes.splice(1,0,['five','五类市场']);
+    if(global.DNSUSFocus&&ctx.data._usFocus)modes.splice(1,0,['usfocus','美站聚焦与业务布局']);
     const shortView=select('分析视角',modes.filter(([k])=>!['forecast','private'].includes(k)),mode,v=>pick(v),'da-mobile-view');
     shortView.classList.add('da-mobile-view');
     if(!modes.some(r=>r[0]===mode))mode='overview';
@@ -23319,7 +23490,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       const forecasting=['forecast','private'].includes(mode);
       shortView.hidden=forecasting;
       if(!forecasting)shortView.querySelector('select').value=mode;
-      head.hidden=mode==='rivals'||mode==='five';
+      head.hidden=mode==='rivals'||mode==='five'||mode==='usfocus';
       viewTitle.textContent=forecasting?'销量预测与回测':'海外销量与竞争格局';
       tabButtons.forEach((b,key)=>{
         b.hidden=['forecast','private'].includes(key)!==forecasting;
@@ -23511,7 +23682,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     function render(){
       const z=record();
       if(insight){global.DNSOpportunity.unmount(insight);insight=null;}
-      area.replaceChildren();controls.hidden=['private','portfolio','rivals','five'].includes(mode);actions.replaceChildren();
+      area.replaceChildren();controls.hidden=['private','portfolio','rivals','five','usfocus'].includes(mode);actions.replaceChildren();
+      if(mode==='usfocus'){global.DNSUSFocus.mount(area,ctx,pick);return}
       if(mode==='five'){global.DNSFiveMarkets.mount(area,ctx,pick);return}
       if(mode==='rivals'){global.DNSRivals.mount(area,ctx,pick);return}
       if(mode==='private'){
@@ -33528,7 +33700,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   function isFocusRow(r,z){
     const t=String(r[3]||'').normalize('NFKC').toLowerCase().replace(/[\u2010-\u2015\u2212]/g,'-'),g=z.group;
     if(g==='tag'){
-      if(/hidden camera|bug detector|anti[- ]?spy|camera detector|car gps|magnetic gps|vehicle tracker|みてねみまもり|kartenhalter|airtag[- ]?(?:brieftaschen[- ]?halter|kartenh[üu]lle)|(?:case|cover|holder|sleeve|pouch|keychain|strap|collar)\s+(?:compatible\s+|designed\s+)?(?:for|with)\s+(?:apple\s+)?(?:air ?tag|smart ?tag|tile)|airtag\s+(?:holder|case|keychain|strap)/i.test(t))return false;
+      if(/hidden camera|bug detector|anti[- ]?spy|camera detector|privacy pen|car gps|magnetic gps|vehicle tracker|みてねみまもり|kartenhalter|airtag[- ]?(?:brieftaschen[- ]?halter|kartenh[üu]lle)|(?:case|cover|holder|sleeve|pouch|keychain|strap|collar)\s+(?:compatible\s+|designed\s+)?(?:for|with)\s+(?:apple\s+)?(?:air ?tag|smart ?tag|tile)|airtag\s+(?:holder|case|keychain|strap)/i.test(t))return false;
+      if(/(?:gps\s+tracker\s+for\s+(?:vehicles|cars?|trucks?|dogs?|cats?|pets?)|dog\s+collar|cat\s+collar)/i.test(t)&&!/(?:apple\s+find\s+my|google\s+find\s+hub|find\s+my\s+device|wallet\s+tracker\s+card|bluetooth\s+(?:air\s+)?tracker|bluetooth\s+smart\s+card|item\s+finder)/i.test(t))return false;
       if(/^apple\s+air ?tag\b/i.test(t))return false;
       return /\b(?:(?:wallet|geldb[öo]rsen|brieftaschen|tracker|tracking|locator|finder|smart[\s-]?track|smart[\s-]?tag|air[\s-]?tag|bluetooth|slim)[\s-]+(?:(?:tracker|tracking|locator|finder|smart|gps)[\s-]+)?(?:card|karte|carte|tarjeta|carta)|(?:card|credit[\s-]?card|karte|karten|carte|carta|tarjeta)[\s-]+(?:tracker|tracking|locator|finder|tag|traceur|localisateur|localizzatore|localizador|air[\s-]?tag|di\s+tracciamento)|carte[\s-]+(?:de[\s-]+(?:localisation|suivi)|traceur|ultra[\s-]?fine|air[\s-]?tag)|carta[\s-]+(?:di[\s-]+tracciamento|tracker)|tarjeta[\s-]+(?:de[\s-]+)?(?:localiza\w*|seguimiento|rastreador)|chipolo[\s-]+card|surefind[\s-]+carte|clip\s*\d+\s*&\s*card\s*\d+|tile[\s-]+slim|finetrack[\s-]+slim|trackcard|smarttrack[\s-]+card|eufy[\s-]+(?:security[\s-]+)?smarttrack[\s-]+card|wallet[\s-]+(?:finder|tracker)|kartenfinder|im[\s-]+kartenformat|kreditkartenformat|karte\s+f[üu]r\s+geldbeutel|format\s+carte\s+de\s+cr[ée]dit)\b|紛失防止カード|トラッカー\s*カード|カード型|(?:エアタグ|air\s?tag)\s*カード/i.test(t);
     }
@@ -34745,6 +34918,381 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     domains:{US:'www.amazon.com',DE:'www.amazon.de',GB:'www.amazon.co.uk',JP:'www.amazon.co.jp',ES:'www.amazon.es',FR:'www.amazon.fr',IT:'www.amazon.it'}});
 })(window);
 
+/* Amazon US 五大聚焦品类决策面板：结论先行、证据下钻，100% 复用暖白报刊令牌。 */
+(function(g){
+  'use strict';
+  const {div,el,btn,txt,summary,table,num,anchor}=g.DNSWorkbenchUI;
+  const int=x=>Number.isFinite(x)?Math.round(x).toLocaleString('zh-CN'):'—';
+  const pct=x=>Number.isFinite(x)?num(x,1,'%'):'—';
+  const usd=x=>Number.isFinite(x)?'$'+num(x,2):'—';
+  const yoy=x=>x==null?'—':(x>0?'+':'')+num(x,1,'%');
+  const tierClass=t=>t==='P0'?'uf-p0':t==='P1'?'uf-p1':'uf-p2';
+  const roleLabel={own:'我司自有',anchor:'标杆对手',head_top8:'头部 Top8',subform_leader:'细分领军'};
+  const storeBadge={confirmed_own_store:'Mbest-US 已确认',pending_verify_store:'YISGEN 待核实归属',third_party_reseller:'第三方经销',oos_or_no_buybox:'断货 / 无 BuyBox'};
+  const asinLink=asin=>anchor(asin+' ↗','https://www.amazon.com/dp/'+asin,'uf-asin');
+
+  function choiceBtn(label,onClick,pressed,cls='uf-btn'){
+    const b=btn(label,onClick,cls);
+    b.setAttribute('aria-pressed',String(pressed));
+    return b;
+  }
+
+  function mount(host,ctx,pick){
+    const pack=ctx.data._usFocus;
+    if(!pack?.regions?.US){host.append(txt('未加载美站聚焦决策数据。'));return}
+    const us=pack.regions.US,eu=pack.regions.EU,gov=pack.governanceSummary,ledger=pack.creditLedger;
+    const state=ctx.state.usfocus||(ctx.state.usfocus={region:'US',cat:'tag'});
+    if(state.region!=='EU')state.region='US';
+    if(!us.categories[state.cat])state.cat='tag';
+    const root=div('uf');
+    host.append(root);
+
+    function renderEuReserved(container){
+      container.append(
+        div('uf-callout uf-callout-warn',
+          el('b','','欧洲五站接口已预留 · 当前 0 欧洲积分消耗（无伪造图表/数据）'),
+          txt(eu.note,'uf-body')
+        )
+      );
+      const grid=div('uf-eu-grid');
+      for(const code of ['DE','GB','FR','IT','ES']){
+        const s=eu.sites[code],spec=s.activationSpec;
+        const card=div('uf-card uf-eu-card');
+        const head=div('uf-card-head',
+          el('strong','',s.name+'站（'+s.site+' · '+s.currency+'）'),
+          el('span','uf-pill uf-pill-muted','RESERVED · 待激活')
+        );
+        const nodeSummary=spec.focusCategories.map(k=>{
+          const m=spec.knownNodeIds[k]||{};
+          const cnt=Object.keys(m).length;
+          return k+':'+(cnt?cnt+'节点':'待发现');
+        }).join(' · ');
+        const missText=spec.missingNodeDiscovery.length
+          ?'缺失节点须先发现：'+spec.missingNodeDiscovery.map(x=>x.category+'/'+x.leaf+'（约 '+x.estCredits+' 点）').join('、')
+          :'五大聚焦品类叶节点 ID 均已就绪（复用 2026-12-28 校验目录）';
+        card.append(
+          head,
+          el('p','uf-small','单国单类最小试点：'+spec.estimatedCredits.singleCategoryPilot+' 积分（'+spec.estimatedCredits.singleCategoryBreakdown+'）'),
+          el('p','uf-small','全五类 Top100：约 '+spec.estimatedCredits.allFiveCategoriesTop100+' 点 ｜ 头部 VOC：'+spec.estimatedCredits.vocTop10Leaders+' 点 ｜ 自有检索：'+spec.estimatedCredits.ownBrandSearch+' 点'),
+          el('p','uf-small','已知节点覆盖：'+nodeSummary),
+          el('p','uf-small '+(spec.missingNodeDiscovery.length?'uf-warn-text':''),missText),
+          el('code','uf-cmd',spec.commandTemplate)
+        );
+        grid.append(card);
+      }
+      container.append(grid);
+      if(typeof pick==='function'){
+        container.append(div('uf-foot-actions',
+          el('span','uf-small','如需查阅 2026-12-28 已采集的历史欧洲基线快照，可切换至“五类市场”查阅原存档（不产生任何新积分消耗）。'),
+          btn('查看 12-28 五类市场历史基线',()=>pick('five',true),'da-link')
+        ));
+      }
+    }
+
+    function renderPriorityMatrix(container){
+      container.append(
+        div('uf-section-head',
+          el('h3','uf-h3','一、美国站五大聚焦品类 · 业务布局优先级矩阵（结论先行）'),
+          el('span','uf-small','按真实增速、新进窗口、退货率、VOC 痛点与我司能力短板综合定级；点任一卡片展开战场与证据')
+        )
+      );
+      const grid=div('uf-matrix');
+      for(const key of us.focusCategories){
+        const c=us.categories[key],dec=c.layoutDecision,env=c.environment,pr=c.pricing;
+        const primaryNode=key==='audio'?env.nodes.find(n=>n.leaf==='open_ear'):key==='cable'?env.nodes.find(n=>n.leaf==='thunderbolt'):env.nodes[0];
+        const card=btn('',()=>{state.cat=key;repaint('[data-uf-cat="'+key+'"]')},'uf-mcard');
+        card.dataset.ufCat=key;
+        card.setAttribute('aria-pressed',String(state.cat===key));
+        const topRow=div('uf-mcard-top',
+          el('strong','',c.label),
+          el('span','uf-pill '+tierClass(dec.priorityTier),dec.priorityTier)
+        );
+        const kpiLine=key==='audio'
+          ?'OWS 同比 '+yoy(primaryNode?.yoy11mPct)+'（TWS '+yoy(env.nodes[0]?.yoy11mPct)+'）'
+          :key==='cable'
+            ?'TB/USB4 '+yoy(primaryNode?.yoy11mPct)+' · 退货率 '+pct(primaryNode?.returnRatePct)
+            :'11m 同比 '+yoy(primaryNode?.yoy11mPct)+' · 退货率 '+(primaryNode?.returnRatePct!=null?pct(primaryNode.returnRatePct):'未披露');
+        const newWin=key==='audio'
+          ?'OWS 12m 新品占 '+pct(primaryNode?.new12mUnitPct)+' ｜ 中位评 '+int(primaryNode?.medianReviews)
+          :'12m 新品占 '+pct(env.newEntrantWindow.new12mUnitPct)+' ｜ 中位评 '+int(env.reviewMoat.medianReviews);
+        card.append(
+          topRow,
+          el('span','uf-mcard-stat',kpiLine),
+          el('span','uf-small',newWin),
+          el('span','uf-small','包装 wASP '+usd(pr.packageWeightedAsp)+' / 单件 '+usd(pr.perUnitWeightedAsp)),
+          el('p','uf-mcard-verdict',dec.verdict)
+        );
+        grid.append(card);
+      }
+      container.append(grid);
+    }
+
+    function renderCategoryDrilldown(container){
+      const c=us.categories[state.cat],den=c.denominators,pr=c.pricing,env=c.environment,dec=c.layoutDecision,voc=c.vocPainPoints;
+      const box=div('uf-drill');
+
+      // 顶部定位与剪枝分母透明徽章
+      const header=div('uf-drill-head',
+        div('',
+          div('uf-row-tight',
+            el('h3','uf-h3',c.label+' · 市场环境反推与业务布局'),
+            el('span','uf-pill '+tierClass(dec.priorityTier),dec.priorityLabel)
+          ),
+          el('p','uf-small','阶段研判：'+dec.stage+' ｜ 快照 '+c.asOf.snapshot+' · 趋势/退货 '+c.asOf.trendAndReport+' · VOC/自有 '+c.asOf.voc)
+        ),
+        btn('问这一类美站布局',()=>ctx.ask('market','美站聚焦 · '+c.label+'的市场环境、VOC 痛点和业务布局建议是什么？'),'uf-ask')
+      );
+      box.append(header);
+
+      // 4 格核心量化指标（明确区分包装价与单件价、12月峰值与去季节化基准）
+      const kpis=div('uf-kpis',
+        div('uf-kpi',
+          el('small','','纯净聚焦规模（剪枝前完整分母）'),
+          el('strong','',int(den.pureFocusUnits)+' 件/月'),
+          el('small','',den.pureFocusRows+' 款（原始 '+den.rawRows+' 行 → 有效 '+den.eligibleRows+' 款）；剪枝核心 '+den.prunedCoreBrandCount+' 品牌留存 '+pct(den.unitRetentionPct)+' 销量')
+        ),
+        div('uf-kpi',
+          el('small','','去季节化常态月量基准'),
+          el('strong','',int(env.seasonality.deSeasonalizedPureUnits)+' 件/月'),
+          el('small','','12 月快照峰值 '+env.seasonality.decSpikeRatio+'x（严禁按 12 月峰值直接备货）')
+        ),
+        div('uf-kpi',
+          el('small','','包装 wASP / 单件折算参考价'),
+          el('strong','',usd(pr.packageWeightedAsp)+' / '+usd(pr.perUnitWeightedAsp)),
+          el('small','','纯 1-Pack 均价 '+usd(pr.singlePackWeightedAsp)+'（'+pr.singlePackCount+' 款）；多件装占 '+pct(pr.multiPackUnitSharePct))
+        ),
+        div('uf-kpi',
+          el('small','','集中度 CR3/CR5 与新进窗口'),
+          el('strong','',pct(env.cr3Pct)+' / '+pct(env.cr5Pct)),
+          el('small','','12m 新品占 '+pct(env.newEntrantWindow.new12mUnitPct)+'（6m '+pct(env.newEntrantWindow.new6mUnitPct)+'）'+(env.newEntrantWindow.excludedSentinelDateRows?' · 已剔 '+env.newEntrantWindow.excludedSentinelDateRows+' 款哨兵日':''))
+        )
+      );
+      box.append(kpis);
+      if(den.tagThreeTierNote)box.append(el('p','uf-callout-inline',den.tagThreeTierNote));
+
+      // 左右双栏：市场环境反推 & 行动布局决策
+      const twoCol=div('uf-two');
+      const left=div('uf-card',
+        el('h4','uf-h4','1. 市场环境反推（数据口径分列，零跨日混算）'),
+        el('p','uf-body',dec.marketInference),
+        el('h4','uf-h4','我司现状与短板直面（NOVOO / Omars / Mbest-US）'),
+        el('p','uf-body uf-gap-text',dec.ownGapDiagnosis)
+      );
+      const right=div('uf-card uf-decision-card',
+        el('h4','uf-h4','2. 业务布局与打法建议'),
+        div('uf-kv',
+          div('',el('small','','主攻品牌分工'),el('b','',dec.leadBrand)),
+          div('',el('small','','建议切入价格带'),el('b','',dec.entryPriceBandUsd)),
+          div('',el('small','','目标产品形态'),el('b','',dec.targetFormFactor))
+        ),
+        el('h5','uf-h5','核心差异化切口'),
+        el('ul','uf-list',''),
+        el('h5','uf-h5','红海陷阱与前置 QA 门禁'),
+        el('ul','uf-list uf-list-warn','')
+      );
+      const ulSpec=right.querySelectorAll('ul')[0],ulTrap=right.querySelectorAll('ul')[1];
+      for(const s of dec.specDifferentiation)ulSpec.append(el('li','',s));
+      for(const s of dec.trapsToAvoid)ulTrap.append(el('li','','【避坑】'+s));
+      for(const s of dec.qaGates)ulTrap.append(el('li','','【门禁】'+s));
+      twoCol.append(left,right);
+      box.append(twoCol);
+
+      // 细分叶节点趋势与退货率对照（显式展示 station -13.7%、TB 6.05% 退货率、open_ear 未披露）
+      const nodeRows=env.nodes.map(n=>[
+        n.label+' ('+n.nodeId+')',
+        yoy(n.yoy11mPct),
+        yoy(n.yoySepNovPct),
+        n.returnRatePct!=null?pct(n.returnRatePct):'未披露（原始0占位）',
+        pct(n.amazon1pPct),
+        pct(n.cnSellerVolPct),
+        int(n.pureFocusSkus)+' 款 / '+usd(n.pureFocusWasp),
+        int(n.medianReviews)
+      ]);
+      box.append(div('uf-card',
+        el('h4','uf-h4','3. 细分赛道增速、退货率与壁垒（2026-12-27 category_trend / category_report）'),
+        table(['叶节点','11m 同比','9–11月同比','退货率','Amazon 1P','中国卖家','聚焦款数 / wASP','评论中位'],nodeRows,'美站细类趋势与退货率')
+      ));
+
+      // 真实美亚买家 VOC 痛点条 + 可点击 ASIN
+      const vocCard=div('uf-card',
+        div('uf-card-head',
+          el('h4','uf-h4','4. 真实美亚买家 VOC 痛点（'+voc.sourceTool+'）'),
+          el('span','uf-small',voc.vocSampleLabel)
+        )
+      );
+      if(voc.topPainPoints?.length){
+        const bars=div('uf-voc-list');
+        for(const p of voc.topPainPoints){
+          const row=div('uf-voc-row');
+          const meta=div('uf-voc-meta',
+            el('strong','',p.topicZh||p.topic),
+            el('span','uf-pill uf-pill-neg',pct(p.negRatePct)+' 负评（'+p.negativeMentions+'/'+p.totalMentions+'）'),
+            el('span','uf-small',p.brand+' · '+usd(p.price)+' · '),
+            asinLink(p.asin)
+          );
+          const track=div('uf-bar-track',el('i','uf-bar-fill'));
+          track.firstChild.style.width=Math.min(100,p.negRatePct)+'%';
+          row.append(meta,track,el('p','uf-small',p.quote));
+          bars.append(row);
+        }
+        vocCard.append(bars);
+      }
+      if(voc.ownNegReviewAudit){
+        const a=voc.ownNegReviewAudit;
+        vocCard.append(div('uf-callout uf-callout-warn',
+          el('b','','自有断货卡复盘：'+a.brand+' '+a.asin+'（'+a.sampleScope+'）'),
+          el('p','uf-small','短期失效/电量耗尽提及 '+a.earlyDeathMentions+'/'+a.reviewCount+'（'+pct(a.earlyDeathRatePct)+'），Find My 断连/配对失效提及 '+a.pairingDropMentions+'/'+a.reviewCount+'（'+pct(a.pairingDropRatePct)+'）。样例差评：'+a.sampleQuotes.map(q=>q.stars+'★ “'+q.title+'”').join('；'))
+        ));
+      }
+      if(voc.leaderSummaries?.length){
+        vocCard.append(summary('查看头部/代表款 AI 买家摘要原文（'+voc.leaderSummaries.length+' 款）',div('uf-sublist',
+          ...voc.leaderSummaries.map(s=>div('uf-quote-item',
+            div('uf-row-tight',el('strong','',s.brand),asinLink(s.asin),el('span','uf-small',usd(s.price)+' · '+int(s.units)+' 件/月')),
+            el('p','uf-small',s.quote)
+          ))
+        )));
+      }
+      box.append(vocCard);
+
+      // 剪枝后的头部品牌 vs 我司三品牌战场
+      const hbRows=c.prunedEntities.headBrands.map(b=>[
+        '#'+b.rankInPureFocus+' '+b.brand,
+        roleLabel[b.role]||b.role,
+        int(b.skus),
+        int(b.units),
+        pct(b.shareOfPureFocusPct),
+        usd(b.weightedAsp)+' / '+usd(b.perUnitAsp),
+        int(b.medianReviews),
+        asinLink(b.topAsin)
+      ]);
+      const battle=div('uf-card',
+        div('uf-card-head',
+          el('h4','uf-h4','5. 剪枝后核心战场（'+den.prunedCoreBrandCount+' 个头部/细分领军品牌，占完整聚焦分母 '+pct(den.unitRetentionPct)+' 销量）'),
+          el('span','uf-small','份额严格以完整 pureFocus '+int(den.pureFocusUnits)+' 件为分母，零截断失真')
+        ),
+        table(['品牌（聚焦排名）','角色','聚焦款数','月估量','完整分母占比','包装 / 单件 wASP','评论中位','头部代表款'],hbRows,'剪枝后核心头部品牌')
+      );
+      const ownAll=[
+        ...c.prunedEntities.ownBrands.confirmedStoreMbestUs,
+        ...c.prunedEntities.ownBrands.pendingVerifyStoreYisgen,
+        ...c.prunedEntities.ownBrands.oosCasualties
+      ];
+      if(ownAll.length){
+        const ownRows=ownAll.map(s=>[
+          s.brand,
+          asinLink(s.asin),
+          storeBadge[s.storeStatus]||s.storeStatus,
+          usd(s.price),
+          s.units!=null?int(s.units):'—',
+          s.ratings!=null?num(s.ratings,1)+'★ ('+int(s.ratingCount)+')':'—',
+          s.title.slice(0,55)
+        ]);
+        battle.append(
+          el('h5','uf-h5','本品类我司三品牌/店铺实测对照（2026-12-29；Mbest-US 与 YISGEN 严格分列）'),
+          table(['品牌','ASIN','店铺与状态','价格','月估量','评分(评数)','商品摘要'],ownRows,'本品类自有品牌对照')
+        );
+      }else{
+        battle.append(el('p','uf-callout-inline','本品类我司（NOVOO / Omars / Mbest-US）当前美站 0 款在售 SKU，属零存量冷启动赛道。'));
+      }
+      if(c.prunedEntities.directPeers?.length){
+        battle.append(summary('查看同档可比中小品牌参照（'+c.prunedEntities.directPeers.length+' 家）',
+          table(['参照品牌','相近分','权重','款数','月估量','中位价','代表款'],
+            c.prunedEntities.directPeers.map(p=>[p.brand,num(p.score,1),p.weight+'%',int(p.skus),int(p.units),usd(p.medianPrice),p.topAsin?asinLink(p.topAsin):'—']),
+            '同档参照品牌')
+        ));
+      }
+      box.append(battle);
+      container.append(box);
+    }
+
+    function renderBrandAndRoadmap(container){
+      // 三品牌分工 + Hub 基盘呼应
+      const own=us.ownBrandMatrix,conf=own.confirmedOwnStore,pend=own.pendingVerifyStore,hub=us.hubBaseline;
+      const bCard=div('uf-card',
+        div('uf-card-head',
+          el('h3','uf-h3','二、我司三品牌与店铺分工（NOVOO / Omars / Mbest-US）'),
+          el('span','uf-small','已确认主店 Mbest-US：'+conf.skuCount+' 款 / '+int(conf.totalMonthlyUnits)+' 件（扩展坞基盘占 '+pct(conf.legacyHubSharePct)+'，五类聚焦占 '+pct(conf.focus5SharePct)+'）；YISGEN '+pend.skuCount+' 款 / '+int(pend.totalMonthlyUnits)+' 件单独列示待核实')
+        )
+      );
+      const bGrid=div('uf-brand-grid');
+      for(const b of us.brandDivision){
+        bGrid.append(div('uf-subcard',
+          div('uf-card-head',el('strong','',b.entity),el('span','uf-pill uf-pill-muted',b.entityType)),
+          el('p','uf-small','美站现状：'+b.usFootprint),
+          el('p','uf-body','战略定位：'+b.strategicRole),
+          el('p','uf-small','主攻品类：'+b.priorityCategories.join('；')),
+          el('p','uf-small uf-action-text','近期动作：'+b.immediateAction)
+        ));
+      }
+      bCard.append(
+        bGrid,
+        div('uf-callout-inline',
+          el('b','',hub.label+'：'),
+          el('span','',hub.note)
+        )
+      );
+      container.append(bCard);
+
+      // 下一阶段省积分演进路线图 + 20261229 积分账本
+      const rCard=div('uf-card',
+        div('uf-card-head',
+          el('h3','uf-h3','三、下一阶段低消耗迭代与优化方向（常态 ~'+gov.monthlyOperatingCreditsTarget+' 积分/月，较 7 站全铺省点 '+pct(gov.creditSavingVs7SitePct)+'）'),
+          el('span','uf-small','本次 2026-12-29 实花 '+ledger.totalCreditsSpent+' / '+ledger.budgetCap+' 点（仅美站，欧洲 0 点，归档 '+ledger.archiveJsonCount+' 份 SHA-256 原件）')
+        )
+      );
+      const rGrid=div('uf-road-grid');
+      for(const step of pack.nextStageRoadmap){
+        rGrid.append(div('uf-subcard',
+          div('uf-card-head',
+            el('strong','',step.title),
+            el('span','uf-pill uf-pill-teal',step.monthlyCredits?step.monthlyCredits+' 点/月':'0 额外点数')
+          ),
+          el('p','uf-small uf-impact-text',step.impact),
+          el('p','uf-small',step.detail)
+        ));
+      }
+      rCard.append(rGrid);
+      rCard.append(summary('查看 2026-12-29 美站专项采集积分账本（'+ledger.totalCreditsSpent+' 积分 · 0 欧洲调用）',
+        table(['接口工具','调用次数','成功','无数据','消耗积分'],
+          ledger.byTool.map(t=>[t.tool,int(t.calls),int(t.ok),int(t.unavailable),int(t.credits)]),
+          '2026-12-29 Sorftime 积分明细')
+      ));
+      container.append(rCard);
+    }
+
+    function repaint(focusSelector){
+      const head=div('uf-head',
+        div('uf-head-left',
+          el('h2','uf-heading','亚马逊美站聚焦与业务布局'),
+          el('span','uf-small','聚焦五大核心品类 · 剪枝长尾保留头部与我司三品牌 · 欧洲五站零积分预留接口 · '+pack.version)
+        ),
+        div('uf-region-bar',
+          choiceBtn('美国站 · 活跃聚焦（'+us.asOf.tagTop100+'）',()=>{state.region='US';repaint('[data-uf-region="US"]')},state.region==='US','uf-rbtn'),
+          choiceBtn('欧洲五站 · DE/GB/FR/IT/ES（接口预留）',()=>{state.region='EU';repaint('[data-uf-region="EU"]')},state.region==='EU','uf-rbtn')
+        )
+      );
+      head.querySelectorAll('.uf-rbtn')[0].dataset.ufRegion='US';
+      head.querySelectorAll('.uf-rbtn')[1].dataset.ufRegion='EU';
+      head.querySelector('.uf-region-bar').setAttribute('role','group');
+      head.querySelector('.uf-region-bar').setAttribute('aria-label','切换活跃聚焦区域与欧洲预留接口');
+
+      const body=div('uf-body-stack');
+      if(state.region==='EU'){
+        renderEuReserved(body);
+      }else{
+        renderPriorityMatrix(body);
+        renderCategoryDrilldown(body);
+        renderBrandAndRoadmap(body);
+      }
+      root.replaceChildren(head,body);
+      if(focusSelector)root.querySelector(focusSelector)?.focus({preventScroll:true});
+    }
+    repaint();
+  }
+
+  g.DNSUSFocus=Object.freeze({mount});
+})(window);
+
 /* 与界面共用同一份经核验结果。查数不能从榜单或商品估计推出真实店铺经营结果。 */
 (function(g){
   'use strict';
@@ -34848,6 +35396,47 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const p=ctx.data._fiveMarkets,F=g.DNSFiveMarkets;
     if(!p||!F)return null;
     const {find,label,number,move,money,pc,priceBand,decision}=F;
+    // 美站聚焦与业务布局专题问答（仅响应明确提问美站聚焦/业务布局/Omars/Mbest-US/VOC痛点/欧洲预留，绝不劫持既有 232 条 Track A 与 150 条五类市场断言）
+    const uf=ctx.data._usFocus;
+    if(uf?.regions?.US){
+      const trackAGuard=/\bNOVOO?\b.*(?:20\d{2}[-年./]\d{1,2}|同款|环比|榜单份额|份额|前百|预测|回测|销售额|销额)|选型线索|功能线索|标题提到|竞品销售|商品检索/i.test(q);
+      const asksUsFocus=/美站聚焦|业务布局|布局建议|优先做哪|三品牌分工|欧洲预留|接口预留|\bOmars\b|Mbest[- ]?US|\bMBEST\b.*(?:品牌|店铺|美站)|VOC\s*痛点|买家痛点/i.test(q)
+        ||(/防丢卡|OWS|开放式/.test(q)&&/美站|美国/.test(q)&&/布局|策略|痛点|优先|怎么做|建议/.test(q));
+      if(asksUsFocus&&!trackAGuard){
+        const us=uf.regions.US,eu=uf.regions.EU;
+        if(/欧洲预留|接口预留|欧洲五站/.test(q)){
+          const siteText=Object.values(eu.sites).map(s=>s.name+'站('+s.site+')单类试点 '+s.activationSpec.estimatedCredits.singleCategoryPilot+' 点'+(s.activationSpec.missingNodeDiscovery.length?'，待先发现 '+s.activationSpec.missingNodeDiscovery.map(m=>m.category+'/'+m.leaf).join('、'):'')).join('；');
+          return {title:'欧洲五站 · 同构接口预留（0 欧洲积分）',facts:[eu.note,siteText+'。'],refs:['美站聚焦决策.json · '+uf.version],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'EU',cat:'tag'}},action:['market','usfocus','打开美站聚焦与欧洲预留']};
+        }
+        if(/\bOmars\b|Mbest[- ]?US|\bMBEST\b|三品牌分工/i.test(q)){
+          const own=us.ownBrandMatrix,conf=own.confirmedOwnStore,pend=own.pendingVerifyStore;
+          const facts=[
+            'MBEST 实测并非美国站消费品牌（brand/keyword 检索 0 命中），而是我司美站主店铺 Mbest-US，承载 '+conf.skuCount+' 款在售 BuyBox（'+number(conf.totalMonthlyUnits)+' 件/月，其中扩展坞基盘占 '+pc(conf.legacyHubSharePct)+'，五大聚焦占 '+pc(conf.focus5SharePct)+'）。',
+            'NOVOO：10 款在售于 Mbest-US（Hub 877 件 + 3 款 4.4–4.6★ GaN 仅 74 件 + 2 款 Tag 73 件，其中卡片 B0FLQ5CR1L $16.99 仅 14 件），另有 5 款旧防丢产品断货（4 款卡片 + 1 款标签，其中 4 款 3.7–3.9★、1 款 4.1★）。',
+            'Omars：B07QJFWQJT 扩展坞（87 件/月）确认在 Mbest-US 售卖；另有 2 款新品（3-in-1 无线站 B0HDYX1FS5 20 件/月、磁吸线 B0HGG1TWVX）由香港店铺 YISGEN 销售，已单列待核实归属，未并入已确认自有销量。'
+          ];
+          return {title:'美站聚焦 · NOVOO / Omars / Mbest-US 实测与分工',facts,refs:['Sorftime product_search (US) · 2026-12-29','美站聚焦决策.json · '+uf.version],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'US',cat:'tag'}},action:['market','usfocus','查看三品牌战场']};
+        }
+        const catHit=/防丢卡|防丢|tracker/i.test(q)?'tag':/充电器|墙充|充电站|GaN/i.test(q)?'charger':/充电宝|移动电源/i.test(q)?'bank':/耳机|OWS|TWS|耳夹/i.test(q)?'audio':/数据线|雷电|USB4/i.test(q)?'cable':'';
+        if(catHit&&us.categories[catHit]){
+          const c=us.categories[catHit],d=c.layoutDecision,den=c.denominators,pr=c.pricing,env=c.environment;
+          const facts=[
+            c.label+'定级【'+d.priorityLabel+'】：'+d.verdict,
+            '市场环境（快照 '+c.asOf.snapshot+' / 趋势退货 '+c.asOf.trendAndReport+'）：'+d.marketInference,
+            '剪枝与价位口径：完整聚焦分母 '+den.pureFocusRows+' 款 / '+number(den.pureFocusUnits)+' 件（去季节化常态约 '+number(env.seasonality.deSeasonalizedPureUnits)+' 件），包装 wASP $'+pr.packageWeightedAsp+' / 单件折算 $'+pr.perUnitWeightedAsp+'；剪枝核心 '+den.prunedCoreBrandCount+' 品牌留存 '+pc(den.unitRetentionPct)+' 销量。',
+            '我司短板与切入：'+d.ownGapDiagnosis,
+            'VOC 证据（'+c.vocPainPoints.vocSampleLabel+'）：'+(c.vocPainPoints.topPainPoints.slice(0,3).map(x=>x.brand+' '+x.asin+' '+(x.topicZh||x.topic)+' 负评 '+pc(x.negRatePct)).join('；')||'详见代表款 AI 买家摘要。')
+          ];
+          return {title:'美站聚焦 · '+c.label+'业务布局',facts,refs:['美站聚焦决策.json · '+uf.version,'2026-12-29 美站专项归档（295 点）'],localTopic:true,context:{group:'five',five:{site:'US',group:catHit==='tag'?'bank':catHit,tab:'price'},usfocus:{region:'US',cat:catHit}},action:['market','usfocus','打开美站聚焦决策页']};
+        }
+        const summaryFacts=us.focusCategories.map(k=>{
+          const c=us.categories[k],d=c.layoutDecision;
+          return '【'+d.priorityTier+'】'+c.label+'：'+d.verdict+'（包装 wASP $'+c.pricing.packageWeightedAsp+' / 单件 $'+c.pricing.perUnitWeightedAsp+'）';
+        });
+        summaryFacts.push('欧洲五站（DE/GB/FR/IT/ES）已按同构接口预留，当前 0 欧洲积分消耗，单国单类试点仅需 15 点即可激活。');
+        return {title:'美国站五大聚焦品类 · 业务布局优先级总览',facts:summaryFacts,refs:['美站聚焦决策.json · '+uf.version,'2026-12-29 专项采集 295 积分（仅美站）'],localTopic:true,context:{group:'five',five:prior?.five||{site:'US',group:'bank',tab:'price'},usfocus:{region:'US',cat:'tag'}},action:['market','usfocus','打开美站聚焦与业务布局']};
+      }
+    }
     if(!/五类市场|五大品类/.test(q)&&/自有品牌|\bNOVOO?\b|NOVOO?|\b(?:WIE|Mbest)\b|USB\s*集线器|笔记本扩展坞|入耳式耳机|贴耳式耳机|开放式耳机|笔记本电源|笔记本充电|充电站|笔电适配器|雷电线|Lightning|平板充电/i.test(q))return null;
     // 防丢卡/防丢器路由护栏：不劫持 Track A（NOVOO、榜单份额、同款环比、选型线索、单品竞品），仅响应五类视角或防丢卡专题询问
     const asksTrackerCard=/防丢卡|防丢器|防丢|定位器|物品查找器|tracker\s*card/i.test(q);
@@ -36797,6 +37386,9 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         if(mode==='affiliate')document.querySelector('#da-zl-entity button:nth-child(2)')?.click();
         document.getElementById('dns-hr-channel')?.scrollIntoView({block:'start'});return;
       }
+      if(which==='market'&&mode==='usfocus'&&a.context?.usfocus){
+        ctx.state.usfocus={...a.context.usfocus};ctx.open('market','usfocus');return;
+      }
       if(which==='market'&&mode==='five'&&a.context?.five){
         ctx.state.five={...a.context.five};ctx.open('market','five');return;
       }
@@ -37598,6 +38190,9 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       addTool(id,title,detail,terms,()=>ctx.open(k,mode),()=>enabled()||['reports','operations'].includes(k));
     }
     tool('rivals','竞品销量与销售额','按站点与细类对比品牌和商品','竞品销售 竞品量价 品牌对比 热销款 竞品与渠道 ASIN','market','rivals');
+    if(ctx.data._usFocus){
+      tool('usfocus','美站聚焦与业务布局','Amazon US 五大聚焦品类 · 市场环境反推、头部 vs NOVOO/Omars/Mbest-US 战场、VOC 痛点与欧洲预留接口','美站聚焦 业务布局 战略决策 防丢卡 OWS Omars Mbest-US 欧洲预留 痛点 VOC','market','usfocus');
+    }
     if(ctx.data._fiveMarkets){
       tool('five','五类市场','亚马逊 · 市场走势、价格分布、代表商品和同档品牌','五大品类 五类选品 品类市场 亚马逊市场 月内上榜 市场月报 同档参照 同定位品牌 价格段 价位带 Sorftime','market','five');
       for(const [key,label]of Object.entries(ctx.data._fiveMarkets.groups)){
@@ -37864,6 +38459,41 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 })(window);
 
 
+/* 可选的单次按下反馈。指针和准星完全由 CSS 原生渲染，无移动监听。 */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  if (!document.getElementById('dns-dash') || !Element.prototype.animate ||
+      root.hasAttribute('data-dns-echo-ready')) return;
+  root.setAttribute('data-dns-echo-ready', '');
+  const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  let previous;
+  document.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary || event.pointerType !== 'mouse' ||
+        !motion.matches || root.dataset.dnsCursor === 'system' ||
+        !(event.target instanceof Element) ||
+        getComputedStyle(event.target).getPropertyValue('--dns-cur-hit').trim() !== '1') return;
+
+    previous?.cancel();
+    const echo = document.createElement('span');
+    echo.className = 'dns-cursor-echo';
+    echo.setAttribute('aria-hidden', 'true');
+    echo.style.left = event.clientX + 'px';
+    echo.style.top = event.clientY + 'px';
+    document.body.appendChild(echo);
+    const animation = echo.animate([
+      { transform: 'scale(.34)', opacity: .9 },
+      { transform: 'scale(.79)', opacity: .52, offset: .49 },
+      { transform: 'scale(1.09)', opacity: 0 }
+    ], { duration: 235, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' });
+    previous = animation;
+    animation.oncancel = animation.onfinish = () => {
+      echo.remove();
+      if (previous === animation) previous = undefined;
+    };
+  }, { capture: true, passive: true });
+})();
+
 /* 经营分析总入口。只在本页实际展开时加载相应工具，避免一次拉长首页。 */
 (function(){
   'use strict';
@@ -38010,7 +38640,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     };
     if(page==='hr')q('#hr-explorer')?.dispatchEvent(new CustomEvent('dns:boss-bind',{detail:info}));
     function route(){
-      const entry=location.hash.match(/^#work-(market|rivals|five|overview|forecast|ledger|reports|operations|product|review|marine|air|season|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
+      const entry=location.hash.match(/^#work-(market|rivals|five|usfocus|overview|forecast|ledger|reports|operations|product|review|marine|air|season|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
       if(!entry)return false;
       const target=entry[1],params=new URLSearchParams(location.search);
       const m=info.state.market;
@@ -38031,7 +38661,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
           group:Object.hasOwn(p.groups,params.get('group'))?params.get('group'):'bank',
           tab:['price','brands','peer','history'].includes(params.get('view'))?params.get('view'):'price'};
       }
-      if(['rivals','five','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
+      if(target==='usfocus'&&DDATA._usFocus){
+        const u=DDATA._usFocus.regions?.US;
+        info.state.usfocus={region:params.get('region')==='EU'?'EU':'US',
+          cat:u?.categories&&Object.hasOwn(u.categories,params.get('group'))?params.get('group'):'tag'};
+      }
+      if(['rivals','five','usfocus','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
       else if(['fx','orders','people'].includes(target))open('operations',target);
       else if(['air','season'].includes(target))open('marine',target);
       else if(target==='staff')open('reports','staff');

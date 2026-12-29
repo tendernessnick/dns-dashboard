@@ -241,6 +241,9 @@
         if(mode==='affiliate')document.querySelector('#da-zl-entity button:nth-child(2)')?.click();
         document.getElementById('dns-hr-channel')?.scrollIntoView({block:'start'});return;
       }
+      if(which==='market'&&mode==='usfocus'&&a.context?.usfocus){
+        ctx.state.usfocus={...a.context.usfocus};ctx.open('market','usfocus');return;
+      }
       if(which==='market'&&mode==='five'&&a.context?.five){
         ctx.state.five={...a.context.five};ctx.open('market','five');return;
       }

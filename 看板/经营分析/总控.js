@@ -144,7 +144,7 @@
     };
     if(page==='hr')q('#hr-explorer')?.dispatchEvent(new CustomEvent('dns:boss-bind',{detail:info}));
     function route(){
-      const entry=location.hash.match(/^#work-(market|rivals|five|overview|forecast|ledger|reports|operations|product|review|marine|air|season|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
+      const entry=location.hash.match(/^#work-(market|rivals|five|usfocus|overview|forecast|ledger|reports|operations|product|review|marine|air|season|chat|brand|portfolio|opportunity|own|private|staff|fx|orders|people)$/);
       if(!entry)return false;
       const target=entry[1],params=new URLSearchParams(location.search);
       const m=info.state.market;
@@ -165,7 +165,12 @@
           group:Object.hasOwn(p.groups,params.get('group'))?params.get('group'):'bank',
           tab:['price','brands','peer','history'].includes(params.get('view'))?params.get('view'):'price'};
       }
-      if(['rivals','five','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
+      if(target==='usfocus'&&DDATA._usFocus){
+        const u=DDATA._usFocus.regions?.US;
+        info.state.usfocus={region:params.get('region')==='EU'?'EU':'US',
+          cat:u?.categories&&Object.hasOwn(u.categories,params.get('group'))?params.get('group'):'tag'};
+      }
+      if(['rivals','five','usfocus','overview','brand','portfolio','opportunity','own','private'].includes(target))open('market',target);
       else if(['fx','orders','people'].includes(target))open('operations',target);
       else if(['air','season'].includes(target))open('marine',target);
       else if(target==='staff')open('reports','staff');

@@ -57,6 +57,9 @@
       addTool(id,title,detail,terms,()=>ctx.open(k,mode),()=>enabled()||['reports','operations'].includes(k));
     }
     tool('rivals','竞品销量与销售额','按站点与细类对比品牌和商品','竞品销售 竞品量价 品牌对比 热销款 竞品与渠道 ASIN','market','rivals');
+    if(ctx.data._usFocus){
+      tool('usfocus','美站聚焦与业务布局','Amazon US 五大聚焦品类 · 市场环境反推、头部 vs NOVOO/Omars/Mbest-US 战场、VOC 痛点与欧洲预留接口','美站聚焦 业务布局 战略决策 防丢卡 OWS Omars Mbest-US 欧洲预留 痛点 VOC','market','usfocus');
+    }
     if(ctx.data._fiveMarkets){
       tool('five','五类市场','亚马逊 · 市场走势、价格分布、代表商品和同档品牌','五大品类 五类选品 品类市场 亚马逊市场 月内上榜 市场月报 同档参照 同定位品牌 价格段 价位带 Sorftime','market','five');
       for(const [key,label]of Object.entries(ctx.data._fiveMarkets.groups)){

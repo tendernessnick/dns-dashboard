@@ -773,6 +773,12 @@ def build_data(*, base_dir=None, data_dir=None, output_path=None, media_dir=None
             market_contract = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(market_contract)
             payload['DDATA']['_fiveMarkets'] = market_contract.load_market(base)
+        us_focus_contract = base / '美站聚焦契约.py'
+        if '_analytics' in payload['DDATA'] and (us_focus_contract.is_file() or (base / '经营分析/资料/美站聚焦决策.json').exists()):
+            spec = importlib.util.spec_from_file_location('_us_focus_contract', us_focus_contract)
+            focus_contract = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(focus_contract)
+            payload['DDATA']['_usFocus'] = focus_contract.load_us_focus(base)
         text = render_data_js(payload)  # Validate full JSON before touching released media.
         if write:
             _write_artifacts(output, media, stage, text)

@@ -9,6 +9,7 @@ from 数据治理.电商.规范 import canonical_brand,classify_subform,weighted
 from 数据治理.电商.分析 import by_price,dist,peer_score,recent_change
 from 数据治理.电商.归集 import currency,series
 from 看板.品类契约 import validate_market
+from 看板.美站聚焦契约 import load_us_focus,validate_us_focus
 
 class ProcessTests(unittest.TestCase):
     @classmethod
@@ -205,6 +206,74 @@ class ProcessTests(unittest.TestCase):
         self.assertLess(de_charger['qualityScorecard']['purityFocusPctUnits'],97.0)
         self.assertLess(us_charger['qualityScorecard']['purityFocusPctUnits'],84.0)
         self.assertGreaterEqual(self.z['focusGaps']['tag']['totals']['cardRows'],510)
+    def test_us_focus_decision_contract(self):
+        # [BLOCKING-1] 防丢器上下文噪声修复：不误杀 Find My/Find Hub 真防丢卡与蓝牙防丢器，仍拦截反偷拍与保护套
+        self.assertEqual(classify_subform('tag','tag','Wallet Tracker Card 0.06in Slim Tracking Card,Work with Apple Find My & Google Find Hub,IP68 GPS Tracker for Vehicles,Wallet,Keys'),'tracker_card')
+        self.assertEqual(classify_subform('tag','tag','ZLQZCKJ Bluetooth Air Tracker -4 Pack with Hybrid Armor Case, Compatible with Apple Find My (iOS Only), Item Finder for Keys Luggage Backpack Dog Collar'),'round_key_tag')
+        self.assertEqual(classify_subform('tag','tag','7-in-1 Hidden Camera Detectors,Bug Detector, Hero Privacy Pen, rf Detector,GPS Tracker Detector'),'tag_noise')
+        self.assertEqual(classify_subform('tag','tag','ColorCoral Case for Apple Air Tag/AirTag 2 Holder Keychain, Pink'),'tag_noise')
+        self.assertEqual(canonical_brand('Spotminders.'),('spotminders','Spotminders'))
+        # 加载并校验美站聚焦决策包强契约
+        uf=load_us_focus(ROOT/'看板')
+        self.assertIs(validate_us_focus(uf),uf)
+        self.assertEqual(uf['creditLedger']['sitesCalled'],['US'])
+        self.assertEqual(uf['creditLedger']['euCreditsSpent'],0)
+        self.assertEqual(uf['creditLedger']['totalCreditsSpent'],295)
+        us=uf['regions']['US']
+        # [BLOCKING-1] tag 三层分母 & sub_title 完整提取双生态/可充电计数（严防 Tukio/Esky 误判卡片）
+        tag_c=us['categories']['tag']
+        self.assertEqual(tag_c['denominators']['rawRows'],100)
+        self.assertEqual(tag_c['denominators']['eligibleRows'],95)
+        self.assertEqual(tag_c['denominators']['pureFocusRows'],34)
+        self.assertEqual(tag_c['environment']['newEntrantWindow']['excludedSentinelDateRows'],1)
+        tag_node=tag_c['environment']['nodes'][0]
+        self.assertGreaterEqual(tag_node['dualOsSkus'],10)
+        self.assertGreaterEqual(tag_node['rechargeableSkus'],19)
+        self.assertEqual(us['ownBrandMatrix']['oosCasualties']['tagCardOosCount'],4)
+        self.assertEqual(us['ownBrandMatrix']['oosCasualties']['tagRoundOosCount'],1)
+        # [R2-US-BLOCKING-4] bank 与 charger 实时精确值插值（无模糊约数或 1/10 口语误差）
+        self.assertIn('46.8%',us['categories']['bank']['layoutDecision']['marketInference'])
+        self.assertNotIn('约 40%+',us['categories']['bank']['layoutDecision']['marketInference'])
+        self.assertNotIn('1/10',us['categories']['charger']['layoutDecision']['marketInference'])
+        # [R2-US-BLOCKING-2] 欧洲预留命令不含虚构 --category 参数；采集清单不含卖家 ID
+        self.assertTrue(all('--category' not in v['activationSpec']['commandTemplate'] for v in uf['regions']['EU']['sites'].values()))
+        spec_raw=(ROOT/'数据治理/采集清单_防丢卡与缺口补采.json').read_text('utf-8')
+        self.assertNotIn('A5U8HA910EU42',spec_raw)
+        # [BLOCKING-2] 包装价与单件折算价分列
+        self.assertGreater(tag_c['pricing']['packageWeightedAsp'],30.0)
+        self.assertLess(tag_c['pricing']['perUnitWeightedAsp'],25.0)
+        self.assertLess(us['categories']['cable']['pricing']['perUnitWeightedAsp'],us['categories']['cable']['pricing']['packageWeightedAsp'])
+        # [BLOCKING-1B] charger/station 11m YoY 实为 -13.7%
+        st_node=next(n for n in us['categories']['charger']['environment']['nodes'] if n['leaf']=='station')
+        self.assertAlmostEqual(st_node['yoy11mPct'],-13.7,places=1)
+        # [BLOCKING-4] audio/open_ear 0.0% 退货率占位必须转为 None；thunderbolt 退货率 6.05%
+        oe_node=next(n for n in us['categories']['audio']['environment']['nodes'] if n['leaf']=='open_ear')
+        self.assertIsNone(oe_node['returnRatePct'])
+        self.assertEqual(oe_node['returnRateStatus'],'not_disclosed')
+        tb_node=next(n for n in us['categories']['cable']['environment']['nodes'] if n['leaf']=='thunderbolt')
+        self.assertAlmostEqual(tb_node['returnRatePct'],6.05,places=2)
+        # [BLOCKING-3] MBEST 为店铺 Mbest-US，YISGEN 与 Mbest-US 严格隔离
+        own=us['ownBrandMatrix']
+        self.assertFalse(own['mbestIdentityFinding']['isConsumerBrand'])
+        self.assertEqual(own['confirmedOwnStore']['sellerName'],'Mbest-US')
+        self.assertEqual(own['confirmedOwnStore']['skuCount'],11)
+        self.assertEqual(own['pendingVerifyStore']['sellerName'],'YISGEN')
+        self.assertEqual(own['pendingVerifyStore']['skuCount'],2)
+        # [BLOCKING-5] EU 五站预留（不含 JP，0 伪造数据）
+        eu=uf['regions']['EU']
+        self.assertEqual(eu['status'],'reserved')
+        self.assertEqual(set(eu['sites'].keys()),{'DE','GB','FR','IT','ES'})
+        self.assertTrue(all(v['status']=='reserved' and v['data'] is None for v in eu['sites'].values()))
+        # 篡改防线：剪枝销量 > 完整分母 或 EU 注入假数据 必报错
+        bad1=copy.deepcopy(uf)
+        bad1['regions']['US']['categories']['tag']['denominators']['prunedCoreUnits']+=999999
+        with self.assertRaises(ValueError):validate_us_focus(bad1)
+        bad2=copy.deepcopy(uf)
+        bad2['regions']['EU']['sites']['DE']['data']={'fake':1}
+        with self.assertRaises(ValueError):validate_us_focus(bad2)
+        bad3=copy.deepcopy(uf)
+        bad3['regions']['US']['categories']['audio']['environment']['nodes'][1]['returnRatePct']=0.0
+        with self.assertRaises(ValueError):validate_us_focus(bad3)
     def test_parent_dedup(self):
         def fixture(code='B012345678',units=40):
             return dict(site='US',node='778660',as_of='2026-12-28',period='2026-12-28',pool='榜单快照',

@@ -1,188 +1,144 @@
 {
-  "schema": 1,
-  "purpose": "防丢卡（tag）纳入五类市场与结构性缺口参考清单（待命状态 · 收紧广度按需采样，严禁未获指令自动联网或全量拉取）",
-  "status": "STANDBY_AWAITING_USER_DIRECTIVE",
-  "collectionMode": "on_demand_narrow_scope",
+  "schema": 2,
+  "purpose": "亚马逊美国站五大聚焦品类常态低消耗更新与欧洲五站按需激活清单（已切换为美站优先、剪枝长尾、0 欧洲日常消耗策略）",
+  "status": "US_ACTIVE_EU_RESERVED",
+  "collectionMode": "us_focused_head_and_own_brands",
   "policyUpdatedAt": "2026-12-29",
-  "generatedFrom": "20261228_v2 / 规则 1.4.0 审计结果",
+  "generatedFrom": "20261229 美站聚焦专项采集（实花 295 积分）+ 规则 1.4.1 审计结果",
   "governanceRules": [
-    "严禁全量铺开采集：默认收缩采集广度，不再自动执行 7 站全量扫库、12 个月全量历史面板或批量百款详情查询，严格控制 Sorftime 点数消耗。",
-    "指令触发与先报价后采：当前处于待命状态，零自动联网；待用户发出具体调研指令后，按「核心站点 + 目标品类/节点 + 最小必要工具（优先 10 积分 Top100/精准小范围查询，谨慎使用 50 积分报告或历史月面板）」先给出预估点数与范围，经用户确认后再执行 tools/数据治理.py 采集 --batch YYYYMMDD --budget <批准积分>。",
-    "绝不拼接不同采集日的榜单快照；防丢卡若需纳入五类市场对比，须明确实际采样站点与日期口径。",
-    "新发现的西班牙站（ES）tag 与 in_ear 叶节点须先人工核对父目录、当地原名与 Top10 代表商品后再写入 治理方案.md。",
-    "本清单仅作节点参考与待采项记录，不构成已采集事实，严禁提前生成或伪造防丢卡榜单读数。"
+    "主路径全面收缩至 Amazon US 五大聚焦品类（防丢卡 tag、充电器 charger、充电宝 bank、无线耳机 TWS/OWS audio、数据线 cable），常规月度预算目标 ~147 积分/月（较旧版 7 站全铺 1,670 积分省点 91.2%）。",
+    "先在完整 pureFocus 分母上计算 CR3/CR5、品牌份额、价带与 wASP，再剪枝实体清单为「头部 Top 8 品牌 ∪ 战略细分领军 ∪ 标杆品牌 ∪ 我司三品牌主体（NOVOO / Omars / Mbest-US 店铺）」，绝不在剪枝子集上歪曲市场份额。",
+    "VOC 痛点追踪一律使用 product_customers_say（1 积分/ASIN），停止重复调用 200 积分 category_voc_basedata 或 25 积分 product_reviews。",
+    "欧洲五站（DE/GB/FR/IT/ES）保留同构预留接口槽位（status=reserved, data=null），日常 0 积分消耗；待业务批准某国某类试点后再按「10 点 Top100 + 5 点 5 款头部 VOC = 15 点」单点即插激活。",
+    "Mbest-US 确认是公司美站主店铺而非消费品牌；YISGEN（HK，售卖 2 款 Omars 新品）在内部运营核实归属前严格隔离，不并入已确认自有销量。"
   ],
-  "stages": [
-    {
-      "id": "stage_1_discover_missing_nodes",
-      "name": "阶段 1：发现西班牙站（ES）缺失的两个叶节点（防丢器 + 入耳式耳机）",
-      "priority": "P0",
-      "status": "deferred_awaiting_user_directive",
-      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
-      "estimatedCredits": 20,
-      "jobs": [
-        {
-          "tool": "category_name_search",
-          "args": {
-            "amz_site": "ES",
-            "search_name": "Localizadores de artículos"
-          },
-          "reserve": 5,
-          "goal": "定位 Amazon ES 物品查找器（对应 US 18022313011 / DE 16063369031 / FR 16063348031 / IT 16063342031）"
+  "completedUsBatch20261229": {
+    "batch": "20261229",
+    "sitesCalled": ["US"],
+    "euCreditsSpent": 0,
+    "totalCreditsSpent": 295,
+    "budgetCap": 600,
+    "archiveJsonCount": 45,
+    "reusedLocalSnapshots": [
+      "2026-12-27 US 15 节点 category_trend + category_report（含 US tag 18022313011，省 75 点）",
+      "2026-12-28 SQLite v1.4.1 US 4 类 14 节点榜单快照与近 12 个完整月 historyPanel"
+    ]
+  },
+  "monthlyLeanUsCadence": {
+    "estimatedMonthlyCredits": 147,
+    "creditSavingVsLegacy7SitePct": 91.2,
+    "jobs": [
+      {
+        "id": "us_focus_top100_monthly",
+        "name": "美站 5 类 10 个核心聚焦叶节点月度 Top100 畅销榜",
+        "tool": "category_products",
+        "site": "US",
+        "nodes": {
+          "tag": ["18022313011"],
+          "charger": ["12557637011", "12557639011", "11041841"],
+          "bank": ["7073960011"],
+          "audio": ["12097478011", "99530371011"],
+          "cable": ["464394", "6795233011", "6795232011"]
         },
-        {
-          "tool": "category_name_search",
-          "args": {
-            "amz_site": "ES",
-            "search_name": "Buscadores de objetos"
-          },
-          "reserve": 5,
-          "goal": "西班牙站物品查找器备用目录名检索"
-        },
-        {
-          "tool": "category_name_search",
-          "args": {
-            "amz_site": "ES",
-            "search_name": "Auriculares de botón"
-          },
-          "reserve": 5,
-          "goal": "定位 Amazon ES 入耳式耳机叶节点（修复 ES audio 缺失 in_ear 导致的 TWS 覆盖盲区）"
-        },
-        {
-          "tool": "category_name_search",
-          "args": {
-            "amz_site": "ES",
-            "search_name": "Auriculares intraurales"
-          },
-          "reserve": 5,
-          "goal": "西班牙站入耳式耳机备用目录名检索"
-        }
-      ]
-    },
-    {
-      "id": "stage_2_tag_7site_snapshot",
-      "name": "阶段 2：补采防丢卡（物品查找器）7 站当期 Top100 畅销榜、节点趋势与类目报告",
-      "priority": "P0",
-      "status": "deferred_awaiting_user_directive",
-      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
-      "estimatedCredits": 600,
-      "knownNodes": {
-        "US": {
-          "node_id": "18022313011",
-          "localName": "Item Finders",
-          "trackA20261227Rows": 836
-        },
-        "GB": {
-          "node_id": "16063353031",
-          "localName": "Item Finders",
-          "trackA20261227Rows": 21
-        },
-        "DE": {
-          "node_id": "16063369031",
-          "localName": "Objektfinder",
-          "trackA20261227Rows": 789
-        },
-        "FR": {
-          "node_id": "16063348031",
-          "localName": "Localisateurs d'objets",
-          "trackA20261227Rows": 99
-        },
-        "IT": {
-          "node_id": "16063342031",
-          "localName": "Localizzatori di oggetti",
-          "trackA20261227Rows": 94
-        },
-        "JP": {
-          "node_id": "5975597051",
-          "localName": "紛失防止タグ・ファインダー",
-          "trackA20261227Rows": 87
-        },
-        "ES": {
-          "node_id": "PENDING_STAGE_1_DISCOVERY",
-          "localName": "待阶段 1 确认",
-          "trackA20261227Rows": 0
-        }
+        "estimatedCredits": 100,
+        "cadence": "monthly",
+        "note": "覆盖全部 5 大聚焦品类核心赛道，不含头戴/贴耳/平板充等非优先或萎缩节点"
       },
-      "perSiteTools": [
-        {
-          "tool": "category_products",
-          "reservePerSite": 10,
-          "note": "同日 Top100 畅销榜快照"
-        },
-        {
-          "tool": "category_trend",
-          "argsExtra": {
-            "trend_index": 0
-          },
-          "reservePerSite": 25,
-          "note": "节点近 12 个完整月前百趋势"
-        },
-        {
-          "tool": "category_report",
-          "reservePerSite": 50,
-          "note": "节点前百品牌份额与总估量"
-        }
-      ],
-      "usParentTreeCheck": {
-        "tool": "category_tree",
-        "args": {
-          "amz_site": "US",
-          "node_id": "18022313011"
-        },
-        "reserve": 5,
-        "note": "核验 US 物品查找器父目录证据"
+      {
+        "id": "us_voc_1cr_sentinel",
+        "name": "美站剪枝头部 + 自有在售 ASIN 1 积分 VOC 痛点哨兵",
+        "tool": "product_customers_say",
+        "site": "US",
+        "targetAsinCount": 35,
+        "estimatedCredits": 35,
+        "cadence": "monthly",
+        "note": "每品类 5 款头部/细分领军 ASIN + 我司在售 10–12 款 ASIN，1 积分/款，持续监测发烫/掉口/早死痛点"
+      },
+      {
+        "id": "us_own_store_biweekly_watchdog",
+        "name": "Mbest-US 店铺与 NOVOO / Omars 双周评分与断货预警",
+        "tool": "product_search",
+        "site": "US",
+        "queries": [
+          {"brand": "NOVOO", "page": 1},
+          {"brand": "Omars", "page": 1},
+          {"seller_name": "Mbest-US", "page": 1}
+        ],
+        "estimatedCredits": 12,
+        "cadence": "biweekly (6 cr x 2)",
+        "note": "星级 <4.2★、丢失 BuyBox 或断货立即触发预警，防止 NOVOO 5 款旧卡集体 3.8★ 阵亡重演"
       }
-    },
-    {
-      "id": "stage_3_us_tag_12m_history_panel",
-      "name": "阶段 3：补齐美国站防丢卡近 12 个完整月 historyPanel 逐月明细",
-      "priority": "P1",
-      "status": "deferred_awaiting_user_directive",
-      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
-      "estimatedCredits": 600,
-      "site": "US",
-      "node_id": "18022313011",
-      "monthsWindow": "最近 12 个完整自然月（月末满 2 天后采集）",
-      "tool": "category_products",
-      "reservePerMonth": 50
-    },
-    {
-      "id": "stage_4_low_coverage_and_detail_backfill",
-      "name": "阶段 4：法国/西班牙/英国低覆盖节点复采与重点款缺失详情补查",
-      "priority": "P1",
-      "status": "deferred_awaiting_user_directive",
-      "executionPolicy": "按单次调研指令拆分最小子集执行，严禁整包一次性全量拉取",
-      "estimatedCredits": 450,
-      "targets": [
-        {
-          "scope": "FR/cable (usb 430315031, lightning 5176784031, thunderbolt 5176785031)",
-          "issue": "2026-12-28 缺正销量 51.7%，无法判定主力价带"
+    ]
+  },
+  "euReservedActivationSlots": {
+    "status": "reserved_zero_credits",
+    "policy": "仅按单国单类业务指令精准激活，平时 0 点数消耗",
+    "singleCountrySingleCategoryEstimateCredits": 15,
+    "sites": {
+      "DE": {
+        "currency": "EUR",
+        "knownFocusNodes": {
+          "tag": ["16063369031"],
+          "charger": ["364933031", "430116031", "815146031"],
+          "bank": ["5520535031"],
+          "audio": ["617060011", "76028197031", "361589011", "361588011"],
+          "cable": ["430093031", "5176945031", "5176946031"]
         },
-        {
-          "scope": "FR/hub (usb_hub 430269031, dock 430296031)",
-          "issue": "2026-12-28 缺正销量 47.0%，无法判定主力价带"
+        "missingDiscovery": []
+      },
+      "GB": {
+        "currency": "GBP",
+        "knownFocusNodes": {
+          "tag": ["16063353031"],
+          "charger": ["329082031", "430484031"],
+          "bank": ["5520530031"],
+          "audio": ["15488758031", "76051715031", "310193011"],
+          "cable": ["430473031", "5176892031"]
         },
-        {
-          "scope": "ES/in_ear（阶段 1 确认节点后）+ ES/bank(5520542031) + ES/wall(934182031)",
-          "issue": "ES 缺 in_ear 导致 TWS 仅占 7.4%；Track A product_search ES 缺量达 94.7%"
+        "missingDiscovery": []
+      },
+      "FR": {
+        "currency": "EUR",
+        "knownFocusNodes": {
+          "tag": ["16063348031"],
+          "charger": ["1461034031", "430288031", "1498000031"],
+          "bank": ["5520534031"],
+          "audio": ["15513454031", "76028311031"],
+          "cable": ["430315031", "5176784031", "5176785031"]
         },
-        {
-          "scope": "GB/tag(16063353031) + GB/in_ear(15488758031)",
-          "issue": "Track A GB 缺量 48.0%"
+        "missingDiscovery": []
+      },
+      "IT": {
+        "currency": "EUR",
+        "knownFocusNodes": {
+          "tag": ["16063342031"],
+          "charger": ["473276031", "1500031031"],
+          "bank": ["5520537031"],
+          "audio": ["15512870031", "76028195031"],
+          "cable": ["460038031", "5176953031", "5176954031"]
         },
-        {
-          "scope": "重点款二次核查（11_重点款二次核查.csv 中 98 款详情缺正销量）",
-          "issue": "优先复查榜单快照榜首与 Anker/UGREEN/Soundcore/NOVOO 代表款 product_detail"
-        }
-      ]
+        "missingDiscovery": []
+      },
+      "ES": {
+        "currency": "EUR",
+        "knownFocusNodes": {
+          "tag": [],
+          "charger": ["934182031"],
+          "bank": ["5520542031"],
+          "audio": ["76028218031"],
+          "cable": ["937850031", "5176961031"]
+        },
+        "missingDiscovery": [
+          {"category": "tag", "leaf": "tag", "tool": "category_name_search", "searchNames": ["Localizadores de artículos", "Buscadores de objetos"], "estCredits": 10},
+          {"category": "audio", "leaf": "in_ear", "tool": "category_name_search", "searchNames": ["Auriculares de botón", "Auriculares intraurales"], "estCredits": 10}
+        ]
+      }
     }
-  ],
-  "totalEstimatedCredits": 1670,
+  },
   "postCollectionSteps": [
-    "1. 在 数据治理/治理方案.md 更新 nodes（新增 ES/in_ear 及 7 站 tag）、groups 与 version",
-    "2. 执行 python -B -X utf8 tools/数据治理.py 入库 --batch <YYYYMMDD>",
-    "3. 执行 python -B -X utf8 tools/数据治理.py 计算 --batch <YYYYMMDD>",
-    "4. 复核 09_入选与隔离明细.csv、11_重点款二次核查.csv 与 批次复核.json",
-    "5. 执行 python -B -X utf8 tools/数据治理.py 更新资料 --batch <YYYYMMDD> && python -B -X utf8 run_pipeline.py build --candidate-only"
+    "1. 仅按需运行美站聚焦采集（默认 0 欧洲调用），写入 看板数据固化/专项批次/<YYYYMMDD>/Sorftime/查询记录.jsonl 并双副本 SHA-256 归档",
+    "2. 执行 python -B -X utf8 数据治理/电商/美站聚焦.py 重算 看板/经营分析/资料/美站聚焦决策.json 并通过 看板/美站聚焦契约.py 强校验",
+    "3. 执行 python -B -X utf8 -m unittest tests.test_market_governance tests.test_rival_sales tests.test_department_pages",
+    "4. 执行 python -B -X utf8 run_pipeline.py build --candidate-only 并执行全套 Playwright 回归验收"
   ]
 }
