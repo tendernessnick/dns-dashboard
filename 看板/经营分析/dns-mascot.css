@@ -187,7 +187,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   transform: translateX(calc(var(--m-tuck) * -1));
 }
 
-:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, .is-card-open, :focus-within) .dns-mascot-slide {
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, .is-card-open, .is-chat-open, :focus-within) .dns-mascot-slide {
   transform: translateX(0);
 }
 
@@ -482,7 +482,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   transform: translateY(0);
 }
 
-/* ===== 暖纸编刊风格对话气泡 & 原型互动卡（独立绝对定位并视口自适应防溢出） ===== */
+/* ===== 暖纸编刊风格对话气泡 & 兜底互动卡（独立绝对定位并视口自适应防溢出） ===== */
 :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-popover {
   position: absolute;
   left: 0;
@@ -532,7 +532,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   text-wrap: pretty;
 }
 
-/* 点击展开的 2D 拟人交互原型卡（清晰标识未接入真实问答） */
+/* 独立预览兜底互动卡（正式看板点击直接打开伴随 AI 对话） */
 :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card {
   width: min(274px, calc(100vw - 24px));
   background: var(--m-surface);

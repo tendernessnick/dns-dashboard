@@ -47,36 +47,149 @@
     search.addEventListener('input',chooseMetrics);
     const isLocal=location.hostname==='127.0.0.1'&&location.protocol==='http:';
     let scope='all',last=null,origin=null,controller=null,active=false,epoch=0,ready=false,history=[];
+    let switchingMode=false,ignoreCloseEvents=0,lastAnchor=null,lastChannel='local',lastStateKey='';
     // 同一批商品的追问共用最初的筛选。切换页面上的控件不会改写旧回答的返回目标。
     const filterSnapshots=new WeakMap();
     const model=el('input');model.type='checkbox';model.id='daAIEnabled';model.checked=false;
     const modelLabel=put(el('label','da-check'),model,el('span','','本机 AI 解读'));modelLabel.hidden=true;
     const exit=btn('关闭',()=>dialog.close());exit.setAttribute('aria-label','关闭问看板');
+    const avatarImg=el('img');avatarImg.alt='';avatarImg.decoding='async';avatarImg.draggable=false;
+    const avatarBadge=put(el('span','da-mascot-avatar'),avatarImg);avatarBadge.setAttribute('aria-hidden','true');avatarBadge.hidden=true;
     // 仅切换现有对话的布局。草稿、引用、滚动位置和请求都属于同一个会话。
     const views=div('da-window-modes'),previousQuestions=el('nav','da-questions');
     views.setAttribute('role','group');views.setAttribute('aria-label','对话窗口大小');
     previousQuestions.setAttribute('aria-label','跳转到本次提问');
-    const windowSizes=[['wide','大窗','M3 5h18v14H3z M7 9h10M7 13h6'],['full','全屏','M4 10V4h6m4 0h6v6m0 4v6h-6M10 20H4v-6'],['side','侧栏','M3 5h18v14H3z M13 5v14']];
+    const windowSizes=[
+      ['wide','大窗','M3 5h18v14H3z M7 9h10M7 13h6'],
+      ['full','全屏','M4 10V4h6m4 0h6v6m0 4v6h-6M10 20H4v-6'],
+      ['side','侧栏','M3 5h18v14H3z M13 5v14'],
+      ['mascot','小窗','M3 5h18v14H3z M12 11h7v6h-7z']
+    ];
+    let mascotModeBtn=null;
+    function getMascotAnchor(){
+      const direct=g.DNSMascot?.getAnchorRect?.();
+      if(direct&&Number.isFinite(direct.x)&&Number.isFinite(direct.y))return direct;
+      const st=g.DNSMascot?.getState?.();
+      if(st&&st.mounted){
+        const actor=document.querySelector('#dns-mascot-root .dns-mascot-actor');
+        const r=actor?.getBoundingClientRect();
+        return {
+          x:Number.isFinite(st.x)?st.x:(r?Math.round(r.left):window.innerWidth-120),
+          y:Number.isFinite(st.y)?st.y:(r?Math.round(r.top):window.innerHeight-170),
+          w:r&&r.width>0?Math.round(r.width):(st.state==='peek'?62:96),
+          h:r&&r.height>0?Math.round(r.height):(st.state==='peek'?116:146),
+          dock:st.dock||'float'
+        };
+      }
+      return null;
+    }
+    function positionMascot(anchor){
+      if(anchor)lastAnchor=anchor;
+      const vw=window.innerWidth,vh=window.innerHeight;
+      if(vw<=610){
+        dialog.style.removeProperty('--mascot-chat-left');
+        dialog.style.removeProperty('--mascot-chat-top');
+        return;
+      }
+      const a=anchor||lastAnchor||getMascotAnchor();
+      const margin=12,vMargin=16,gap=14;
+      const panelW=Math.min(420,vw-24),panelH=Math.min(600,vh-32);
+      let left=vw-margin-panelW,top=vh-vMargin-panelH;
+      if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)){
+        const aw=a.w||96,ah=a.h||146,dock=a.dock||'float';
+        const onLeft=dock==='left'||(dock!=='right'&&(a.x+aw/2)<vw/2);
+        if(onLeft){
+          const rightSpace=vw-margin-(a.x+aw+gap);
+          const leftSpace=a.x-gap-margin;
+          left=rightSpace>=panelW?a.x+aw+gap:leftSpace>=panelW?a.x-gap-panelW:vw-margin-panelW;
+        }else{
+          const leftSpace=a.x-gap-margin;
+          const rightSpace=vw-margin-(a.x+aw+gap);
+          left=leftSpace>=panelW?a.x-gap-panelW:rightSpace>=panelW?a.x+aw+gap:margin;
+        }
+        const centerY=a.y+ah/2;
+        top=centerY-panelH*0.65;
+      }
+      left=Math.max(margin,Math.min(vw-margin-panelW,Math.round(left)));
+      top=Math.max(vMargin,Math.min(vh-vMargin-panelH,Math.round(top)));
+      dialog.style.setProperty('--mascot-chat-left',left+'px');
+      dialog.style.setProperty('--mascot-chat-top',top+'px');
+    }
+    function syncMascotChrome(){
+      const mounted=Boolean(g.DNSMascot?.isMounted?.());
+      const isMascot=dialog.dataset.window==='mascot';
+      if(mascotModeBtn)mascotModeBtn.hidden=!mounted;
+      title.textContent=isMascot?'和宏 AI 小助手':'问看板';
+      exit.setAttribute('aria-label',isMascot?'关闭和宏 AI 小助手':'关闭问看板');
+      const sprite=mounted?g.DNSMascot?.sprites?.idle:'';
+      if(isMascot&&sprite){
+        if(avatarImg.src!==sprite)avatarImg.src=sprite;
+        avatarBadge.hidden=false;
+      }else{
+        avatarBadge.hidden=true;
+      }
+    }
+    function emitState(){
+      const detail={
+        open:Boolean(dialog.open),
+        mode:dialog.dataset.window||'wide',
+        busy:active,
+        cloudAvailable:Boolean(cloud.available),
+        cloudEnabled:Boolean(cloud.enabled)
+      };
+      const key=[detail.open,detail.mode,detail.busy,detail.cloudAvailable,detail.cloudEnabled].join('|');
+      if(key===lastStateKey)return;
+      lastStateKey=key;
+      document.dispatchEvent(new CustomEvent('dns:dialogue:state',{detail}));
+    }
+    function emitBusy(on,channel){
+      document.dispatchEvent(new CustomEvent('dns:dialogue:busy',{detail:{busy:Boolean(on),channel:channel||'local'}}));
+    }
+    function emitReplied(ok,titleText){
+      document.dispatchEvent(new CustomEvent('dns:dialogue:replied',{detail:{ok:Boolean(ok),title:String(titleText||''),open:Boolean(dialog.open)}}));
+    }
     function setWindowSize(mode){
+      const wasOpen=dialog.open;
+      const prevMode=dialog.dataset.window;
+      const wasModal=wasOpen&&prevMode!=='mascot';
+      const nextModal=mode!=='mascot';
       const top=evidence.getBoundingClientRect().top;
       const anchor=Array.from(evidence.children).find(n=>n.getBoundingClientRect().bottom>top+1);
       const offset=anchor?anchor.getBoundingClientRect().top-top:0;
       dialog.dataset.window=mode;
+      syncMascotChrome();
       views.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.window===mode)));
+      if(mode==='mascot')positionMascot(lastAnchor||getMascotAnchor());
+      if(wasOpen&&wasModal!==nextModal){
+        switchingMode=true;
+        ignoreCloseEvents++;
+        try{
+          dialog.close();
+          if(nextModal)dialog.showModal();
+          else dialog.show();
+        }finally{
+          switchingMode=false;
+        }
+      }
       if(dialog.open&&anchor){
         const adjust=()=>{evidence.scrollTop+=anchor.getBoundingClientRect().top-evidence.getBoundingClientRect().top-offset};
         adjust();
         if(evidence.querySelector('.da-chart'))window.dispatchEvent(new Event('resize'));
       }
+      if(dialog.open)emitState();
     }
     for(const [mode,name,path] of windowSizes){
-      const b=btn(name,()=>setWindowSize(mode),'da-window-option');
+      const b=btn('',()=>setWindowSize(mode),'da-window-option');
       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),stroke=document.createElementNS(icon.namespaceURI,'path');
       icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');stroke.setAttribute('d',path);
-      icon.append(stroke);b.prepend(icon);b.dataset.window=mode;views.append(b);
+      icon.append(stroke);b.append(icon,el('span','da-window-label',name));
+      b.dataset.window=mode;b.title=name;b.setAttribute('aria-label',name);
+      if(mode==='mascot'){mascotModeBtn=b;b.hidden=!g.DNSMascot?.isMounted?.()}
+      views.append(b);
     }
     setWindowSize('wide');
-    const head=div('da-talk-top',div('da-row',title,flag),div('da-window-actions',views,exit));
+    const titleGroup=div('da-row da-talk-title-group',title,flag);
+    const head=div('da-talk-top',div('da-talk-brand',avatarBadge,titleGroup),div('da-window-actions',views,exit));
     const form=el('form','da-compose'),submit=btn('提问',()=>{},'da-button da-primary');submit.type='submit';
     const discover=btn('AI 找指标',findEvidence);discover.hidden=true;discover.title='根据输入框的问题从可用指标目录推荐取数范围';
     input.maxLength=420;input.wrap='soft';input.placeholder='输入问题，例如“预测德国扩展坞下一个完整月销量”';input.setAttribute('aria-label','看板问题');input.rows=2;input.autocomplete='off';input.spellcheck=false;
@@ -143,6 +256,7 @@
       modelLabel.hidden=!ready||cloud.enabled;
       cloud.refresh();submit.disabled=active||cloud.checking;
       showFinder();
+      if(dialog.open)emitState();
     }
     function showFinder(){
       discover.hidden=cloud.enabled||!ready||!model.checked||active||ctx.state.platform==='zhaopin'||!['all','metrics','page'].includes(scope);
@@ -158,7 +272,7 @@
       const meta=list.map(([pid,m])=>pid+'|'+m[0].replace(/[|\r\n]/g,' ').slice(0,29));
       if(!meta.length){status.textContent='当前范围没有可检索的数值序列。';return}
       const chunks=[];for(let i=0;i<meta.length;i+=9)chunks.push(meta.slice(i,i+9).join('\n'));
-      const id=++epoch,job=new AbortController();controller=job;busy(true);
+      const id=++epoch,job=new AbortController();controller=job;busy(true,'local-ai');
       const timer=setTimeout(()=>job.abort(),74000);status.textContent='正在本机根据指标名称筛选。尚未读取数值。';
       try{
         const reply=await fetch('/api/interpret',{method:'POST',credentials:'omit',cache:'no-store',signal:job.signal,
@@ -173,7 +287,7 @@
         status.textContent='本机 AI 推荐 '+label+'。可修改勾选，再点击“按选择查数”。';
         picked.focus();
       }catch{if(id===epoch)status.textContent='本次指标检索未完成，可在“自选指标”手动选择。'}
-      finally{clearTimeout(timer);if(id===epoch){controller=null;busy(false)}}
+      finally{clearTimeout(timer);if(id===epoch){controller=null;busy(false,'local-ai')}}
     }
     async function detect(){
       if(!isLocal){updateFlag();return}
@@ -209,20 +323,27 @@
       picker.hidden=key!=='selected';picker.open=key==='selected'&&!ctx.state.selected.length;
       if(key==='selected'){search.value='';chooseMetrics()}
       scopeWrap.replaceChildren(select('取数范围',opts,key,v=>{selectScope(v);scopeWrap.querySelector('select').focus()},'daTalkScope'));
+      const sel=scopeWrap.querySelector('select');if(sel)sel.disabled=active;
       meters();suggestions();updateFlag();
     }
     function reset(){
       epoch++;controller?.abort();history=[];last=null;input.value='';ctx.state.selected=[];matches.replaceChildren();pickedTags.replaceChildren();evidence.replaceChildren(intro);
-      cloud.reset();busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;indexTurns();sizeInput();
+      cloud.reset();busy(false,lastChannel);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;indexTurns();sizeInput();
       if(dialog.open)input.focus();
     }
-    function busy(on){
+    function busy(on,channel){
+      const changed=active!==on;
+      if(channel)lastChannel=channel;
       active=on;cloud.setBusy(on);submit.disabled=on||cloud.checking;cancel.hidden=!on;download.disabled=on||!history.length;
       cancel.textContent=cloud.enabled?'停止':'停止解读';submit.hidden=on;model.disabled=on;
       showFinder();
       choices.querySelectorAll('button').forEach(b=>b.disabled=on);
       const picker=scopeWrap.querySelector('select');if(picker)picker.disabled=on;
       if(scope==='selected')chooseMetrics();
+      if(changed){
+        emitBusy(on,channel||lastChannel);
+        if(dialog.open)emitState();
+      }
     }
     function save(){
       if(!history.length)return;
@@ -340,7 +461,7 @@
       if(scope==='selected'&&ctx.state.selected.length)picker.open=false;
       const id=++epoch;updateFlag();
       input.value='';sizeInput();intro.remove();
-      let hit,plan;
+      let hit,plan,lookupFailed=false;
       try{
         hit=cloud.enabled?cloud.lookup(query,scope,last):g.DNSLookup.answer(query,scope,ctx,last);
         if(cloud.enabled){
@@ -353,18 +474,20 @@
         }
         last=hit.context?{...hit.context,refs:hit.refs.slice()}:hit.stop?last:{group:scope,refs:hit.refs.slice()};
       }catch(e){
+        lookupFailed=true;
         console.error('查数异常',e);hit={title:'当前证据不完整',facts:['暂时无法核算该问题，请换一个指标或查询范围。'],refs:[],stop:true};
       }
       const item={q:query,scope:labels[scope],a:hit,at:new Date().toISOString()};
       if(hit.chatDocs)item.sources=hit.chatDocs.map(d=>[d.ref,d.url].filter(Boolean).join(' '));
       history.push(item);
       if(history.length>25){history.shift();evidence.firstElementChild?.remove()}
-      const {row,ai}=write(query,hit,plan);meters();suggestions();busy(false);input.focus({preventScroll:true});
+      const {row,ai}=write(query,hit,plan);meters();suggestions();busy(false,'local');input.focus({preventScroll:true});
       row.scrollIntoView({block:'start',behavior:'instant'});live.textContent=hit.title+'。'+hit.facts[0];
       if(cloud.enabled){
-        if(!plan?.body)return;
+        if(!plan?.body){emitReplied(!lookupFailed,hit.title);return}
+        const ch=plan.body.web?'cloud-web':'cloud-ai';
         const job=new AbortController();controller=job;
-        const timeout=setTimeout(()=>job.abort(),58500);busy(true);
+        const timeout=setTimeout(()=>job.abort(),58500);busy(true,ch);
         try{
           await cloud.request(plan,ai,item,job.signal,()=>id===epoch);
           if(id===epoch&&dialog.open){
@@ -378,13 +501,18 @@
             if(evidence.scrollTop+evidence.clientHeight>=row.offsetTop-evidence.offsetTop-24)row.scrollIntoView({block:'start',behavior:'instant'});
           }
         }finally{
-          clearTimeout(timeout);if(id===epoch){controller=null;busy(false);suggestions()}
+          clearTimeout(timeout);
+          if(id===epoch){
+            controller=null;busy(false,ch);suggestions();
+            if(!job.signal.aborted)emitReplied(Boolean(item.ai||item.external),hit.title);
+          }
         }
         return;
       }
-      if(!ready||!model.checked||hit.stop||!hit.refs.length)return;
+      if(!ready||!model.checked||hit.stop||!hit.refs.length){emitReplied(!lookupFailed,hit.title);return}
       const job=new AbortController();controller=job;const timeout=setTimeout(()=>job.abort(),76000);
-      busy(true);ai.hidden=false;ai.append(txt('正在本机解读，计算结果已列出。','da-small'));
+      busy(true,'local-ai');ai.hidden=false;ai.append(txt('正在本机解读，计算结果已列出。','da-small'));
+      let localAiOk=false;
       try{
         const r=await fetch('/api/interpret',{method:'POST',credentials:'omit',cache:'no-store',signal:job.signal,
           headers:{'Content-Type':'application/json','X-DNS-Panel':'1'},
@@ -392,7 +520,7 @@
         if(!r.ok)throw Error('unavailable');
         const out=await r.json();if(id!==epoch)return;
         if(!out.meaning||!out.next||!out.engine)throw Error('invalid');
-        item.ai=out.meaning+' '+out.next;item.model=out.engine;
+        item.ai=out.meaning+' '+out.next;item.model=out.engine;localAiOk=true;
         ai.replaceChildren(el('strong','','本机 AI 解读 · '+out.topic),txt(out.meaning,'da-body'),txt('可核对的下一步　'+out.next,'da-note'),txt(out.engine+' · 模型从已核定解释中选读，数字由看板计算。','da-small'));
         if(Number.isInteger(out.evidence)&&out.evidence>=1&&out.evidence<=hit.facts.length){
           ai.append(summary('模型选取的证据',txt(hit.facts[out.evidence-1])));
@@ -402,21 +530,81 @@
         if(id===epoch)ai.replaceChildren(txt(job.signal.aborted?'解读已停止。上方查数结果已保留。':'未取得通过检查的模型解读。请以上方计算和取数依据为准。','da-small'));
       }finally{
         clearTimeout(timeout);
-        if(id===epoch){controller=null;busy(false)}
+        if(id===epoch){
+          controller=null;busy(false,'local-ai');
+          if(!job.signal.aborted)emitReplied(localAiOk,hit.title);
+        }
       }
     }
     function heading(s,n){return String(s).slice(0,n)}
     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();askNow()}});
     form.addEventListener('submit',e=>{e.preventDefault();askNow()});
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-    dialog.addEventListener('close',()=>{controller?.abort();if(origin?.isConnected&&!origin.hidden)origin.focus({preventScroll:true})});
-    dialog.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
-    reset();updateFlag();detect();
-    return {reset,open(key,query){
-      if(!dialog.open){origin=document.activeElement;dialog.showModal()}
-      selectScope(key||scope);cloud.open();if(query)input.value=query;sizeInput();syncTurn();
-      input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
-    }};
+    dialog.addEventListener('click',e=>{if(e.target===dialog&&dialog.dataset.window!=='mascot')dialog.close()});
+    dialog.addEventListener('close',()=>{
+      if(ignoreCloseEvents>0){ignoreCloseEvents--;return}
+      if(switchingMode||dialog.open)return;
+      controller?.abort();
+      emitState();
+      if(origin?.isConnected&&!origin.hidden&&!origin.closest?.('#daTalkBox'))origin.focus({preventScroll:true});
+    });
+    dialog.addEventListener('keydown',e=>{
+      if(e.key?.toLowerCase()==='q'&&e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.repeat&&dialog.dataset.window==='mascot'){
+        e.preventDefault();e.stopPropagation();setWindowSize('wide');input.focus({preventScroll:true});return;
+      }
+      if(e.key!=='Escape')e.stopPropagation();
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&dialog.open&&dialog.dataset.window==='mascot'){
+        if(document.querySelectorAll('dialog[open]').length>1)return;
+        e.preventDefault();dialog.close();
+      }
+    });
+    document.addEventListener('dns:mascot:lifecycle',e=>{
+      syncMascotChrome();
+      if(e.detail&&e.detail.mounted===false&&dialog.open&&dialog.dataset.window==='mascot')dialog.close();
+    });
+    window.addEventListener('resize',()=>{
+      if(dialog.open&&dialog.dataset.window==='mascot')positionMascot(lastAnchor||getMascotAnchor());
+    });
+    reset();updateFlag();detect();syncMascotChrome();
+    return {
+      reset,
+      open(key,query){
+        const wasOpen=dialog.open;
+        if(!wasOpen)origin=document.activeElement;
+        if(dialog.dataset.window==='mascot'){
+          setWindowSize('wide');
+          if(!dialog.open)dialog.showModal();
+        }else if(!wasOpen){
+          dialog.showModal();
+        }
+        syncMascotChrome();
+        selectScope(key||scope);cloud.open();if(query)input.value=query;sizeInput();syncTurn();emitState();
+        input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
+      },
+      openMascot(anchor){
+        if(anchor)lastAnchor=anchor;
+        const wasOpen=dialog.open;
+        if(!wasOpen)origin=document.activeElement;
+        if(dialog.dataset.window!=='mascot')setWindowSize('mascot');
+        positionMascot(anchor||lastAnchor);
+        if(!dialog.open)dialog.show();
+        syncMascotChrome();
+        if(!active)selectScope(scope);
+        cloud.openForMascot();sizeInput();syncTurn();emitState();
+        input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
+      },
+      closeMascot(){
+        if(dialog.open&&dialog.dataset.window==='mascot')dialog.close();
+      },
+      repositionMascot(anchor){
+        if(anchor)lastAnchor=anchor;
+        if(dialog.open&&dialog.dataset.window==='mascot')positionMascot(anchor||lastAnchor);
+      },
+      getState(){
+        return {open:Boolean(dialog.open),mode:dialog.dataset.window||'wide'};
+      }
+    };
   }
   g.DNSDialogue={mount};
 })(window);

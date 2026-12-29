@@ -20,13 +20,13 @@
   function channel(ctx,ui){
     const {input,flag,info,status,context,submit,intro,live}=ui;
     const url=origins.has(location.origin)?api:'';
-    const bar=div('dc-modebar'),modes=div('dc-modes'),local=btn('看板查数',()=>switchMode(false),'dc-mode'),
-      ai=btn('AI 对话',()=>switchMode(true),'dc-mode'),online=el('input'),net=put(el('label','dc-web'),online,el('span','','联网补充'));
+    const bar=div('dc-modebar'),modes=div('dc-modes'),local=btn('看板查数',()=>{userToggled=true;switchMode(false)},'dc-mode'),
+      ai=btn('AI 对话',()=>{userToggled=true;switchMode(true)},'dc-mode'),online=el('input'),net=put(el('label','dc-web'),online,el('span','','联网补充'));
     bar.hidden=!url;bar.append(modes,net);modes.append(local,ai);context.prepend(bar);
     modes.setAttribute('role','group');modes.setAttribute('aria-label','问答方式');
     local.id='dcLocal';ai.id='dcCloud';online.type='checkbox';online.id='dcWeb';
     net.title='允许本轮在授权的公开来源中补充资料，结果附原文和日期。个人表单不会上传。';
-    let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
+    let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false,userToggled=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
     const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
       ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other,
@@ -218,7 +218,9 @@
     return {refresh,reset,shortcuts,makePlan,request,sourceList,externalAction,available:!!url,get enabled(){return enabled},
       lookup:(q,scope,last)=>src.lookup(q,scope,ctx,last,previous?.key===fingerprint()?previous:null),
       get checking(){return enabled&&checking},get ready(){return enabled&&remote?.ready},
-      setBusy(v){busy=v;refresh()},open(){if(url&&location.hash==='#work-chat'&&!enabled)switchMode(true);else if(enabled)statusCheck()}};
+      setBusy(v){busy=v;refresh()},
+      open(){if(url&&location.hash==='#work-chat'&&!enabled)switchMode(true);else if(enabled)statusCheck()},
+      openForMascot(){if(url&&!enabled&&!userToggled)switchMode(true);else if(enabled)statusCheck()}};
   }
   g.DNSOnlineChat=Object.freeze({channel});
 })(window);

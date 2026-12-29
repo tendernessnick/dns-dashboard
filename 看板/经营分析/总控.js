@@ -65,13 +65,28 @@
       moreName.textContent='更多工具';root.dataset.tool='';
       if(returnFocus)(originButton(was)||origin||talk).focus();
     }
-    function ask(scope,query){
+    function ensureAssistant(){
       if(!assistant)assistant=window.DNSDialogue.mount(info);
-      assistant.open(scope,query);
+      return assistant;
     }
+    function ask(scope,query){
+      ensureAssistant().open(scope,query);
+    }
+    window.DNSMascotChat=Object.freeze({
+      open(anchor){ensureAssistant().openMascot(anchor)},
+      close(){assistant?.closeMascot()},
+      toggle(anchor){
+        const state=assistant?.getState?.();
+        if(state?.open&&state.mode==='mascot')assistant.closeMascot();
+        else ensureAssistant().openMascot(anchor);
+      },
+      reposition(anchor){assistant?.repositionMascot(anchor)},
+      isOpen(){return assistant?.getState?.()||{open:false,mode:'wide'}},
+      isReady(){return true}
+    });
     document.addEventListener('keydown',e=>{
       if(e.key?.toLowerCase()==='q'&&e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.repeat&&!e.defaultPrevented&&
-         !document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
+         !document.querySelector('dialog[open]:not(#daTalkBox[data-window="mascot"])')&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
         e.preventDefault();ask(null,null);
       }
     });

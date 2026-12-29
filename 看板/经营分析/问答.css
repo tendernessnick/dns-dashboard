@@ -11,7 +11,11 @@ dialog.da-talk{
 dialog.da-talk[data-window=full]{width:100vw;height:100dvh;border:0;border-radius:0}
 dialog.da-talk[data-window=side]{width:min(590px,100vw);height:100dvh;margin-right:0;border:0;border-left:1px solid var(--da-line);border-radius:0}
 .da-talk::backdrop{background:rgba(18,19,21,.42);backdrop-filter:blur(3px)}
-body:has(.da-talk[open]){overflow:hidden}
+body:has(.da-talk[open]:not([data-window="mascot"])){overflow:hidden}
+.da-talk .da-talk-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.da-talk .da-mascot-avatar{width:34px;height:34px;flex:none;border-radius:50%;background:var(--da-sheet);border:1px solid var(--da-line);overflow:hidden;display:inline-flex;align-items:flex-end;justify-content:center;box-shadow:0 2px 6px rgba(18,19,21,.08)}
+.da-talk .da-mascot-avatar img{width:32px;height:32px;object-fit:contain;object-position:center top;transform:scale(1.22) translateY(2px);display:block;pointer-events:none}
+.da-talk .da-window-label{display:inline}
 .da-talk *{box-sizing:border-box}
 .da-talk-inner{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;min-width:0}
 .da-talk .da-talk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 23px 14px;border-bottom:1px solid var(--da-line)}
@@ -112,54 +116,54 @@ body:has(.da-talk[open]){overflow:hidden}
 .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestion:hover{background:var(--da-tint);color:var(--da-key)}
 .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestion:focus-visible{outline-offset:-2px}
 @media(min-width:901px){
-  .da-talk:not([data-window=side]) .da-talk-inner{
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner{
     grid-template-columns:clamp(246px,21vw,288px) minmax(0,1fr);
     grid-template-areas:"head head" "context feed" "context suggest" "context compose";
     grid-template-rows:auto minmax(0,1fr) auto auto;
   }
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro){grid-template-rows:auto minmax(0,1fr) minmax(0,1.04fr) auto}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{align-content:end;padding-bottom:15px}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto;padding-top:0}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-suggestion{padding:14px 3px;font-size:15px}
-  .da-talk:not([data-window=side]) .da-talk-intro .da-sub{font-size:clamp(22px,2.05vw,31px);letter-spacing:-.03em}
-  .da-talk:not([data-window=side]) .da-talk-intro{gap:9px}
-  .da-talk:not([data-window=side]) .dc-selection{border-left:3px solid var(--da-teal);background:var(--da-light);padding:13px 18px;border-radius:4px}
-  .da-talk:not([data-window=side]) .dc-selection strong{font-size:16px}
-  .da-talk:not([data-window=side]) .da-context{display:flex;flex-direction:column;gap:10px;max-height:none;padding:24px 19px;border:0;border-right:1px solid var(--da-line)}
-  .da-talk:not([data-window=side]) .da-context>*{flex:none}
-  .da-talk:not([data-window=side]) .da-context>.da-small{line-height:1.65;font-size:13px}
-  .da-talk:not([data-window=side]) .da-context .da-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:13px}
-  .da-talk:not([data-window=side]) .da-context .da-field select{width:100%;font-size:14px;min-height:40px}
-  .da-talk:not([data-window=side]) .dc-modes{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .da-talk:not([data-window=side]) .dc-mode{padding-inline:3px}
-  .da-talk:not([data-window=side]) .da-questions{display:block;border-top:1px solid var(--da-line);margin-top:10px;min-height:98px;flex:1 1 auto;overflow:auto;scrollbar-width:thin}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro){grid-template-rows:auto minmax(0,1fr) minmax(0,1.04fr) auto}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{align-content:end;padding-bottom:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto;padding-top:0}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestion{padding:14px 3px;font-size:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-intro .da-sub{font-size:clamp(22px,2.05vw,31px);letter-spacing:-.03em}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-intro{gap:9px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-selection{border-left:3px solid var(--da-teal);background:var(--da-light);padding:13px 18px;border-radius:4px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-selection strong{font-size:16px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context{display:flex;flex-direction:column;gap:10px;max-height:none;padding:24px 19px;border:0;border-right:1px solid var(--da-line)}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context>*{flex:none}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context>.da-small{line-height:1.65;font-size:13px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context .da-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:13px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context .da-field select{width:100%;font-size:14px;min-height:40px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-modes{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-mode{padding-inline:3px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-questions{display:block;border-top:1px solid var(--da-line);margin-top:10px;min-height:98px;flex:1 1 auto;overflow:auto;scrollbar-width:thin}
   .da-talk .da-questions h3{position:sticky;top:0;margin:0;padding:16px 5px 10px;font-size:13px;color:var(--da-muted);background:var(--da-sheet)}
   .da-talk .da-turn-jump{display:block;width:100%;border-radius:0 6px 6px 0;border:0;border-left:2px solid transparent;background:transparent;color:var(--da-fg);padding:10px 8px 10px 10px;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;cursor:pointer;font:inherit;font-size:13px}
   .da-talk .da-turn-jump:hover{color:var(--da-key);background:var(--da-hover)}
   .da-talk .da-turn-jump[aria-current]{color:var(--da-fg);background:var(--da-surface);border-left-color:var(--da-key);font-weight:600}
   .da-talk .da-turn-jump:focus-visible{outline-offset:-3px}
-  .da-talk:not([data-window=side]) .da-talk-feed,.da-talk:not([data-window=side]) .da-suggestions,.da-talk:not([data-window=side]) .da-compose{padding-inline:var(--chat-gutter)}
-  .da-talk:not([data-window=side]) .da-talk-feed{padding-block:22px 12px}
-  .da-talk:not([data-window=side]) .da-suggestions{padding-block:8px 12px;max-height:15dvh}
-  .da-talk:not([data-window=side]) .da-compose{padding-block:13px 16px;gap:9px}
-  .da-talk:not([data-window=side]) .da-compose textarea{min-height:70px;border-radius:10px;padding:12px 15px;font-size:15px}
-  .da-talk:not([data-window=side]) .da-compose [type=submit]{min-width:84px}
-  .da-talk:not([data-window=side]) .da-body{font-size:15px;line-height:1.8}
-  .da-talk:not([data-window=side]) .da-reply .da-sub{font-family:var(--da-display);font-size:19px}
-  .da-talk:not([data-window=side]) .da-watch-one{align-items:start;padding-inline:2px;font-size:12px}
-  .da-talk:not([data-window=side]) .da-watch-one small{display:none}
-  .da-talk:not([data-window=side]) .da-watch-tags{flex-wrap:wrap;gap:5px}
-  .da-talk:not([data-window=side]) .da-watch-tags button{padding-inline:8px}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-watch[open]) .da-suggestions{display:flex}
-  .da-talk:not([data-window=side]) .da-context:has(.da-watch[open])>p.da-small{display:block}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-feed,.da-talk:not([data-window=side]):not([data-window=mascot]) .da-suggestions,.da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose{padding-inline:var(--chat-gutter)}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-feed{padding-block:22px 12px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-suggestions{padding-block:8px 12px;max-height:15dvh}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose{padding-block:13px 16px;gap:9px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose textarea{min-height:70px;border-radius:10px;padding:12px 15px;font-size:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose [type=submit]{min-width:84px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-body{font-size:15px;line-height:1.8}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-reply .da-sub{font-family:var(--da-display);font-size:19px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-one{align-items:start;padding-inline:2px;font-size:12px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-one small{display:none}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-tags{flex-wrap:wrap;gap:5px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-tags button{padding-inline:8px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-watch[open]) .da-suggestions{display:flex}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context:has(.da-watch[open])>p.da-small{display:block}
 }
 @media(max-width:900px){
-  dialog.da-talk[data-window]{width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
-  .da-talk .da-window-modes{display:none}
-  .da-talk .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,auto) minmax(0,1fr) auto}
-  .da-talk .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:32dvh;padding-bottom:9px}
-  .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto}
-  .da-talk .da-context:has(.da-watch[open]){max-height:52dvh}
+  dialog.da-talk[data-window]:not([data-window=mascot]){width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
+  .da-talk:not([data-window=mascot]) .da-window-modes{display:none}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,auto) minmax(0,1fr) auto}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:32dvh;padding-bottom:9px}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto}
+  .da-talk:not([data-window=mascot]) .da-context:has(.da-watch[open]){max-height:52dvh}
 }
 @media(max-width:580px){
   .da-talk .dc-mode{font-size:13px;padding:7px 9px}
@@ -187,53 +191,332 @@ body:has(.da-talk[open]){overflow:hidden}
   .da-talk .da-context,.da-talk .da-talk-top{padding-block:5px}
   .da-talk .da-context .da-small{line-height:1.45;font-size:12px}
   .da-talk .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,1fr) auto auto}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:none;align-content:start}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:none;align-content:start}
 }
 @media(min-width:901px) and (max-height:610px){
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto minmax(0,1fr) auto auto}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto minmax(0,1fr) auto auto}
 }
 
 /* 已在阅读答案时把空间让给记录。横屏时范围与自选列表独立占左列。 */
 @media(max-width:900px) and (max-height:760px){
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{display:none}
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-context>span.da-small{display:none}
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-compose>.da-small{font-size:11px;line-height:1.45}
-  #daTalkBox .da-compose{gap:5px;padding-block:7px}
-  #daTalkBox .da-compose textarea{min-height:46px;height:46px;max-height:14dvh;padding:8px 10px;line-height:1.5}
-  #daTalkBox .da-talk-top h2{font-size:18px}
-  #daTalkBox .da-talk-top{padding-block:6px}
-  #daTalkBox .da-talk-feed{padding-block:11px}
-  #daTalkBox .da-talk-top .da-button{min-height:33px;padding:5px 10px}
-  #daTalkBox .da-compose .da-button{min-height:33px;padding:6px 9px}
-  #daTalkBox .da-talk-intro .da-sub{font-size:18px}
-  #daTalkBox .da-turn{gap:9px}
-  #daTalkBox .da-user{padding:7px 11px}
-  #daTalkBox .da-turn .da-sub{font-size:15px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-context>span.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-compose>.da-small{font-size:11px;line-height:1.45}
+  #daTalkBox:not([data-window=mascot]) .da-compose{gap:5px;padding-block:7px}
+  #daTalkBox:not([data-window=mascot]) .da-compose textarea{min-height:46px;height:46px;max-height:14dvh;padding:8px 10px;line-height:1.5}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top h2{font-size:18px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top{padding-block:6px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-feed{padding-block:11px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top .da-button{min-height:33px;padding:5px 10px}
+  #daTalkBox:not([data-window=mascot]) .da-compose .da-button{min-height:33px;padding:6px 9px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-intro .da-sub{font-size:18px}
+  #daTalkBox:not([data-window=mascot]) .da-turn{gap:9px}
+  #daTalkBox:not([data-window=mascot]) .da-user{padding:7px 11px}
+  #daTalkBox:not([data-window=mascot]) .da-turn .da-sub{font-size:15px}
 }
 @media(min-width:540px) and (max-width:900px) and (max-height:540px){
-  #daTalkBox[data-window] .da-talk-inner,#daTalkBox[data-window] .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){
+  #daTalkBox[data-window]:not([data-window=mascot]) .da-talk-inner,#daTalkBox[data-window]:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){
     grid-template-areas:"head head" "context feed" "context compose";
     grid-template-columns:clamp(206px,32vw,274px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
   }
-  #daTalkBox .da-talk-top{padding:5px 12px}
-  #daTalkBox .da-talk-feed{max-height:none;align-content:start;padding:10px 14px}
-  #daTalkBox .da-context{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:auto;min-width:0;border:0;border-right:1px solid var(--da-line);padding:7px 9px}
-  #daTalkBox .da-context .da-field{gap:5px}
-  #daTalkBox .da-context .da-field .da-input{min-width:0;padding-inline:5px}
-  #daTalkBox .da-context:has(.da-watch[open])>.da-small{display:none}
-  #daTalkBox .da-context .da-watch[open]{flex:1;min-height:0;display:flex;flex-direction:column}
-  #daTalkBox .da-watch[open]::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
-  #daTalkBox .da-context .da-watch-items{flex:1 1 auto;max-height:none;min-height:34px;margin-block:4px}
-  #daTalkBox .da-context .da-watch-tags{flex:none;gap:5px;justify-content:space-between;position:sticky;bottom:0;background:var(--da-sheet)}
-  #daTalkBox .da-watch-tags .da-button{font-size:12px;padding:4px 6px;min-height:32px}
-  #daTalkBox .da-watch-one small{display:none}
-  #daTalkBox .da-watch-one{font-size:12px;padding:4px}
-  #daTalkBox .da-compose{padding:7px 12px;gap:6px}
-  #daTalkBox .da-compose textarea{min-height:39px;height:39px;padding-block:6px;font-size:15px}
-  #daTalkBox .da-talk-inner .da-suggestions,#daTalkBox .da-compose>.da-small{display:none}
-  #daTalkBox .dc-modes{width:100%;justify-content:space-between}
-  #daTalkBox .dc-mode{padding:4px 7px;font-size:13px}
-  #daTalkBox .dc-modebar{gap:4px}
-  #daTalkBox .dc-web{min-height:25px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top{padding:5px 12px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-feed{max-height:none;align-content:start;padding:10px 14px}
+  #daTalkBox:not([data-window=mascot]) .da-context{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:auto;min-width:0;border:0;border-right:1px solid var(--da-line);padding:7px 9px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-field{gap:5px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-field .da-input{min-width:0;padding-inline:5px}
+  #daTalkBox:not([data-window=mascot]) .da-context:has(.da-watch[open])>.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch[open]{flex:1;min-height:0;display:flex;flex-direction:column}
+  #daTalkBox:not([data-window=mascot]) .da-watch[open]::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch-items{flex:1 1 auto;max-height:none;min-height:34px;margin-block:4px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch-tags{flex:none;gap:5px;justify-content:space-between;position:sticky;bottom:0;background:var(--da-sheet)}
+  #daTalkBox:not([data-window=mascot]) .da-watch-tags .da-button{font-size:12px;padding:4px 6px;min-height:32px}
+  #daTalkBox:not([data-window=mascot]) .da-watch-one small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-watch-one{font-size:12px;padding:4px}
+  #daTalkBox:not([data-window=mascot]) .da-compose{padding:7px 12px;gap:6px}
+  #daTalkBox:not([data-window=mascot]) .da-compose textarea{min-height:39px;height:39px;padding-block:6px;font-size:15px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner .da-suggestions,#daTalkBox:not([data-window=mascot]) .da-compose>.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .dc-modes{width:100%;justify-content:space-between}
+  #daTalkBox:not([data-window=mascot]) .dc-mode{padding:4px 7px;font-size:13px}
+  #daTalkBox:not([data-window=mascot]) .dc-modebar{gap:4px}
+  #daTalkBox:not([data-window=mascot]) .dc-web{min-height:25px}
+}
+
+/* 2D AI 小助手伴随小窗（非模态，允许页面自由滚动；暖纸/曜石双主题） */
+dialog.da-talk[data-window=mascot]{
+  position:fixed;
+  inset:auto;
+  margin:0;
+  left:var(--mascot-chat-left,auto);
+  top:var(--mascot-chat-top,auto);
+  right:auto;
+  bottom:auto;
+  width:min(420px,calc(100vw - 24px));
+  height:min(600px,calc(100dvh - 32px));
+  max-width:calc(100vw - 16px);
+  max-height:calc(100dvh - 16px);
+  z-index:180;
+  border:1px solid var(--da-line);
+  border-radius:16px;
+  background:var(--da-surface);
+  color:var(--da-fg);
+  box-shadow:0 20px 48px rgba(18,19,21,.16),0 2px 10px rgba(18,19,21,.06);
+}
+dialog.da-talk[data-window=mascot]::backdrop{display:none}
+html[data-theme="dark"] dialog.da-talk[data-window=mascot],
+body:has(#dns-dash[data-theme="dark"]) dialog.da-talk[data-window=mascot]{
+  --da-surface:#15171c;--da-sheet:#1d2027;--da-fg:#f3f3f0;--da-muted:#b2b9c2;--da-line:rgba(255,255,255,.14);
+  --da-key:#ff9196;--da-tint:#392126;--da-teal:#84d9c9;--da-light:#15362e;--da-amber:#ffd190;--da-sand:#382b1a;
+  --da-hover:#26292e;--da-focus:#95c8ff;color-scheme:dark;
+  background:#15171c;
+  box-shadow:0 24px 56px rgba(0,0,0,.58),0 1px 0 rgba(255,255,255,.06) inset;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top{
+  padding:10px 12px;
+  gap:8px;
+  flex-wrap:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-talk-brand{
+  flex:1 1 auto;
+  min-width:0;
+  gap:8px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-title-group{
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  flex-wrap:nowrap;
+  min-width:0;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top h2{
+  font-size:15px;
+  line-height:1.25;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top .da-badge{
+  font-size:10.5px;
+  line-height:1.35;
+  padding:1px 6px;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-window-actions{
+  gap:6px;
+  flex:none;
+}
+dialog.da-talk[data-window=mascot] .da-window-modes{
+  display:flex;
+  padding:2px;
+  gap:1px;
+  border-radius:8px;
+}
+dialog.da-talk[data-window=mascot] .da-window-option{
+  min-height:26px;
+  width:26px;
+  height:26px;
+  padding:0;
+  justify-content:center;
+}
+dialog.da-talk[data-window=mascot] .da-window-option svg{
+  width:14px;
+  height:14px;
+}
+dialog.da-talk[data-window=mascot] .da-window-option .da-window-label{
+  display:none;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top .da-button{
+  min-height:28px;
+  padding:4px 9px;
+  font-size:12px;
+  border-radius:7px;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-context{
+  padding:7px 12px;
+  gap:5px;
+  max-height:min(210px,35dvh);
+}
+dialog.da-talk[data-window=mascot] .da-context:has(.da-watch[open]){
+  max-height:min(280px,46dvh);
+}
+dialog.da-talk[data-window=mascot] .da-context>span.da-small{
+  display:none;
+}
+dialog.da-talk[data-window=mascot] .da-context>p.da-small{
+  font-size:11.5px;
+  line-height:1.45;
+}
+dialog.da-talk[data-window=mascot] .dc-modebar{
+  margin-bottom:0;
+  gap:4px 8px;
+}
+dialog.da-talk[data-window=mascot] .dc-mode{
+  font-size:12.5px;
+  line-height:1.35;
+  padding:4px 9px;
+}
+dialog.da-talk[data-window=mascot] .dc-web{
+  font-size:12px;
+  min-height:26px;
+  gap:5px;
+}
+dialog.da-talk[data-window=mascot] .dc-web input{
+  width:14px;
+  height:14px;
+}
+dialog.da-talk[data-window=mascot] .da-field{
+  gap:8px;
+  font-size:12px;
+}
+dialog.da-talk[data-window=mascot] .da-field select{
+  min-width:0;
+  min-height:30px;
+  padding:4px 8px;
+  font-size:12.5px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-feed{
+  padding:12px 14px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro{
+  padding-top:2px;
+  gap:5px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro .da-sub{
+  font-size:16.5px;
+  line-height:1.38;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro .da-note,
+dialog.da-talk[data-window=mascot] .da-talk-intro p{
+  font-size:12.5px;
+  line-height:1.55;
+}
+dialog.da-talk[data-window=mascot] .dc-selection{
+  padding:9px 11px;
+  margin-top:4px;
+}
+dialog.da-talk[data-window=mascot] .dc-selection strong{
+  font-size:13px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestions{
+  padding:0 14px 8px;
+  max-height:172px;
+  overflow-y:auto;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestion{
+  font-size:12.5px;
+  padding:8px 3px;
+  line-height:1.45;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{
+  padding:6px 12px;
+  gap:5px;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-height:66px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestion{
+  flex:none;
+  max-width:85%;
+  font-size:12px;
+  padding:4px 9px;
+  line-height:1.4;
+}
+dialog.da-talk[data-window=mascot] .da-turn{
+  gap:10px;
+  margin:0 0 16px;
+}
+dialog.da-talk[data-window=mascot] .da-user{
+  padding:8px 12px;
+  max-width:92%;
+}
+dialog.da-talk[data-window=mascot] .da-body{
+  font-size:13.5px;
+  line-height:1.68;
+}
+dialog.da-talk[data-window=mascot] .da-reply{
+  gap:8px;
+}
+dialog.da-talk[data-window=mascot] .da-reply .da-sub{
+  font-size:15px;
+}
+dialog.da-talk[data-window=mascot] .da-stats{
+  gap:8px;
+  padding:8px 0;
+}
+dialog.da-talk[data-window=mascot] .da-stat>strong{
+  font-size:16px;
+}
+dialog.da-talk[data-window=mascot] .da-compose{
+  padding:9px 12px 10px;
+  gap:7px;
+}
+dialog.da-talk[data-window=mascot] .da-compose textarea{
+  min-height:52px;
+  max-height:110px;
+  padding:8px 10px;
+  font-size:13.5px;
+  line-height:1.5;
+}
+dialog.da-talk[data-window=mascot] .da-compose .da-row,
+dialog.da-talk[data-window=mascot] .da-compose .da-split{
+  gap:6px;
+}
+dialog.da-talk[data-window=mascot] .da-compose .da-button{
+  min-height:32px;
+  padding:5px 10px;
+  font-size:12px;
+}
+dialog.da-talk[data-window=mascot] .da-compose>.da-small{
+  font-size:11px;
+  line-height:1.4;
+}
+@media(max-width:610px){
+  dialog.da-talk[data-window=mascot]{
+    left:8px;
+    right:8px;
+    bottom:8px;
+    top:auto;
+    width:calc(100vw - 16px);
+    height:min(76dvh,560px);
+    max-width:calc(100vw - 16px);
+    max-height:calc(100dvh - 16px);
+    border-radius:14px;
+  }
+  dialog.da-talk[data-window=mascot] .da-window-option:not([data-window=full]){
+    display:none;
+  }
+  dialog.da-talk[data-window=mascot] .da-mascot-avatar{
+    width:30px;
+    height:30px;
+  }
+  dialog.da-talk[data-window=mascot] .da-mascot-avatar img{
+    width:28px;
+    height:28px;
+  }
+  dialog.da-talk[data-window=mascot] .da-talk-top{
+    padding:8px 10px;
+    gap:6px;
+  }
+  dialog.da-talk[data-window=mascot] .da-context,
+  dialog.da-talk[data-window=mascot] .da-talk-feed,
+  dialog.da-talk[data-window=mascot] .da-compose{
+    padding-inline:10px;
+  }
+  dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestions{
+    padding-inline:10px;
+  }
+  dialog.da-talk[data-window=mascot] .da-compose{
+    padding-bottom:max(9px,env(safe-area-inset-bottom));
+  }
+  dialog.da-talk[data-window=mascot] .da-compose textarea{
+    font-size:15px;
+    min-height:46px;
+  }
+  dialog.da-talk[data-window=mascot] .da-compose .da-button{
+    padding:5px 8px;
+    font-size:12px;
+  }
 }
 

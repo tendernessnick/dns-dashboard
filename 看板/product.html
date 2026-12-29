@@ -190,7 +190,11 @@ dialog.da-talk{
 dialog.da-talk[data-window=full]{width:100vw;height:100dvh;border:0;border-radius:0}
 dialog.da-talk[data-window=side]{width:min(590px,100vw);height:100dvh;margin-right:0;border:0;border-left:1px solid var(--da-line);border-radius:0}
 .da-talk::backdrop{background:rgba(18,19,21,.42);backdrop-filter:blur(3px)}
-body:has(.da-talk[open]){overflow:hidden}
+body:has(.da-talk[open]:not([data-window="mascot"])){overflow:hidden}
+.da-talk .da-talk-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.da-talk .da-mascot-avatar{width:34px;height:34px;flex:none;border-radius:50%;background:var(--da-sheet);border:1px solid var(--da-line);overflow:hidden;display:inline-flex;align-items:flex-end;justify-content:center;box-shadow:0 2px 6px rgba(18,19,21,.08)}
+.da-talk .da-mascot-avatar img{width:32px;height:32px;object-fit:contain;object-position:center top;transform:scale(1.22) translateY(2px);display:block;pointer-events:none}
+.da-talk .da-window-label{display:inline}
 .da-talk *{box-sizing:border-box}
 .da-talk-inner{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;min-width:0}
 .da-talk .da-talk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 23px 14px;border-bottom:1px solid var(--da-line)}
@@ -291,54 +295,54 @@ body:has(.da-talk[open]){overflow:hidden}
 .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestion:hover{background:var(--da-tint);color:var(--da-key)}
 .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestion:focus-visible{outline-offset:-2px}
 @media(min-width:901px){
-  .da-talk:not([data-window=side]) .da-talk-inner{
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner{
     grid-template-columns:clamp(246px,21vw,288px) minmax(0,1fr);
     grid-template-areas:"head head" "context feed" "context suggest" "context compose";
     grid-template-rows:auto minmax(0,1fr) auto auto;
   }
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro){grid-template-rows:auto minmax(0,1fr) minmax(0,1.04fr) auto}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{align-content:end;padding-bottom:15px}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto;padding-top:0}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-suggestion{padding:14px 3px;font-size:15px}
-  .da-talk:not([data-window=side]) .da-talk-intro .da-sub{font-size:clamp(22px,2.05vw,31px);letter-spacing:-.03em}
-  .da-talk:not([data-window=side]) .da-talk-intro{gap:9px}
-  .da-talk:not([data-window=side]) .dc-selection{border-left:3px solid var(--da-teal);background:var(--da-light);padding:13px 18px;border-radius:4px}
-  .da-talk:not([data-window=side]) .dc-selection strong{font-size:16px}
-  .da-talk:not([data-window=side]) .da-context{display:flex;flex-direction:column;gap:10px;max-height:none;padding:24px 19px;border:0;border-right:1px solid var(--da-line)}
-  .da-talk:not([data-window=side]) .da-context>*{flex:none}
-  .da-talk:not([data-window=side]) .da-context>.da-small{line-height:1.65;font-size:13px}
-  .da-talk:not([data-window=side]) .da-context .da-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:13px}
-  .da-talk:not([data-window=side]) .da-context .da-field select{width:100%;font-size:14px;min-height:40px}
-  .da-talk:not([data-window=side]) .dc-modes{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .da-talk:not([data-window=side]) .dc-mode{padding-inline:3px}
-  .da-talk:not([data-window=side]) .da-questions{display:block;border-top:1px solid var(--da-line);margin-top:10px;min-height:98px;flex:1 1 auto;overflow:auto;scrollbar-width:thin}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro){grid-template-rows:auto minmax(0,1fr) minmax(0,1.04fr) auto}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{align-content:end;padding-bottom:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto;padding-top:0}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestion{padding:14px 3px;font-size:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-intro .da-sub{font-size:clamp(22px,2.05vw,31px);letter-spacing:-.03em}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-intro{gap:9px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-selection{border-left:3px solid var(--da-teal);background:var(--da-light);padding:13px 18px;border-radius:4px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-selection strong{font-size:16px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context{display:flex;flex-direction:column;gap:10px;max-height:none;padding:24px 19px;border:0;border-right:1px solid var(--da-line)}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context>*{flex:none}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context>.da-small{line-height:1.65;font-size:13px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context .da-field{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:13px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context .da-field select{width:100%;font-size:14px;min-height:40px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-modes{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .dc-mode{padding-inline:3px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-questions{display:block;border-top:1px solid var(--da-line);margin-top:10px;min-height:98px;flex:1 1 auto;overflow:auto;scrollbar-width:thin}
   .da-talk .da-questions h3{position:sticky;top:0;margin:0;padding:16px 5px 10px;font-size:13px;color:var(--da-muted);background:var(--da-sheet)}
   .da-talk .da-turn-jump{display:block;width:100%;border-radius:0 6px 6px 0;border:0;border-left:2px solid transparent;background:transparent;color:var(--da-fg);padding:10px 8px 10px 10px;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;cursor:pointer;font:inherit;font-size:13px}
   .da-talk .da-turn-jump:hover{color:var(--da-key);background:var(--da-hover)}
   .da-talk .da-turn-jump[aria-current]{color:var(--da-fg);background:var(--da-surface);border-left-color:var(--da-key);font-weight:600}
   .da-talk .da-turn-jump:focus-visible{outline-offset:-3px}
-  .da-talk:not([data-window=side]) .da-talk-feed,.da-talk:not([data-window=side]) .da-suggestions,.da-talk:not([data-window=side]) .da-compose{padding-inline:var(--chat-gutter)}
-  .da-talk:not([data-window=side]) .da-talk-feed{padding-block:22px 12px}
-  .da-talk:not([data-window=side]) .da-suggestions{padding-block:8px 12px;max-height:15dvh}
-  .da-talk:not([data-window=side]) .da-compose{padding-block:13px 16px;gap:9px}
-  .da-talk:not([data-window=side]) .da-compose textarea{min-height:70px;border-radius:10px;padding:12px 15px;font-size:15px}
-  .da-talk:not([data-window=side]) .da-compose [type=submit]{min-width:84px}
-  .da-talk:not([data-window=side]) .da-body{font-size:15px;line-height:1.8}
-  .da-talk:not([data-window=side]) .da-reply .da-sub{font-family:var(--da-display);font-size:19px}
-  .da-talk:not([data-window=side]) .da-watch-one{align-items:start;padding-inline:2px;font-size:12px}
-  .da-talk:not([data-window=side]) .da-watch-one small{display:none}
-  .da-talk:not([data-window=side]) .da-watch-tags{flex-wrap:wrap;gap:5px}
-  .da-talk:not([data-window=side]) .da-watch-tags button{padding-inline:8px}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-watch[open]) .da-suggestions{display:flex}
-  .da-talk:not([data-window=side]) .da-context:has(.da-watch[open])>p.da-small{display:block}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-feed,.da-talk:not([data-window=side]):not([data-window=mascot]) .da-suggestions,.da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose{padding-inline:var(--chat-gutter)}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-feed{padding-block:22px 12px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-suggestions{padding-block:8px 12px;max-height:15dvh}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose{padding-block:13px 16px;gap:9px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose textarea{min-height:70px;border-radius:10px;padding:12px 15px;font-size:15px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-compose [type=submit]{min-width:84px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-body{font-size:15px;line-height:1.8}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-reply .da-sub{font-family:var(--da-display);font-size:19px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-one{align-items:start;padding-inline:2px;font-size:12px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-one small{display:none}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-tags{flex-wrap:wrap;gap:5px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-watch-tags button{padding-inline:8px}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-watch[open]) .da-suggestions{display:flex}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-context:has(.da-watch[open])>p.da-small{display:block}
 }
 @media(max-width:900px){
-  dialog.da-talk[data-window]{width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
-  .da-talk .da-window-modes{display:none}
-  .da-talk .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,auto) minmax(0,1fr) auto}
-  .da-talk .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:32dvh;padding-bottom:9px}
-  .da-talk .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto}
-  .da-talk .da-context:has(.da-watch[open]){max-height:52dvh}
+  dialog.da-talk[data-window]:not([data-window=mascot]){width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
+  .da-talk:not([data-window=mascot]) .da-window-modes{display:none}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,auto) minmax(0,1fr) auto}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:32dvh;padding-bottom:9px}
+  .da-talk:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-suggestions{max-height:none;overflow-y:auto}
+  .da-talk:not([data-window=mascot]) .da-context:has(.da-watch[open]){max-height:52dvh}
 }
 @media(max-width:580px){
   .da-talk .dc-mode{font-size:13px;padding:7px 9px}
@@ -366,54 +370,333 @@ body:has(.da-talk[open]){overflow:hidden}
   .da-talk .da-context,.da-talk .da-talk-top{padding-block:5px}
   .da-talk .da-context .da-small{line-height:1.45;font-size:12px}
   .da-talk .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto auto minmax(0,1fr) auto auto}
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:none;align-content:start}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro) .da-talk-feed{max-height:none;align-content:start}
 }
 @media(min-width:901px) and (max-height:610px){
-  .da-talk:not([data-window=side]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto minmax(0,1fr) auto auto}
+  .da-talk:not([data-window=side]):not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){grid-template-rows:auto minmax(0,1fr) auto auto}
 }
 
 /* 已在阅读答案时把空间让给记录。横屏时范围与自选列表独立占左列。 */
 @media(max-width:900px) and (max-height:760px){
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{display:none}
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-context>span.da-small{display:none}
-  #daTalkBox .da-talk-inner:not(:has(.da-talk-intro)) .da-compose>.da-small{font-size:11px;line-height:1.45}
-  #daTalkBox .da-compose{gap:5px;padding-block:7px}
-  #daTalkBox .da-compose textarea{min-height:46px;height:46px;max-height:14dvh;padding:8px 10px;line-height:1.5}
-  #daTalkBox .da-talk-top h2{font-size:18px}
-  #daTalkBox .da-talk-top{padding-block:6px}
-  #daTalkBox .da-talk-feed{padding-block:11px}
-  #daTalkBox .da-talk-top .da-button{min-height:33px;padding:5px 10px}
-  #daTalkBox .da-compose .da-button{min-height:33px;padding:6px 9px}
-  #daTalkBox .da-talk-intro .da-sub{font-size:18px}
-  #daTalkBox .da-turn{gap:9px}
-  #daTalkBox .da-user{padding:7px 11px}
-  #daTalkBox .da-turn .da-sub{font-size:15px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-context>span.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner:not(:has(.da-talk-intro)) .da-compose>.da-small{font-size:11px;line-height:1.45}
+  #daTalkBox:not([data-window=mascot]) .da-compose{gap:5px;padding-block:7px}
+  #daTalkBox:not([data-window=mascot]) .da-compose textarea{min-height:46px;height:46px;max-height:14dvh;padding:8px 10px;line-height:1.5}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top h2{font-size:18px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top{padding-block:6px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-feed{padding-block:11px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top .da-button{min-height:33px;padding:5px 10px}
+  #daTalkBox:not([data-window=mascot]) .da-compose .da-button{min-height:33px;padding:6px 9px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-intro .da-sub{font-size:18px}
+  #daTalkBox:not([data-window=mascot]) .da-turn{gap:9px}
+  #daTalkBox:not([data-window=mascot]) .da-user{padding:7px 11px}
+  #daTalkBox:not([data-window=mascot]) .da-turn .da-sub{font-size:15px}
 }
 @media(min-width:540px) and (max-width:900px) and (max-height:540px){
-  #daTalkBox[data-window] .da-talk-inner,#daTalkBox[data-window] .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){
+  #daTalkBox[data-window]:not([data-window=mascot]) .da-talk-inner,#daTalkBox[data-window]:not([data-window=mascot]) .da-talk-inner:has(.da-talk-intro):not(:has(.da-watch[open])){
     grid-template-areas:"head head" "context feed" "context compose";
     grid-template-columns:clamp(206px,32vw,274px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
   }
-  #daTalkBox .da-talk-top{padding:5px 12px}
-  #daTalkBox .da-talk-feed{max-height:none;align-content:start;padding:10px 14px}
-  #daTalkBox .da-context{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:auto;min-width:0;border:0;border-right:1px solid var(--da-line);padding:7px 9px}
-  #daTalkBox .da-context .da-field{gap:5px}
-  #daTalkBox .da-context .da-field .da-input{min-width:0;padding-inline:5px}
-  #daTalkBox .da-context:has(.da-watch[open])>.da-small{display:none}
-  #daTalkBox .da-context .da-watch[open]{flex:1;min-height:0;display:flex;flex-direction:column}
-  #daTalkBox .da-watch[open]::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
-  #daTalkBox .da-context .da-watch-items{flex:1 1 auto;max-height:none;min-height:34px;margin-block:4px}
-  #daTalkBox .da-context .da-watch-tags{flex:none;gap:5px;justify-content:space-between;position:sticky;bottom:0;background:var(--da-sheet)}
-  #daTalkBox .da-watch-tags .da-button{font-size:12px;padding:4px 6px;min-height:32px}
-  #daTalkBox .da-watch-one small{display:none}
-  #daTalkBox .da-watch-one{font-size:12px;padding:4px}
-  #daTalkBox .da-compose{padding:7px 12px;gap:6px}
-  #daTalkBox .da-compose textarea{min-height:39px;height:39px;padding-block:6px;font-size:15px}
-  #daTalkBox .da-talk-inner .da-suggestions,#daTalkBox .da-compose>.da-small{display:none}
-  #daTalkBox .dc-modes{width:100%;justify-content:space-between}
-  #daTalkBox .dc-mode{padding:4px 7px;font-size:13px}
-  #daTalkBox .dc-modebar{gap:4px}
-  #daTalkBox .dc-web{min-height:25px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-top{padding:5px 12px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-feed{max-height:none;align-content:start;padding:10px 14px}
+  #daTalkBox:not([data-window=mascot]) .da-context{display:flex;flex-direction:column;gap:5px;max-height:none;overflow:auto;min-width:0;border:0;border-right:1px solid var(--da-line);padding:7px 9px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-field{gap:5px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-field .da-input{min-width:0;padding-inline:5px}
+  #daTalkBox:not([data-window=mascot]) .da-context:has(.da-watch[open])>.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch[open]{flex:1;min-height:0;display:flex;flex-direction:column}
+  #daTalkBox:not([data-window=mascot]) .da-watch[open]::details-content{display:flex;flex-direction:column;flex:1;min-height:0}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch-items{flex:1 1 auto;max-height:none;min-height:34px;margin-block:4px}
+  #daTalkBox:not([data-window=mascot]) .da-context .da-watch-tags{flex:none;gap:5px;justify-content:space-between;position:sticky;bottom:0;background:var(--da-sheet)}
+  #daTalkBox:not([data-window=mascot]) .da-watch-tags .da-button{font-size:12px;padding:4px 6px;min-height:32px}
+  #daTalkBox:not([data-window=mascot]) .da-watch-one small{display:none}
+  #daTalkBox:not([data-window=mascot]) .da-watch-one{font-size:12px;padding:4px}
+  #daTalkBox:not([data-window=mascot]) .da-compose{padding:7px 12px;gap:6px}
+  #daTalkBox:not([data-window=mascot]) .da-compose textarea{min-height:39px;height:39px;padding-block:6px;font-size:15px}
+  #daTalkBox:not([data-window=mascot]) .da-talk-inner .da-suggestions,#daTalkBox:not([data-window=mascot]) .da-compose>.da-small{display:none}
+  #daTalkBox:not([data-window=mascot]) .dc-modes{width:100%;justify-content:space-between}
+  #daTalkBox:not([data-window=mascot]) .dc-mode{padding:4px 7px;font-size:13px}
+  #daTalkBox:not([data-window=mascot]) .dc-modebar{gap:4px}
+  #daTalkBox:not([data-window=mascot]) .dc-web{min-height:25px}
+}
+
+/* 2D AI 小助手伴随小窗（非模态，允许页面自由滚动；暖纸/曜石双主题） */
+dialog.da-talk[data-window=mascot]{
+  position:fixed;
+  inset:auto;
+  margin:0;
+  left:var(--mascot-chat-left,auto);
+  top:var(--mascot-chat-top,auto);
+  right:auto;
+  bottom:auto;
+  width:min(420px,calc(100vw - 24px));
+  height:min(600px,calc(100dvh - 32px));
+  max-width:calc(100vw - 16px);
+  max-height:calc(100dvh - 16px);
+  z-index:180;
+  border:1px solid var(--da-line);
+  border-radius:16px;
+  background:var(--da-surface);
+  color:var(--da-fg);
+  box-shadow:0 20px 48px rgba(18,19,21,.16),0 2px 10px rgba(18,19,21,.06);
+}
+dialog.da-talk[data-window=mascot]::backdrop{display:none}
+html[data-theme="dark"] dialog.da-talk[data-window=mascot],
+body:has(#dns-dash[data-theme="dark"]) dialog.da-talk[data-window=mascot]{
+  --da-surface:#15171c;--da-sheet:#1d2027;--da-fg:#f3f3f0;--da-muted:#b2b9c2;--da-line:rgba(255,255,255,.14);
+  --da-key:#ff9196;--da-tint:#392126;--da-teal:#84d9c9;--da-light:#15362e;--da-amber:#ffd190;--da-sand:#382b1a;
+  --da-hover:#26292e;--da-focus:#95c8ff;color-scheme:dark;
+  background:#15171c;
+  box-shadow:0 24px 56px rgba(0,0,0,.58),0 1px 0 rgba(255,255,255,.06) inset;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top{
+  padding:10px 12px;
+  gap:8px;
+  flex-wrap:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-talk-brand{
+  flex:1 1 auto;
+  min-width:0;
+  gap:8px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-title-group{
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  flex-wrap:nowrap;
+  min-width:0;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top h2{
+  font-size:15px;
+  line-height:1.25;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top .da-badge{
+  font-size:10.5px;
+  line-height:1.35;
+  padding:1px 6px;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-window-actions{
+  gap:6px;
+  flex:none;
+}
+dialog.da-talk[data-window=mascot] .da-window-modes{
+  display:flex;
+  padding:2px;
+  gap:1px;
+  border-radius:8px;
+}
+dialog.da-talk[data-window=mascot] .da-window-option{
+  min-height:26px;
+  width:26px;
+  height:26px;
+  padding:0;
+  justify-content:center;
+}
+dialog.da-talk[data-window=mascot] .da-window-option svg{
+  width:14px;
+  height:14px;
+}
+dialog.da-talk[data-window=mascot] .da-window-option .da-window-label{
+  display:none;
+}
+dialog.da-talk[data-window=mascot] .da-talk-top .da-button{
+  min-height:28px;
+  padding:4px 9px;
+  font-size:12px;
+  border-radius:7px;
+  white-space:nowrap;
+}
+dialog.da-talk[data-window=mascot] .da-context{
+  padding:7px 12px;
+  gap:5px;
+  max-height:min(210px,35dvh);
+}
+dialog.da-talk[data-window=mascot] .da-context:has(.da-watch[open]){
+  max-height:min(280px,46dvh);
+}
+dialog.da-talk[data-window=mascot] .da-context>span.da-small{
+  display:none;
+}
+dialog.da-talk[data-window=mascot] .da-context>p.da-small{
+  font-size:11.5px;
+  line-height:1.45;
+}
+dialog.da-talk[data-window=mascot] .dc-modebar{
+  margin-bottom:0;
+  gap:4px 8px;
+}
+dialog.da-talk[data-window=mascot] .dc-mode{
+  font-size:12.5px;
+  line-height:1.35;
+  padding:4px 9px;
+}
+dialog.da-talk[data-window=mascot] .dc-web{
+  font-size:12px;
+  min-height:26px;
+  gap:5px;
+}
+dialog.da-talk[data-window=mascot] .dc-web input{
+  width:14px;
+  height:14px;
+}
+dialog.da-talk[data-window=mascot] .da-field{
+  gap:8px;
+  font-size:12px;
+}
+dialog.da-talk[data-window=mascot] .da-field select{
+  min-width:0;
+  min-height:30px;
+  padding:4px 8px;
+  font-size:12.5px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-feed{
+  padding:12px 14px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro{
+  padding-top:2px;
+  gap:5px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro .da-sub{
+  font-size:16.5px;
+  line-height:1.38;
+}
+dialog.da-talk[data-window=mascot] .da-talk-intro .da-note,
+dialog.da-talk[data-window=mascot] .da-talk-intro p{
+  font-size:12.5px;
+  line-height:1.55;
+}
+dialog.da-talk[data-window=mascot] .dc-selection{
+  padding:9px 11px;
+  margin-top:4px;
+}
+dialog.da-talk[data-window=mascot] .dc-selection strong{
+  font-size:13px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestions{
+  padding:0 14px 8px;
+  max-height:172px;
+  overflow-y:auto;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestion{
+  font-size:12.5px;
+  padding:8px 3px;
+  line-height:1.45;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestions{
+  padding:6px 12px;
+  gap:5px;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  max-height:66px;
+}
+dialog.da-talk[data-window=mascot] .da-talk-inner:not(:has(.da-talk-intro)) .da-suggestion{
+  flex:none;
+  max-width:85%;
+  font-size:12px;
+  padding:4px 9px;
+  line-height:1.4;
+}
+dialog.da-talk[data-window=mascot] .da-turn{
+  gap:10px;
+  margin:0 0 16px;
+}
+dialog.da-talk[data-window=mascot] .da-user{
+  padding:8px 12px;
+  max-width:92%;
+}
+dialog.da-talk[data-window=mascot] .da-body{
+  font-size:13.5px;
+  line-height:1.68;
+}
+dialog.da-talk[data-window=mascot] .da-reply{
+  gap:8px;
+}
+dialog.da-talk[data-window=mascot] .da-reply .da-sub{
+  font-size:15px;
+}
+dialog.da-talk[data-window=mascot] .da-stats{
+  gap:8px;
+  padding:8px 0;
+}
+dialog.da-talk[data-window=mascot] .da-stat>strong{
+  font-size:16px;
+}
+dialog.da-talk[data-window=mascot] .da-compose{
+  padding:9px 12px 10px;
+  gap:7px;
+}
+dialog.da-talk[data-window=mascot] .da-compose textarea{
+  min-height:52px;
+  max-height:110px;
+  padding:8px 10px;
+  font-size:13.5px;
+  line-height:1.5;
+}
+dialog.da-talk[data-window=mascot] .da-compose .da-row,
+dialog.da-talk[data-window=mascot] .da-compose .da-split{
+  gap:6px;
+}
+dialog.da-talk[data-window=mascot] .da-compose .da-button{
+  min-height:32px;
+  padding:5px 10px;
+  font-size:12px;
+}
+dialog.da-talk[data-window=mascot] .da-compose>.da-small{
+  font-size:11px;
+  line-height:1.4;
+}
+@media(max-width:610px){
+  dialog.da-talk[data-window=mascot]{
+    left:8px;
+    right:8px;
+    bottom:8px;
+    top:auto;
+    width:calc(100vw - 16px);
+    height:min(76dvh,560px);
+    max-width:calc(100vw - 16px);
+    max-height:calc(100dvh - 16px);
+    border-radius:14px;
+  }
+  dialog.da-talk[data-window=mascot] .da-window-option:not([data-window=full]){
+    display:none;
+  }
+  dialog.da-talk[data-window=mascot] .da-mascot-avatar{
+    width:30px;
+    height:30px;
+  }
+  dialog.da-talk[data-window=mascot] .da-mascot-avatar img{
+    width:28px;
+    height:28px;
+  }
+  dialog.da-talk[data-window=mascot] .da-talk-top{
+    padding:8px 10px;
+    gap:6px;
+  }
+  dialog.da-talk[data-window=mascot] .da-context,
+  dialog.da-talk[data-window=mascot] .da-talk-feed,
+  dialog.da-talk[data-window=mascot] .da-compose{
+    padding-inline:10px;
+  }
+  dialog.da-talk[data-window=mascot] .da-talk-inner:has(.da-talk-intro) .da-suggestions{
+    padding-inline:10px;
+  }
+  dialog.da-talk[data-window=mascot] .da-compose{
+    padding-bottom:max(9px,env(safe-area-inset-bottom));
+  }
+  dialog.da-talk[data-window=mascot] .da-compose textarea{
+    font-size:15px;
+    min-height:46px;
+  }
+  dialog.da-talk[data-window=mascot] .da-compose .da-button{
+    padding:5px 8px;
+    font-size:12px;
+  }
 }
 
 
@@ -7694,7 +7977,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   transform: translateX(calc(var(--m-tuck) * -1));
 }
 
-:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, .is-card-open, :focus-within) .dns-mascot-slide {
+:is(#dns-dash, [data-mascot-host]) #dns-mascot-root[data-state="peek"]:is(.is-hovered, .is-card-open, .is-chat-open, :focus-within) .dns-mascot-slide {
   transform: translateX(0);
 }
 
@@ -7989,7 +8272,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   transform: translateY(0);
 }
 
-/* ===== 暖纸编刊风格对话气泡 & 原型互动卡（独立绝对定位并视口自适应防溢出） ===== */
+/* ===== 暖纸编刊风格对话气泡 & 兜底互动卡（独立绝对定位并视口自适应防溢出） ===== */
 :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-popover {
   position: absolute;
   left: 0;
@@ -8039,7 +8322,7 @@ html:not([data-dns-cursor="system"]) :is(#dns-dash, [data-mascot-host]) #dns-mas
   text-wrap: pretty;
 }
 
-/* 点击展开的 2D 拟人交互原型卡（清晰标识未接入真实问答） */
+/* 独立预览兜底互动卡（正式看板点击直接打开伴随 AI 对话） */
 :is(#dns-dash, [data-mascot-host]) #dns-mascot-root .dns-mascot-card {
   width: min(274px, calc(100vw - 24px));
   background: var(--m-surface);
@@ -40812,13 +41095,13 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   function channel(ctx,ui){
     const {input,flag,info,status,context,submit,intro,live}=ui;
     const url=origins.has(location.origin)?api:'';
-    const bar=div('dc-modebar'),modes=div('dc-modes'),local=btn('看板查数',()=>switchMode(false),'dc-mode'),
-      ai=btn('AI 对话',()=>switchMode(true),'dc-mode'),online=el('input'),net=put(el('label','dc-web'),online,el('span','','联网补充'));
+    const bar=div('dc-modebar'),modes=div('dc-modes'),local=btn('看板查数',()=>{userToggled=true;switchMode(false)},'dc-mode'),
+      ai=btn('AI 对话',()=>{userToggled=true;switchMode(true)},'dc-mode'),online=el('input'),net=put(el('label','dc-web'),online,el('span','','联网补充'));
     bar.hidden=!url;bar.append(modes,net);modes.append(local,ai);context.prepend(bar);
     modes.setAttribute('role','group');modes.setAttribute('aria-label','问答方式');
     local.id='dcLocal';ai.id='dcCloud';online.type='checkbox';online.id='dcWeb';
     net.title='允许本轮在授权的公开来源中补充资料，结果附原文和日期。个人表单不会上传。';
-    let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false;
+    let enabled=false,remote=null,checking=false,unavailable=false,previous=null,generation=0,used=null,busy=false,userToggled=false;
     const maySearch=()=>!['page','selected','hr'].includes(ui.scope())&&ctx.state.platform!=='zhaopin';
     const fingerprint=()=>[ctx.page,ui.scope(),ctx.state.platform,ctx.state.jobScope,ctx.topicRevision||0,(ctx.state.selected||[]).join(','),
       ctx.state.market.site,ctx.state.market.archiveSub||ctx.state.market.sub,ctx.state.market.rivalUI?.brand,ctx.state.market.rivalUI?.other,
@@ -41010,7 +41293,9 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     return {refresh,reset,shortcuts,makePlan,request,sourceList,externalAction,available:!!url,get enabled(){return enabled},
       lookup:(q,scope,last)=>src.lookup(q,scope,ctx,last,previous?.key===fingerprint()?previous:null),
       get checking(){return enabled&&checking},get ready(){return enabled&&remote?.ready},
-      setBusy(v){busy=v;refresh()},open(){if(url&&location.hash==='#work-chat'&&!enabled)switchMode(true);else if(enabled)statusCheck()}};
+      setBusy(v){busy=v;refresh()},
+      open(){if(url&&location.hash==='#work-chat'&&!enabled)switchMode(true);else if(enabled)statusCheck()},
+      openForMascot(){if(url&&!enabled&&!userToggled)switchMode(true);else if(enabled)statusCheck()}};
   }
   g.DNSOnlineChat=Object.freeze({channel});
 })(window);
@@ -41064,36 +41349,149 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     search.addEventListener('input',chooseMetrics);
     const isLocal=location.hostname==='127.0.0.1'&&location.protocol==='http:';
     let scope='all',last=null,origin=null,controller=null,active=false,epoch=0,ready=false,history=[];
+    let switchingMode=false,ignoreCloseEvents=0,lastAnchor=null,lastChannel='local',lastStateKey='';
     // 同一批商品的追问共用最初的筛选。切换页面上的控件不会改写旧回答的返回目标。
     const filterSnapshots=new WeakMap();
     const model=el('input');model.type='checkbox';model.id='daAIEnabled';model.checked=false;
     const modelLabel=put(el('label','da-check'),model,el('span','','本机 AI 解读'));modelLabel.hidden=true;
     const exit=btn('关闭',()=>dialog.close());exit.setAttribute('aria-label','关闭问看板');
+    const avatarImg=el('img');avatarImg.alt='';avatarImg.decoding='async';avatarImg.draggable=false;
+    const avatarBadge=put(el('span','da-mascot-avatar'),avatarImg);avatarBadge.setAttribute('aria-hidden','true');avatarBadge.hidden=true;
     // 仅切换现有对话的布局。草稿、引用、滚动位置和请求都属于同一个会话。
     const views=div('da-window-modes'),previousQuestions=el('nav','da-questions');
     views.setAttribute('role','group');views.setAttribute('aria-label','对话窗口大小');
     previousQuestions.setAttribute('aria-label','跳转到本次提问');
-    const windowSizes=[['wide','大窗','M3 5h18v14H3z M7 9h10M7 13h6'],['full','全屏','M4 10V4h6m4 0h6v6m0 4v6h-6M10 20H4v-6'],['side','侧栏','M3 5h18v14H3z M13 5v14']];
+    const windowSizes=[
+      ['wide','大窗','M3 5h18v14H3z M7 9h10M7 13h6'],
+      ['full','全屏','M4 10V4h6m4 0h6v6m0 4v6h-6M10 20H4v-6'],
+      ['side','侧栏','M3 5h18v14H3z M13 5v14'],
+      ['mascot','小窗','M3 5h18v14H3z M12 11h7v6h-7z']
+    ];
+    let mascotModeBtn=null;
+    function getMascotAnchor(){
+      const direct=g.DNSMascot?.getAnchorRect?.();
+      if(direct&&Number.isFinite(direct.x)&&Number.isFinite(direct.y))return direct;
+      const st=g.DNSMascot?.getState?.();
+      if(st&&st.mounted){
+        const actor=document.querySelector('#dns-mascot-root .dns-mascot-actor');
+        const r=actor?.getBoundingClientRect();
+        return {
+          x:Number.isFinite(st.x)?st.x:(r?Math.round(r.left):window.innerWidth-120),
+          y:Number.isFinite(st.y)?st.y:(r?Math.round(r.top):window.innerHeight-170),
+          w:r&&r.width>0?Math.round(r.width):(st.state==='peek'?62:96),
+          h:r&&r.height>0?Math.round(r.height):(st.state==='peek'?116:146),
+          dock:st.dock||'float'
+        };
+      }
+      return null;
+    }
+    function positionMascot(anchor){
+      if(anchor)lastAnchor=anchor;
+      const vw=window.innerWidth,vh=window.innerHeight;
+      if(vw<=610){
+        dialog.style.removeProperty('--mascot-chat-left');
+        dialog.style.removeProperty('--mascot-chat-top');
+        return;
+      }
+      const a=anchor||lastAnchor||getMascotAnchor();
+      const margin=12,vMargin=16,gap=14;
+      const panelW=Math.min(420,vw-24),panelH=Math.min(600,vh-32);
+      let left=vw-margin-panelW,top=vh-vMargin-panelH;
+      if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)){
+        const aw=a.w||96,ah=a.h||146,dock=a.dock||'float';
+        const onLeft=dock==='left'||(dock!=='right'&&(a.x+aw/2)<vw/2);
+        if(onLeft){
+          const rightSpace=vw-margin-(a.x+aw+gap);
+          const leftSpace=a.x-gap-margin;
+          left=rightSpace>=panelW?a.x+aw+gap:leftSpace>=panelW?a.x-gap-panelW:vw-margin-panelW;
+        }else{
+          const leftSpace=a.x-gap-margin;
+          const rightSpace=vw-margin-(a.x+aw+gap);
+          left=leftSpace>=panelW?a.x-gap-panelW:rightSpace>=panelW?a.x+aw+gap:margin;
+        }
+        const centerY=a.y+ah/2;
+        top=centerY-panelH*0.65;
+      }
+      left=Math.max(margin,Math.min(vw-margin-panelW,Math.round(left)));
+      top=Math.max(vMargin,Math.min(vh-vMargin-panelH,Math.round(top)));
+      dialog.style.setProperty('--mascot-chat-left',left+'px');
+      dialog.style.setProperty('--mascot-chat-top',top+'px');
+    }
+    function syncMascotChrome(){
+      const mounted=Boolean(g.DNSMascot?.isMounted?.());
+      const isMascot=dialog.dataset.window==='mascot';
+      if(mascotModeBtn)mascotModeBtn.hidden=!mounted;
+      title.textContent=isMascot?'和宏 AI 小助手':'问看板';
+      exit.setAttribute('aria-label',isMascot?'关闭和宏 AI 小助手':'关闭问看板');
+      const sprite=mounted?g.DNSMascot?.sprites?.idle:'';
+      if(isMascot&&sprite){
+        if(avatarImg.src!==sprite)avatarImg.src=sprite;
+        avatarBadge.hidden=false;
+      }else{
+        avatarBadge.hidden=true;
+      }
+    }
+    function emitState(){
+      const detail={
+        open:Boolean(dialog.open),
+        mode:dialog.dataset.window||'wide',
+        busy:active,
+        cloudAvailable:Boolean(cloud.available),
+        cloudEnabled:Boolean(cloud.enabled)
+      };
+      const key=[detail.open,detail.mode,detail.busy,detail.cloudAvailable,detail.cloudEnabled].join('|');
+      if(key===lastStateKey)return;
+      lastStateKey=key;
+      document.dispatchEvent(new CustomEvent('dns:dialogue:state',{detail}));
+    }
+    function emitBusy(on,channel){
+      document.dispatchEvent(new CustomEvent('dns:dialogue:busy',{detail:{busy:Boolean(on),channel:channel||'local'}}));
+    }
+    function emitReplied(ok,titleText){
+      document.dispatchEvent(new CustomEvent('dns:dialogue:replied',{detail:{ok:Boolean(ok),title:String(titleText||''),open:Boolean(dialog.open)}}));
+    }
     function setWindowSize(mode){
+      const wasOpen=dialog.open;
+      const prevMode=dialog.dataset.window;
+      const wasModal=wasOpen&&prevMode!=='mascot';
+      const nextModal=mode!=='mascot';
       const top=evidence.getBoundingClientRect().top;
       const anchor=Array.from(evidence.children).find(n=>n.getBoundingClientRect().bottom>top+1);
       const offset=anchor?anchor.getBoundingClientRect().top-top:0;
       dialog.dataset.window=mode;
+      syncMascotChrome();
       views.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.window===mode)));
+      if(mode==='mascot')positionMascot(lastAnchor||getMascotAnchor());
+      if(wasOpen&&wasModal!==nextModal){
+        switchingMode=true;
+        ignoreCloseEvents++;
+        try{
+          dialog.close();
+          if(nextModal)dialog.showModal();
+          else dialog.show();
+        }finally{
+          switchingMode=false;
+        }
+      }
       if(dialog.open&&anchor){
         const adjust=()=>{evidence.scrollTop+=anchor.getBoundingClientRect().top-evidence.getBoundingClientRect().top-offset};
         adjust();
         if(evidence.querySelector('.da-chart'))window.dispatchEvent(new Event('resize'));
       }
+      if(dialog.open)emitState();
     }
     for(const [mode,name,path] of windowSizes){
-      const b=btn(name,()=>setWindowSize(mode),'da-window-option');
+      const b=btn('',()=>setWindowSize(mode),'da-window-option');
       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),stroke=document.createElementNS(icon.namespaceURI,'path');
       icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');stroke.setAttribute('d',path);
-      icon.append(stroke);b.prepend(icon);b.dataset.window=mode;views.append(b);
+      icon.append(stroke);b.append(icon,el('span','da-window-label',name));
+      b.dataset.window=mode;b.title=name;b.setAttribute('aria-label',name);
+      if(mode==='mascot'){mascotModeBtn=b;b.hidden=!g.DNSMascot?.isMounted?.()}
+      views.append(b);
     }
     setWindowSize('wide');
-    const head=div('da-talk-top',div('da-row',title,flag),div('da-window-actions',views,exit));
+    const titleGroup=div('da-row da-talk-title-group',title,flag);
+    const head=div('da-talk-top',div('da-talk-brand',avatarBadge,titleGroup),div('da-window-actions',views,exit));
     const form=el('form','da-compose'),submit=btn('提问',()=>{},'da-button da-primary');submit.type='submit';
     const discover=btn('AI 找指标',findEvidence);discover.hidden=true;discover.title='根据输入框的问题从可用指标目录推荐取数范围';
     input.maxLength=420;input.wrap='soft';input.placeholder='输入问题，例如“预测德国扩展坞下一个完整月销量”';input.setAttribute('aria-label','看板问题');input.rows=2;input.autocomplete='off';input.spellcheck=false;
@@ -41160,6 +41558,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       modelLabel.hidden=!ready||cloud.enabled;
       cloud.refresh();submit.disabled=active||cloud.checking;
       showFinder();
+      if(dialog.open)emitState();
     }
     function showFinder(){
       discover.hidden=cloud.enabled||!ready||!model.checked||active||ctx.state.platform==='zhaopin'||!['all','metrics','page'].includes(scope);
@@ -41175,7 +41574,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       const meta=list.map(([pid,m])=>pid+'|'+m[0].replace(/[|\r\n]/g,' ').slice(0,29));
       if(!meta.length){status.textContent='当前范围没有可检索的数值序列。';return}
       const chunks=[];for(let i=0;i<meta.length;i+=9)chunks.push(meta.slice(i,i+9).join('\n'));
-      const id=++epoch,job=new AbortController();controller=job;busy(true);
+      const id=++epoch,job=new AbortController();controller=job;busy(true,'local-ai');
       const timer=setTimeout(()=>job.abort(),74000);status.textContent='正在本机根据指标名称筛选。尚未读取数值。';
       try{
         const reply=await fetch('/api/interpret',{method:'POST',credentials:'omit',cache:'no-store',signal:job.signal,
@@ -41190,7 +41589,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         status.textContent='本机 AI 推荐 '+label+'。可修改勾选，再点击“按选择查数”。';
         picked.focus();
       }catch{if(id===epoch)status.textContent='本次指标检索未完成，可在“自选指标”手动选择。'}
-      finally{clearTimeout(timer);if(id===epoch){controller=null;busy(false)}}
+      finally{clearTimeout(timer);if(id===epoch){controller=null;busy(false,'local-ai')}}
     }
     async function detect(){
       if(!isLocal){updateFlag();return}
@@ -41226,20 +41625,27 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       picker.hidden=key!=='selected';picker.open=key==='selected'&&!ctx.state.selected.length;
       if(key==='selected'){search.value='';chooseMetrics()}
       scopeWrap.replaceChildren(select('取数范围',opts,key,v=>{selectScope(v);scopeWrap.querySelector('select').focus()},'daTalkScope'));
+      const sel=scopeWrap.querySelector('select');if(sel)sel.disabled=active;
       meters();suggestions();updateFlag();
     }
     function reset(){
       epoch++;controller?.abort();history=[];last=null;input.value='';ctx.state.selected=[];matches.replaceChildren();pickedTags.replaceChildren();evidence.replaceChildren(intro);
-      cloud.reset();busy(false);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;indexTurns();sizeInput();
+      cloud.reset();busy(false,lastChannel);selectScope(ctx.state.platform==='zhaopin'?'hr':'all');download.disabled=true;indexTurns();sizeInput();
       if(dialog.open)input.focus();
     }
-    function busy(on){
+    function busy(on,channel){
+      const changed=active!==on;
+      if(channel)lastChannel=channel;
       active=on;cloud.setBusy(on);submit.disabled=on||cloud.checking;cancel.hidden=!on;download.disabled=on||!history.length;
       cancel.textContent=cloud.enabled?'停止':'停止解读';submit.hidden=on;model.disabled=on;
       showFinder();
       choices.querySelectorAll('button').forEach(b=>b.disabled=on);
       const picker=scopeWrap.querySelector('select');if(picker)picker.disabled=on;
       if(scope==='selected')chooseMetrics();
+      if(changed){
+        emitBusy(on,channel||lastChannel);
+        if(dialog.open)emitState();
+      }
     }
     function save(){
       if(!history.length)return;
@@ -41357,7 +41763,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       if(scope==='selected'&&ctx.state.selected.length)picker.open=false;
       const id=++epoch;updateFlag();
       input.value='';sizeInput();intro.remove();
-      let hit,plan;
+      let hit,plan,lookupFailed=false;
       try{
         hit=cloud.enabled?cloud.lookup(query,scope,last):g.DNSLookup.answer(query,scope,ctx,last);
         if(cloud.enabled){
@@ -41370,18 +41776,20 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         }
         last=hit.context?{...hit.context,refs:hit.refs.slice()}:hit.stop?last:{group:scope,refs:hit.refs.slice()};
       }catch(e){
+        lookupFailed=true;
         console.error('查数异常',e);hit={title:'当前证据不完整',facts:['暂时无法核算该问题，请换一个指标或查询范围。'],refs:[],stop:true};
       }
       const item={q:query,scope:labels[scope],a:hit,at:new Date().toISOString()};
       if(hit.chatDocs)item.sources=hit.chatDocs.map(d=>[d.ref,d.url].filter(Boolean).join(' '));
       history.push(item);
       if(history.length>25){history.shift();evidence.firstElementChild?.remove()}
-      const {row,ai}=write(query,hit,plan);meters();suggestions();busy(false);input.focus({preventScroll:true});
+      const {row,ai}=write(query,hit,plan);meters();suggestions();busy(false,'local');input.focus({preventScroll:true});
       row.scrollIntoView({block:'start',behavior:'instant'});live.textContent=hit.title+'。'+hit.facts[0];
       if(cloud.enabled){
-        if(!plan?.body)return;
+        if(!plan?.body){emitReplied(!lookupFailed,hit.title);return}
+        const ch=plan.body.web?'cloud-web':'cloud-ai';
         const job=new AbortController();controller=job;
-        const timeout=setTimeout(()=>job.abort(),58500);busy(true);
+        const timeout=setTimeout(()=>job.abort(),58500);busy(true,ch);
         try{
           await cloud.request(plan,ai,item,job.signal,()=>id===epoch);
           if(id===epoch&&dialog.open){
@@ -41395,13 +41803,18 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
             if(evidence.scrollTop+evidence.clientHeight>=row.offsetTop-evidence.offsetTop-24)row.scrollIntoView({block:'start',behavior:'instant'});
           }
         }finally{
-          clearTimeout(timeout);if(id===epoch){controller=null;busy(false);suggestions()}
+          clearTimeout(timeout);
+          if(id===epoch){
+            controller=null;busy(false,ch);suggestions();
+            if(!job.signal.aborted)emitReplied(Boolean(item.ai||item.external),hit.title);
+          }
         }
         return;
       }
-      if(!ready||!model.checked||hit.stop||!hit.refs.length)return;
+      if(!ready||!model.checked||hit.stop||!hit.refs.length){emitReplied(!lookupFailed,hit.title);return}
       const job=new AbortController();controller=job;const timeout=setTimeout(()=>job.abort(),76000);
-      busy(true);ai.hidden=false;ai.append(txt('正在本机解读，计算结果已列出。','da-small'));
+      busy(true,'local-ai');ai.hidden=false;ai.append(txt('正在本机解读，计算结果已列出。','da-small'));
+      let localAiOk=false;
       try{
         const r=await fetch('/api/interpret',{method:'POST',credentials:'omit',cache:'no-store',signal:job.signal,
           headers:{'Content-Type':'application/json','X-DNS-Panel':'1'},
@@ -41409,7 +41822,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         if(!r.ok)throw Error('unavailable');
         const out=await r.json();if(id!==epoch)return;
         if(!out.meaning||!out.next||!out.engine)throw Error('invalid');
-        item.ai=out.meaning+' '+out.next;item.model=out.engine;
+        item.ai=out.meaning+' '+out.next;item.model=out.engine;localAiOk=true;
         ai.replaceChildren(el('strong','','本机 AI 解读 · '+out.topic),txt(out.meaning,'da-body'),txt('可核对的下一步　'+out.next,'da-note'),txt(out.engine+' · 模型从已核定解释中选读，数字由看板计算。','da-small'));
         if(Number.isInteger(out.evidence)&&out.evidence>=1&&out.evidence<=hit.facts.length){
           ai.append(summary('模型选取的证据',txt(hit.facts[out.evidence-1])));
@@ -41419,21 +41832,81 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         if(id===epoch)ai.replaceChildren(txt(job.signal.aborted?'解读已停止。上方查数结果已保留。':'未取得通过检查的模型解读。请以上方计算和取数依据为准。','da-small'));
       }finally{
         clearTimeout(timeout);
-        if(id===epoch){controller=null;busy(false)}
+        if(id===epoch){
+          controller=null;busy(false,'local-ai');
+          if(!job.signal.aborted)emitReplied(localAiOk,hit.title);
+        }
       }
     }
     function heading(s,n){return String(s).slice(0,n)}
     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();askNow()}});
     form.addEventListener('submit',e=>{e.preventDefault();askNow()});
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-    dialog.addEventListener('close',()=>{controller?.abort();if(origin?.isConnected&&!origin.hidden)origin.focus({preventScroll:true})});
-    dialog.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
-    reset();updateFlag();detect();
-    return {reset,open(key,query){
-      if(!dialog.open){origin=document.activeElement;dialog.showModal()}
-      selectScope(key||scope);cloud.open();if(query)input.value=query;sizeInput();syncTurn();
-      input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
-    }};
+    dialog.addEventListener('click',e=>{if(e.target===dialog&&dialog.dataset.window!=='mascot')dialog.close()});
+    dialog.addEventListener('close',()=>{
+      if(ignoreCloseEvents>0){ignoreCloseEvents--;return}
+      if(switchingMode||dialog.open)return;
+      controller?.abort();
+      emitState();
+      if(origin?.isConnected&&!origin.hidden&&!origin.closest?.('#daTalkBox'))origin.focus({preventScroll:true});
+    });
+    dialog.addEventListener('keydown',e=>{
+      if(e.key?.toLowerCase()==='q'&&e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.repeat&&dialog.dataset.window==='mascot'){
+        e.preventDefault();e.stopPropagation();setWindowSize('wide');input.focus({preventScroll:true});return;
+      }
+      if(e.key!=='Escape')e.stopPropagation();
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&dialog.open&&dialog.dataset.window==='mascot'){
+        if(document.querySelectorAll('dialog[open]').length>1)return;
+        e.preventDefault();dialog.close();
+      }
+    });
+    document.addEventListener('dns:mascot:lifecycle',e=>{
+      syncMascotChrome();
+      if(e.detail&&e.detail.mounted===false&&dialog.open&&dialog.dataset.window==='mascot')dialog.close();
+    });
+    window.addEventListener('resize',()=>{
+      if(dialog.open&&dialog.dataset.window==='mascot')positionMascot(lastAnchor||getMascotAnchor());
+    });
+    reset();updateFlag();detect();syncMascotChrome();
+    return {
+      reset,
+      open(key,query){
+        const wasOpen=dialog.open;
+        if(!wasOpen)origin=document.activeElement;
+        if(dialog.dataset.window==='mascot'){
+          setWindowSize('wide');
+          if(!dialog.open)dialog.showModal();
+        }else if(!wasOpen){
+          dialog.showModal();
+        }
+        syncMascotChrome();
+        selectScope(key||scope);cloud.open();if(query)input.value=query;sizeInput();syncTurn();emitState();
+        input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
+      },
+      openMascot(anchor){
+        if(anchor)lastAnchor=anchor;
+        const wasOpen=dialog.open;
+        if(!wasOpen)origin=document.activeElement;
+        if(dialog.dataset.window!=='mascot')setWindowSize('mascot');
+        positionMascot(anchor||lastAnchor);
+        if(!dialog.open)dialog.show();
+        syncMascotChrome();
+        if(!active)selectScope(scope);
+        cloud.openForMascot();sizeInput();syncTurn();emitState();
+        input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length);
+      },
+      closeMascot(){
+        if(dialog.open&&dialog.dataset.window==='mascot')dialog.close();
+      },
+      repositionMascot(anchor){
+        if(anchor)lastAnchor=anchor;
+        if(dialog.open&&dialog.dataset.window==='mascot')positionMascot(anchor||lastAnchor);
+      },
+      getState(){
+        return {open:Boolean(dialog.open),mode:dialog.dataset.window||'wide'};
+      }
+    };
   }
   g.DNSDialogue={mount};
 })(window);
@@ -42368,7 +42841,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 
 /* DNS 和宏看板 · 2D AI 小助手交互引擎（生产解耦版，零外部依赖、零网络请求、Fail-Closed 挂件门控）
  * 角色策略：高管(executive) / 主管(manager/supervisor) 页面零挂载本 2D 小助手挂件（保持正式编辑部视觉并正常保留原「AI 问看板」）；仅普通员工(staff)显示。
- * 交互契约：自由拖拽 + 摆锤阻尼 + 左右磁吸贴边探头 + 6态生命感 + 预留 onAsk / dns:mascot:ask 问答钩子。
+ * 交互契约：自由拖拽 + 摆锤阻尼 + 左右磁吸贴边探头 + 6态生命感 + 伴随式 AI 问答桥接（window.DNSMascotChat）+ onAsk / dns:mascot:ask 扩展钩子。
  */
 (() => {
   'use strict';
@@ -42385,26 +42858,26 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   const DRAG_THRESHOLD_PX = 6;
 
   const LINES = [
-    '嗨~ 我是和宏看板小助手（2D 设计原型）',
-    '拖我到屏幕左右边缘，我会乖乖贴边挂着不挡图表哦~',
-    '当前仅展示 2D 形象与交互，暂未接入真实问答功能~',
-    '高管与主管视图会自动隐藏 Q 版小助手，正常保留原有「AI 问看板」哦~',
+    '嗨~ 我是和宏 AI 小助手，点我随时提问查数，不用滑回顶部哦~',
+    '拖我到左右边缘可贴边挂着，点我就能对话~',
+    '支持看板查数、AI 解读与来源核对，还能一键切换大窗或侧栏~',
+    '打开伴随小窗时页面照样可以自由滚动，边看图表边提问超方便~',
     '双击我可以在「贴边探头」与「自由悬浮」间快速切换~'
   ];
 
   const PEEK_LINES = [
-    '嘿，我在边上探个头~ 点我就能互动哦！',
-    '贴边挂着完全不挡表格，拖我就能换边~',
-    '（2D 原型）悬停我就探出来打招呼啦~'
+    '嘿，我在边上探个头~ 点我就能随时提问查数哦！',
+    '拖我到左右边缘可贴边挂着，点我就能对话~',
+    '贴边挂着完全不挡图表，随时点我展开 AI 对话~'
   ];
 
   const WAKE_LINES = [
-    '唔…刚刚打了个小盹，随时待命~',
-    '醒来啦！继续陪你逛和宏数据看板~'
+    '唔…刚刚打了个小盹，点我随时继续提问查数~',
+    '醒来啦！有问题随时点我，不用滑回顶部哦~'
   ];
 
   const THINK_LINES = [
-    '思考态演示：未来接入「问AI」等待回答时我会像这样翻笔记哦~'
+    '正在帮你翻看看板数据与依据，马上就好~'
   ];
 
   /* ==================== 1. Fail-Closed 权限门控策略 ==================== */
@@ -42674,6 +43147,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   let posX = 0;
   let posY = 0;
   let cardOpen = false;
+  let chatOpen = false;
+  let dialogueBusy = false;
   let lineIdx = 0;
   let peekLineIdx = 0;
   let sleepyAfterMs = DEFAULT_SLEEPY_MS;
@@ -42684,6 +43159,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
   let sleepyTimer = 0;
   let thinkTimer = 0;
   let hopTimer = 0;
+  let happyTimer = 0;
   let rafId = 0;
 
   let dragCtx = null;
@@ -42695,7 +43171,41 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
     if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
     if (hopTimer) { clearTimeout(hopTimer); hopTimer = 0; }
+    if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function getAnchorRect() {
+    const d = actorDims(curState);
+    return {
+      x: Math.round(posX),
+      y: Math.round(posY),
+      w: d.w,
+      h: d.h,
+      dock: curDock
+    };
+  }
+
+  function isMascotChatOpen() {
+    try {
+      const bridge = window.DNSMascotChat;
+      if (!bridge || typeof bridge.isOpen !== 'function') return false;
+      const st = bridge.isOpen();
+      return Boolean(st && st.open && st.mode === 'mascot');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncChatPosition() {
+    if (!mounted) return;
+    try {
+      const bridge = window.DNSMascotChat;
+      if (!bridge || typeof bridge.reposition !== 'function') return;
+      if (isMascotChatOpen()) {
+        bridge.reposition(getAnchorRect());
+      }
+    } catch (_) {}
   }
 
   function spriteKeyFor(stateName) {
@@ -42891,7 +43401,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     }
   }
 
-  function showPrototypeCard(lineText) {
+  function showFallbackCard(lineText) {
     if (!mounted || !popoverEl || !bubbleBoxEl || !cardBoxEl || !cardLineEl) return;
     if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = 0; }
     cardOpen = true;
@@ -42918,10 +43428,10 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 
   function scheduleSleepy() {
     if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
-    if (!mounted || curState !== 'idle' || cardOpen || lockedPreviewState) return;
+    if (!mounted || curState !== 'idle' || cardOpen || chatOpen || dialogueBusy || lockedPreviewState) return;
     sleepyTimer = setTimeout(() => {
       sleepyTimer = 0;
-      if (mounted && curState === 'idle' && !cardOpen && !dragCtx) {
+      if (mounted && curState === 'idle' && !cardOpen && !chatOpen && !dialogueBusy && !dragCtx) {
         applyState('sleepy', { fromAuto: true });
       }
     }, sleepyAfterMs);
@@ -43001,11 +43511,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     syncSprite();
     applyPosition(options.animate !== false);
     if (options.persist !== false) persistCurrentPos();
+    syncChatPosition();
     scheduleSleepy();
 
-    if (options.announce) {
-      if (target === 'left') showBubble('贴在左边啦，完全不挡图表哦~', { duration: 3200 });
-      else if (target === 'right') showBubble('乖乖贴在右边啦，需要我时点一下就行~', { duration: 3200 });
+    if (options.announce && !chatOpen) {
+      if (target === 'left') showBubble('贴在左边啦，点我就能随时对话哦~', { duration: 3200 });
+      else if (target === 'right') showBubble('乖乖贴在右边啦，需要提问点一下就行~', { duration: 3200 });
       else showBubble('弹出悬浮模式啦~ 可以把我拖到任意位置！', { duration: 3000 });
     }
     document.dispatchEvent(new CustomEvent('dns:mascot:state', {
@@ -43016,13 +43527,10 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 
   function handleAskClick() {
     if (!mounted) return;
-    if (curState === 'sleepy') {
+    const wasSleepy = curState === 'sleepy';
+    if (wasSleepy) {
       lockedPreviewState = null;
       applyState(curDock === 'float' ? 'idle' : 'peek');
-      triggerHop();
-      showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3600 });
-      lineIdx++;
-      return;
     }
 
     const ctx = detectPageContext();
@@ -43031,7 +43539,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       department: ctx.department,
       role: curRole,
       state: curState,
-      dock: curDock
+      dock: curDock,
+      wokeFromSleep: wasSleepy
     };
 
     const ev = new CustomEvent('dns:mascot:ask', { cancelable: true, detail });
@@ -43046,15 +43555,42 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 
     if (handled) return;
 
-    // 原型模式：本地切换趣味互动卡，零网络请求
+    const bridge = window.DNSMascotChat;
+    if (bridge && typeof bridge.isReady === 'function' && bridge.isReady()) {
+      const wasOpen = isMascotChatOpen();
+      hidePopover();
+      try {
+        bridge.toggle(getAnchorRect());
+      } catch (_) {
+        triggerHop();
+        const fallbackLine = LINES[lineIdx % LINES.length];
+        lineIdx = (lineIdx + 1) % LINES.length;
+        showFallbackCard(fallbackLine);
+        return;
+      }
+      const nowOpen = typeof bridge.isOpen === 'function' ? isMascotChatOpen() : !wasOpen;
+      if (nowOpen) {
+        hidePopover();
+        triggerHop();
+      }
+      return;
+    }
+
+    // 独立预览无看板问答引擎时的本地兜底交互
+    if (wasSleepy) {
+      triggerHop();
+      showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3600 });
+      lineIdx = (lineIdx + 1) % LINES.length;
+      return;
+    }
     triggerHop();
     if (cardOpen) {
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(LINES[lineIdx]);
+      showFallbackCard(LINES[lineIdx]);
     } else {
       const line = LINES[lineIdx % LINES.length];
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(line);
+      showFallbackCard(line);
     }
   }
 
@@ -43093,6 +43629,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       hidePopover();
       lockedPreviewState = null;
       if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
+      if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
       curDock = 'float';
       curState = 'drag';
       rootEl.dataset.state = 'drag';
@@ -43166,11 +43703,12 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       dockTo('right', { animate: true, persist: true, announce: true });
     } else {
       curDock = 'float';
-      const pt = clampCoords(posX, posY, 'idle', 'float');
+      const pt = clampCoords(posX, posY, dialogueBusy ? 'thinking' : 'idle', 'float');
       posX = pt.x;
       posY = pt.y;
-      applyState('idle', { settle: true });
+      applyState(dialogueBusy ? 'thinking' : 'idle', { settle: true });
       persistCurrentPos();
+      syncChatPosition();
     }
   }
 
@@ -43201,7 +43739,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     stage.setAttribute('tabindex', '0');
     stage.setAttribute('role', 'application');
     stage.setAttribute('aria-roledescription', '可拖动2D小助手');
-    stage.setAttribute('aria-label', '和宏看板 AI 小助手（2D 设计原型），拖动可移动并贴边吸附，点击查看原型互动');
+    stage.setAttribute('aria-label', '和宏看板 AI 小助手，点击随时打开 AI 对话与查数小窗，拖动可移动并贴边吸附');
 
     const slide = document.createElement('div');
     slide.className = 'dns-mascot-slide';
@@ -43276,7 +43814,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     const cDot = document.createElement('span');
     cDot.className = 'dns-mascot-dot';
     cDot.setAttribute('aria-hidden', 'true');
-    badge.append(cDot, document.createTextNode('2D 拟人交互原型 · 暂未接入问答功能'));
+    badge.append(cDot, document.createTextNode('和宏 AI 小助手 · 伴随问答'));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -43289,7 +43827,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     body.className = 'dns-mascot-card-body';
     const title = document.createElement('p');
     title.className = 'dns-mascot-card-title';
-    title.textContent = '和宏看板小助手';
+    title.textContent = '和宏 AI 小助手';
     const line = document.createElement('p');
     line.className = 'dns-mascot-card-line';
     line.textContent = LINES[0];
@@ -43319,7 +43857,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
 
     const foot = document.createElement('p');
     foot.className = 'dns-mascot-card-foot';
-    foot.textContent = '当前仅展示 2D 形象与物理交互，不发起任何联网请求；高管与主管页面不挂载此 Q 版挂件，保留正式「AI 问看板」。';
+    foot.textContent = '当前为独立预览环境，暂未检测到看板问答引擎；在正式看板中点击小助手即可直接打开 AI 伴随对话。';
 
     body.append(title, line, actions, foot);
     card.append(head, body);
@@ -43356,14 +43894,14 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       if (curState === 'sleepy') {
         lockedPreviewState = null;
         applyState(curDock === 'float' ? 'hover' : 'peek');
-        if (!cardOpen) showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3200 });
+        if (!cardOpen && !chatOpen) showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3200 });
         return;
       }
       if (curState === 'idle') {
         applyState('hover');
         return;
       }
-      if (curState === 'peek' && !cardOpen) {
+      if (curState === 'peek' && !cardOpen && !chatOpen) {
         showBubble(PEEK_LINES[peekLineIdx % PEEK_LINES.length], { duration: 3400 });
         peekLineIdx = (peekLineIdx + 1) % PEEK_LINES.length;
       }
@@ -43411,6 +43949,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         posY = pt.y;
         applyPosition(false);
         persistCurrentPos();
+        syncChatPosition();
       }
     }, sig);
 
@@ -43435,7 +43974,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       triggerHop();
       const line = LINES[lineIdx % LINES.length];
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(line);
+      showFallbackCard(line);
     }, sig);
 
     els.btnThink.addEventListener('click', e => {
@@ -43478,6 +44017,70 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       posX = pt.x;
       posY = pt.y;
       applyPosition(false);
+      syncChatPosition();
+    }, sig);
+
+    // 监听真实 AI 问答事件：同步对话窗口状态、思考态与回复喜悦反应（全部绑定 ac.signal，卸载零泄漏）
+    document.addEventListener('dns:dialogue:state', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      const nextChatOpen = Boolean(detail.open && detail.mode === 'mascot');
+      chatOpen = nextChatOpen;
+      rootEl.classList.toggle('is-chat-open', chatOpen);
+
+      if (chatOpen) {
+        if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
+        if (curState === 'sleepy') {
+          lockedPreviewState = null;
+          applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false });
+        }
+        hidePopover();
+        syncChatPosition();
+      } else {
+        if (detail.open && detail.mode !== 'mascot') {
+          hidePopover();
+        }
+        scheduleSleepy();
+      }
+    }, sig);
+
+    document.addEventListener('dns:dialogue:busy', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      dialogueBusy = Boolean(detail.busy);
+      if (dialogueBusy) {
+        if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
+        if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
+        if (!dragCtx) {
+          applyState('thinking', { notify: false, settle: true });
+        }
+      } else if (!dragCtx && curState === 'thinking') {
+        lockedPreviewState = null;
+        applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false, settle: true });
+      }
+    }, sig);
+
+    document.addEventListener('dns:dialogue:replied', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      dialogueBusy = false;
+      if (!dragCtx) {
+        if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
+        applyState('happy', { notify: false, settle: true });
+        triggerHop();
+        happyTimer = setTimeout(() => {
+          happyTimer = 0;
+          if (!mounted || dragCtx || dialogueBusy || curState !== 'happy') return;
+          if (rootEl && rootEl.classList.contains('is-hovered')) {
+            applyState(curDock === 'float' ? 'hover' : 'peek', { notify: false, settle: true });
+          } else {
+            applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false, settle: true });
+          }
+        }, 1100);
+      }
+      if (!detail.open) {
+        showBubble('回答好啦，点我查看结果~', { duration: 4200 });
+      }
     }, sig);
 
     // 挂载态下监听外部直接修改 data-dns-role / data-ai-mascot，若变为拒绝则立即零泄漏卸载
@@ -43501,7 +44104,15 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     clearAllTimers();
     dragCtx = null;
     cardOpen = false;
+    const shouldCloseChat = chatOpen || isMascotChatOpen();
+    chatOpen = false;
+    dialogueBusy = false;
     lockedPreviewState = null;
+    if (shouldCloseChat) {
+      try {
+        window.DNSMascotChat?.close?.();
+      } catch (_) {}
+    }
     if (attrObs) {
       attrObs.disconnect();
       attrObs = null;
@@ -43557,7 +44168,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     scheduleSleepy();
 
     if (options.silent !== true) {
-      showBubble('嗨~ 我是和宏看板小助手（2D 设计原型）· 拖我到边缘可贴边吸附哦~', { duration: 4800 });
+      showBubble('嗨~ 我是和宏 AI 小助手，点我随时提问查数，不用滑回顶部哦~', { duration: 4800 });
     }
 
     document.dispatchEvent(new CustomEvent('dns:mascot:lifecycle', {
@@ -43608,7 +44219,8 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
     posY = pt.y;
     applyState('idle', { settle: true });
     persistCurrentPos();
-    showBubble('已回到右下角默认位置啦~', { duration: 2800 });
+    syncChatPosition();
+    if (!chatOpen) showBubble('已回到右下角默认位置啦~', { duration: 2800 });
   }
 
   const MascotAPI = Object.freeze({
@@ -43628,6 +44240,9 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       return dockTo(side, { animate: true, persist: true, announce: true });
     },
     resetPosition,
+    getAnchorRect() {
+      return mounted ? getAnchorRect() : null;
+    },
     onAsk(fn) {
       if (typeof fn !== 'function') return () => {};
       askHandlers.add(fn);
@@ -43643,6 +44258,7 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
         x: Math.round(posX),
         y: Math.round(posY),
         cardOpen,
+        chatOpen,
         policy: resolvePolicy()
       };
     },
@@ -43737,13 +44353,28 @@ document.getElementById('provRows').addEventListener('keydown',function(e){
       moreName.textContent='更多工具';root.dataset.tool='';
       if(returnFocus)(originButton(was)||origin||talk).focus();
     }
-    function ask(scope,query){
+    function ensureAssistant(){
       if(!assistant)assistant=window.DNSDialogue.mount(info);
-      assistant.open(scope,query);
+      return assistant;
     }
+    function ask(scope,query){
+      ensureAssistant().open(scope,query);
+    }
+    window.DNSMascotChat=Object.freeze({
+      open(anchor){ensureAssistant().openMascot(anchor)},
+      close(){assistant?.closeMascot()},
+      toggle(anchor){
+        const state=assistant?.getState?.();
+        if(state?.open&&state.mode==='mascot')assistant.closeMascot();
+        else ensureAssistant().openMascot(anchor);
+      },
+      reposition(anchor){assistant?.repositionMascot(anchor)},
+      isOpen(){return assistant?.getState?.()||{open:false,mode:'wide'}},
+      isReady(){return true}
+    });
     document.addEventListener('keydown',e=>{
       if(e.key?.toLowerCase()==='q'&&e.altKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.repeat&&!e.defaultPrevented&&
-         !document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
+         !document.querySelector('dialog[open]:not(#daTalkBox[data-window="mascot"])')&&!e.target.closest?.('input,textarea,select,[contenteditable="true"]')){
         e.preventDefault();ask(null,null);
       }
     });

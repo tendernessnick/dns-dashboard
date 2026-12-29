@@ -1,6 +1,6 @@
 /* DNS 和宏看板 · 2D AI 小助手交互引擎（生产解耦版，零外部依赖、零网络请求、Fail-Closed 挂件门控）
  * 角色策略：高管(executive) / 主管(manager/supervisor) 页面零挂载本 2D 小助手挂件（保持正式编辑部视觉并正常保留原「AI 问看板」）；仅普通员工(staff)显示。
- * 交互契约：自由拖拽 + 摆锤阻尼 + 左右磁吸贴边探头 + 6态生命感 + 预留 onAsk / dns:mascot:ask 问答钩子。
+ * 交互契约：自由拖拽 + 摆锤阻尼 + 左右磁吸贴边探头 + 6态生命感 + 伴随式 AI 问答桥接（window.DNSMascotChat）+ onAsk / dns:mascot:ask 扩展钩子。
  */
 (() => {
   'use strict';
@@ -17,26 +17,26 @@
   const DRAG_THRESHOLD_PX = 6;
 
   const LINES = [
-    '嗨~ 我是和宏看板小助手（2D 设计原型）',
-    '拖我到屏幕左右边缘，我会乖乖贴边挂着不挡图表哦~',
-    '当前仅展示 2D 形象与交互，暂未接入真实问答功能~',
-    '高管与主管视图会自动隐藏 Q 版小助手，正常保留原有「AI 问看板」哦~',
+    '嗨~ 我是和宏 AI 小助手，点我随时提问查数，不用滑回顶部哦~',
+    '拖我到左右边缘可贴边挂着，点我就能对话~',
+    '支持看板查数、AI 解读与来源核对，还能一键切换大窗或侧栏~',
+    '打开伴随小窗时页面照样可以自由滚动，边看图表边提问超方便~',
     '双击我可以在「贴边探头」与「自由悬浮」间快速切换~'
   ];
 
   const PEEK_LINES = [
-    '嘿，我在边上探个头~ 点我就能互动哦！',
-    '贴边挂着完全不挡表格，拖我就能换边~',
-    '（2D 原型）悬停我就探出来打招呼啦~'
+    '嘿，我在边上探个头~ 点我就能随时提问查数哦！',
+    '拖我到左右边缘可贴边挂着，点我就能对话~',
+    '贴边挂着完全不挡图表，随时点我展开 AI 对话~'
   ];
 
   const WAKE_LINES = [
-    '唔…刚刚打了个小盹，随时待命~',
-    '醒来啦！继续陪你逛和宏数据看板~'
+    '唔…刚刚打了个小盹，点我随时继续提问查数~',
+    '醒来啦！有问题随时点我，不用滑回顶部哦~'
   ];
 
   const THINK_LINES = [
-    '思考态演示：未来接入「问AI」等待回答时我会像这样翻笔记哦~'
+    '正在帮你翻看看板数据与依据，马上就好~'
   ];
 
   /* ==================== 1. Fail-Closed 权限门控策略 ==================== */
@@ -306,6 +306,8 @@
   let posX = 0;
   let posY = 0;
   let cardOpen = false;
+  let chatOpen = false;
+  let dialogueBusy = false;
   let lineIdx = 0;
   let peekLineIdx = 0;
   let sleepyAfterMs = DEFAULT_SLEEPY_MS;
@@ -316,6 +318,7 @@
   let sleepyTimer = 0;
   let thinkTimer = 0;
   let hopTimer = 0;
+  let happyTimer = 0;
   let rafId = 0;
 
   let dragCtx = null;
@@ -327,7 +330,41 @@
     if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
     if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
     if (hopTimer) { clearTimeout(hopTimer); hopTimer = 0; }
+    if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function getAnchorRect() {
+    const d = actorDims(curState);
+    return {
+      x: Math.round(posX),
+      y: Math.round(posY),
+      w: d.w,
+      h: d.h,
+      dock: curDock
+    };
+  }
+
+  function isMascotChatOpen() {
+    try {
+      const bridge = window.DNSMascotChat;
+      if (!bridge || typeof bridge.isOpen !== 'function') return false;
+      const st = bridge.isOpen();
+      return Boolean(st && st.open && st.mode === 'mascot');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncChatPosition() {
+    if (!mounted) return;
+    try {
+      const bridge = window.DNSMascotChat;
+      if (!bridge || typeof bridge.reposition !== 'function') return;
+      if (isMascotChatOpen()) {
+        bridge.reposition(getAnchorRect());
+      }
+    } catch (_) {}
   }
 
   function spriteKeyFor(stateName) {
@@ -523,7 +560,7 @@
     }
   }
 
-  function showPrototypeCard(lineText) {
+  function showFallbackCard(lineText) {
     if (!mounted || !popoverEl || !bubbleBoxEl || !cardBoxEl || !cardLineEl) return;
     if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = 0; }
     cardOpen = true;
@@ -550,10 +587,10 @@
 
   function scheduleSleepy() {
     if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
-    if (!mounted || curState !== 'idle' || cardOpen || lockedPreviewState) return;
+    if (!mounted || curState !== 'idle' || cardOpen || chatOpen || dialogueBusy || lockedPreviewState) return;
     sleepyTimer = setTimeout(() => {
       sleepyTimer = 0;
-      if (mounted && curState === 'idle' && !cardOpen && !dragCtx) {
+      if (mounted && curState === 'idle' && !cardOpen && !chatOpen && !dialogueBusy && !dragCtx) {
         applyState('sleepy', { fromAuto: true });
       }
     }, sleepyAfterMs);
@@ -633,11 +670,12 @@
     syncSprite();
     applyPosition(options.animate !== false);
     if (options.persist !== false) persistCurrentPos();
+    syncChatPosition();
     scheduleSleepy();
 
-    if (options.announce) {
-      if (target === 'left') showBubble('贴在左边啦，完全不挡图表哦~', { duration: 3200 });
-      else if (target === 'right') showBubble('乖乖贴在右边啦，需要我时点一下就行~', { duration: 3200 });
+    if (options.announce && !chatOpen) {
+      if (target === 'left') showBubble('贴在左边啦，点我就能随时对话哦~', { duration: 3200 });
+      else if (target === 'right') showBubble('乖乖贴在右边啦，需要提问点一下就行~', { duration: 3200 });
       else showBubble('弹出悬浮模式啦~ 可以把我拖到任意位置！', { duration: 3000 });
     }
     document.dispatchEvent(new CustomEvent('dns:mascot:state', {
@@ -648,13 +686,10 @@
 
   function handleAskClick() {
     if (!mounted) return;
-    if (curState === 'sleepy') {
+    const wasSleepy = curState === 'sleepy';
+    if (wasSleepy) {
       lockedPreviewState = null;
       applyState(curDock === 'float' ? 'idle' : 'peek');
-      triggerHop();
-      showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3600 });
-      lineIdx++;
-      return;
     }
 
     const ctx = detectPageContext();
@@ -663,7 +698,8 @@
       department: ctx.department,
       role: curRole,
       state: curState,
-      dock: curDock
+      dock: curDock,
+      wokeFromSleep: wasSleepy
     };
 
     const ev = new CustomEvent('dns:mascot:ask', { cancelable: true, detail });
@@ -678,15 +714,42 @@
 
     if (handled) return;
 
-    // 原型模式：本地切换趣味互动卡，零网络请求
+    const bridge = window.DNSMascotChat;
+    if (bridge && typeof bridge.isReady === 'function' && bridge.isReady()) {
+      const wasOpen = isMascotChatOpen();
+      hidePopover();
+      try {
+        bridge.toggle(getAnchorRect());
+      } catch (_) {
+        triggerHop();
+        const fallbackLine = LINES[lineIdx % LINES.length];
+        lineIdx = (lineIdx + 1) % LINES.length;
+        showFallbackCard(fallbackLine);
+        return;
+      }
+      const nowOpen = typeof bridge.isOpen === 'function' ? isMascotChatOpen() : !wasOpen;
+      if (nowOpen) {
+        hidePopover();
+        triggerHop();
+      }
+      return;
+    }
+
+    // 独立预览无看板问答引擎时的本地兜底交互
+    if (wasSleepy) {
+      triggerHop();
+      showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3600 });
+      lineIdx = (lineIdx + 1) % LINES.length;
+      return;
+    }
     triggerHop();
     if (cardOpen) {
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(LINES[lineIdx]);
+      showFallbackCard(LINES[lineIdx]);
     } else {
       const line = LINES[lineIdx % LINES.length];
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(line);
+      showFallbackCard(line);
     }
   }
 
@@ -725,6 +788,7 @@
       hidePopover();
       lockedPreviewState = null;
       if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
+      if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
       curDock = 'float';
       curState = 'drag';
       rootEl.dataset.state = 'drag';
@@ -798,11 +862,12 @@
       dockTo('right', { animate: true, persist: true, announce: true });
     } else {
       curDock = 'float';
-      const pt = clampCoords(posX, posY, 'idle', 'float');
+      const pt = clampCoords(posX, posY, dialogueBusy ? 'thinking' : 'idle', 'float');
       posX = pt.x;
       posY = pt.y;
-      applyState('idle', { settle: true });
+      applyState(dialogueBusy ? 'thinking' : 'idle', { settle: true });
       persistCurrentPos();
+      syncChatPosition();
     }
   }
 
@@ -833,7 +898,7 @@
     stage.setAttribute('tabindex', '0');
     stage.setAttribute('role', 'application');
     stage.setAttribute('aria-roledescription', '可拖动2D小助手');
-    stage.setAttribute('aria-label', '和宏看板 AI 小助手（2D 设计原型），拖动可移动并贴边吸附，点击查看原型互动');
+    stage.setAttribute('aria-label', '和宏看板 AI 小助手，点击随时打开 AI 对话与查数小窗，拖动可移动并贴边吸附');
 
     const slide = document.createElement('div');
     slide.className = 'dns-mascot-slide';
@@ -908,7 +973,7 @@
     const cDot = document.createElement('span');
     cDot.className = 'dns-mascot-dot';
     cDot.setAttribute('aria-hidden', 'true');
-    badge.append(cDot, document.createTextNode('2D 拟人交互原型 · 暂未接入问答功能'));
+    badge.append(cDot, document.createTextNode('和宏 AI 小助手 · 伴随问答'));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -921,7 +986,7 @@
     body.className = 'dns-mascot-card-body';
     const title = document.createElement('p');
     title.className = 'dns-mascot-card-title';
-    title.textContent = '和宏看板小助手';
+    title.textContent = '和宏 AI 小助手';
     const line = document.createElement('p');
     line.className = 'dns-mascot-card-line';
     line.textContent = LINES[0];
@@ -951,7 +1016,7 @@
 
     const foot = document.createElement('p');
     foot.className = 'dns-mascot-card-foot';
-    foot.textContent = '当前仅展示 2D 形象与物理交互，不发起任何联网请求；高管与主管页面不挂载此 Q 版挂件，保留正式「AI 问看板」。';
+    foot.textContent = '当前为独立预览环境，暂未检测到看板问答引擎；在正式看板中点击小助手即可直接打开 AI 伴随对话。';
 
     body.append(title, line, actions, foot);
     card.append(head, body);
@@ -988,14 +1053,14 @@
       if (curState === 'sleepy') {
         lockedPreviewState = null;
         applyState(curDock === 'float' ? 'hover' : 'peek');
-        if (!cardOpen) showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3200 });
+        if (!cardOpen && !chatOpen) showBubble(WAKE_LINES[lineIdx % WAKE_LINES.length], { duration: 3200 });
         return;
       }
       if (curState === 'idle') {
         applyState('hover');
         return;
       }
-      if (curState === 'peek' && !cardOpen) {
+      if (curState === 'peek' && !cardOpen && !chatOpen) {
         showBubble(PEEK_LINES[peekLineIdx % PEEK_LINES.length], { duration: 3400 });
         peekLineIdx = (peekLineIdx + 1) % PEEK_LINES.length;
       }
@@ -1043,6 +1108,7 @@
         posY = pt.y;
         applyPosition(false);
         persistCurrentPos();
+        syncChatPosition();
       }
     }, sig);
 
@@ -1067,7 +1133,7 @@
       triggerHop();
       const line = LINES[lineIdx % LINES.length];
       lineIdx = (lineIdx + 1) % LINES.length;
-      showPrototypeCard(line);
+      showFallbackCard(line);
     }, sig);
 
     els.btnThink.addEventListener('click', e => {
@@ -1110,6 +1176,70 @@
       posX = pt.x;
       posY = pt.y;
       applyPosition(false);
+      syncChatPosition();
+    }, sig);
+
+    // 监听真实 AI 问答事件：同步对话窗口状态、思考态与回复喜悦反应（全部绑定 ac.signal，卸载零泄漏）
+    document.addEventListener('dns:dialogue:state', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      const nextChatOpen = Boolean(detail.open && detail.mode === 'mascot');
+      chatOpen = nextChatOpen;
+      rootEl.classList.toggle('is-chat-open', chatOpen);
+
+      if (chatOpen) {
+        if (sleepyTimer) { clearTimeout(sleepyTimer); sleepyTimer = 0; }
+        if (curState === 'sleepy') {
+          lockedPreviewState = null;
+          applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false });
+        }
+        hidePopover();
+        syncChatPosition();
+      } else {
+        if (detail.open && detail.mode !== 'mascot') {
+          hidePopover();
+        }
+        scheduleSleepy();
+      }
+    }, sig);
+
+    document.addEventListener('dns:dialogue:busy', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      dialogueBusy = Boolean(detail.busy);
+      if (dialogueBusy) {
+        if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
+        if (thinkTimer) { clearTimeout(thinkTimer); thinkTimer = 0; }
+        if (!dragCtx) {
+          applyState('thinking', { notify: false, settle: true });
+        }
+      } else if (!dragCtx && curState === 'thinking') {
+        lockedPreviewState = null;
+        applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false, settle: true });
+      }
+    }, sig);
+
+    document.addEventListener('dns:dialogue:replied', e => {
+      if (!mounted || !rootEl) return;
+      const detail = (e && e.detail && typeof e.detail === 'object') ? e.detail : {};
+      dialogueBusy = false;
+      if (!dragCtx) {
+        if (happyTimer) { clearTimeout(happyTimer); happyTimer = 0; }
+        applyState('happy', { notify: false, settle: true });
+        triggerHop();
+        happyTimer = setTimeout(() => {
+          happyTimer = 0;
+          if (!mounted || dragCtx || dialogueBusy || curState !== 'happy') return;
+          if (rootEl && rootEl.classList.contains('is-hovered')) {
+            applyState(curDock === 'float' ? 'hover' : 'peek', { notify: false, settle: true });
+          } else {
+            applyState(curDock === 'float' ? 'idle' : 'peek', { notify: false, settle: true });
+          }
+        }, 1100);
+      }
+      if (!detail.open) {
+        showBubble('回答好啦，点我查看结果~', { duration: 4200 });
+      }
     }, sig);
 
     // 挂载态下监听外部直接修改 data-dns-role / data-ai-mascot，若变为拒绝则立即零泄漏卸载
@@ -1133,7 +1263,15 @@
     clearAllTimers();
     dragCtx = null;
     cardOpen = false;
+    const shouldCloseChat = chatOpen || isMascotChatOpen();
+    chatOpen = false;
+    dialogueBusy = false;
     lockedPreviewState = null;
+    if (shouldCloseChat) {
+      try {
+        window.DNSMascotChat?.close?.();
+      } catch (_) {}
+    }
     if (attrObs) {
       attrObs.disconnect();
       attrObs = null;
@@ -1189,7 +1327,7 @@
     scheduleSleepy();
 
     if (options.silent !== true) {
-      showBubble('嗨~ 我是和宏看板小助手（2D 设计原型）· 拖我到边缘可贴边吸附哦~', { duration: 4800 });
+      showBubble('嗨~ 我是和宏 AI 小助手，点我随时提问查数，不用滑回顶部哦~', { duration: 4800 });
     }
 
     document.dispatchEvent(new CustomEvent('dns:mascot:lifecycle', {
@@ -1240,7 +1378,8 @@
     posY = pt.y;
     applyState('idle', { settle: true });
     persistCurrentPos();
-    showBubble('已回到右下角默认位置啦~', { duration: 2800 });
+    syncChatPosition();
+    if (!chatOpen) showBubble('已回到右下角默认位置啦~', { duration: 2800 });
   }
 
   const MascotAPI = Object.freeze({
@@ -1260,6 +1399,9 @@
       return dockTo(side, { animate: true, persist: true, announce: true });
     },
     resetPosition,
+    getAnchorRect() {
+      return mounted ? getAnchorRect() : null;
+    },
     onAsk(fn) {
       if (typeof fn !== 'function') return () => {};
       askHandlers.add(fn);
@@ -1275,6 +1417,7 @@
         x: Math.round(posX),
         y: Math.round(posY),
         cardOpen,
+        chatOpen,
         policy: resolvePolicy()
       };
     },
