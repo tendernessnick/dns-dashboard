@@ -800,6 +800,40 @@
       gate_level: String(s.gate_level || '')
     };
   }
+  var FORBIDDEN_STORE_KEYS = { __proto__: 1, constructor: 1, prototype: 1 };
+  function isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k.length <= 120 && !FORBIDDEN_STORE_KEYS[k];
+  }
+  function sanitizeProductStore(raw) {
+    var src = isObj(raw) ? raw : {};
+    var out = { chkState: {}, specPicked: {}, designPicked: {}, designNotes: {} };
+    if (isObj(src.chkState)) {
+      Object.keys(src.chkState).forEach(function (k) {
+        if (isSafeKey(k) && (src.chkState[k] === 'todo' || src.chkState[k] === 'pass' || src.chkState[k] === 'blocked' || src.chkState[k] === 'na')) {
+          out.chkState[k] = src.chkState[k];
+        }
+      });
+    }
+    ['specPicked', 'designPicked'].forEach(function (field) {
+      if (isObj(src[field])) {
+        Object.keys(src[field]).forEach(function (k) {
+          if (isSafeKey(k) && typeof src[field][k] === 'boolean') out[field][k] = src[field][k];
+        });
+      }
+    });
+    if (isObj(src.designNotes)) {
+      Object.keys(src.designNotes).forEach(function (k) {
+        if (isSafeKey(k) && typeof src.designNotes[k] === 'string') out.designNotes[k] = src.designNotes[k].slice(0, 2000);
+      });
+    }
+    if (isSafeKey(src.cmpA)) out.cmpA = src.cmpA;
+    if (isSafeKey(src.cmpB)) out.cmpB = src.cmpB;
+    return out;
+  }
+  function hasProductData(s) {
+    return Object.keys(s.chkState || {}).length > 0 || Object.keys(s.specPicked || {}).length > 0 ||
+      Object.keys(s.designPicked || {}).length > 0 || Object.keys(s.designNotes || {}).length > 0;
+  }
   function readStore(key) {
     var full = STORE_PREFIX + key;
     try {
@@ -819,6 +853,46 @@
     try {
       if (global.localStorage) global.localStorage.setItem(full, JSON.stringify(val));
     } catch (_) { /* ignore */ }
+  }
+  function loadStableProductStore(page, snap) {
+    var stableKey = 'stable:' + page;
+    var raw = readStore(stableKey);
+    var data = sanitizeProductStore(raw);
+    var meta = isObj(raw._meta) ? raw._meta : null;
+    if (!hasProductData(data)) {
+      var candKeys = [];
+      try {
+        if (global.localStorage) {
+          for (var i = 0; i < global.localStorage.length; i++) {
+            var lk = global.localStorage.key(i);
+            if (lk && lk.indexOf(STORE_PREFIX) === 0 && lk.slice(-(':' + page).length) === ':' + page) {
+              var shortK = lk.slice(STORE_PREFIX.length);
+              if (shortK !== stableKey && shortK.indexOf('stable:') !== 0) candKeys.push(shortK);
+            }
+          }
+        }
+      } catch (_) { /* ignore */ }
+      var legacyKey = snap.build_id + ':' + page;
+      if (candKeys.indexOf(legacyKey) < 0) candKeys.push(legacyKey);
+      candKeys.sort().reverse();
+      for (var j = 0; j < candKeys.length; j++) {
+        var leg = sanitizeProductStore(readStore(candKeys[j]));
+        if (hasProductData(leg)) {
+          data = leg;
+          meta = { last_build_id: candKeys[j].split(':')[0], last_as_of: '', updated_at: new Date().toISOString() };
+          writeStore(stableKey, Object.assign({ _meta: meta }, data));
+          break;
+        }
+      }
+    }
+    var prevBuild = meta && typeof meta.last_build_id === 'string' ? meta.last_build_id : '';
+    return {
+      key: stableKey,
+      data: data,
+      meta: meta || { last_build_id: snap.build_id || '', last_as_of: snap.as_of || '', updated_at: '' },
+      prevBuild: prevBuild,
+      baselineChanged: !!(prevBuild && snap.build_id && prevBuild !== snap.build_id)
+    };
   }
   function csvCell(v) {
     var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
@@ -1040,13 +1114,18 @@
 
     var snap = getSnapshot(data);
     var hasLiveData = isObj(data) && (isObj(data._snapshot) || Object.keys(data).some(function (k) { return /^P\d+$/.test(k); }));
-    var storeKey = snap.build_id + ':' + page;
-    var persisted = readStore(storeKey);
+    var storeInfo = loadStableProductStore(page, snap);
+    var storeKey = storeInfo.key;
+    var persisted = storeInfo.data;
+    var storeMeta = storeInfo.meta;
     if (!isObj(persisted.chkState)) persisted.chkState = {};
     if (!isObj(persisted.specPicked)) persisted.specPicked = {};
     if (!isObj(persisted.designPicked)) persisted.designPicked = {};
     if (!isObj(persisted.designNotes)) persisted.designNotes = {};
-    function save() { writeStore(storeKey, persisted); }
+    function save() {
+      storeMeta = { last_build_id: snap.build_id || '', last_as_of: snap.as_of || '', updated_at: new Date().toISOString() };
+      writeStore(storeKey, Object.assign({ _meta: storeMeta }, persisted));
+    }
 
     var ui = {
       view: page === 'product' ? 'specs' : 'cards',
@@ -1134,11 +1213,22 @@
     dlMdBtn.type = 'button';
     var dlCsvBtn = el('button', 'dns-prd-btn', '导出 CSV');
     dlCsvBtn.type = 'button';
+    var dlJsonBtn = el('button', 'dns-prd-btn', '导出 JSON');
+    dlJsonBtn.type = 'button';
+    var importJsonInput = el('input', '');
+    importJsonInput.type = 'file';
+    importJsonInput.accept = '.json,application/json';
+    importJsonInput.hidden = true;
+    var importJsonBtn = el('button', 'dns-prd-btn', '导入 JSON');
+    importJsonBtn.type = 'button';
     var closeDrBtn = el('button', 'dns-prd-btn', '关闭');
     closeDrBtn.type = 'button';
     drBtns.appendChild(copyBtn);
     drBtns.appendChild(dlMdBtn);
     drBtns.appendChild(dlCsvBtn);
+    drBtns.appendChild(dlJsonBtn);
+    drBtns.appendChild(importJsonBtn);
+    drBtns.appendChild(importJsonInput);
     drBtns.appendChild(closeDrBtn);
     drHead.appendChild(drBtns);
     drawer.appendChild(drHead);
@@ -1148,10 +1238,14 @@
     drawer.appendChild(drPre);
     body.appendChild(drawer);
 
+    if (storeInfo.baselineChanged) {
+      body.appendChild(el('div', 'dns-prd-guard', '已自动沿用上版验证记录（旧基线 ' + storeInfo.prevBuild + ' → 当前 ' + (snap.build_id || '未知') + '），请复核变动项。保存时将更新至当前基线。'));
+    }
+
     body.appendChild(el(
       'div',
       'dns-prd-foot',
-      '本地持久化：勾选状态、验证备注与对比选择仅保存在当前浏览器（零联网上传，按 build_id 隔离）。来源覆盖：本地充电头网拆解原文（10份）、我爱音频网评测原文（4份）、CalDigit/Anker 官方公开规格（3份，已标缺拆解）及 M117 官方标准。'
+      '本地持久化：勾选状态、验证备注与对比选择保存在当前浏览器（跨发版自动沿用，支持 JSON 存档导入导出；零联网上传）。来源覆盖：本地充电头网拆解原文（10份）、我爱音频网评测原文（4份）、CalDigit/Anker 官方公开规格（3份，已标缺拆解）及 M117 官方标准。'
     ));
 
     function notify(msg) {
@@ -1951,6 +2045,46 @@
     listen(dlCsvBtn, 'click', function () {
       var fname = 'DNS' + (page === 'product' ? '产品验证_' : '设计取舍_') + (snap.as_of || 'snapshot') + '.csv';
       notify(downloadFile(fname, getExportCsv(), 'text/csv;charset=utf-8') ? '已触发下载：' + fname : '当前环境不支持下载，请使用复制文本。');
+    });
+    listen(dlJsonBtn, 'click', function () {
+      var payload = {
+        schema: 'dns-product-archive.v1',
+        page: page,
+        build_id: snap.build_id || '',
+        as_of: snap.as_of || '',
+        exported_at: new Date().toISOString(),
+        state: sanitizeProductStore(persisted)
+      };
+      var fname = 'DNS' + (page === 'product' ? '产品验证_' : '设计取舍_') + (snap.as_of || 'snapshot') + '.json';
+      notify(downloadFile(fname, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8') ? '已导出存档：' + fname : '当前环境不支持下载。');
+    });
+    listen(importJsonBtn, 'click', function () {
+      importJsonInput.value = '';
+      importJsonInput.click();
+    });
+    listen(importJsonInput, 'change', function () {
+      var file = importJsonInput.files && importJsonInput.files[0];
+      if (!file) return;
+      if (file.size > 1048576) { notify('存档超过 1 MB，已拒绝导入。'); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || ''));
+          if (!isObj(parsed) || parsed.schema !== 'dns-product-archive.v1' || !isObj(parsed.state)) {
+            throw new Error('schema');
+          }
+          var cleaned = sanitizeProductStore(parsed.state);
+          persisted = cleaned;
+          if (cleaned.cmpA) ui.cmpA = cleaned.cmpA;
+          if (cleaned.cmpB) ui.cmpB = cleaned.cmpB;
+          save();
+          render();
+          notify('已导入验证存档' + (parsed.build_id && parsed.build_id !== snap.build_id ? '（来源基线 ' + parsed.build_id + '）' : '') + '。');
+        } catch (_) {
+          notify('导入失败：文件不是有效的 DNS 产品/设计验证 JSON 存档。');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     });
     listen(resetBtn, 'click', function () {
       if (page === 'product') {

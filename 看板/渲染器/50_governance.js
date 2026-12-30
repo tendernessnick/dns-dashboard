@@ -135,9 +135,10 @@
     if(pageCounts.stale)parts.push(pageCounts.stale+' 项超期');
     if(pageCounts.silent)parts.push(pageCounts.silent+' 项源静默');
     if(pageCounts.other)parts.push(pageCounts.other+' 项保留旧值');
+    var allTotal=(SNAPSHOT&&SNAPSHOT.degraded_summary&&SNAPSHOT.degraded_summary.total_degraded_items)||0;
     var summaryText=parts.length
-      ?('本页 '+pageCounts.total+' 项需核对（'+parts.join(' · ')+(parts.length>1?'，原因可重叠':'')+'）')
-      :('全库共 '+((SNAPSHOT&&SNAPSHOT.degraded_summary&&SNAPSHOT.degraded_summary.total_degraded_items)||0)+' 项处于降级/保留旧值状态');
+      ?('本页 '+pageCounts.total+' 项需核对（'+parts.join(' · ')+(parts.length>1?'，原因可重叠':'')+'）'+(allTotal?' · 全库降级共 '+allTotal+' 项':''))
+      :('全库共 '+allTotal+' 项处于降级/保留旧值状态');
     var evalDay=(SNAPSHOT&&SNAPSHOT.as_of)||getSnapshotDate();
     var banner=document.createElement('div');
     banner.className='snapshot-degraded-banner'+(pageCounts.failed||pageCounts.deviation?' is-err':'');
@@ -145,7 +146,7 @@
     var icon=document.createElement('span');icon.className='degraded-banner-icon';icon.setAttribute('aria-hidden','true');icon.textContent='⚠';
     var copy=document.createElement('span');copy.className='degraded-banner-text';
     var note=document.createElement('span'),detail=document.createElement('span');
-    note.textContent='基础指标截至 '+evalDay+'　'+(pageCounts.total?'本页 '+pageCounts.total+' 项需核对':'本页未发现异常，全库有留值或超期项');
+    note.textContent='基础指标截至 '+evalDay+'　'+(pageCounts.total?'本页 '+pageCounts.total+' 项需核对'+(allTotal?' / 全库 '+allTotal+' 项降级':''):'本页未发现异常，全库共 '+allTotal+' 项降级/留值');
     detail.className='degraded-explain';
     detail.textContent=parts.length?'（'+parts.join('、')+(parts.length>1?'，原因可重叠':'')+'）':'';
     copy.append(note,detail);copy.title=evalDay+' 降级快照 · '+summaryText;

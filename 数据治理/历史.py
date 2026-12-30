@@ -8,6 +8,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import sqlite3
 import zlib
 import _release_transaction as release
 from .基础 import DB,ROOT,STORAGE,atomic,canonical,connect,now,require,sha,unique_rows,write_csv
@@ -113,6 +114,44 @@ def backfill(path=DB,root=ROOT):
                 'errors':bad,'events':con.execute('SELECT count(*) FROM board_event').fetchone()[0]}
         if not bad:catalog(con,root)
         return status
+def _backup_sqlite(source, dest_dir, keep):
+    if not source.is_file():
+        return None
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    stamp = now().strftime('%Y%m%dT%H%M%S%f')
+    dest = dest_dir / f'{stamp}.sqlite3'
+    with closing(sqlite3.connect(f'file:{source}?mode=ro', uri=True)) as src, closing(sqlite3.connect(dest)) as dst:
+        src.backup(dst, pages=512)
+        require(dst.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', '自动备份完整性错误 ' + source.name)
+    digest = sha(dest.read_bytes())
+    atomic(dest.with_suffix('.sha256'), digest + '  ' + dest.name + '\n', sealed=True)
+    existing = sorted((p for p in dest_dir.glob('*.sqlite3') if p.is_file()), key=lambda p: p.name, reverse=True)
+    for old in existing[max(1, int(keep)):]:
+        old.unlink(missing_ok=True)
+        old.with_suffix('.sha256').unlink(missing_ok=True)
+    return {'database': str(dest.name), 'sha256': digest}
+
+
+def auto_backup(root=ROOT, *, keep=5, weather_keep=3):
+    """发布启用后自动备份历史库与气象库并裁剪过期副本。"""
+    root = Path(root)
+    results = {}
+    main_db = root / '看板数据固化' / '历史库' / '看板历史.sqlite3'
+    if main_db.is_file():
+        results['board_history'] = _backup_sqlite(main_db, main_db.parent / '备份', keep)
+    wx_db = root / '数据治理' / '气象' / '本地库' / '物流气象.sqlite3'
+    if wx_db.is_file():
+        wx_backup_dir = wx_db.parent / '备份'
+        wx_sha = sha(wx_db.read_bytes())
+        newest = sorted(wx_backup_dir.glob('*.sha256'), key=lambda p: p.name, reverse=True) if wx_backup_dir.is_dir() else []
+        prev_sha = newest[0].read_text('utf-8').split()[0] if newest and newest[0].read_text('utf-8').strip() else ''
+        if wx_sha != prev_sha:
+            results['weather'] = _backup_sqlite(wx_db, wx_backup_dir, weather_keep)
+        else:
+            results['weather'] = {'skipped': 'unchanged', 'sha256': wx_sha}
+    return results
+
+
 def active_receipt(root,result):
     """激活成功之后追加。失败留痕供历史补录，不能回滚已经成功的发布。"""
     root=Path(root)
@@ -123,6 +162,16 @@ def active_receipt(root,result):
         persist(con,root/'发布产物/releases'/tag)
         with con:event(con,result)
         catalog(con,root)
+    try:
+        auto_backup(root)
+    except Exception as backup_err:
+        import sys
+        print('本地自动备份失败，可用 tools/数据治理.py 备份 补做。' + type(backup_err).__name__, file=sys.stderr)
+        try:
+            atomic(root / '._pipeline' / 'runs' / result['build_id'] / 'backup_pending.json',
+                   canonical({'build_id': tag, 'error': type(backup_err).__name__}), sealed=True)
+        except OSError:
+            pass
 def list_versions(con):
     return [dict(r)for r in con.execute("""SELECT b.build_id,b.as_of,b.made_at,b.gate,b.data_as_of,
      (SELECT count(*)FROM metric_series WHERE build_id=b.build_id) series,

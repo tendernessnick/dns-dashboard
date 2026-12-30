@@ -91,7 +91,7 @@ def run():
                 val, label, src = _fetch_te()
             except Exception as te_err:  # noqa: BLE001
                 return '失败', f'东财与TE均失败: EM[{str(em_err)[:80]}] TE[{str(te_err)[:80]}]'
-        date = common.parse_date_label(label)
+        date = common.parse_date_label(label, clamp_current_month_to=common.TODAY)
         val_r = round(val, 1)
         existing = {}
         if os.path.exists(CSV_PATH):

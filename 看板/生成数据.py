@@ -270,8 +270,15 @@ class _Builder:
             if window:
                 win[pid] = window
             if row['可靠度'] and not row['可靠度'].startswith('—'):
-                meta[pid] = {'r': row['可靠度'], 'k': row['口径说明'], 'f': row['更新频率'],
-                             'keyType': row.get('主键类型', '')}
+                entry = {'r': row['可靠度'], 'k': row['口径说明'], 'f': row['更新频率'],
+                         'keyType': row.get('主键类型', '')}
+                if pid == 'P43':
+                    entry['sem'] = 'forecast'
+                elif pid == 'P1':
+                    entry['sem'] = 'source_break'
+                elif '年初至报告期累计' in (row.get('口径说明') or ''):
+                    entry['sem'] = 'ytd'
+                meta[pid] = entry
         return bind, win, meta
 
     def news(self):

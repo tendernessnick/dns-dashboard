@@ -2,7 +2,7 @@
  * DNS「产品线索联动」独立组件（纯内存、离线安全、零自动挂载、零第三方依赖）
  * 挂载接口：window.DNSOpportunity.mount(root, { page, record, market, asOf }) -> { ok, ... }
  * 卸载接口：window.DNSOpportunity.unmount(root)
- * 安全边界：严禁外部图片/抓取/网络请求/浏览器存储/动态执行/改写地址栏/业务日志
+ * 安全边界：严禁外部图片/抓取/网络请求/动态执行/改写地址栏/业务日志；仅本地保存非敏感勾选清单，支持 JSON 导入导出
  */
 (function (global) {
   'use strict';
@@ -922,11 +922,38 @@
     var recentInfo = evaluateRecent(ctx.record);
     var checklist = buildChecklist(ctx, bandsInfo, signalsInfo, recentInfo);
 
+    var oppStoreKey = 'dns.opportunity.v1:' + ctx.page + ':' + ctx.record.site + ':' + ctx.nodeId;
+    var loadedChecked = Object.create(null);
+    try {
+      if (global.localStorage) {
+        var oppRaw = global.localStorage.getItem(oppStoreKey);
+        if (oppRaw) {
+          var oppObj = JSON.parse(oppRaw);
+          if (isPlainObject(oppObj)) {
+            checklist.forEach(function (it) {
+              if (oppObj[it.id] === true) loadedChecked[it.id] = true;
+            });
+          }
+        }
+      }
+    } catch (_) { /* ignore */ }
+    function saveOppChecked() {
+      try {
+        if (global.localStorage) {
+          var out = {};
+          Object.keys(state.checkedMap).forEach(function (k) {
+            if (!FORBIDDEN_KEYS[k] && state.checkedMap[k] === true) out[k] = true;
+          });
+          global.localStorage.setItem(oppStoreKey, JSON.stringify(out));
+        }
+      } catch (_) { /* ignore */ }
+    }
+
     var state = {
       openProofIdx: null,
       checklistOpen: false,
       marketOpen: false,
-      checkedMap: Object.create(null),
+      checkedMap: loadedChecked,
       notice: null, // { kind, text }
       destroyed: false
     };
@@ -1036,6 +1063,58 @@
       });
       acts.appendChild(btnMd);
       acts.appendChild(btnJson);
+      var inpImport = el('input', '');
+      inpImport.type = 'file';
+      inpImport.accept = '.json,application/json';
+      inpImport.hidden = true;
+      inpImport.addEventListener('change', function () {
+        var file = inpImport.files && inpImport.files[0];
+        if (!file) return;
+        if (file.size > 1048576) {
+          state.notice = { kind: 'err', text: '导入失败：文件超过 1 MB。' };
+          rerenderAndFocus('import-json');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || ''));
+            if (!isPlainObject(parsed) || parsed.schema !== 'dns-opportunity-export' || !Array.isArray(parsed.checklist)) {
+              throw new Error('schema');
+            }
+            var byId = Object.create(null);
+            var byText = Object.create(null);
+            parsed.checklist.forEach(function (row) {
+              if (!isPlainObject(row)) return;
+              if (typeof row.id === 'string' && !FORBIDDEN_KEYS[row.id]) byId[row.id] = !!row.checked;
+              if (typeof row.text === 'string') byText[row.text] = !!row.checked;
+            });
+            var nextMap = Object.create(null);
+            var restored = 0;
+            checklist.forEach(function (it) {
+              var val = hasOwn(byId, it.id) ? byId[it.id] : (hasOwn(byText, it.text) ? byText[it.text] : false);
+              if (val) { nextMap[it.id] = true; restored++; }
+            });
+            state.checkedMap = nextMap;
+            saveOppChecked();
+            state.notice = { kind: 'ok', text: '已导入核查勾选 ' + restored + ' 项（未匹配项已跳过）。' };
+            rerenderAndFocus('import-json');
+          } catch (_) {
+            state.notice = { kind: 'err', text: '导入失败：非有效的 DNS 选型线索 JSON 导出。' };
+            rerenderAndFocus('import-json');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+      var btnImport = el('button', 'dop-btn', '导入 JSON');
+      btnImport.type = 'button';
+      btnImport.setAttribute('data-dop-act', 'import-json');
+      btnImport.addEventListener('click', function () {
+        inpImport.value = '';
+        inpImport.click();
+      });
+      acts.appendChild(btnImport);
+      acts.appendChild(inpImport);
       head.appendChild(acts);
       return head;
     }
@@ -1320,6 +1399,7 @@
         cb.setAttribute('data-dop-check', it.id);
         cb.addEventListener('change', function () {
           state.checkedMap[it.id] = cb.checked;
+          saveOppChecked();
         });
         row.appendChild(cb);
 

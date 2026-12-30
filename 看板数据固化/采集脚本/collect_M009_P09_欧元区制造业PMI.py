@@ -32,7 +32,7 @@ def run():
         if not mon:
             raise RuntimeError(f'月份解析失败: {m.group(2)}')
         label = f'{m.group(3)}-{mon:02d}'
-        date = common.parse_date_label(label)
+        date = common.parse_date_label(label, clamp_current_month_to=common.TODAY)
         common.save_row(CSV_PATH, date, {
             '数值': str(round(val, 2)), '单位': '指数',
             '数据来源': 'TradingEconomics(S&P Global)',

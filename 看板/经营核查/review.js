@@ -88,7 +88,24 @@
     return Math.round((t2 - t1) / 86400000);
   }
 
-  /* ==================== 本地持久化（sandbox/file:// 安全降级内存） ==================== */
+  /* ==================== 本地持久化（sandbox/file:// 安全降级内存，跨发版稳定键） ==================== */
+  var FORBIDDEN_STORE_KEYS = { __proto__: 1, constructor: 1, prototype: 1 };
+  function isSafeKey(k) {
+    return typeof k === 'string' && k.length > 0 && k.length <= 120 && !FORBIDDEN_STORE_KEYS[k];
+  }
+  function cleanReviewItems(raw) {
+    var out = {};
+    if (!isObj(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (k === '_meta' || !isSafeKey(k)) return;
+      var rec = raw[k];
+      if (!isObj(rec)) return;
+      var status = STATUS_LABEL[rec.status] ? rec.status : 'todo';
+      var note = typeof rec.note === 'string' ? rec.note.slice(0, 2000) : '';
+      out[k] = { status: status, note: note };
+    });
+    return out;
+  }
   function readStore(key) {
     try {
       if (global.localStorage) {
@@ -108,6 +125,52 @@
         global.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(obj));
       }
     } catch (_) { /* ignore quota/security errors */ }
+  }
+  function loadStableReviewStore(page, snap) {
+    var stableKey = 'stable:' + page;
+    var cur = readStore(stableKey);
+    var items = cleanReviewItems(cur);
+    var meta = isObj(cur._meta) ? cur._meta : null;
+    var migratedFrom = '';
+    if (!Object.keys(items).length) {
+      var legacyKey = (snap.build_id || snap.as_of || 'default') + ':' + page;
+      var candKeys = [];
+      try {
+        if (global.localStorage) {
+          for (var i = 0; i < global.localStorage.length; i++) {
+            var lk = global.localStorage.key(i);
+            if (lk && lk.indexOf(STORAGE_PREFIX) === 0 && lk.slice(-(':' + page).length) === ':' + page) {
+              var shortK = lk.slice(STORAGE_PREFIX.length);
+              if (shortK !== stableKey && shortK.indexOf('stable:') !== 0) candKeys.push(shortK);
+            }
+          }
+        }
+      } catch (_) { /* ignore */ }
+      if (candKeys.indexOf(legacyKey) < 0) candKeys.push(legacyKey);
+      candKeys.sort().reverse();
+      for (var j = 0; j < candKeys.length; j++) {
+        var leg = readStore(candKeys[j]);
+        var legItems = cleanReviewItems(leg);
+        if (Object.keys(legItems).length) {
+          items = legItems;
+          migratedFrom = candKeys[j].split(':')[0];
+          meta = { last_build_id: migratedFrom, last_as_of: '', updated_at: new Date().toISOString() };
+          var merged = Object.assign({ _meta: meta }, items);
+          writeStore(stableKey, merged);
+          break;
+        }
+      }
+    }
+    var prevBuild = meta && typeof meta.last_build_id === 'string' ? meta.last_build_id : '';
+    var baselineChanged = !!(prevBuild && snap.build_id && prevBuild !== snap.build_id);
+    return {
+      key: stableKey,
+      items: items,
+      meta: meta || { last_build_id: snap.build_id || '', last_as_of: snap.as_of || '', updated_at: '' },
+      prevBuild: prevBuild,
+      baselineChanged: baselineChanged,
+      migratedFrom: migratedFrom
+    };
   }
 
   /* ==================== 真实 DDATA 与 _analytics 资格解析 ==================== */
@@ -1124,8 +1187,10 @@
     var snap = getSnapshot(data);
     var health = getHealth(data);
     var items = buildItems(page, data, snap);
-    var storeKey = (snap.build_id || snap.as_of || 'default') + ':' + page;
-    var stateMap = readStore(storeKey);
+    var storeInfo = loadStableReviewStore(page, snap);
+    var storeKey = storeInfo.key;
+    var stateMap = storeInfo.items;
+    var storeMeta = storeInfo.meta;
 
     var ui = {
       expanded: false,
@@ -1252,11 +1317,22 @@
     dlMdBtn.type = 'button';
     var dlCsvBtn = el('button', 'dns-rev-btn', '导出 CSV');
     dlCsvBtn.type = 'button';
+    var dlJsonBtn = el('button', 'dns-rev-btn', '导出 JSON');
+    dlJsonBtn.type = 'button';
+    var importJsonInput = el('input', '');
+    importJsonInput.type = 'file';
+    importJsonInput.accept = '.json,application/json';
+    importJsonInput.hidden = true;
+    var importJsonBtn = el('button', 'dns-rev-btn', '导入 JSON');
+    importJsonBtn.type = 'button';
     var closeHoBtn = el('button', 'dns-rev-btn', '关闭');
     closeHoBtn.type = 'button';
     hoBtns.appendChild(copyBtn);
     hoBtns.appendChild(dlMdBtn);
     hoBtns.appendChild(dlCsvBtn);
+    hoBtns.appendChild(dlJsonBtn);
+    hoBtns.appendChild(importJsonBtn);
+    hoBtns.appendChild(importJsonInput);
     hoBtns.appendChild(closeHoBtn);
     hoHead.appendChild(hoBtns);
     handoff.appendChild(hoHead);
@@ -1266,7 +1342,11 @@
     handoff.appendChild(hoText);
     body.appendChild(handoff);
 
-    var foot = el('div', 'dns-rev-foot', '核查状态与备注仅保存在当前浏览器本地（无联网上传）；若切换版本 build_id 会自动开启新清单。来源启发：HQ-01~04 / SEC-01~02 与 M1–M8 反伪因果标准。');
+    if (storeInfo.baselineChanged) {
+      body.appendChild(el('div', 'dns-rev-guard', '已自动沿用上版核查记录（旧基线 ' + storeInfo.prevBuild + ' → 当前 ' + (snap.build_id || '未知') + '），请复核变动项。保存时将更新至当前基线。'));
+    }
+
+    var foot = el('div', 'dns-rev-foot', '核查状态与备注保存在当前浏览器本地（跨发版自动沿用，支持 JSON 存档导入导出；无联网上传）。来源启发：HQ-01~04 / SEC-01~02 与 M1–M8 反伪因果标准。');
     body.appendChild(foot);
 
     var toastTimer = null;
@@ -1277,7 +1357,13 @@
       toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
     }
 
+    function persistState() {
+      storeMeta = { last_build_id: snap.build_id || '', last_as_of: snap.as_of || '', updated_at: new Date().toISOString() };
+      writeStore(storeKey, Object.assign({ _meta: storeMeta }, stateMap));
+    }
+
     function getState(id) {
+      if (id === '_meta') return { status: 'todo', note: '' };
       var rec = stateMap[id];
       return {
         status: (rec && STATUS_LABEL[rec.status]) ? rec.status : 'todo',
@@ -1285,12 +1371,13 @@
       };
     }
     function setState(id, patch) {
+      if (!isSafeKey(id) || id === '_meta') return;
       var cur = getState(id);
       stateMap[id] = {
         status: patch.status !== undefined ? patch.status : cur.status,
         note: patch.note !== undefined ? patch.note : cur.note
       };
-      writeStore(storeKey, stateMap);
+      persistState();
     }
 
     function matchesFilter(item, filter) {
@@ -1618,9 +1705,48 @@
       var fname = 'DNS经营核查_' + page + '_' + (snap.as_of || 'snapshot') + '.csv';
       notify(downloadFile(fname, csv, 'text/csv;charset=utf-8') ? '已触发下载：' + fname : '当前环境不支持直接下载，请使用「复制文本」。');
     });
+    listen(dlJsonBtn, 'click', function () {
+      var payload = {
+        schema: 'dns-review-archive.v1',
+        page: page,
+        build_id: snap.build_id || '',
+        as_of: snap.as_of || '',
+        exported_at: new Date().toISOString(),
+        items: cleanReviewItems(stateMap)
+      };
+      var fname = 'DNS经营核查_' + page + '_' + (snap.as_of || 'snapshot') + '.json';
+      notify(downloadFile(fname, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8') ? '已导出存档：' + fname : '当前环境不支持直接下载。');
+    });
+    listen(importJsonBtn, 'click', function () {
+      importJsonInput.value = '';
+      importJsonInput.click();
+    });
+    listen(importJsonInput, 'change', function () {
+      var file = importJsonInput.files && importJsonInput.files[0];
+      if (!file) return;
+      if (file.size > 1048576) { notify('存档超过 1 MB，已拒绝导入。'); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(String(reader.result || ''));
+          if (!isObj(parsed) || parsed.schema !== 'dns-review-archive.v1' || !isObj(parsed.items)) {
+            throw new Error('schema');
+          }
+          var cleaned = cleanReviewItems(parsed.items);
+          var count = Object.keys(cleaned).length;
+          stateMap = cleaned;
+          persistState();
+          render();
+          notify('已导入 ' + count + ' 条核查记录' + (parsed.build_id && parsed.build_id !== snap.build_id ? '（来源基线 ' + parsed.build_id + '）' : '') + '。');
+        } catch (_) {
+          notify('导入失败：文件不是有效的 DNS 经营核查 JSON 存档。');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
     listen(resetBtn, 'click', function () {
       stateMap = {};
-      writeStore(storeKey, stateMap);
+      persistState();
       notify('已重置本页核查勾选与备注。');
       render();
     });

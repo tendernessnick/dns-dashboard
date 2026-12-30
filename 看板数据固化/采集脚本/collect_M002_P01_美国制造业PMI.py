@@ -135,13 +135,13 @@ def run():
         te_note = ''
         if te:
             label, v = te
-            d = common.parse_date_label(label)
+            d = common.parse_date_label(label, clamp_current_month_to=common.TODAY)
             cur = existing.get(d)
             if cur is None or not str(cur.get('数值', '')).strip():
                 common.save_row(CSV_PATH, d, {
                     '数值': round(v, 2), '单位': '指数',
                     '数据来源': 'TradingEconomics(S&P Global)',
-                    '备注': f'{label}读数，荣枯线50（S&P Global口径，非ISM）'}, COLUMNS)
+                    '备注': f'{label}读数，荣枯线50（S&P Global口径，非ISM；与前期ISM序列存在口径切换）'}, COLUMNS)
                 te_note = f'；TE快读{label}={v}(S&P Global)'
             else:
                 te_note = f'；TE快读{label}已有ISM值不覆盖'

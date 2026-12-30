@@ -6,7 +6,8 @@
  *  - initial: 'finance' | 'staff'（默认 'finance'，用户可在两模式间自由切换）
  * 约束：
  *  - 零自动挂载、幂等、纯 DOM textContent 防 XSS、全 [data-dns-reports] 作用域
- *  - 零外部依赖、零网络请求、零存储写入、兼容 HTML 内联（无闭合脚本标签字面量）
+ *  - 零外部依赖、零网络请求、兼容 HTML 内联（无闭合脚本标签字面量）
+ *  - 仅在浏览器本地保存非敏感视图偏好（tab/期数/单位/选中公司），支持 JSON 存档导入导出
  *  - 绝不把 2025 年报与 2026 半年报直接连线算增长，绝不跨期拼人效
  *  - 绝不读取招聘数据（无 DDATA / _hrTalent / P83 / P266–P269 引用）
  *  - 严禁将分部毛利润当净利润贡献；严禁提供买卖建议
@@ -842,6 +843,80 @@
       liveMsg: ''
     };
 
+    var REP_STORE_KEY = 'dns.reports.v1:' + page;
+    function sanitizeRepPrefs(raw) {
+      var out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      if (hasOwn(VALID_MODE_MAP, raw.mode)) out.mode = raw.mode;
+      if (typeof raw.financeTerm === 'string' && financeTerms.indexOf(raw.financeTerm) >= 0) out.financeTerm = raw.financeTerm;
+      if (raw.financeUnit === 'yi' || raw.financeUnit === 'wan') out.financeUnit = raw.financeUnit;
+      if (typeof raw.financeCompany === 'string' && raw.financeCompany.length <= 40) out.financeCompany = raw.financeCompany;
+      if (typeof raw.staffTerm === 'string' && staffTerms.indexOf(raw.staffTerm) >= 0) out.staffTerm = raw.staffTerm;
+      if (raw.staffDim === 'roles' || raw.staffDim === 'education' || raw.staffDim === 'efficiency') out.staffDim = raw.staffDim;
+      if (raw.staffUnit === 'wan' || raw.staffUnit === 'yuan') out.staffUnit = raw.staffUnit;
+      if (typeof raw.staffCompany === 'string' && raw.staffCompany.length <= 40) out.staffCompany = raw.staffCompany;
+      return out;
+    }
+    function saveRepPrefs() {
+      try {
+        if (global.localStorage) {
+          global.localStorage.setItem(REP_STORE_KEY, JSON.stringify(sanitizeRepPrefs(state)));
+        }
+      } catch (_) { /* ignore private/sandbox storage restrictions */ }
+    }
+    try {
+      if (global.localStorage) {
+        var savedRepRaw = global.localStorage.getItem(REP_STORE_KEY);
+        if (savedRepRaw) {
+          var savedRep = sanitizeRepPrefs(JSON.parse(savedRepRaw));
+          Object.keys(savedRep).forEach(function (k) { state[k] = savedRep[k]; });
+        }
+      }
+    } catch (_) { /* ignore */ }
+    function exportRepJson() {
+      var payload = {
+        schema: 'dns-reports-prefs.v1',
+        page: page,
+        exported_at: new Date().toISOString(),
+        prefs: sanitizeRepPrefs(state)
+      };
+      var fname = 'DNS报告研读配置_' + page + '.json';
+      setLive(triggerDownload(fname, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8') ? ('已导出 ' + fname) : '当前环境不支持文件下载');
+    }
+    function makeRepImportBtn() {
+      var inp = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+      inp.addEventListener('change', function () {
+        var file = inp.files && inp.files[0];
+        if (!file) return;
+        if (file.size > 262144) { setLive('配置文件超过 256 KB，已拒绝'); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || parsed.schema !== 'dns-reports-prefs.v1') throw new Error('schema');
+            var prefs = sanitizeRepPrefs(parsed.prefs);
+            Object.keys(prefs).forEach(function (k) { state[k] = prefs[k]; });
+            ensureSelectedCompany();
+            saveRepPrefs();
+            updateTabAttrs(null);
+            render();
+            setLive('已导入报告研读视图配置');
+          } catch (_) {
+            setLive('导入失败：非有效的报告研读 JSON 配置');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+      var btn = el('button', {
+        type: 'button',
+        className: 'dns-rep-btn',
+        'data-rep-action': 'import-json',
+        onClick: function () { inp.value = ''; inp.click(); }
+      }, '导入 JSON');
+      var wrap = el('span', { style: { display: 'inline-flex', alignItems: 'center' } }, [btn, inp]);
+      return wrap;
+    }
+
     function getFinanceItems() {
       return allReports.filter(function (r) { return safeStr(r.term) === state.financeTerm; }).map(analyzeReport);
     }
@@ -1000,6 +1075,13 @@
             setLive(ok ? ('已导出 ' + exp.baseName + '.md') : '当前环境不支持文件下载');
           }
         }, '导出 MD'),
+        el('button', {
+          type: 'button',
+          className: 'dns-rep-btn',
+          'data-rep-action': 'export-json',
+          onClick: exportRepJson
+        }, '导出 JSON'),
+        makeRepImportBtn(),
         el('button', {
           type: 'button',
           className: 'dns-rep-btn',
@@ -1551,6 +1633,13 @@
         el('button', {
           type: 'button',
           className: 'dns-rep-btn',
+          'data-rep-action': 'export-staff-json',
+          onClick: exportRepJson
+        }, '导出 JSON'),
+        makeRepImportBtn(),
+        el('button', {
+          type: 'button',
+          className: 'dns-rep-btn',
           'data-rep-action': 'copy-staff-md',
           onClick: function () {
             var exp = buildStaffExport(staffItems, term, state.staffUnit, missingStaffTerms);
@@ -1944,6 +2033,7 @@
     }
 
     function render() {
+      saveRepPrefs();
       clearNode(barNode);
       clearNode(bodyNode);
       if (state.mode === 'finance') renderFinanceView();

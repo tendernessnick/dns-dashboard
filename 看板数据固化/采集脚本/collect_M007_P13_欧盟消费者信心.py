@@ -54,7 +54,7 @@ def run():
                 if not label:
                     label = common.TODAY[:7]
                 if label > latest:  # 仅当闪估月比API最新正式值更新时写入
-                    common.save_row(CSV_PATH, common.parse_date_label(label), {
+                    common.save_row(CSV_PATH, common.parse_date_label(label, clamp_current_month_to=common.TODAY), {
                         '数值': str(round(val, 1)), '单位': '点',
                         '数据来源': '欧盟委员会DG ECFIN',
                         '备注': f'{label}欧元区消费者信心闪估值（正式值发布后自动替换）'}, COLUMNS)

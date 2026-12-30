@@ -337,7 +337,11 @@ def build_snapshot(build_context, counts, freshness, registry_rows, *, data_as_o
                  'silent': item.get('collect_status') == 'silent'}
         for k, value in flags.items():
             summary[k] += int(value)
-        if flags['stale'] or flags['failed'] or 'value_suspect' in item.get('degraded_reasons', []) or item.get('verification_status') in ('deviation', 'fetch_failed', 'pending_alignment', 'expired'):
+        if (flags['stale'] or flags['failed'] or bool(item.get('retained_previous'))
+                or 'future_period_date' in (item.get('degraded_reasons') or [])
+                or 'period_after_collection' in (item.get('degraded_reasons') or [])
+                or 'value_suspect' in item.get('degraded_reasons', [])
+                or item.get('verification_status') in ('deviation', 'fetch_failed', 'pending_alignment', 'expired')):
             degraded.add(pid)
     summary['total_degraded_items'] = len(degraded)
     inferred = 'degraded' if degraded else 'pass'

@@ -92,8 +92,17 @@ def range_validator(pid, values, existing_rows, period_date, as_of):
     return verify_row(synthetic, values, existing_rows, period_date, today=as_of)
 
 
+def _http_backoff_seconds(attempt):
+    return min(8.0, 2.0 * (2 ** attempt))
+
+
+def _is_non_retryable_status(status_code):
+    return status_code in (403, 404)
+
+
 def http_get(url, referer=None, encoding=None, retries=2, timeout=(6, 20), extra_headers=None):
-    """GET并返回文本。encoding指定强制编码；否则requests自行判断。失败重试。
+    """GET并返回文本。encoding指定强制编码；否则requests自行判断。
+    403/404快速失败避免放大风控，429/5xx与网络错误采用指数退避（2s/4s/8s封顶）。
     v18.8：timeout默认改(连接,读取)元组——标量timeout挡不住"慢滴流"挂死。"""
     headers = {'User-Agent': UA}
     if referer:
@@ -107,12 +116,16 @@ def http_get(url, referer=None, encoding=None, retries=2, timeout=(6, 20), extra
             if encoding:
                 r.encoding = encoding
             if r.status_code != 200:
+                if _is_non_retryable_status(r.status_code):
+                    raise RuntimeError(f'HTTP {r.status_code}（快速失败，不重复重试）')
                 raise RuntimeError(f'HTTP {r.status_code}')
             return r.text
         except Exception as e:  # noqa: BLE001
             last = e
+            if '快速失败' in str(e):
+                break
             if i < retries:
-                time.sleep(2)
+                time.sleep(_http_backoff_seconds(i))
     raise RuntimeError(safe_detail(f'GET失败 {url}: {last}'))
 
 
@@ -127,12 +140,16 @@ def http_post(url, data=None, referer=None, encoding=None, retries=2, timeout=(6
             if encoding:
                 r.encoding = encoding
             if r.status_code != 200:
+                if _is_non_retryable_status(r.status_code):
+                    raise RuntimeError(f'HTTP {r.status_code}（快速失败，不重复重试）')
                 raise RuntimeError(f'HTTP {r.status_code}')
             return r.json() if as_json else r.text
         except Exception as e:  # noqa: BLE001
             last = e
+            if '快速失败' in str(e):
+                break
             if i < retries:
-                time.sleep(2)
+                time.sleep(_http_backoff_seconds(i))
     raise RuntimeError(safe_detail(f'POST失败 {url}: {last}'))
 
 
@@ -1032,15 +1049,23 @@ def fut_dual_kline(sina_sym, secid, name_cn, lmt=250):
         return em_kline(secid, lmt=lmt), '东方财富', f'{name_cn}收盘(东财回填)'
 
 
-def parse_date_label(label):
-    """月、季、年转期末。缺失或非法的所属期不得用采集日代替。"""
+def parse_date_label(label, *, clamp_current_month_to=None):
+    """月、季、年转期末。缺失或非法的所属期不得用采集日代替。
+    显式传入 clamp_current_month_to（YYYY-MM-DD 或 date）时，仅对与锚点同月的月度快报标签
+    收敛到锚点日，避免当月已发布指数因统一写月末日而误触 future_period_date。"""
     s = str(label).strip()
     m = re.match(r'^(\d{4})[-/年](\d{1,2})月?$', s)
     if m:
         y, mo = int(m.group(1)), int(m.group(2))
         datetime.date(y, mo, 1)
         nxt = datetime.date(y + (mo == 12), 1 if mo == 12 else mo + 1, 1)
-        return (nxt - datetime.timedelta(days=1)).isoformat()
+        month_end = nxt - datetime.timedelta(days=1)
+        if clamp_current_month_to is not None:
+            ref = (clamp_current_month_to if isinstance(clamp_current_month_to, datetime.date)
+                   else datetime.date.fromisoformat(str(clamp_current_month_to)[:10]))
+            if (month_end.year, month_end.month) == (ref.year, ref.month) and month_end > ref:
+                return ref.isoformat()
+        return month_end.isoformat()
     m = re.match(r'^(\d{4})Q([1-4])$', s, re.I)
     if m:
         y, q = int(m.group(1)), int(m.group(2))

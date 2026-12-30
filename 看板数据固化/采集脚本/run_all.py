@@ -751,22 +751,28 @@ def write_state(run_id, only, ok, skip, fail, results, mode='all', skipped_due=0
     v21加固：原子写盘 + 记录每词条 上次运行 日期（供 --mode due 频率感知）+ 未到期跳过项不污染旧健康状态。"""
     state_fp = os.path.join(BASE, '_采集状态.json')
     streaks = {}
+    auto_streaks = {}
     entries = {}
     try:
         with open(state_fp, encoding='utf-8') as f:
             for pid, s in (json.load(f).get('词条') or {}).items():
                 streaks[pid] = int(s.get('连续失败', 0))
+                auto_streaks[pid] = int(s.get('auto_fail_streak', s.get('连续失败', 0)))
                 entries[pid] = s
     except Exception:  # noqa: BLE001
         pass
     now_str = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     for pid, mod, status, detail, elapsed in results:
         st = streaks.get(pid, 0)
+        ast = auto_streaks.get(pid, 0)
         safe = runtime.redact(detail)
         evidence = SCRIPT_EVIDENCE.get('P' + norm_pid_num(pid).upper(), {})
         entries[pid] = {
             '名称': mod,
             '状态': status,
+            'auto_status': status,
+            'auto_fail_streak': (ast + 1) if status == '失败' else 0,
+            'manual_override_at': None,
             '耗时秒': elapsed,
             '连续失败': (st + 1) if status == '失败' else 0,
             '上次运行': now_str[:10],
@@ -794,8 +800,10 @@ def write_state(run_id, only, ok, skip, fail, results, mode='all', skipped_due=0
     if wall_sec is not None:
         payload['墙钟秒'] = wall_sec
     common.write_json_atomic(state_fp, payload, indent=1)
+    auto_bad = [p for p, e in entries.items() if e.get('auto_fail_streak', e.get('连续失败', 0)) >= 2]
     print('采集状态已写:', os.path.basename(state_fp),
-          '| 连续失败≥2:', [p for p, e in entries.items() if e.get('连续失败', 0) >= 2] or '无')
+          '| 连续失败≥2:', [p for p, e in entries.items() if e.get('连续失败', 0) >= 2] or '无',
+          '| 自动采集连续失败≥2:', auto_bad or '无')
 
     # v19：存疑事件并入 核验状态.json（看板附录「最近核验」徽标消费）；已恢复的词条清除旧记录
     vfp = os.path.join(BASE, '核验状态.json')
