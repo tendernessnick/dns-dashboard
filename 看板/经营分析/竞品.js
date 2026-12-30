@@ -504,7 +504,14 @@
         const total=priced.reduce((sum,r)=>sum+r[5],0);
         const summary=products.length?'筛选后 '+int(products.length)+' 款合计预估月销 '+int(units)+' 件。'+
           (priced.length?int(priced.length)+' 款有金额，已知月销售额 '+money(total,z)+'。':'没有可核对的销售额。'):'当前筛选没有命中商品。';
-        detail.append(txt(summary+' 上方品牌汇总仍含全部商品。','rv-filter-total'));
+        const reset=btn('重置筛选',()=>{
+          st.query='';st.filter='';st.sort=st.metric;st.page=1;st.listPage=0;
+          const findInput=shell.querySelector('#rv-find');
+          if(findInput)findInput.value='';
+          paint();
+          returnFocus('#rv-find');
+        },'rv-reset-filter');
+        detail.append(div('rv-filter-total',el('span','',summary+' 上方品牌汇总仍含全部商品。'),reset));
       }
       if(st.filter==='new'||st.sort==='new')detail.append(txt('上架日按第三方记录，缺失日期不计入新品，不能据此认定正式发布日期。','rv-small'));
       if(st.sort==='change'||st.filter==='match')detail.append(txt('仅比较 '+z.previous+' 与 '+z.date+' 同一站点、细类、品牌、ASIN 和父体的商品。间隔不等于一个自然月。','rv-small'));

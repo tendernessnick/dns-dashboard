@@ -1,0 +1,1024 @@
+/* 版式导览.css —— 「子母页」双层导览与上手指南样式
+ * 沿用暖石画廊纸面 / 暗色曜石双皮肤令牌，克制发丝线、去浮盒堆叠、无英文眉题。
+ */
+
+#dns-dash .sp-hub,
+#dns-dash .sp-breadcrumb,
+#dns-dash .sec-group-bar,
+#dns-dash .sp-sec-actions,
+#dns-dash .sp-rail-mode,
+#dns-dash .sp-guide-dialog {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--fn);
+}
+
+#dns-dash .sp-hub,
+#dns-dash .sp-breadcrumb {
+  scroll-margin-top: calc(var(--desk-offset, 120px) + 14px);
+}
+
+/* ==================== 左栏双态切换条（位于 .rail-head 与 #dnav 之间） ==================== */
+#dns-dash .sp-rail-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  margin: 0 0 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+}
+
+#dns-dash .sp-rail-mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12px/1.2 var(--fn);
+  padding: 5px 6px;
+  min-height: 26px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-rail-mode-btn:hover {
+  color: var(--ink-1);
+  background: var(--bg-subtle);
+}
+
+#dns-dash .sp-rail-mode-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+}
+
+#dns-dash[data-theme="dark"] .sp-rail-mode-btn[aria-pressed="true"] {
+  background: var(--bg-subtle);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* 桌面折叠左栏、<1280px 窄屏及特殊频道自动隐藏左栏模式条 */
+#dns-dash[data-nav-collapsed="true"] .sp-rail-mode,
+#dns-dash[data-studio-mode="briefing"] .sp-rail-mode,
+#dns-dash[data-hr-channel="zhaopin"] .sp-rail-mode {
+  display: none !important;
+}
+
+@media (max-width: 1279px) {
+  #dns-dash .sp-rail-mode {
+    display: none !important;
+  }
+}
+
+/* ==================== 第一层：板块母页导航卡矩阵（轻盈编辑部精密索引） ==================== */
+#dns-dash .sp-hub {
+  margin: 14px 0 4px;
+  padding: 12px 14px 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+}
+
+#dns-dash .sp-hub[hidden],
+#dns-dash .sp-breadcrumb[hidden] {
+  display: none;
+}
+
+/* 在高管简报或智联招聘独立频道下自动隐藏母页与面包屑 */
+#dns-dash[data-studio-mode="briefing"] .sp-hub,
+#dns-dash[data-studio-mode="briefing"] .sp-breadcrumb,
+#dns-dash[data-hr-channel="zhaopin"] .sp-hub,
+#dns-dash[data-hr-channel="zhaopin"] .sp-breadcrumb {
+  display: none !important;
+}
+
+#dns-dash .sp-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-hub-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#dns-dash .sp-hub-title {
+  margin: 0;
+  font: 700 15px/1.3 var(--fn-display);
+  letter-spacing: -.01em;
+  color: var(--ink-1);
+}
+
+#dns-dash .sp-hub-meta {
+  font: 500 12px/1.35 var(--fnnum);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#dns-dash .sp-hub-hint {
+  font: 400 11.5px/1.35 var(--fn);
+  color: var(--ink-3);
+  padding-left: 8px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-hub-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#dns-dash .sp-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+#dns-dash .sp-mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12px/1.2 var(--fn);
+  padding: 5px 10px;
+  min-height: 27px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-mode-btn:hover {
+  color: var(--ink-1);
+  background: var(--bg-subtle);
+}
+
+#dns-dash .sp-mode-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+}
+
+#dns-dash .sp-fold-all-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 31px;
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  color: var(--ink-2);
+  font: 500 12px/1.2 var(--fn);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-fold-all-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+#dns-dash .sp-fold-all-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+#dns-dash .sp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 1200px) {
+  #dns-dash .sp-hub-grid[data-sp-count="4"],
+  #dns-dash .sp-hub-grid[data-sp-count="7"],
+  #dns-dash .sp-hub-grid[data-sp-count="8"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+#dns-dash .sp-hub-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  text-align: left;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--ink-1);
+  cursor: pointer;
+  transition: background 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-hub-card:hover {
+  background: var(--bg-surface);
+  border-color: var(--accent-border);
+}
+
+#dns-dash .sp-hub-card:hover .sp-hub-card-title {
+  color: var(--accent);
+}
+
+#dns-dash .sp-hub-card.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+#dns-dash .sp-hub-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#dns-dash .sp-hub-no {
+  font: 600 15.5px/1 var(--fnnum);
+  letter-spacing: -.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+#dns-dash .sp-hub-count {
+  font: 500 11.5px/1.2 var(--fnnum);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#dns-dash .sp-hub-card-title {
+  font: 600 13.5px/1.35 var(--fn);
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+
+#dns-dash .sp-hub-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 400 11.5px/1.45 var(--fn);
+  color: var(--ink-3);
+}
+
+/* ==================== 吸顶单子页面包屑 + 序号快切胶囊 ==================== */
+#dns-dash .sp-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 6px;
+  padding: 8px 12px;
+  background: var(--bg-glass-bar, rgba(255, 255, 255, .86));
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+@media (min-width: 1280px) {
+  #dns-dash .sp-breadcrumb {
+    position: sticky;
+    top: calc(var(--desk-header, 62px) + 22px);
+    z-index: 42;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px -6px rgba(18, 19, 21, .10);
+  }
+  #dns-dash[data-theme="dark"] .sp-breadcrumb {
+    background: var(--bg-glass-bar, rgba(18, 19, 24, .88));
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .46);
+  }
+  #dns-dash[data-subpage-mode="focused"] section.mod:not(.sp-hidden-sec),
+  #dns-dash[data-subpage-mode="focused"] section.mod:not(.sp-hidden-sec) :is(.card[data-mid], .cco[data-mid]) {
+    scroll-margin-top: calc(var(--desk-header, 62px) + 92px);
+  }
+}
+
+#dns-dash .sp-bc-back,
+#dns-dash .sp-bc-nav {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 11px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  color: var(--ink-1);
+  font: 600 12px/1.2 var(--fn);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-bc-back {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+#dns-dash .sp-bc-back:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+#dns-dash .sp-bc-nav:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+#dns-dash .sp-bc-nav:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+#dns-dash .sp-bc-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  max-width: 100%;
+}
+
+#dns-dash .sp-bc-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-3);
+  font: 600 11.5px/1 var(--fnnum);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 160ms var(--ease-out-strong), color 160ms var(--ease-out-strong), border-color 160ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-bc-pill:hover {
+  color: var(--ink-1);
+  background: var(--bg-subtle);
+}
+
+#dns-dash .sp-bc-pill.is-active,
+#dns-dash .sp-bc-pill[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 700;
+}
+
+#dns-dash .sp-bc-label {
+  flex: 1 1 180px;
+  min-width: 0;
+  text-align: center;
+  font: 600 13.5px/1.35 var(--fn);
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+#dns-dash .sp-bc-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* ==================== 板块头部动作组与折叠/隐藏态 ==================== */
+#dns-dash .sec-head {
+  flex-wrap: wrap;
+}
+
+#dns-dash .sp-sec-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-sec-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  color: var(--ink-2);
+  font: 500 12px/1.2 var(--fn);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-sec-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+#dns-dash[data-subpage-mode="focused"] .sp-sec-collapse {
+  display: none;
+}
+
+#dns-dash section.mod.sp-hidden-sec {
+  display: none;
+}
+
+#dns-dash section.mod.sp-hidden-sec ~ section.mod.sp-hidden-sec {
+  display: none;
+}
+
+#dns-dash[data-subpage-mode="focused"] section.mod:not(.sp-hidden-sec) {
+  margin-top: 18px;
+}
+
+#dns-dash[data-subpage-mode="all"] section.mod.sp-sec-collapsed > :not(.sec-head) {
+  display: none;
+}
+
+#dns-dash[data-subpage-mode="all"] section.mod.sp-sec-collapsed > .sec-head {
+  margin-bottom: 0;
+  border-bottom-color: var(--border-default);
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: background 160ms var(--ease-out-strong), border-bottom-color 160ms var(--ease-out-strong);
+}
+
+#dns-dash[data-subpage-mode="all"] section.mod.sp-sec-collapsed > .sec-head:hover {
+  background: var(--bg-inset);
+  border-bottom-color: var(--accent-border);
+}
+
+#dns-dash[data-theme="dark"][data-subpage-mode="all"] section.mod.sp-sec-collapsed > .sec-head:hover {
+  background: var(--bg-subtle);
+}
+
+/* ==================== 第二层：板块内分组筛选条 ==================== */
+#dns-dash .sec-group-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 8px 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+}
+
+#dns-dash .sp-grp-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 11px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink-2);
+  font: 500 12.5px/1.3 var(--fn);
+  cursor: pointer;
+  text-align: left;
+  transition: background 180ms var(--ease-out-strong), border-color 180ms var(--ease-out-strong), color 180ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-grp-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-1);
+}
+
+#dns-dash .sp-grp-btn.is-active,
+#dns-dash .sp-grp-btn[aria-pressed="true"] {
+  background: var(--bg-surface);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#dns-dash .sp-grp-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#dns-dash .sp-grp-count {
+  flex-shrink: 0;
+  font: 500 11.5px/1 var(--fnnum);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+#dns-dash .sp-grp-btn.is-active .sp-grp-count,
+#dns-dash .sp-grp-btn[aria-pressed="true"] .sp-grp-count {
+  color: var(--accent);
+}
+
+#dns-dash [data-sp-group].sp-group-hidden {
+  display: none;
+}
+
+/* ==================== 上手指南按钮与原生 <dialog> 弹层 ==================== */
+#dns-dash .sp-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+#dns-dash .sp-guide-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+}
+
+#dns-dash .sp-guide-btn-fallback {
+  appearance: none;
+  min-height: 31px;
+  padding: 5px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  color: var(--ink-1);
+  font: 600 12px/1.2 var(--fn);
+  cursor: pointer;
+}
+
+#dns-dash .sp-guide-btn-fallback:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+#dns-dash .sp-guide-dialog {
+  width: min(540px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(86dvh, 720px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--ink-1);
+  box-shadow: 0 24px 64px -16px rgba(15, 18, 24, .32);
+}
+
+#dns-dash[data-theme="dark"] .sp-guide-dialog {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  box-shadow: 0 28px 72px -12px rgba(0, 0, 0, .72);
+}
+
+#dns-dash .sp-guide-dialog::backdrop {
+  background: rgba(15, 18, 24, .44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+#dns-dash .sp-guide-inner {
+  padding: 18px 20px 16px;
+}
+
+#dns-dash .sp-guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-guide-title {
+  margin: 0;
+  font: 700 18px/1.25 var(--fn-display);
+  color: var(--ink-1);
+}
+
+#dns-dash .sp-guide-sub {
+  margin: 3px 0 0;
+  font: 400 12.5px/1.4 var(--fn);
+  color: var(--ink-3);
+}
+
+#dns-dash .sp-guide-close {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 500 20px/1 var(--fn);
+  cursor: pointer;
+  transition: background 160ms var(--ease-out-strong), color 160ms var(--ease-out-strong), border-color 160ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-guide-close:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+#dns-dash .sp-guide-section {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-guide-section-last {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+
+#dns-dash .sp-guide-sec-title {
+  margin: 0 0 9px;
+  font: 600 12.5px/1.3 var(--fn);
+  color: var(--ink-2);
+  letter-spacing: .02em;
+}
+
+#dns-dash .sp-guide-jumps {
+  display: grid;
+  gap: 7px;
+}
+
+#dns-dash .sp-guide-jump {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  color: var(--ink-1);
+  cursor: pointer;
+  transition: background 160ms var(--ease-out-strong), border-color 160ms var(--ease-out-strong);
+}
+
+#dns-dash .sp-guide-jump:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+#dns-dash .sp-guide-jump-no {
+  font: 600 13.5px/1 var(--fnnum);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+#dns-dash .sp-guide-jump-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#dns-dash .sp-guide-jump-title {
+  font: 600 13.5px/1.3 var(--fn);
+  color: var(--ink-1);
+}
+
+#dns-dash .sp-guide-jump-desc {
+  font: 400 12px/1.35 var(--fn);
+  color: var(--ink-3);
+}
+
+#dns-dash .sp-guide-jump-arrow {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font: 500 14px/1 var(--fn);
+}
+
+#dns-dash .sp-guide-jump:hover .sp-guide-jump-arrow,
+#dns-dash .sp-guide-jump:hover .sp-guide-jump-title {
+  color: var(--accent);
+}
+
+#dns-dash .sp-guide-layers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+#dns-dash .sp-guide-layer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--bg-inset);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#dns-dash .sp-guide-layer-name {
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+#dns-dash .sp-guide-layer-desc {
+  color: var(--ink-2);
+}
+
+#dns-dash .sp-guide-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+#dns-dash .sp-guide-key-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+#dns-dash .sp-guide-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: var(--bg-surface);
+  color: var(--ink-1);
+  font: 600 11.5px/1.3 var(--fnnum);
+  white-space: nowrap;
+}
+
+#dns-dash .sp-guide-key-desc {
+  font: 400 11.5px/1.35 var(--fn);
+  color: var(--ink-3);
+}
+
+#dns-dash .sp-guide-pulse {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+/* ==================== 人力部 hr2 招聘卡公司微标签 ==================== */
+#dns-dash #hr2 .card-top {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+#dns-dash .sp-co-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font: 600 11.5px/1.35 var(--fn);
+  letter-spacing: .01em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+#dns-dash[data-theme="dark"] .sp-co-tag {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* ==================== 暗色模式微调（提高细线与选中态清晰度） ==================== */
+#dns-dash[data-theme="dark"] .sp-hub,
+#dns-dash[data-theme="dark"] .sp-breadcrumb {
+  border-color: var(--border-default);
+}
+
+#dns-dash[data-theme="dark"] .sp-hub {
+  background: var(--bg-surface);
+}
+
+#dns-dash[data-theme="dark"] .sp-hub-card {
+  background: var(--bg-inset);
+  border-color: var(--border-subtle);
+}
+
+#dns-dash[data-theme="dark"] .sp-hub-card:hover {
+  background: var(--bg-subtle);
+  border-color: var(--accent-border);
+}
+
+#dns-dash[data-theme="dark"] .sp-mode-btn[aria-pressed="true"],
+#dns-dash[data-theme="dark"] .sp-grp-btn.is-active,
+#dns-dash[data-theme="dark"] .sp-grp-btn[aria-pressed="true"],
+#dns-dash[data-theme="dark"] .sp-bc-pill.is-active,
+#dns-dash[data-theme="dark"] .sp-bc-pill[aria-pressed="true"] {
+  background: var(--bg-subtle);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* ==================== 键盘焦点 ==================== */
+#dns-dash :is(.sp-hub-card, .sp-mode-btn, .sp-rail-mode-btn, .sp-fold-all-btn, .sp-bc-back, .sp-bc-pill, .sp-bc-nav, .sp-sec-btn, .sp-grp-btn, .sp-guide-btn, .sp-guide-close, .sp-guide-jump):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==================== 响应式布局（320px–1920px 零横向溢出） ==================== */
+@media (max-width: 1100px) {
+  #dns-dash .sp-hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #dns-dash .sp-sec-actions {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  #dns-dash .sp-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #dns-dash .sp-bc-label {
+    order: -1;
+    flex-basis: 100%;
+    text-align: left;
+  }
+  #dns-dash .sp-bc-pills {
+    order: 3;
+    width: 100%;
+  }
+  #dns-dash .sp-breadcrumb {
+    justify-content: space-between;
+  }
+  #dns-dash .sp-hub-hint {
+    padding-left: 0;
+    border-left: 0;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  #dns-dash .sp-hub {
+    margin-top: 12px;
+    padding: 10px 10px 11px;
+  }
+  #dns-dash .sp-hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  #dns-dash .sp-hub-card {
+    padding: 8px 9px 9px;
+  }
+  #dns-dash .sp-hub-no {
+    font-size: 14.5px;
+  }
+  #dns-dash .sp-hub-card-title {
+    font-size: 13px;
+  }
+  #dns-dash .sp-bc-back,
+  #dns-dash .sp-bc-nav {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  #dns-dash .sec-group-bar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  #dns-dash .sp-grp-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  #dns-dash .sp-guide-inner {
+    padding: 15px 14px 13px;
+  }
+  #dns-dash .sp-guide-keys {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 359px) {
+  #dns-dash .sp-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  #dns-dash .sp-hub-controls {
+    width: 100%;
+  }
+  #dns-dash .sp-mode-switch {
+    flex: 1 1 auto;
+  }
+  #dns-dash .sp-mode-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding-inline: 6px;
+  }
+  #dns-dash .sp-bc-pager {
+    width: 100%;
+  }
+  #dns-dash .sp-bc-nav {
+    flex: 1 1 0;
+  }
+}
+
+/* ==================== 减弱动效 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  #dns-dash :is(.sp-hub-card, .sp-mode-btn, .sp-rail-mode-btn, .sp-fold-all-btn, .sp-bc-back, .sp-bc-pill, .sp-bc-nav, .sp-sec-btn, .sp-grp-btn, .sp-guide-close, .sp-guide-jump) {
+    transition: none;
+  }
+}
+
+/* ==================== 打印模式：隐藏导览条并强制还原所有内容 ==================== */
+@media print {
+  #dns-dash .sp-hub,
+  #dns-dash .sp-breadcrumb,
+  #dns-dash .sp-bc-pills,
+  #dns-dash .sp-rail-mode,
+  #dns-dash .sp-fold-all-btn,
+  #dns-dash .sp-guide-btn,
+  #dns-dash .sp-guide-dialog,
+  #dns-dash .sp-sec-actions,
+  #dns-dash .sec-group-bar {
+    display: none !important;
+  }
+  #dns-dash section.mod.sp-hidden-sec,
+  #dns-dash section.mod.sp-hidden-sec ~ section.mod.sp-hidden-sec {
+    display: block !important;
+  }
+  #dns-dash [data-sp-group].sp-group-hidden:not([hidden]),
+  #dns-dash section.mod.sp-sec-collapsed > :not(.sec-head):not(.sec-group-bar):not([hidden]) {
+    display: block !important;
+  }
+  #dns-dash section.mod.sp-sec-collapsed > .row:not([hidden]),
+  #dns-dash section.mod.sp-sec-collapsed > .crow:not([hidden]),
+  #dns-dash [data-sp-group].sp-group-hidden.row:not([hidden]),
+  #dns-dash [data-sp-group].sp-group-hidden.crow:not([hidden]) {
+    display: grid !important;
+  }
+  #dns-dash section.mod.sp-sec-collapsed > .grp:not([hidden]),
+  #dns-dash section.mod.sp-sec-collapsed > .co-tabs:not([hidden]),
+  #dns-dash [data-sp-group].sp-group-hidden.grp:not([hidden]),
+  #dns-dash [data-sp-group].sp-group-hidden.co-tabs:not([hidden]) {
+    display: flex !important;
+  }
+  #dns-dash [data-copanel][hidden] {
+    display: none !important;
+  }
+}

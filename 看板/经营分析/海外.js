@@ -59,11 +59,44 @@
         b.hidden=['forecast','private'].includes(key)!==forecasting;
         b.setAttribute('aria-pressed',String(key===mode));
       });
+      clusters.forEach(c=>{c.el.hidden=c.forecast!==forecasting});
       render();
       if(wasArchived)area.prepend(txt('11 月补充类目只有商品快照。当前已切换到 '+market.sites[flag.site]+' · '+market.sub[flag.sub][1]+'，请按上方范围核对。','da-alert'));
       if(scroll)root.scrollIntoView({block:'start'});
     }
-    modes.forEach(([k,l])=>{const b=btn(l,()=>pick(k));b.dataset.marketView=k;tabButtons.set(k,b);modeRow.append(b)});
+    const clusterDefs=[
+      {label:'竞品拆解',keys:['rivals','brand','overview'],forecast:false},
+      {label:'市场布局',keys:['usfocus','five','opportunity'],forecast:false},
+      {label:'自有追踪',keys:['portfolio','own'],forecast:false},
+      {label:'预测回测',keys:['forecast','private'],forecast:true}
+    ];
+    const modeMap=new Map(modes),clusters=[],assigned=new Set();
+    clusterDefs.forEach(def=>{
+      const entries=def.keys.filter(k=>modeMap.has(k)).map(k=>[k,modeMap.get(k)]);
+      if(!entries.length)return;
+      const box=div(def.forecast?'da-tab-cluster da-tab-forecast':'da-tab-cluster');
+      box.setAttribute('role','group');
+      box.setAttribute('aria-label',def.label);
+      const tag=el('span','da-cluster-label',def.label);
+      tag.setAttribute('aria-hidden','true');
+      box.append(tag);
+      entries.forEach(([k,l])=>{
+        const b=btn(l,()=>pick(k));
+        b.dataset.marketView=k;
+        tabButtons.set(k,b);
+        assigned.add(k);
+        box.append(b);
+      });
+      clusters.push({el:box,forecast:def.forecast});
+      modeRow.append(box);
+    });
+    modes.forEach(([k,l])=>{
+      if(assigned.has(k))return;
+      const b=btn(l,()=>pick(k));
+      b.dataset.marketView=k;
+      tabButtons.set(k,b);
+      modeRow.append(b);
+    });
     modeRow.setAttribute('role','group');modeRow.setAttribute('aria-label','海外分析视角');
     function changeSite(s){
       const lastGroup=getGroup();

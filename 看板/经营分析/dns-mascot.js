@@ -483,9 +483,12 @@
       posY = pt.y;
       return;
     }
-    curDock = 'float';
-    curState = 'idle';
-    const pt = computeDefaultCoords();
+    curDock = 'right';
+    curState = 'peek';
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const d = actorDims('peek');
+    const pt = clampCoords(vw - d.w, 0.78 * Math.max(1, vh - d.h), 'peek', 'right');
     posX = pt.x;
     posY = pt.y;
   }
@@ -1326,7 +1329,7 @@
     bindMountedListeners(els);
     scheduleSleepy();
 
-    if (options.silent !== true) {
+    if (options.silent !== true && curState !== 'peek') {
       showBubble('嗨~ 我是和宏 AI 小助手，点我随时提问查数，不用滑回顶部哦~', { duration: 4800 });
     }
 

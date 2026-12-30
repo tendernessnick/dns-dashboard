@@ -15,19 +15,25 @@ html[data-theme="dark"] .da-talk{
 }
 #dns-dash .da-scope [hidden],#dns-dash .da-scope[hidden],.da-talk [hidden]{display:none!important}
 #dns-dash .da-workbench,#dns-dash .da-hr-channel,#dns-dash #daHRList{scroll-margin-top:106px}
-#dns-dash .da-workbench{margin:0 0 18px}
-#dns-dash .da-launch{display:flex;align-items:center;gap:9px 17px;flex-wrap:wrap;border-bottom:1px solid var(--da-line);padding:1px 0 13px}
+#dns-dash .da-workbench{margin:0 0 14px}
+#dns-dash .da-launch{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;border-bottom:1px solid var(--da-line);padding:1px 0 9px}
 #dns-dash .da-tools,#dns-dash .da-tabs,#dns-dash .da-hroptions{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
 #dns-dash .da-tools{gap:3px;flex:1 1 540px}
-#dns-dash .da-tabs{border-bottom:1px solid var(--da-line);padding-bottom:9px}
+#dns-dash .da-tabs{gap:6px 10px;border-bottom:1px solid var(--da-line);padding-bottom:8px;max-width:100%}
+#dns-dash .da-tab-cluster{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 4px;border-radius:9px;background:var(--da-sheet);border:1px solid var(--da-line);max-width:100%;min-width:0}
+#dns-dash .da-cluster-label{font-size:11px;font-weight:600;line-height:1.2;color:var(--da-muted);padding:0 7px 0 5px;margin-right:2px;border-right:1px solid var(--da-line);white-space:nowrap;user-select:none}
 #dns-dash :is(.da-tool,.da-button,.da-close,.da-ask,.da-link),.da-talk :is(.da-button,.da-link){
   display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--da-line);
   background:var(--da-surface);color:var(--da-fg);cursor:pointer;border-radius:8px;max-width:100%;min-height:36px;
   font-family:inherit;font-size:13px;font-weight:600;line-height:1.45;text-align:center;text-decoration:none;transition:background-color .15s ease;
 }
 #dns-dash :is(.da-tool,.da-close){border-color:transparent;background:transparent;padding:8px 11px}
-#dns-dash .da-close{min-height:28px;padding:5px 10px;color:var(--da-muted)}
-#dns-dash :is(.da-tool,.da-button,.da-close):hover,.da-talk .da-button:hover{background:var(--da-hover)}
+#dns-dash .da-close{min-height:28px;padding:3px 10px;border:1px solid var(--da-line);border-radius:999px;background:var(--da-surface);color:var(--da-muted);font-size:12px;font-weight:600;gap:4px;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+#dns-dash .da-close svg{flex:none;display:block}
+#dns-dash .da-close:hover{background:var(--da-tint);border-color:color-mix(in srgb,var(--da-key) 45%,transparent);color:var(--da-key)}
+#dns-dash .da-collapsed-hint{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 14px;border:1px dashed var(--da-line);border-radius:9px;background:var(--da-sheet);color:var(--da-muted);font-size:12.5px;line-height:1.5}
+#dns-dash[data-studio-mode="briefing"] .da-collapsed-hint,#dns-dash[data-hr-channel="zhaopin"] .da-collapsed-hint{display:none!important}
+#dns-dash :is(.da-tool,.da-button):hover,.da-talk .da-button:hover{background:var(--da-hover)}
 #dns-dash .da-tool[aria-expanded="true"],#dns-dash .da-button[aria-pressed="true"],.da-talk .da-button[aria-pressed="true"]{background:var(--da-tint);color:var(--da-key);border-color:transparent}
 #dns-dash :is(.da-ask,.da-primary),.da-talk .da-primary{color:#fff;background:#92232b;border-color:#92232b;box-shadow:none;padding:9px 16px}
 #dns-dash :is(.da-ask,.da-primary):hover,.da-talk .da-primary:hover{background:#72151c;border-color:#72151c}
@@ -149,8 +155,10 @@ html[data-theme="dark"] .da-talk{
   #dns-dash .da-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}
   #dns-dash .da-stat>strong{font-size:18px}
   #dns-dash .da-stat>small,#dns-dash .da-stat>span{font-size:12px}
-  #dns-dash .da-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #dns-dash .da-tabs .da-button{font-size:12px;padding:6px 4px}
+  #dns-dash .da-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  #dns-dash .da-tab-cluster{width:auto;max-width:100%;gap:2px;padding:3px}
+  #dns-dash .da-cluster-label{font-size:10.5px;padding:0 5px 0 4px}
+  #dns-dash .da-tabs .da-button{font-size:12px;padding:5px 7px}
   #dns-dash .da-table td,#dns-dash .da-table th{font-size:12px;padding:9px;min-width:72px}
   #dns-dash .da-bar{grid-template-columns:minmax(53px,1fr) minmax(35px,1fr) minmax(57px,.7fr);gap:7px}
   #dns-dash .da-workbench .da-row .da-button{padding:7px 10px}

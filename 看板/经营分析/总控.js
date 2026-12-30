@@ -27,6 +27,7 @@
     icon.setAttribute('d','M5 4.5h14a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1-2.5 2.5h-7l-5 3v-3H5A2.5 2.5 0 0 1 2.5 16V7A2.5 2.5 0 0 1 5 4.5Zm2.5 9v-2m4.5 2v-5m4.5 5v-3');
     icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('fill','none');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');symbol.append(icon);talk.prepend(symbol);
     const tray=div('da-launch',tabs);
+    tray.dataset.workbenchTier='primary';
     const find=q('.global-find');
     if(find){find.classList.add('da-scope');find.append(talk)}else tray.prepend(talk);
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','经营研究工具');
@@ -42,10 +43,18 @@
     const forecastSwitch=div('da-forecast-switch');
     const returnForecast=btn('销量回测',()=>open('forecast'),'da-tool');
     forecastSwitch.append(returnForecast);
-    const close=btn('收起',()=>hide(true),'da-close');close.setAttribute('aria-label','收起当前研究工具');
+    const close=btn('收起',()=>hide(true),'da-close');close.setAttribute('aria-label','收起当前研究工具');close.title='收起当前研究工具（Esc）';
+    const closeSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    closeSvg.setAttribute('viewBox','0 0 12 12');closeSvg.setAttribute('width','11');closeSvg.setAttribute('height','11');closeSvg.setAttribute('aria-hidden','true');
+    const closePath=document.createElementNS(closeSvg.namespaceURI,'path');
+    closePath.setAttribute('d','M2.5 2.5l7 7m0-7l-7 7');closePath.setAttribute('stroke','currentColor');closePath.setAttribute('stroke-width','1.6');closePath.setAttribute('stroke-linecap','round');
+    closeSvg.append(closePath);close.prepend(closeSvg);
+    const collapsedHint=txt('互动分析工作台已收起 · 点击上方任一工具标签立即展开','da-collapsed-hint');
+    collapsedHint.setAttribute('role','status');
+    const syncHint=()=>{collapsedHint.hidden=page==='design'||!pane.hidden||info.state.platform==='zhaopin'};
     const heading=el('span','da-panel-name');const header=div('da-panel-top',heading,close);
     pane.id='da-view';pane.hidden=true;pane.tabIndex=-1;pane.setAttribute('role','region');
-    put(pane,header,body);root.append(tray,pane);
+    put(pane,header,body);root.append(tray,collapsedHint,pane);syncHint();
     priority.forEach(k=>{
       const b=btn(sectionTitles[k],()=>{if(current===k)hide(false);else open(k)},'da-tool');
       b.dataset.daTool=k;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','da-view');
@@ -60,7 +69,7 @@
       return secondary.includes(k)?moreName:toolButtons.get(k);
     }
     function hide(returnFocus){
-      pane.hidden=true;const was=current;current='';
+      pane.hidden=true;const was=current;current='';syncHint();
       for(const b of toolButtons.values())b.setAttribute('aria-expanded','false');
       moreName.textContent='更多工具';root.dataset.tool='';
       if(returnFocus)(originButton(was)||origin||talk).focus();
@@ -95,7 +104,7 @@
       if(k==='forecast')mode=mode==='private'?'private':'forecast';
       if(k==='market'&&['forecast','private'].includes(mode))k='forecast';
       if(!toolButtons.has(k)||toolButtons.get(k).hidden)return;
-      current=k;origin=document.activeElement;pane.hidden=false;more.open=false;
+      current=k;origin=document.activeElement;pane.hidden=false;more.open=false;syncHint();
       root.dataset.tool=k;
       forecastSwitch.hidden=!['forecast','ledger'].includes(k);
       returnForecast.setAttribute('aria-pressed',String(k==='forecast'));
@@ -153,6 +162,7 @@
     }
     window.DNSDepartment.mount(info);
     window.DNSDiscovery.mount(info);
+    window.DNSSubpages?.mount?.(info);
     window.DNSAskMetric=pid=>{
       if(!/^P\d+$/.test(pid)||!payload.directory.series[pid]||info.state.platform==='zhaopin')return;
       ask('metrics',pid+' 的最新记录、日期和来源是什么？');

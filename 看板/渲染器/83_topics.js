@@ -62,7 +62,51 @@
     });
   }
 
-  function applyFilters(card, state) {
+  var LIMIT = 4;
+
+  function ensureMoreControl(card, state, onToggle) {
+    var wrap = card.querySelector('.topic-more-wrap');
+    if (wrap) return wrap;
+    var body = card.querySelector('.topic-body') || card;
+    wrap = document.createElement('div');
+    wrap.className = 'topic-more-wrap';
+    wrap.hidden = true;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'topic-more-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', onToggle);
+    wrap.appendChild(btn);
+    var emptyEl = body.querySelector('.topic-no-match');
+    if (emptyEl) body.insertBefore(wrap, emptyEl);
+    else body.appendChild(wrap);
+    return wrap;
+  }
+
+  function applyTruncation(card, items, state, onToggle) {
+    var matchedCount = items.length;
+    var expanded = !!state.expanded;
+    var canToggle = matchedCount > LIMIT;
+    items.forEach(function (item, idx) {
+      item.classList.toggle('topic-more-hidden', canToggle && !expanded && idx >= LIMIT);
+    });
+    card.classList.toggle('is-topic-expanded', canToggle && expanded);
+    var wrap = card.querySelector('.topic-more-wrap');
+    if (canToggle || wrap) {
+      wrap = ensureMoreControl(card, state, onToggle);
+      wrap.hidden = !canToggle;
+      var btn = wrap.querySelector('.topic-more-btn');
+      if (btn && canToggle) {
+        var rest = matchedCount - LIMIT;
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        btn.textContent = expanded
+          ? ('收起至前 ' + LIMIT + ' 条 ▴')
+          : ('展开其余 ' + rest + ' 条（共 ' + matchedCount + ' 条） ▾');
+      }
+    }
+  }
+
+  function applyFilters(card, state, onToggle) {
     var mode = card.getAttribute('data-topic-mode') || '';
     var countEl = card.querySelector('.topic-filter-count');
     var emptyEl = card.querySelector('.topic-no-match');
@@ -72,27 +116,48 @@
     if (mode === 'events_timeline') {
       var statusFilter = state.status || 'all';
       var items = Array.prototype.slice.call(card.querySelectorAll('.topic-event-item'));
+      var matched = [];
       total = items.length;
       items.forEach(function (item) {
         var st = item.getAttribute('data-status') || '';
         var match = (statusFilter === 'all' || st === statusFilter);
         item.hidden = !match;
-        if (match) shown++;
+        if (!match) item.classList.remove('topic-more-hidden');
+        else {
+          shown++;
+          matched.push(item);
+        }
       });
+      applyTruncation(card, matched, state, onToggle);
       card.querySelectorAll('.topic-event-group').forEach(function (grp) {
-        var visibleInGroup = grp.querySelectorAll('.topic-event-item:not([hidden])').length;
-        grp.hidden = visibleInGroup === 0;
+        var matchedInGroup = grp.querySelectorAll('.topic-event-item:not([hidden])');
+        var hasMatch = matchedInGroup.length > 0;
+        grp.hidden = !hasMatch;
+        var hasVisible = false;
+        for (var i = 0; i < matchedInGroup.length; i++) {
+          if (!matchedInGroup[i].classList.contains('topic-more-hidden')) {
+            hasVisible = true;
+            break;
+          }
+        }
+        grp.classList.toggle('topic-more-group-hidden', hasMatch && !hasVisible);
       });
     } else if (mode === 'standards_tracker') {
       var stdFilter = state.status || 'all';
       var stdItems = Array.prototype.slice.call(card.querySelectorAll('.topic-std-item'));
+      var matchedStd = [];
       total = stdItems.length;
       stdItems.forEach(function (item) {
         var st = item.getAttribute('data-status') || '';
         var match = (stdFilter === 'all' || st === stdFilter);
         item.hidden = !match;
-        if (match) shown++;
+        if (!match) item.classList.remove('topic-more-hidden');
+        else {
+          shown++;
+          matchedStd.push(item);
+        }
       });
+      applyTruncation(card, matchedStd, state, onToggle);
     } else if (mode === 'theme_matrix') {
       var catFilter = state.category || 'all';
       var kwFilter = state.keyword || 'all';
@@ -120,7 +185,11 @@
   function initTopicCard(card) {
     if (!card || card.dataset.topicBound === '1') return;
     card.dataset.topicBound = '1';
-    var state = { status: 'all', category: 'all', keyword: 'all' };
+    var state = { status: 'all', category: 'all', keyword: 'all', expanded: false };
+    var toggleMore = function () {
+      state.expanded = !state.expanded;
+      applyFilters(card, state, toggleMore);
+    };
 
     card.querySelectorAll('button[data-topic-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -129,21 +198,22 @@
         // 点击已激活的非「全部」关键词/状态胶囊支持再次点击恢复全部
         if (val !== 'all' && state[group] === val) val = 'all';
         state[group] = val;
+        state.expanded = false;
         setGroupPressed(card, group, val);
-        applyFilters(card, state);
+        applyFilters(card, state, toggleMore);
       });
     });
 
     var resetBtn = card.querySelector('button[data-topic-reset]');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        state = { status: 'all', category: 'all', keyword: 'all' };
+        state = { status: 'all', category: 'all', keyword: 'all', expanded: false };
         ['status', 'category', 'keyword'].forEach(function (g) { setGroupPressed(card, g, 'all'); });
-        applyFilters(card, state);
+        applyFilters(card, state, toggleMore);
       });
     }
 
-    applyFilters(card, state);
+    applyFilters(card, state, toggleMore);
   }
 
   function handleJump(btn) {

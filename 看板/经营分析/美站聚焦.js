@@ -10,6 +10,7 @@
   const roleLabel={own:'我司自有',anchor:'标杆对手',head_top8:'头部 Top8',subform_leader:'细分领军'};
   const storeBadge={confirmed_own_store:'Mbest-US 已确认',pending_verify_store:'YISGEN 待核实归属',third_party_reseller:'第三方经销',oos_or_no_buybox:'断货 / 无 BuyBox'};
   const asinLink=asin=>anchor(asin+' ↗','https://www.amazon.com/dp/'+asin,'uf-asin');
+  const SUBTABS=['decision','voc','battle'];
 
   function choiceBtn(label,onClick,pressed,cls='uf-btn'){
     const b=btn(label,onClick,cls);
@@ -17,15 +18,59 @@
     return b;
   }
 
+  function makeFoldDrawer(idKey,titleText,summaryText,bodyNode,state,stateKey){
+    const det=document.createElement('details');
+    det.className='uf-fold';
+    det.dataset.ufFold=idKey;
+    det.open=!!state[stateKey];
+    const sum=document.createElement('summary');
+    sum.className='uf-fold-summary';
+    const left=div('uf-fold-title-wrap',
+      el('span','uf-fold-caret',''),
+      el('h3','uf-h3',titleText)
+    );
+    sum.append(left,el('span','uf-fold-meta',summaryText));
+    const inner=div('uf-fold-body',bodyNode);
+    det.append(sum,inner);
+    det.addEventListener('toggle',()=>{
+      if(!det.dataset.ufPrintForced)state[stateKey]=det.open;
+    });
+    return det;
+  }
+
+  function bindPrintExpand(root){
+    if(root.dataset.ufPrintBound==='1')return;
+    root.dataset.ufPrintBound='1';
+    window.addEventListener('beforeprint',()=>{
+      root.querySelectorAll('details.uf-fold').forEach(d=>{
+        if(!d.open){
+          d.dataset.ufPrintForced='1';
+          d.open=true;
+        }
+      });
+    });
+    window.addEventListener('afterprint',()=>{
+      root.querySelectorAll('details.uf-fold[data-uf-print-forced]').forEach(d=>{
+        delete d.dataset.ufPrintForced;
+        d.open=false;
+      });
+    });
+  }
+
   function mount(host,ctx,pick){
     const pack=ctx.data._usFocus;
     if(!pack?.regions?.US){host.append(txt('未加载美站聚焦决策数据。'));return}
     const us=pack.regions.US,eu=pack.regions.EU,gov=pack.governanceSummary,ledger=pack.creditLedger;
-    const state=ctx.state.usfocus||(ctx.state.usfocus={region:'US',cat:'tag'});
+    const state=ctx.state.usfocus||(ctx.state.usfocus={region:'US',cat:'tag',subtab:'decision',expandAll:false,openBrands:false,openRoadmap:false});
     if(state.region!=='EU')state.region='US';
     if(!us.categories[state.cat])state.cat='tag';
+    if(!SUBTABS.includes(state.subtab))state.subtab='decision';
+    if(typeof state.expandAll!=='boolean')state.expandAll=false;
+    if(typeof state.openBrands!=='boolean')state.openBrands=false;
+    if(typeof state.openRoadmap!=='boolean')state.openRoadmap=false;
     const root=div('uf');
     host.append(root);
+    bindPrintExpand(root);
 
     function renderEuReserved(container){
       container.append(
@@ -148,9 +193,85 @@
         )
       );
       box.append(kpis);
+      // 常驻紧凑单行事实摘要：无需切页签即可核对叶节点增速/退货率披露与自有在售现状
+      const ownB=c.prunedEntities.ownBrands;
+      const sumUnits=arr=>arr.reduce((s,x)=>s+(Number.isFinite(x.units)?x.units:0),0);
+      const mbArr=ownB.confirmedStoreMbestUs||[],yiArr=ownB.pendingVerifyStoreYisgen||[],oosArr=ownB.oosCasualties||[];
+      const factParts=env.nodes.map(n=>{
+        const ret=n.returnRatePct!=null?'退货 '+pct(n.returnRatePct):'退货率未披露';
+        return n.label+' 11m '+yoy(n.yoy11mPct)+'（'+ret+'）';
+      });
+      const ownSummary=[
+        'Mbest-US '+mbArr.length+' 款'+(mbArr.length?'（'+int(sumUnits(mbArr))+' 件/月）':''),
+        yiArr.length?'YISGEN 待核实 '+yiArr.length+' 款'+(sumUnits(yiArr)?'（'+int(sumUnits(yiArr))+' 件/月）':''):'',
+        oosArr.length?'断货 '+oosArr.length+' 款':''
+      ].filter(Boolean).join(' · ');
+      const factStrip=div('uf-fact-strip');
+      factStrip.append(
+        div('uf-fact-group',el('span','uf-fact-k','细类快照'),...factParts.map(t=>el('span','uf-fact-item',t))),
+        div('uf-fact-group',el('span','uf-fact-k','自有现状'),el('span','uf-fact-item uf-fact-own',ownSummary))
+      );
+      box.append(factStrip);
       if(den.tagThreeTierNote)box.append(el('p','uf-callout-inline',den.tagThreeTierNote));
 
-      // 左右双栏：市场环境反推 & 行动布局决策
+      // 3 个子视角标签页 + 右侧「全部展开 / 分页阅读」开关
+      const nodeCount=env.nodes.length;
+      const painCount=(voc.topPainPoints&&voc.topPainPoints.length)||0;
+      const brandCount=c.prunedEntities.headBrands.length;
+      const subtabDefs=[
+        {id:'decision',label:'核心判断与布局',badge:''},
+        {id:'voc',label:'赛道增速与 VOC 痛点',badge:nodeCount+' 节点 · '+painCount+' 痛点'},
+        {id:'battle',label:'头部战场与我司对照',badge:brandCount+' 品牌'}
+      ];
+      const tablist=div('uf-subtabs');
+      tablist.setAttribute('role','tablist');
+      tablist.setAttribute('aria-label','美站品类分析子视角');
+      for(let i=0;i<subtabDefs.length;i++){
+        const d=subtabDefs[i];
+        const selected=!state.expandAll&&state.subtab===d.id;
+        const tb=btn('',()=>{
+          state.expandAll=false;
+          state.subtab=d.id;
+          repaint('[data-uf-subtab="'+d.id+'"]');
+        },'uf-subtab');
+        tb.dataset.ufSubtab=d.id;
+        tb.id='uf-tab-'+d.id;
+        tb.setAttribute('role','tab');
+        tb.setAttribute('aria-selected',String(selected));
+        tb.setAttribute('aria-controls','uf-panel-'+d.id);
+        tb.tabIndex=selected?0:(state.expandAll&&i===0?0:-1);
+        tb.append(el('span','uf-subtab-label',d.label));
+        if(d.badge)tb.append(el('span','uf-subtab-badge',d.badge));
+        tb.addEventListener('keydown',ev=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;
+          ev.preventDefault();
+          const nextIdx=ev.key==='Home'?0:ev.key==='End'?subtabDefs.length-1:(i+(ev.key==='ArrowRight'?1:-1)+subtabDefs.length)%subtabDefs.length;
+          const nextId=subtabDefs[nextIdx].id;
+          state.expandAll=false;
+          state.subtab=nextId;
+          repaint('[data-uf-subtab="'+nextId+'"]');
+        });
+        tablist.append(tb);
+      }
+      const expandBtn=choiceBtn(state.expandAll?'分页阅读':'全部展开',()=>{
+        state.expandAll=!state.expandAll;
+        repaint('[data-uf-expand="1"]');
+      },state.expandAll,'uf-expand-toggle');
+      expandBtn.dataset.ufExpand='1';
+      box.append(div('uf-subtabs-bar',tablist,expandBtn));
+
+      const panels=div('uf-panels');
+      const makePanel=(key,children)=>{
+        const p=div('uf-panel',...children);
+        p.id='uf-panel-'+key;
+        p.dataset.ufPanel=key;
+        p.setAttribute('role','tabpanel');
+        p.setAttribute('aria-labelledby','uf-tab-'+key);
+        if(!state.expandAll&&state.subtab!==key)p.classList.add('uf-panel-hidden');
+        return p;
+      };
+
+      // 面板 1：核心判断与布局（市场环境反推 & 行动布局决策）
       const twoCol=div('uf-two');
       const left=div('uf-card',
         el('h4','uf-h4','1. 市场环境反推（数据口径分列，零跨日混算）'),
@@ -175,9 +296,8 @@
       for(const s of dec.trapsToAvoid)ulTrap.append(el('li','','【避坑】'+s));
       for(const s of dec.qaGates)ulTrap.append(el('li','','【门禁】'+s));
       twoCol.append(left,right);
-      box.append(twoCol);
 
-      // 细分叶节点趋势与退货率对照（显式展示 station -13.7%、TB 6.05% 退货率、open_ear 未披露）
+      // 面板 2：赛道增速与 VOC 痛点（细分叶节点趋势与退货率对照 + 真实买家 VOC）
       const nodeRows=env.nodes.map(n=>[
         n.label+' ('+n.nodeId+')',
         yoy(n.yoy11mPct),
@@ -188,10 +308,10 @@
         int(n.pureFocusSkus)+' 款 / '+usd(n.pureFocusWasp),
         int(n.medianReviews)
       ]);
-      box.append(div('uf-card',
+      const nodeCard=div('uf-card',
         el('h4','uf-h4','3. 细分赛道增速、退货率与壁垒（2026-12-27 category_trend / category_report）'),
         table(['叶节点','11m 同比','9–11月同比','退货率','Amazon 1P','中国卖家','聚焦款数 / wASP','评论中位'],nodeRows,'美站细类趋势与退货率')
-      ));
+      );
 
       // 真实美亚买家 VOC 痛点条 + 可点击 ASIN
       const vocCard=div('uf-card',
@@ -232,9 +352,8 @@
           ))
         )));
       }
-      box.append(vocCard);
 
-      // 剪枝后的头部品牌 vs 我司三品牌战场
+      // 面板 3：剪枝后的头部品牌 vs 我司三品牌战场
       const hbRows=c.prunedEntities.headBrands.map(b=>[
         '#'+b.rankInPureFocus+' '+b.brand,
         roleLabel[b.role]||b.role,
@@ -281,18 +400,21 @@
             '同档参照品牌')
         ));
       }
-      box.append(battle);
+
+      panels.append(
+        makePanel('decision',[twoCol]),
+        makePanel('voc',[nodeCard,vocCard]),
+        makePanel('battle',[battle])
+      );
+      box.append(panels);
       container.append(box);
     }
 
     function renderBrandAndRoadmap(container){
-      // 三品牌分工 + Hub 基盘呼应
+      // 三品牌分工 + Hub 基盘呼应（原生折叠抽屉，默认收起，打印态强制展开）
       const own=us.ownBrandMatrix,conf=own.confirmedOwnStore,pend=own.pendingVerifyStore,hub=us.hubBaseline;
-      const bCard=div('uf-card',
-        div('uf-card-head',
-          el('h3','uf-h3','二、我司三品牌与店铺分工（NOVOO / Omars / Mbest-US）'),
-          el('span','uf-small','已确认主店 Mbest-US：'+conf.skuCount+' 款 / '+int(conf.totalMonthlyUnits)+' 件（扩展坞基盘占 '+pct(conf.legacyHubSharePct)+'，五类聚焦占 '+pct(conf.focus5SharePct)+'）；YISGEN '+pend.skuCount+' 款 / '+int(pend.totalMonthlyUnits)+' 件单独列示待核实')
-        )
+      const bInner=div('uf-fold-inner',
+        el('p','uf-small','已确认主店 Mbest-US：'+conf.skuCount+' 款 / '+int(conf.totalMonthlyUnits)+' 件（扩展坞基盘占 '+pct(conf.legacyHubSharePct)+'，五类聚焦占 '+pct(conf.focus5SharePct)+'）；YISGEN '+pend.skuCount+' 款 / '+int(pend.totalMonthlyUnits)+' 件单独列示待核实')
       );
       const bGrid=div('uf-brand-grid');
       for(const b of us.brandDivision){
@@ -304,21 +426,25 @@
           el('p','uf-small uf-action-text','近期动作：'+b.immediateAction)
         ));
       }
-      bCard.append(
+      bInner.append(
         bGrid,
         div('uf-callout-inline',
           el('b','',hub.label+'：'),
           el('span','',hub.note)
         )
       );
-      container.append(bCard);
+      container.append(makeFoldDrawer(
+        'brands',
+        '二、我司三品牌与店铺分工（NOVOO / Omars / Mbest-US）',
+        '主店 Mbest-US '+conf.skuCount+' 款 / '+int(conf.totalMonthlyUnits)+' 件 · YISGEN 待核实 '+pend.skuCount+' 款',
+        bInner,
+        state,
+        'openBrands'
+      ));
 
-      // 下一阶段省积分演进路线图 + 20261229 积分账本
-      const rCard=div('uf-card',
-        div('uf-card-head',
-          el('h3','uf-h3','三、下一阶段低消耗迭代与优化方向（常态 ~'+gov.monthlyOperatingCreditsTarget+' 积分/月，较 7 站全铺省点 '+pct(gov.creditSavingVs7SitePct)+'）'),
-          el('span','uf-small','本次 2026-12-29 实花 '+ledger.totalCreditsSpent+' / '+ledger.budgetCap+' 点（仅美站，欧洲 0 点，归档 '+ledger.archiveJsonCount+' 份 SHA-256 原件）')
-        )
+      // 下一阶段省积分演进路线图 + 20261229 积分账本（原生折叠抽屉，默认收起，打印态强制展开）
+      const rInner=div('uf-fold-inner',
+        el('p','uf-small','本次 2026-12-29 实花 '+ledger.totalCreditsSpent+' / '+ledger.budgetCap+' 点（仅美站，欧洲 0 点，归档 '+ledger.archiveJsonCount+' 份 SHA-256 原件）')
       );
       const rGrid=div('uf-road-grid');
       for(const step of pack.nextStageRoadmap){
@@ -331,13 +457,20 @@
           el('p','uf-small',step.detail)
         ));
       }
-      rCard.append(rGrid);
-      rCard.append(summary('查看 2026-12-29 美站专项采集积分账本（'+ledger.totalCreditsSpent+' 积分 · 0 欧洲调用）',
+      rInner.append(rGrid);
+      rInner.append(summary('查看 2026-12-29 美站专项采集积分账本（'+ledger.totalCreditsSpent+' 积分 · 0 欧洲调用）',
         table(['接口工具','调用次数','成功','无数据','消耗积分'],
           ledger.byTool.map(t=>[t.tool,int(t.calls),int(t.ok),int(t.unavailable),int(t.credits)]),
           '2026-12-29 Sorftime 积分明细')
       ));
-      container.append(rCard);
+      container.append(makeFoldDrawer(
+        'roadmap',
+        '三、下一阶段低消耗迭代路线与积分账本',
+        '常态 ~'+gov.monthlyOperatingCreditsTarget+' 点/月 · 省点 '+pct(gov.creditSavingVs7SitePct),
+        rInner,
+        state,
+        'openRoadmap'
+      ));
     }
 
     function repaint(focusSelector){

@@ -4399,3 +4399,50 @@
   #dns-dash .topic-std-item { grid-template-columns: 12px minmax(0, 1fr); gap: 8px; }
   #dns-dash .topic-table-wrap { border-radius: 6px; }
 }
+
+/* ==================== 专题长卡渐进披露（M110 / M117 默认前 4 条） ==================== */
+#dns-dash .topic-more-hidden,
+#dns-dash .topic-more-group-hidden {
+  display: none;
+}
+#dns-dash .topic-card.is-topic-expanded .topic-event-groups {
+  max-height: none;
+  overflow-y: visible;
+}
+#dns-dash .topic-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+#dns-dash .topic-more-wrap[hidden] {
+  display: none;
+}
+#dns-dash .topic-more-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font: 600 12px/18px var(--fn);
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+#dns-dash .topic-more-btn:hover {
+  background: var(--bg-surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#dns-dash .topic-more-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media print {
+  #dns-dash .topic-event-item.topic-more-hidden { display: flex !important; }
+  #dns-dash .topic-event-group.topic-more-group-hidden { display: block !important; }
+  #dns-dash .topic-std-item.topic-more-hidden { display: grid !important; }
+  #dns-dash .topic-event-groups { max-height: none !important; overflow: visible !important; }
+  #dns-dash .topic-more-wrap { display: none !important; }
+}
